@@ -377,6 +377,14 @@ const METING = `JSON.stringify((() => {
     paginatekst: document.body.innerText,
     configuratie: haak ? haak.configuratie : null,
     basis: haak ? haak.basis : null,
+    /* DE UITGIFTEWEG, MET EEN VERZONNEN ONDERTEKEND PAD. De server geeft pdf,
+       documenten en vervolg origin-RELATIEF terug — de vorm /r/<id>?t=&s= —
+       en die routes hangen op de API-dienst, niet op de statische host. Zonder
+       deze meting zou de poort de API-basis wel keuren en de uitgifteweg niet,
+       en juist daar zat het defect van 8 december 2026.
+       (Geen backticks in dit blok: het staat BINNEN een template literal.) */
+    uitgifte: haak && typeof haak.uitgifteUrl === 'function'
+      ? haak.uitgifteUrl('/r/proefid?t=1&s=2') : null,
     haak: Boolean(haak),
   };
 })())`;
@@ -593,8 +601,17 @@ async function poort({ alleenBron = false, houd = false } = {}) {
     {
       naam: 'GOED · een eigen API-origin (variant 2)',
       tabel: { '127.0.0.1': stub.url },
-      verwacht: 'reis komt door naar de objectstap',
-      eis: (u) => u.na.stap === 'object' && !u.na.melding,
+      verwacht: 'reis komt door naar de objectstap, en een ondertekend /r/-pad krijgt de API-origin',
+      /* DE TWEEDE HELFT VAN DEZE EIS IS OP 8 DECEMBER 2026 BIJGEKOMEN, en zij
+         is de poort op een gemeten defect. Onder variant 2 staat de pagina op
+         een andere origin dan de API. De server geeft pdf, documenten en
+         vervolg origin-RELATIEF terug, dus zonder voorvoegsel zou de browser
+         ze oplossen tegen de STATISCHE host — waar /r/ niet bestaat. De knop
+         "Open uw rapportage" wees daardoor naar een 404, en de reis zag er tot
+         en met de statusstap volkomen gezond uit. Deze eis bewijst dat het
+         voorvoegsel de API-origin is en niet die van de pagina. */
+      eis: (u) => u.na.stap === 'object' && !u.na.melding
+        && u.na.uitgifte === `${stub.url}/r/proefid?t=1&s=2`,
       meetKeuring: true,
     },
     {
@@ -611,8 +628,13 @@ async function poort({ alleenBron = false, houd = false } = {}) {
       naam: 'ZELFDE-ORIGIN MET API · de lokale opstelling (variant 1)',
       tabel: { '127.0.0.1': ZELFDE_ORIGIN },
       metApi: true,
-      verwacht: 'reis komt door naar de objectstap, zonder CORS',
-      eis: (u) => u.na.stap === 'object' && !u.na.melding,
+      verwacht: 'reis komt door naar de objectstap zonder CORS, en /r/ blijft origin-relatief',
+      /* DE ANDERE KANT VAN DEZELFDE EIS. Bij zelfde-origin hoort er GEEN host
+         voor het uitgiftepad te komen: dat zou de lokale opstelling en variant
+         1 juist breken. Zonder deze tegenproef zou een voorvoegsel dat altijd
+         een absolute URL maakt er even groen uitzien. */
+      eis: (u) => u.na.stap === 'object' && !u.na.melding
+        && u.na.uitgifte === '/r/proefid?t=1&s=2',
     },
     {
       naam: 'ONTBREEKT · deze host staat niet in de tabel',

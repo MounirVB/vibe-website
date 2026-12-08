@@ -164,6 +164,53 @@
     ? ((CONFIG.soort === 'zelfde-origin' ? '' : CONFIG.origin) + API_PAD)
     : null;
 
+  /* ══ DE UITGIFTEPADEN STAAN OP DE API-ORIGIN EN NIET OP DEZE PAGINA ════════
+     GEMETEN DEFECT, 8 december 2026, en het kwam boven toen de directie
+     variant 2 koos (zie het blok `vibe-api-configuratie` in index.html).
+
+     De server geeft in zijn statusantwoord drie ONDERTEKENDE paden terug:
+     `pdf`, `documenten` en `vervolg`. Alle drie hebben de vorm
+     `/r/<id>?t=<vervalt>&s=<handtekening>` — ORIGIN-RELATIEF, want
+     `maakVerwijzing()` in scripts/rapport/uitgifte.mjs zet er geen host voor.
+     Die routes hangen in api/server.js onder `app.use("/", uitgifteRoutes)`,
+     dus op de API-origin.
+
+     Zolang de API op DEZELFDE origin stond als deze pagina, viel dat niet op.
+     Onder variant 2 staat de pagina op www.vibeenergy.nl en lost de browser
+     `/r/...` op tegen de STATISCHE host. Nagemeten op diezelfde dag:
+
+       https://www.vibeenergy.nl/r/proef                           404, text/html
+       https://vibe-website-api-production.up.railway.app/r/proef  404, maar MET
+         het eigen antwoord van de uitgifteroute ("Deze verwijzing klopt niet")
+
+     De eerste 404 komt van de statische host, die nul bestanden onder api/ en
+     niets onder /r/ uitlevert; de tweede bewijst dat de route daar wél woont.
+     Zonder deze voorvoegsels zou de knop "Open uw rapportage" dus naar een
+     www-URL wijzen die niet bestaat, zou het vervolgblok stil verborgen
+     blijven (startVervolg meldt niets bij een niet-ok antwoord) en zou de
+     uploadstap een storingsmelding tonen — terwijl de rapportage wél klaar is.
+
+     WAAROM EEN EIGEN VOORVOEGSEL EN NIET `API`. `API` draagt al het pad
+     `/api/public/site`; de uitgiftepaden hangen aan de WORTEL van dezelfde
+     origin. Twee verschillende dingen, dus twee namen.
+
+     EN DIT WERKT IN BEIDE VARIANTEN. Bij `zelfde-origin` (variant 1, en
+     localhost) is het voorvoegsel de lege tekenreeks en verandert er niets.
+     ══════════════════════════════════════════════════════════════════════ */
+  var UITGIFTE_BASIS = CONFIG.geldig
+    ? (CONFIG.soort === 'zelfde-origin' ? '' : CONFIG.origin)
+    : null;
+
+  /**
+   * Een ondertekend uitgiftepad uit het serverantwoord, met de juiste origin
+   * ervoor. Geeft null terug als er geen pad is of de configuratie ontbreekt,
+   * zodat een aanroeper nooit per ongeluk de pagina-origin gebruikt.
+   */
+  function uitgifteUrl(pad) {
+    if (!pad || UITGIFTE_BASIS === null) return null;
+    return UITGIFTE_BASIS + pad;
+  }
+
   /* DE MEETHAAK. Leest alleen; verandert niets. `scripts/release/apipoort.mjs`
      meet hiermee of de keuring van DEZE pagina hetzelfde oordeel geeft als
      `scripts/seo/lib/apibasis.mjs` — zonder zo'n haak zou de poort twee
@@ -173,6 +220,12 @@
     basis: API,
     pad: API_PAD,
     keur: keurApiBasis,
+    /* OOK DE UITGIFTEWEG IS MEETBAAR, en met opzet: zonder deze haak kan
+       `scripts/release/apipoort.mjs` niet in een echte browser vaststellen dat
+       een ondertekend `/r/...`-pad de API-origin krijgt in plaats van de
+       pagina-origin. Dat verschil was het gemeten defect van 8 december 2026;
+       zie het blok bij UITGIFTE_BASIS hierboven. */
+    uitgifteUrl: uitgifteUrl,
   };
 
   var staat = {
@@ -1112,8 +1165,9 @@
     el('#status-bezig').classList.add('is-verborgen');
     el('#status-klaar').classList.remove('is-verborgen');
     el('#klaar-titel').textContent = j.titel ? 'Voor ' + j.titel : '';
-    if (j.pdf) {
-      el('#open-pdf').href = j.pdf;
+    var pdfUrl = uitgifteUrl(j.pdf);
+    if (pdfUrl) {
+      el('#open-pdf').href = pdfUrl;
     } else {
       el('#open-pdf').classList.add('is-verborgen');
     }
@@ -1128,12 +1182,14 @@
        zou die handtekening missen en 403 krijgen, en dan zou de bezoeker een
        weigering zien voor zijn eigen rapportage. Staat `documenten` er niet,
        dan is er niets aan te leveren en verschijnt het blok niet. */
-    if (j.documenten) startUpload(j.documenten);
+    var documentenUrl = uitgifteUrl(j.documenten);
+    if (documentenUrl) startUpload(documentenUrl);
     zetVervolgtaal();
     /* DE VERVOLGSTAP KOMT UIT HET ANTWOORD, om dezelfde reden als het
        documentenpad: `vervolg` is ONDERTEKEND. Staat hij er niet, dan is er
        niets aan te leveren en verschijnt het blok niet. */
-    if (j.vervolg) startVervolg(j.vervolg);
+    var vervolgUrl = uitgifteUrl(j.vervolg);
+    if (vervolgUrl) startVervolg(vervolgUrl);
 
     var kop = el('#status-klaar h1');
     if (kop) { kop.setAttribute('tabindex', '-1'); kop.focus({ preventScroll: true }); }
