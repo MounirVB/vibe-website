@@ -495,6 +495,23 @@ export const TERREINENREGISTER = 'data/bewijs/bedrijventerreinen.json';
    valt werkelijk iets om wanneer dit register verouderd. */
 export const IBISKENMERKEN = 'data/bedrijventerreinen/ibis-kenmerken.json';
 
+/* DE TWEE LAGEN DIE OP 8 DECEMBER 2026 ZIJN BIJGEKOMEN, en zij hebben elk een
+   eigen actualisatieritme — precies wat §8 van
+   docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt met
+   "Gebruik passende actualisatiefrequenties per bron":
+
+     terreingrenzen   IBIS, dezelfde bron en hetzelfde ritme als de kenmerken:
+                      één peiljaar per jaar. De grens van een terrein verandend
+                      alleen bij een nieuwe planvaststelling.
+     panden           de BAG, en die wijzigt DAGELIJKS. Maar de ophaalronde doet
+                      één bevraging per terrein (3.641 stuks, gemeten 1.228 s),
+                      dus is dagelijks verversen onverdedigbaar duur voor een
+                      laag die per terrein een aantal panden en een dakvlak
+                      draagt. Maandelijks is de afweging, en het getal staat in
+                      het bronregister en niet hier. */
+export const TERREINGRENZEN = 'data/bedrijventerreinen/terreingrenzen.json';
+export const TERREINPANDEN = 'data/bedrijventerreinen/panden.json';
+
 /**
  * Validatie van het regelingenregister (KOOP/RVO).
  *
@@ -562,6 +579,83 @@ export function valideerPrijsstaffels(waarde) {
     posten: posten.length,
     groepen: groepen.size,
     met_waarde: posten.filter((p) => p?.waarde !== null && p?.waarde !== undefined).length,
+  });
+}
+
+/**
+ * Validatie van de terreingrenzenlaag.
+ *
+ * DRIE EISEN DIE ELK EEN EIGEN FOUT AFVANGEN. Zonder `crs` is geen enkele maat
+ * te plaatsen — meters of graden maakt het verschil tussen 11 hectare en
+ * onzin. Zonder `licentie` mag geen cijfer uit deze laag in een klantdocument.
+ * En een compactheid boven 1,0 is meetkundig onmogelijk (de isoperimetrische
+ * ongelijkheid); die kwam op 8 december 2026 werkelijk voor, door afronden
+ * vóór afleiden, en hoort hier te stranden in plaats van op een pagina.
+ */
+export function valideerTerreingrenzen(waarde) {
+  const fouten = [];
+  const per = waarde?.per_gemeente;
+  if (!per || typeof per !== 'object') {
+    return uitkomst(['`per_gemeente` ontbreekt of is geen object'], { gemeenten: 0 });
+  }
+  const codes = Object.keys(per);
+  if (!codes.length) fouten.push('geen enkele gemeente met een terreingrens');
+  if (!waarde.licentie) fouten.push('geen `licentie`: zonder aantoonbaar gebruiksrecht mag geen cijfer van deze bron in een klantdocument');
+  if (!waarde.crs) fouten.push('geen `crs`: zonder stelsel is een oppervlakte in meters niet van een oppervlakte in graden te onderscheiden');
+  const rijen = codes.flatMap((c) => (Array.isArray(per[c]) ? per[c] : []));
+  const zonderJaar = rijen.filter((r) => !r.jaar).length;
+  if (zonderJaar) fouten.push(`${zonderJaar} terrein(en) zonder peiljaar; de voorwaarde bij deze bron is dat het peiljaar bij elk getal staat`);
+  const boven1 = rijen.filter((r) => r.compactheid !== null && r.compactheid > 1);
+  if (boven1.length) {
+    fouten.push(`${boven1.length} terrein(en) met een compactheid boven 1,0 (${boven1.slice(0, 3).map((r) => r.rin).join(', ')}); `
+      + 'dat is meetkundig onmogelijk en wijst op afronden vóór afleiden');
+  }
+  const zonderOpp = rijen.filter((r) => !(r.oppervlakte_m2 > 0)).length;
+  if (zonderOpp) fouten.push(`${zonderOpp} terrein(en) zonder positieve oppervlakte`);
+  return uitkomst(fouten, {
+    gemeenten: codes.length,
+    terreinen: rijen.length,
+    crs: waarde.crs || null,
+    licentie: waarde.licentie ? String(waarde.licentie).slice(0, 60) : null,
+  });
+}
+
+/**
+ * Validatie van de pandenlaag per bedrijventerrein.
+ *
+ * HET DAKVLAK IS HET GRONDVLAK, en die gelijkheid is de kern van wat deze laag
+ * belooft: zij rekent een PLAT dak. Lopen de twee velden uiteen, dan is er
+ * ergens doorgerekend en belooft het getal meer dan het is. En een terrein met
+ * nul panden mag geen bouwjaar dragen; dat zou een meting zijn over panden die
+ * er niet zijn.
+ */
+export function valideerTerreinpanden(waarde) {
+  const fouten = [];
+  const per = waarde?.per_gemeente;
+  if (!per || typeof per !== 'object') {
+    return uitkomst(['`per_gemeente` ontbreekt of is geen object'], { gemeenten: 0 });
+  }
+  const codes = Object.keys(per);
+  if (!codes.length) fouten.push('geen enkele gemeente met een pandentelling');
+  if (!waarde.licentie) fouten.push('geen `licentie`: zonder aantoonbaar gebruiksrecht mag geen cijfer van deze bron in een klantdocument');
+  if (!waarde.toewijzing) fouten.push('geen `toewijzing`: zonder de regel waarop een pand bij een terrein hoort, is een dubbeltelling niet uit te sluiten');
+  const rijen = codes.flatMap((c) => (Array.isArray(per[c]) ? per[c] : []));
+  const scheef = rijen.filter((r) => r.dakvlak_m2_plat !== r.grondvlak_m2);
+  if (scheef.length) {
+    fouten.push(`${scheef.length} terrein(en) waar dakvlak en grondvlak uiteenlopen `
+      + `(${scheef.slice(0, 3).map((r) => r.rin).join(', ')}); deze laag rekent een plat dak, dus horen zij gelijk te zijn`);
+  }
+  const leegMetJaar = rijen.filter((r) => r.panden === 0 && r.bouwjaar_oudste !== null);
+  if (leegMetJaar.length) fouten.push(`${leegMetJaar.length} terrein(en) zonder panden maar met een bouwjaar`);
+  const somPanden = rijen.reduce((n, r) => n + (r.panden || 0), 0);
+  if (waarde.panden_totaal !== undefined && Number(waarde.panden_totaal) !== somPanden) {
+    fouten.push(`het kopveld \`panden_totaal\` zegt ${waarde.panden_totaal} en de rijen tellen ${somPanden}`);
+  }
+  return uitkomst(fouten, {
+    gemeenten: codes.length,
+    terreinen: rijen.length,
+    panden: somPanden,
+    dakvlak_ha: Math.round(rijen.reduce((n, r) => n + (r.dakvlak_m2_plat || 0), 0) / 10000),
   });
 }
 
@@ -712,6 +806,38 @@ export function taakregister({ echtOphalen = false, werkmap = null } = {}) {
       ophalen: uitBestand(PRIJSSTAFFELS),
       ophaalwijze: OPHAALSOORT.BESTAND,
       valideren: valideerPrijsstaffels,
+    },
+    /* DE TERREINGRENZEN EN DE PANDEN, SINDS 8 DECEMBER 2026. §8 van de elfde
+       opdracht vraagt actualisatiefrequenties per bron, en deze twee lagen
+       hangen aan twee verschillende bronnen met twee verschillende ritmes:
+       IBIS ververst per peiljaar, de BAG dagelijks.
+
+       DE TAKEN HALEN NIET ZELF OP (`OPHAALSOORT.BESTAND`), net als de andere
+       registertaken: de planner leest het bestand dat `haal-terreingrenzen.mjs`
+       en `haal-panden.mjs` schrijven en meet of het nog klopt. Zonder deze twee
+       taken stond bron `pdok_bag_wfs` op AAN_TE_SLUITEN — gemeten door
+       scripts/sync/scheduler/test/naleving.test.mjs: "deze bron raakt 5
+       module(s) en heeft 1 gecommit register(s) en toch geen taak. Dat is een
+       gat." */
+    terreingrenzen: {
+      sleutel: 'terreingrenzen',
+      bron: 'ibis',
+      dataset: TERREINGRENZEN,
+      entiteiten: { pad: 'per_gemeente' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(TERREINGRENZEN),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerTerreingrenzen,
+    },
+    terreinpanden: {
+      sleutel: 'terreinpanden',
+      bron: 'pdok_bag_wfs',
+      dataset: TERREINPANDEN,
+      entiteiten: { pad: 'per_gemeente' },
+      tempo: { per_minuut: 30, capaciteit: 3 },
+      ophalen: uitBestand(TERREINPANDEN),
+      ophaalwijze: OPHAALSOORT.BESTAND,
+      valideren: valideerTerreinpanden,
     },
     ibis_terreinen: {
       sleutel: 'ibis_terreinen',
