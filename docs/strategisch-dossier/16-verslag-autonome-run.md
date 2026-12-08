@@ -18,8 +18,8 @@ bij de eerste regel die niet AFGEROND is.**
 | **Bedrijventerreinen** | AFGEROND voor deze databron | 406 live over 171 gemeenten; 3.240 afgewezen met reden | Meer vraagt méér DATA, niet een lagere drempel: de terreingrens, 3DBAG-dakoppervlak en sectormix per terrein. Zie `14-verslag-landelijke-pseo.md` |
 | **Gemeenten** | AFGEROND voor deze databron | 337 live, alle verrijkt met een linkgroep naar hun terreinpagina's | 5 gemeenten zonder pagina; `/regios/noord-holland/bloemendaal` haalt alle acht poorten maar niet de bewijsdrempel |
 | **Netbeheerders** | **GEPUBLICEERD** | 1 live (`/netbeheerders/enexis`) | 6 overige netbeheerders vallen om op P2 of P6; gemeten per kandidaat in `data/seo/kandidaatselectie.json` |
-| **Transportvormen** | **GEPUBLICEERD** | 2 live (`congestieverzachter`, `gto-liander`) | 37 overige vormen, met per vorm de poort die weigert |
-| **Wettelijke verplichtingen** | **GEPUBLICEERD** | 4 live | `informatieplicht-energiebesparing` haalt alle poorten maar rendert 4 interne links tegen een ondergrens van 6 |
+| **Transportvormen** | **GEPUBLICEERD** | 2 live (`congestieverzachter`, `gto-liander`) | 37 overige vormen, met per vorm de poort die weigert. Drie kwamen er bij een VERVUILD corpus door en zijn terecht buiten gebleven |
+| **Wettelijke verplichtingen** | **AFGEROND voor deze databron** | **5 live** — alle vijf die de poorten goedkeuren | geen openstaande kans; de overige acht verplichtingen in het register vallen om op P2 of P6 |
 | **Subsidieregelingen** | **AFGEROND voor deze databron** | **6 live** (SPRILA, Flex-e, EIA, SVVE, DUMAVA, SDE++) | alleen `lokaal` resteert, en die wordt NIET gepubliceerd: loketstand NIET_GEMETEN, geen bedragen, geen budget |
 | **Sectoren** | BESTOND AL | 16 live | geen openstaande kans gemeten |
 | **Vastgoedtypen** | GEBLOKKEERD | 0 | registeradvies UITSTELLEN; geen directiebesluit dat dit omdraait |
@@ -27,7 +27,7 @@ bij de eerste regel die niet AFGEROND is.**
 | **Steden en dorpen (woonplaats)** | GEBLOKKEERD | 0 | geen rij in het entiteitregister, dus de zoekvraag is nooit gemeten. Dat is een reden om te weigeren, niet om te gokken |
 | **Netbeheerder × gemeente** | GEBLOKKEERD | 0 | registeradvies AFWIJZEN; 342 kandidaten vallen op P1 |
 | **Authority en GEO** | NIET GEMETEN IN DEZE RONDE | — | de Authority-producten zijn in deze sessie niet geïnventariseerd |
-| **Automatische contentgeneratie** | **OPERATIONEEL** | 821 van de 855 live pagina's zonder eigen bronbestand | — |
+| **Automatische contentgeneratie** | **OPERATIONEEL** | 822 van de 856 live pagina's zonder eigen bronbestand | — |
 | **Automatische publicatie** | **OPERATIONEEL MET EEN POORT** | twee bevroren besluitregisters, 20 sitepoorten | — |
 | **Automatische actualisatie** | NIET GEPLAND | `scripts/sync/` draait met de hand | kostenbesluit; zie §8 van `14-verslag-landelijke-pseo.md` |
 | **Conversie en CRM** | **GEVALIDEERD** | elke nieuwe pagina draagt een CTA met attributie | — |
@@ -39,14 +39,14 @@ bij de eerste regel die niet AFGEROND is.**
 
 | | vóór | na |
 |---|---|---|
-| INDEX-routes | 845 | **855** |
+| INDEX-routes | 845 | **856** |
 | waarvan bedrijventerrein | 406 | 406 |
 | waarvan gemeente | 337 | 337 |
-| waarvan pSEO-kandidaat | 0 | **7** |
+| waarvan pSEO-kandidaat | 0 | **8** |
 | waarvan subsidie | 3 | **6** |
-| automatisch gegenereerd | 811 | **821** |
+| automatisch gegenereerd | 811 | **822** |
 
-De tien nieuwe pagina's: één netbeheerder, twee transportvormen, vier wettelijke verplichtingen en
+De elf nieuwe pagina's: één netbeheerder, twee transportvormen, VIJF wettelijke verplichtingen en
 drie subsidieregelingen. De eerste zeven met hun volledige poortoordeel in
 `data/seo/kandidaatselectie.json`; de drie subsidiepagina's via de inhoudsmachine, uit de gemeten
 rijen van `data/subsidies/regelingen.json`.
@@ -55,14 +55,14 @@ rijen van `data/subsidies/regelingen.json`.
 
 | meting | uitkomst |
 |---|---|
-| de tien nieuwe URL's | **10 van 10 geeft 200** |
+| de elf nieuwe URL's | **11 van 11 geeft 200** |
 | `/verplichtingen/label-c-kantoor` | 621 woorden, 4 bronregels, 9 interne links, geen pilotvlag, CTA → 200 |
 | `/subsidies/svve` | 938 woorden, 7 bronregels, 9 interne links, CTA `Vraag de VvE-analyse aan` → 200 |
 | sitemap-nationaal | 7 regels voor de drie pSEO-families, 6 voor subsidies |
-| robots.txt | noemt **857** sitemap-URL's, zelf bijgewerkt |
+| robots.txt | noemt **858** sitemap-URL's, zelf bijgewerkt |
 | `/kennis` → verplichtingen | 4 links |
 | `/netcongestie` → transportvormen en netbeheerders | 3 links |
-| regressie op het bestaande | `/`, `/contact`, `/energieadvies`, `/aanvraag`, `/subsidies`, `/regios`, `/kennis`, `/netcongestie`, `/sectoren/bedrijventerreinen`, `/bedrijventerreinen/emmen/bargermeer` — alle 200; api `/health` ok |
+| regressie op het bestaande | **11 van 11** sleutelroutes geeft 200: `/`, `/contact`, `/energieadvies`, `/aanvraag`, `/subsidies`, `/regios`, `/kennis`, `/netcongestie`, `/sectoren/bedrijventerreinen`, `/bedrijventerreinen/emmen/bargermeer`, `/regios/drenthe/emmen`; api `/health` ok |
 
 ---
 
@@ -133,6 +133,25 @@ niet goed. Zou een van die twee poorten stil gaan doorlaten, dan wordt dit alsno
 
 ---
 
+### 4 · Een voorfilter dat strenger was dan de poort die het nabootste
+
+`kies-kandidaten.mjs` weigerde een kandidaat die alle acht poorten haalde, op een eigen
+linkondergrens. Het telde daarvoor alleen de links uit `interneLinksVoor()` en niet de twee of drie
+vaste links die `genereer-kandidaten.mjs` per familie garandeert in zijn groep "Breder kijken".
+
+Gemeten op `/verplichtingen/informatieplicht-energiebesparing`: **4** volgens het filter, **7** op de
+gerenderde pagina. Een voorfilter dat strenger is dan de poort weigert pagina's die de poort zou
+doorlaten, en dat is net zo fout als te soepel zijn. De zusters tellen nog steeds niet mee — hoeveel
+zusters een pagina heeft, hangt wél aan de selectie, en dat zou de kringverwijzing terugbrengen.
+
+En de procedure uit punt 1 bewees zichzelf meteen: op het corpus dát de zeven gepubliceerde pagina's
+bevatte kwamen er **11** door, waaronder drie extra transportvormen; op een schoon corpus **8**. Die
+drie kwamen er alleen door omdat de pagina's waartegen zij werden vergeleken op dat moment uit de
+vergelijking waren gevallen. Hun goedkeuring was een artefact en geen oordeel, en zij zijn buiten
+gebleven.
+
+---
+
 ## De vastgelegde getallen die van AARD zijn veranderd
 
 `BATCHSTAND` en `VOLLEDIGE_HERBEOORDELING` in `scripts/seo/pseo/pilot.mjs` meten niet meer
@@ -145,6 +164,8 @@ het is een **andere** vraag:
 | `BATCHSTAND.door_alle_poorten` | 8 | **4** | vier van de acht zijn gepubliceerd en wijzen zichzelf nu af |
 | `VOLLEDIGE_HERBEOORDELING.door_alle_poorten` | 9 | **5** | idem, over 1.472 kandidaten |
 | `alle_twaalf_publicatiegereed` | 7 | **2** | idem |
+| `BATCHSTAND.door_alle_poorten` (na de achtste) | 4 | **3** | de achtste publicatie, zelfde oorzaak |
+| `VOLLEDIGE_HERBEOORDELING` (na de achtste) | 5 | **4** | idem |
 | `eerste_weigering_p1` | 1.407 | **727** | het gemeentebesluit en het bedrijventerreinbesluit van §1 van de negende opdracht: 1.407 − 338 − 342 = 727 |
 | `INTERNE_LINKS.gegenereerd_aantal` | 811 | **818** | zeven pagina's erbij |
 
