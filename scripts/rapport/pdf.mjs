@@ -12,10 +12,10 @@
    ingebed, is een FOUT en geen detail — Type 3 betekent dat de tekst niet
    doorzoekbaar en niet selecteerbaar is.
    ========================================================================== */
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { promisify } from 'node:util';
-import { dirname, join } from 'node:path';
+import { dirname, join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const uitvoer = promisify(execFile);
@@ -30,8 +30,66 @@ const KANDIDATEN = [
   '/usr/bin/chromium-browser',
 ].filter(Boolean);
 
+/* ══ EEN VAST PAD IS IN EEN CONTAINER NIET GENOEG, EN DAT IS GEMETEN ════════
+   8 december 2026, op de echte productiedienst. `vindBrowser()` gaf daar null,
+   en het gevolg reikte tot de bezoeker: de rapportage kwam GEREED ZONDER PDF,
+   `/r/<id>` levert alleen een PDF, dus er was geen ondertekende link in de
+   pagina en geen knop in de e-mail. "Uw rapportage is klaar" zonder enige
+   manier om haar te openen.
+
+   EN DE EERSTE REPARATIE MAAKTE HET ERGER, wat hier hoort te staan.
+   `NIXPACKS_APT_PKGS=chromium` zette wél `/usr/bin/chromium-browser` neer, dus
+   `vindBrowser()` vond een pad — maar de rapportage MISLUKTE daarna met:
+
+     Command '/usr/bin/chromium-browser' requires the chromium snap to be
+     installed. Please install it with: snap install chromium
+
+   Het apt-pakket van Ubuntu is een SNAP-OMLEIDING en geen browser, en snap
+   draait niet in een container. Een bestaand pad is dus geen bewijs dat er een
+   browser IS; dat was de stille aanname onder `existsSync`.
+
+   WAT ER NU BIJ KOMT, en waarom in deze volgorde:
+     1 de vaste paden hierboven — onveranderd, want op macOS en op een gewone
+       Linux-installatie zijn die het snelst en het meest voorspelbaar;
+     2 DE NAMEN OP $PATH. In een nixpacks- of nixcontainer staat de browser in
+       /nix/store met een onvoorspelbare hash en is hij alleen via PATH te
+       vinden. Zonder deze stap is `NIXPACKS_PKGS=chromium` onbruikbaar.
+
+   DE SNAP-OMLEIDING WORDT HERKEND EN OVERGESLAGEN. Een kandidaat telt alleen
+   als hij `--version` beantwoordt; de snapshim geeft daar een niet-nul
+   exitcode op. Zo kan een pad dat bestaat maar niet werkt deze functie niet
+   meer om de tuin leiden — en dat is precies het verschil tussen de eerste
+   reparatie en deze.
+
+   DE UITKOMST WORDT ÉÉN KEER BEPAALD en daarna onthouden: deze functie wordt
+   per rapportage aangeroepen en een `--version` per keer is zonde. */
+const NAMEN_OP_PATH = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser'];
+
+/** Werkt deze kandidaat echt? Een snapshim bestaat wél en start niet. */
+function startbaar(pad) {
+  try {
+    execFileSync(pad, ['--version'], { stdio: 'ignore', timeout: 15000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function zoekOpPath(naam) {
+  const mappen = String(process.env.PATH || '').split(delimiter).filter(Boolean);
+  for (const map of mappen) {
+    const kandidaat = join(map, naam);
+    if (existsSync(kandidaat)) return kandidaat;
+  }
+  return null;
+}
+
+let browserKas;
 export function vindBrowser() {
-  return KANDIDATEN.find((p) => existsSync(p)) || null;
+  if (browserKas !== undefined) return browserKas;
+  const alle = [...KANDIDATEN, ...NAMEN_OP_PATH.map(zoekOpPath).filter(Boolean)];
+  browserKas = alle.find((p) => existsSync(p) && startbaar(p)) || null;
+  return browserKas;
 }
 
 /* A4 in PostScript-punten. 210 mm = 595,276 pt, 297 mm = 841,890 pt.
