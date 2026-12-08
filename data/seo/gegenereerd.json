@@ -1,7 +1,7 @@
 {
   "_toelichting": "Administratie van de vorige generatorrun. Nodig om een bestand op te ruimen zodra zijn route van INDEX naar PENDING gaat.",
   "_gegenereerd": "2026-12-08",
-  "aantal": 821,
+  "aantal": 822,
   "bestanden": [
     "bedrijventerreinen/aa-en-hunze/bloemakkers-uitbreiding.html",
     "bedrijventerreinen/aalsmeer/floraholland-aalsmeer.html",
@@ -822,6 +822,7 @@
     "verduurzaming-bedrijfspanden.html",
     "verplichtingen/eed-energie-audit.html",
     "verplichtingen/energiebesparingsplicht-activiteit.html",
+    "verplichtingen/informatieplicht-energiebesparing.html",
     "verplichtingen/laadpunt-bestaand-gebouw.html",
     "verplichtingen/label-c-kantoor.html"
   ]

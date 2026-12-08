@@ -749,6 +749,27 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    zeven, en `gegenereerd_laagste` staat weer op 6 bij kennis/kw-versus-kwh.
    Een ondergrens die was meegezakt had deze pagina als geslaagd gemeld.
 
+   ──── TWAALFDE BIJWERKING, 8 december 2026 — ÉÉN VERPLICHTING ERBIJ ────────
+     gegenereerd_aantal   821 -> 822
+
+   /verplichtingen/informatieplicht-energiebesparing haalde alle acht poorten
+   maar viel af op een VOORFILTER dat strenger was dan de poort die het
+   nabootste: kies-kandidaten.mjs telde alleen de links uit
+   interneLinksVoor() en niet de twee of drie vaste links die de renderer per
+   familie garandeert in zijn groep "Breder kijken". Gemeten: 4 volgens het
+   filter, 7 op de gerenderde pagina. Een voorfilter dat strenger is dan de
+   poort weigert pagina's die de poort zou doorlaten, en dat is net zo fout als
+   te soepel zijn. De zusters tellen nog steeds NIET mee, want hoeveel zusters
+   er zijn hangt wél aan de selectie — en dat zou de kringverwijzing
+   terugbrengen.
+
+   DE ANDERE DRIE DIE BIJ EEN VERVUILD CORPUS DOORKWAMEN, BLIJVEN BUITEN.
+   Gemeten op een corpus DÁT de zeven gepubliceerde pagina's bevatte: 11
+   kandidaten, waaronder drie extra transportvormen. Op een SCHOON corpus:
+   8. Die drie kwamen er alleen door omdat de pagina's waartegen zij werden
+   vergeleken op dat moment uit de vergelijking waren gevallen. Hun goedkeuring
+   was een artefact en geen oordeel.
+
    ──── ELFDE BIJWERKING, 8 december 2026 — DRIE SUBSIDIEPAGINA'S ERBIJ ──────
    SVVE, DUMAVA en SDE++ zijn gepubliceerd uit data/subsidies/regelingen.json,
    via de inhoudsmachine. Eén waarde beweegt:
@@ -829,7 +850,7 @@ export const INTERNE_LINKS = Object.freeze({
   gegenereerd_mediaan: 14,
   gegenereerd_hoogste: 72,
   gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
-  gegenereerd_aantal: 821,
+  gegenereerd_aantal: 822,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

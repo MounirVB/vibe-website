@@ -12,15 +12,15 @@
   "_bevroren_waarom": "dit bestand is het publicatieverslag van de pSEO-kandidaten, niet een herberekening per build. De ketenstap laat het staan; alleen --forceer schrijft erover. Zie het blok EEN BEVROREN REGISTER in scripts/seo/kies-kandidaten.mjs.",
   "_invoer": "1134",
   "_invoer_waarom": "aantal kandidaten @ aantal bestaande INDEX-routes. Verandert dit niet, dan blijft de bestaande selectie staan — zie het blok over de kringverwijzing in scripts/seo/kies-kandidaten.mjs.",
-  "_gemeten_op": "2026-12-07",
+  "_gemeten_op": "2026-12-08",
   "gemeten": {
     "kandidaten": 1134,
-    "gekozen": 7,
-    "afgewezen": 1127,
+    "gekozen": 8,
+    "afgewezen": 1126,
     "per_familie_gekozen": {
       "netbeheerder": 1,
       "transportvorm": 2,
-      "verplichting": 4
+      "verplichting": 5
     },
     "eerste_weigering_per_poort": {
       "P1_VRAAGBEWIJS": 727,
@@ -33,7 +33,6 @@
       "P8_ACTUALITEIT": 0
     },
     "resterende_kans_buiten_deze_weg": [
-      "verplichtingen/informatieplicht-energiebesparing",
       "regios/noord-holland/bloemendaal"
     ]
   },
@@ -139,7 +138,7 @@
       "registerrij": "Netbeheerder als verzorgingsgebied, zónder plaatsnaam (zelf toegevoegd)",
       "feiten": 6,
       "bronnen": 3,
-      "interne_links": 8,
+      "interne_links": 9,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -2533,7 +2532,7 @@
       "route": "netbeheerders/tennet",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 0 van de 0 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 0 van de 0 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7587,7 +7586,7 @@
       "route": "transportvormen/blokstroom-coteq",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7608,7 +7607,7 @@
       "route": "transportvormen/blokstroom-teruglevering-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7622,7 +7621,7 @@
       "route": "transportvormen/blokstroom-zomerpilot-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7650,7 +7649,7 @@
       "route": "transportvormen/congestiemanagement-wettelijk-kader",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7670,7 +7669,7 @@
       "registerrij": "NIEUW: Netbeheerprocedure x netbeheerder (non-firm ATO, GTV, congestiemanagement, capaciteitsbeperkingscontract, verzwaring, traforuimte, bouwaansluiting)",
       "feiten": 9,
       "bronnen": 1,
-      "interne_links": 8,
+      "interne_links": 10,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -7760,7 +7759,7 @@
       "registerrij": "EIGEN KANDIDAAT B: contractvorm x netbeheerder (GTO, G-CBC, GDS, VVTR)",
       "feiten": 9,
       "bronnen": 1,
-      "interne_links": 6,
+      "interne_links": 9,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -7774,7 +7773,7 @@
       "route": "transportvormen/raamcontract-csp-landelijk",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7809,14 +7808,14 @@
       "route": "transportvormen/reststroom-coteq",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/reststroom-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7830,7 +7829,7 @@
       "route": "transportvormen/reststroom-stedin",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
+      "waarom": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat",
       "haalt_alle_poorten": false
     },
     {
@@ -7920,7 +7919,7 @@
       "registerrij": "EED-auditplicht",
       "feiten": 6,
       "bronnen": 3,
-      "interne_links": 7,
+      "interne_links": 9,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -7940,7 +7939,7 @@
       "registerrij": "Energiebesparingsplicht en informatieplicht (deadline 1 december 2027)",
       "feiten": 5,
       "bronnen": 2,
-      "interne_links": 8,
+      "interne_links": 10,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -7960,9 +7959,15 @@
     {
       "route": "verplichtingen/informatieplicht-energiebesparing",
       "familie": "verplichting",
-      "staat": "PENDING",
-      "waarom": "4 interne links uit interneLinksVoor(), ondergrens 6. Alle acht poorten GOED, maar de pagina zou te los in de site staan",
-      "haalt_alle_poorten": true
+      "entiteitsleutel": "informatieplicht_energiebesparing",
+      "staat": "INDEX",
+      "titel": "Informatieplicht energiebesparing: 2 criteria uit de regeling zelf | Vibe Energy",
+      "rapportagetype": "vastgoedenergieanalyse",
+      "registerrij": "Energiebesparingsplicht en informatieplicht (deadline 1 december 2027)",
+      "feiten": 5,
+      "bronnen": 2,
+      "interne_links": 7,
+      "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
       "route": "verplichtingen/laadpunt-bestaand-gebouw",
@@ -7974,7 +7979,7 @@
       "registerrij": "Laadpuntverplichting bestaande niet-woongebouwen (EPBD IV / Bbl)",
       "feiten": 5,
       "bronnen": 2,
-      "interne_links": 9,
+      "interne_links": 12,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -8001,7 +8006,7 @@
       "registerrij": "Energielabel C voor kantoren",
       "feiten": 7,
       "bronnen": 3,
-      "interne_links": 7,
+      "interne_links": 9,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {

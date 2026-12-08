@@ -47,10 +47,10 @@
    WAT 'MINSTENS DERTIG' IN PSEO-02 BETEKENT: EEN OPEN KEUZE, NIET AAN DEZE
    MODULE. De backlogregel heet 'Lokale pilot met minstens dertig
    kandidaatpaginas' (docs/autonoom/backlog.mjs, status TODO). Gemeten uitkomst
-   van dit script op 2026-12-07: 91 kandidaten beoordeeld, 4 door alle acht
+   van dit script op 2026-12-08: 91 kandidaten beoordeeld, 3 door alle acht
    poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 91 ≥ 30, en
    `test/besluit.test.mjs` houdt die ondergrens vast. Onder de lezing 'dertig
-   PAGINA'S die door alle poorten komen' niet: 4 < 30. Dit script kiest niet
+   PAGINA'S die door alle poorten komen' niet: 3 < 30. Dit script kiest niet
    tussen die twee lezingen en verlaagt geen drempel om aan een getal te komen —
    dat zou precies de engine opleveren die pagina's maakt omdat het kan. Beide
    getallen staan in de uitvoer, zodat de keuze zichtbaar bij een mens ligt.
@@ -139,7 +139,7 @@ export const WORTEL = join(HIER, '..', '..', '..');
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
   kandidaten: 91,
-  door_alle_poorten: 4,
+  door_alle_poorten: 3,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -224,6 +224,12 @@ export const BATCHSTAND = Object.freeze({
      verplichtingen. Elk daarvan vraagt zijn eigen redactionele
      inhoudsbestand; de poorten keuren ze goed, maar zij schrijven de tekst
      niet.
+
+     ──── EN 5 -> 4, 4 -> 3 OP 8 DECEMBER 2026 — DE ACHTSTE IS GEPUBLICEERD
+     /verplichtingen/informatieplicht-energiebesparing is erbij gekomen, en
+     daarmee zakt de teller nog één stap om precies dezelfde reden als
+     hieronder. P2_EIGEN_INHOUD gaat van 30 naar 31. Het aantal RESTERENDE
+     kansen is daarmee 4 over de volle populatie en 3 in de steekproef.
 
      ──── 9 -> 5 EN 8 -> 4 OP 7 DECEMBER 2026 — ZEVEN KANDIDATEN ZIJN
      ──── GEPUBLICEERD, EN DIE KUNNEN ZICHZELF NIET MEER GOEDKEUREN ─────────
@@ -411,7 +417,7 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1472,
-  door_alle_poorten: 5,
+  door_alle_poorten: 4,
   /* 1407 -> 727 OP 7 DECEMBER 2026, EN HET VERSCHIL IS EXACT TE VERANTWOORDEN.
      §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md geeft
      de registerrijen `Bedrijventerrein (IBIS)` en `Gemeente` vrij. P1 weigerde

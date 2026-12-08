@@ -5356,8 +5356,8 @@
       "gewijzigd": "2026-12-07"
     },
     "kennis": {
-      "hash": "ea6c5f42a2dec083",
-      "gewijzigd": "2026-12-07"
+      "hash": "1636ab1cb6ffe6c8",
+      "gewijzigd": "2026-12-08"
     },
     "kennis/batterij-dimensioneren": {
       "hash": "2aa1aa96952e667f",
@@ -5457,7 +5457,7 @@
     },
     "netcongestie": {
       "hash": "7acc5c36ed5c2cd7",
-      "gewijzigd": "2026-12-07"
+      "gewijzigd": "2026-12-08"
     },
     "nieuws": {
       "hash": "1ac3e3e07dd8b245",
@@ -7112,11 +7112,11 @@
       "gewijzigd": "2026-12-07"
     },
     "verplichtingen/eed-energie-audit": {
-      "hash": "9d3c0cdc27a95c55",
+      "hash": "84b2272d2b4e1ea0",
       "gewijzigd": "2026-12-08"
     },
     "verplichtingen/energiebesparingsplicht-activiteit": {
-      "hash": "f14bee35ebb8a4ae",
+      "hash": "85ce4d8828a884ac",
       "gewijzigd": "2026-12-08"
     },
     "verplichtingen/energiebesparingsplicht-gebouw": {
@@ -7124,15 +7124,15 @@
       "gewijzigd": "2026-12-07"
     },
     "verplichtingen/informatieplicht-energiebesparing": {
-      "hash": "5592dfe039eb2ed4",
-      "gewijzigd": "2026-12-07"
+      "hash": "884b1b8035bef281",
+      "gewijzigd": "2026-12-08"
     },
     "verplichtingen/laadpunt-bestaand-gebouw": {
-      "hash": "a724816afb2ef9ae",
+      "hash": "5795c71adcd23c5e",
       "gewijzigd": "2026-12-08"
     },
     "verplichtingen/label-c-kantoor": {
-      "hash": "7ad68a7528a0dc67",
+      "hash": "d368a73b608544c7",
       "gewijzigd": "2026-12-08"
     },
     "vibe-control": {

@@ -1,20 +1,20 @@
 {
   "_toelichting": "Gegenereerd door scripts/seo/bouw-routes.mjs. Niet met de hand bijwerken. PENDING betekent: geen bestand, geen sitemapregel, geen canonical, geen interne link.",
   "_gegenereerd": "2026-12-08",
-  "_routeset": "bfb16ce38105f289",
+  "_routeset": "35f804471983a952",
   "_datum_regel": "Release 3.1: _gegenereerd is NIET de wandklok. Hij schuift alleen op als _routeset verandert, en dat is een hash over elke route met zijn staat. Dezelfde routeset geeft dus altijd hetzelfde bestand, ook over maanden heen. Zie de toelichting onderaan bouw-routes.mjs.",
   "samenvatting": {
     "totaal_kandidaten": 9048,
-    "index": 855,
-    "pending": 8176,
+    "index": 856,
+    "pending": 8175,
     "noindex": 17,
     "nationaal": {
       "totaal": 799,
-      "index": 99,
-      "pending": 683,
+      "index": 100,
+      "pending": 682,
       "noindex": 17,
       "bestaand": 51,
-      "nieuw_index": 65
+      "nieuw_index": 66
     },
     "regio": {
       "totaal": 8249,
@@ -35735,7 +35735,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-netbeheerder",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 0 van de 0 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 0 van de 0 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "netbeheerders/westland-infra",
@@ -90822,7 +90822,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/blokstroom-liander",
@@ -90843,7 +90843,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/blokstroom-westland",
@@ -90857,7 +90857,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/cbc-a-liander",
@@ -90885,7 +90885,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/congestieneutrale-batterij-enexis",
@@ -90997,7 +90997,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 1 van de 1 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/redispatch-enexis",
@@ -91032,14 +91032,14 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/reststroom-enexis",
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/reststroom-liander",
@@ -91053,7 +91053,7 @@
       "soort": "nationaal",
       "subsoort": "pseo-transportvorm",
       "staat": "PENDING",
-      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 862 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
+      "reden": "P2_EIGEN_INHOUD: 2 van de 2 feiten komen nergens in de 865 bestaande pagina's voor; de drempel is 3. Minder dan dat is geen onderwerp maar een herschikking van wat er al staat"
     },
     {
       "route": "transportvormen/reststroom-westland",
@@ -91191,8 +91191,8 @@
       "route": "verplichtingen/informatieplicht-energiebesparing",
       "soort": "nationaal",
       "subsoort": "pseo-verplichting",
-      "staat": "PENDING",
-      "reden": "4 interne links uit interneLinksVoor(), ondergrens 6. Alle acht poorten GOED, maar de pagina zou te los in de site staan"
+      "staat": "INDEX",
+      "reden": "Gekozen in data/seo/kandidaatselectie.json: alle acht poorten van besluit.mjs GOED (familie verplichting, 5 gemeten feiten, 2 bron(nen), rapportagetype vastgoedenergieanalyse)."
     },
     {
       "route": "verplichtingen/laadpunt-bestaand-gebouw",
