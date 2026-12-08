@@ -138,8 +138,8 @@ export const WORTEL = join(HIER, '..', '..', '..');
    bijgewerkt in plaats van dat een lezer een getal naleest dat niet meer klopt.
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
-  kandidaten: 91,
-  door_alle_poorten: 3,
+  kandidaten: 90,
+  door_alle_poorten: 13,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -291,7 +291,55 @@ export const BATCHSTAND = Object.freeze({
      er ook bij zat. Die twee brachten de batch van 10 naar 8 en de
      twaalf-controlestand van 8 naar 7, dus precies één van beide haalde alle
      twaalf. De daling is in alle drie de stappen een VERVULDE kans en geen
-     defect; de weigering heet URL_BESTAAT. */
+     defect; de weigering heet URL_BESTAAT.
+
+     ──── 3 -> 14 EN 2 -> 14 OP 8 DECEMBER 2026 — TWEE OORZAKEN, GEEN DREMPEL
+     ──── IS AANGERAAKT ─────────────────────────────────────────────────────
+     Dit is de grootste sprong in deze teller tot nu toe en zij heeft precies
+     twee oorzaken, beide vastgelegd in een opdracht:
+
+     1 · HET OVERKOEPELENDE DIRECTIEBESLUIT (§1 van
+         docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md). Alle
+         entiteitstypen en paginafamilies staan op ACTIEF ONTWIKKELEN, en een
+         ontbrekende registerrij is geen weigeringsgrond meer. P1_VRAAGBEWIJS
+         weigert daardoor NUL kandidaten, waar hij er in de volle populatie 727
+         als eerste weerde. Hij rapporteert de meting nog voluit — met het
+         besluit ernaast — maar grendelt niet meer. Dat hij het weer doet
+         zodra het besluit wordt ingetrokken, is aangetoond in
+         test/directiebesluiten.test.mjs met een besluitenbestand zonder dat
+         besluit.
+
+     2 · DE ZELFVERGELIJKING IS STRUCTUREEL GEREPAREERD (§6 van dezelfde
+         opdracht). Een gepubliceerde pagina wordt niet meer met zichzelf
+         vergeleken: `eigenPaginas()` in overlap.mjs sluit de eigen canonieke
+         url uit bij P2, P3 en P6. De acht pagina's die zichzelf sinds
+         7 december afkeurden, halen hun poorten dus weer — niet omdat een
+         drempel is verlaagd maar omdat zij niet langer hun eigen concurrent
+         zijn. Daarmee vervalt ook de noodzaak van de bevroren-registertruc als
+         WERKWIJZE; `_bevroren` blijft bestaan als publicatieverslag, niet als
+         vrijstelling. §6 zegt dat laatste met zoveel woorden.
+
+     GEEN ENKELE DREMPEL IS VERSCHOVEN. PILOTDREMPEL staat nog op jaccard 0,16
+     en dekking 0,32, `min_eigen_feiten` op 3, `INTERNE_LINKS.ondergrens` op 6
+     en KERNSIGNAAL_DREMPEL onveranderd. De overige poorten weigeren in de
+     volle populatie nog 1.458 van de 1.472 kandidaten: P3 700, P2 384, P5 324
+     en P6 50. Een poort die niemand weigert staat bij naam in
+     test/besluit.test.mjs onder POORTEN_ZONDER_WEIGERING, met zijn reden.
+
+     DE DERTIEN DOORGELATENEN, gemeten op de steekproef van 90:
+     netbeheerders/enexis, twee transportvormen, negen verplichtingen en
+     plaatsen/alkmaar. Over de volle 1.471 zijn het óók dertien, maar niet
+     dezelfde: daar valt plaatsen/alkmaar om op de onderlinge vergelijking met
+     de elf andere woonplaatskandidaten en komt
+     regios/noord-holland/bloemendaal erbij.
+
+     EERST STOND HIER 14 EN 'subsidies/sde', en die kandidaat is op diezelfde
+     dag weggevallen door twee reparaties: de route van een regeling met een
+     eigen inhoudsbestand valt nu samen met de pagina die er al is (dus weigert
+     P3 hem met URL_BESTAAT), en een regeling zonder loketstand, bedrag en
+     budget levert helemaal geen kandidaat. Beide zijn strenger dan wat er
+     stond, niet soepeler.
+     */
   alle_twaalf_pilot: 0,
   /* 7 -> 2 OP 7 DECEMBER 2026, en om precies dezelfde reden als
      `door_alle_poorten`: vijf van de zeven kandidaten die alle twaalf
@@ -299,8 +347,10 @@ export const BATCHSTAND = Object.freeze({
      meer goedkeuren. Zie het lange blok hierboven over de zelfverwijzing. Hun
      uitslag van vóór publicatie staat voluit in
      data/seo/kandidaatselectie.json. */
-  alle_twaalf_publicatiegereed: 2,
-  gemeten_op: '2026-12-07',
+  alle_twaalf_publicatiegereed: 13,
+  gemeten_op: '2026-12-08',
+  gemeten_met: 'node --test scripts/seo/pseo/test/publicatiegereed.test.mjs, dat elk getal hier '
+    + 'opnieuw narekent op de standaardsteekproef met peildatum 2026-12-03.',
 });
 
 /* ============================================================================
@@ -416,8 +466,8 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 });
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
-  kandidaten: 1472,
-  door_alle_poorten: 4,
+  kandidaten: 1471,
+  door_alle_poorten: 13,
   /* 1407 -> 727 OP 7 DECEMBER 2026, EN HET VERSCHIL IS EXACT TE VERANTWOORDEN.
      §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md geeft
      de registerrijen `Bedrijventerrein (IBIS)` en `Gemeente` vrij. P1 weigerde
@@ -440,8 +490,58 @@ export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
      359 (van 15 naar 359 — de 337 bestaande gemeentepagina's plus de
      terreinroutes die al bestaan) en P5_CONVERSIEWEG 324 (van 9 naar 324 — de
      vlag `bedrijventerreinrapportage` staat UIT op G5_BELOFTE). Niet één van
-     die 680 is door een open poort geglipt. */
-  eerste_weigering_p1: 727,
+     die 680 is door een open poort geglipt.
+
+     ──── 727 -> 0 OP 8 DECEMBER 2026, EN DAT IS EEN BESLUIT ────────────────
+     §1 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md zet
+     ALLE entiteitstypen en paginafamilies op ACTIEF ONTWIKKELEN en zegt: "Een
+     ontbrekende registerrij is geen reden om een relevante categorie niet te
+     onderzoeken of ontwikkelen." P1_VRAAGBEWIJS weigert daardoor niemand meer.
+     De 727 die hij als laatste weerde — gemeente×product, netbeheerder×
+     gemeente, woonplaats en vastgoedtype — gaan nu door naar P2 en verder, en
+     daar vallen zij grotendeels alsnog om. De volledige eerste-weigering
+     ná het besluit, gemeten op 8 december 2026 over dezelfde 1.472:
+
+       P1_VRAAGBEWIJS       0     (was 727)
+       P2_EIGEN_INHOUD    385     (was 30)
+       P3_KANNIBALISATIE  700     (was 359)
+       P5_CONVERSIEWEG    324     (onveranderd)
+       P6_UNICITEIT        49     (was 32)
+       door alle acht      13     (was 4)
+
+       0 + 385 + 700 + 324 + 49 + 13 = 1.471
+
+     HET TOTAAL IS 1.471 EN NIET 1.472, en die ene is de subsidieregeling
+     `lokaal`. Zij levert sinds 8 december 2026 geen kandidaat meer: haar
+     loketstand is NIET_GEMETEN, zij draagt geen bedrag en geen budget, en
+     `bouwSubsidieregelingen()` weigert haar daarom met reden
+     GEEN_GEMETEN_INHOUD. Dat was tot die dag een prozaoordeel in
+     docs/strategisch-dossier/16-verslag-autonome-run.md, en de poorten kenden
+     het niet — zodra /subsidies/sde van deze weg af ging, haalde
+     /subsidies/lokaal-en-provinciaal alle acht poorten en zou hij zijn
+     gepubliceerd. Een inhoudelijk oordeel dat alleen in een document staat,
+     is geen poort.
+
+     DE POORTEN DIE HET WERK DOEN ZIJN DUS P3, P2 EN P5, en zij weigeren méér
+     dan voorheen omdat zij nu kandidaten te beoordelen krijgen die P1 eerder
+     al had weggestuurd. Geen van hun drempels is aangeraakt. */
+  eerste_weigering_p1: 0,
+  eerste_weigering: Object.freeze({
+    P1_VRAAGBEWIJS: 0,
+    P2_EIGEN_INHOUD: 385,
+    P3_KANNIBALISATIE: 700,
+    P4_RAPPORTAGEDEKKING: 0,
+    P5_CONVERSIEWEG: 324,
+    P6_UNICITEIT: 49,
+    P7_BRONRECHTEN: 0,
+    P8_ACTUALITEIT: 0,
+  }),
+  door_per_familie: Object.freeze({
+    netbeheerder: 1,
+    transportvorm: 2,
+    verplichting: 9,
+    gemeente: 1,
+  }),
   per_familie: Object.freeze({
     netbeheerder: 7,
     transportvorm: 39,
@@ -454,10 +554,13 @@ export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
     provincie: 12,
     woonplaats: 12,
     vastgoedtype: 8,
-    subsidieregeling: 7,
+    /* 7 -> 6 OP 8 DECEMBER 2026: de regeling `lokaal` levert geen kandidaat
+       meer (geen loketstand, geen bedrag, geen budget). */
+    subsidieregeling: 6,
   }),
-  gemeten_op: '2026-12-05',
-  gemeten_met: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig',
+  gemeten_op: '2026-12-08',
+  gemeten_met: 'node scripts/seo/pseo/pilot.mjs --map <buiten de werkboom> --volledig, en '
+    + 'nagerekend door test/herbeoordeling-profielen.test.mjs op peildatum 2026-12-05.',
 });
 
 /* Geen grens. `Number.MAX_SAFE_INTEGER` en niet `Infinity`: `slice()` met

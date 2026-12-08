@@ -40,5 +40,40 @@
     "rol_wordt": "historische nulmeting. §1: \"De historische resultaten van de 349 oude regionale pagina's worden niet langer gebruikt als categorische afwijzingsgrond voor de nieuwe datagedreven strategie. Behoud deze resultaten als historische nulmeting.\"",
     "waar_bewaard": "docs/strategisch-dossier/13-nulmeting-geografische-as.md, en in de prozatekst van scripts/seo/pseo/pilot.mjs die niet is verwijderd maar van rol is veranderd.",
     "waarom_dit_onderscheid_telt": "Een nulmeting en een afwijzingsgrond zijn niet hetzelfde ding. Als nulmeting is 29 kliks waardevol: zij is het getal waartegen de nieuwe datagedreven pagina's zich moeten bewijzen, en §10 van de opdracht vraagt precies dat. Als afwijzingsgrond sloot zij 3.646 pagina's uit die zij nooit heeft gemeten — de 349 oude pagina's waren geen bedrijventerreinpagina's."
+  },
+  "_overkoepelend": {
+    "van_kracht": true,
+    "advies_wordt": "BOUWEN",
+    "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+    "opdrachtregel": "§1: \"Alle relevante entiteitstypen en paginafamilies vallen vanaf nu onder ACTIEF ONTWIKKELEN, VERRIJKEN EN BEOORDELEN VOOR PUBLICATIE.\" En: \"Dit besluit vervangt alle eerdere categorische strategische uitsluitingen.\"",
+    "datum": "2026-12-08",
+    "wat_het_doet": "Elke registerrij die het entiteitregister draagt, en ook een registerrij die er NIET in staat, levert voortaan ADVIES.BOUWEN op bij P1_VRAAGBEWIJS. §1 zegt met zoveel woorden: \"Een ontbrekende registerrij is geen reden om een relevante categorie niet te onderzoeken of ontwikkelen.\" Daarmee is zoekvraag geen BLOKKERENDE eis meer maar een prioriteringsgegeven.",
+    "wat_het_NIET_doet": "Het zet geen enkele andere poort uit. §1 sluit af met: \"Dit besluit geeft geen toestemming om inhoudelijke kwaliteitscriteria, bronrechten of technische veiligheidsvoorwaarden te omzeilen.\" P2_EIGEN_INHOUD, P3_KANNIBALISATIE, P4_RAPPORTAGEDEKKING, P5_CONVERSIEWEG, P6_UNICITEIT, P7_BRONRECHTEN en P8_ACTUALITEIT blijven onverkort gelden, net als de twintig sitepoorten van scripts/seo/audit.mjs, de linkondergrens van 6 en de licentieplichten per bron. Gemeten op 7 december 2026 weerden die poorten 727 + 359 + 324 + 30 kandidaten; dat blijft zo.",
+    "de_meting_blijft_leesbaar": "adviesVoor() geeft nog steeds `rij` terug met het oorspronkelijke advies, zoekvraag_oordeel en commercieel. §1: \"Behoud de historische metingen en adviezen intact als onderzoeksbewijs.\" P1 rapporteert bij een besluit de METING en het BESLUIT apart; zie besluit.mjs.",
+    "vervangt_de_rij_besluiten_niet": "De twee rijbesluiten hieronder — Bedrijventerrein (IBIS) en Gemeente, van 7 december 2026 — blijven staan. Zij zijn het bewijs van de volgorde waarin de directie tot dit overkoepelende besluit is gekomen, en een rijbesluit is specifieker dan het overkoepelende: wie wil weten waarom juist die twee als eerste open gingen, vindt dat daar.",
+    "categorieen_uit_de_opdracht": [
+      "bedrijventerreinen",
+      "gemeenten",
+      "steden",
+      "dorpen",
+      "woonplaatsen",
+      "wijken en buurten",
+      "provincies",
+      "netbeheerders",
+      "netbeheerder x gemeente",
+      "energie-initiatieven",
+      "energy hubs",
+      "collectieve energieprojecten",
+      "vastgoedtypen",
+      "sectoren",
+      "zakelijke toepassingen",
+      "technische oplossingen",
+      "producten",
+      "subsidies",
+      "wet- en regelgeving",
+      "authority-producten",
+      "GEO-content",
+      "overige bestaande en toekomstige relevante paginafamilies"
+    ]
   }
 }

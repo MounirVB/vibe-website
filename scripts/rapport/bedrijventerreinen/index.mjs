@@ -125,9 +125,24 @@ export const STARTJAAR_ONDERGRENS = 1800;
 export const STARTJAAR_BOVENGRENS = 2060;
 
 /** De vier velden die op ÉÉN ontbrekende dataset wachten: de terreingrens. */
-export const WACHT_OP_DE_TERREINGRENS = Object.freeze([
+/* DE VIER VELDEN DIE OP DE TERREINGRENS WACHTTEN — EN WAAROM DEZE LIJST BLIJFT.
+   Tot 8 december 2026 stonden alle vier altijd op ONTBREEKT. Sinds
+   `haal-terreingrenzen.mjs` en `haal-panden.mjs` dragen zij per terrein een
+   feit, ZODRA die lagen worden meegegeven. Zij wachten dus niet meer
+   structureel, maar wél per terrein: vijf van de 3.646 terreinen dragen in de
+   bron geen geometrie, en een aanroeper die de lagen niet meegeeft krijgt de
+   oude stand.
+
+   DE LIJST BLIJFT DAAROM BESTAAN ALS NAAM van de vier velden die aan de grens
+   hangen, en `wacht_op_de_terreingrens` in het profiel noemt voortaan alleen
+   de velden die voor DIT terrein werkelijk ontbreken. Een vaste lijst van vier
+   zou liegen zodra er drie gevuld zijn. */
+export const HANGT_AAN_DE_TERREINGRENS = Object.freeze([
   'geografische_begrenzing', 'vastgoedvoorraad', 'bouwjaren', 'dakpotentieel',
 ]);
+
+/* De oude naam blijft werken; hij staat in engine.mjs en in toetsen. */
+export const WACHT_OP_DE_TERREINGRENS = HANGT_AAN_DE_TERREINGRENS;
 
 /** De registervelden die in de terugval ontbreken. Zie `laadTerreinregister()`. */
 const TERUGVAL_MIST = Object.freeze([
@@ -330,8 +345,60 @@ function veldNaam(rij) {
   });
 }
 
-function veldBegrenzing() {
-  return ontbreekt('geografische_begrenzing', VELDEN.geografische_begrenzing.waarom_niet);
+/* ============================================================================
+   DE TERREINGRENS IS ER — EN DAARMEE VERVALT DE REDEN ONDER VIER VELDEN
+   ----------------------------------------------------------------------------
+   Tot 8 december 2026 stonden `geografische_begrenzing`, `vastgoedvoorraad`,
+   `bouwjaren` en `dakpotentieel` alle vier op ONTBREEKT, met één en dezelfde
+   grond: de terreingrens was niet geïmporteerd, en zonder grens is er geen
+   pand, geen bouwjaar en geen dak. Die grond staat in `WACHT_OP_DE_TERREINGRENS`
+   en hij was juist.
+
+   §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md draagt op
+   die lagen werkelijk te ontsluiten en te INTEGREREN in onder meer de
+   rapportagegenerator. Dat is nu gedaan:
+
+     scripts/seo/haal-terreingrenzen.mjs  de grens per terrein, en daaruit
+                                          oppervlakte, omtrek, vorm en ligging
+     scripts/seo/haal-panden.mjs          de BAG-panden binnen die grens, en
+                                          daaruit het dakvlak, de bouwjaren en
+                                          de gebruiksmix
+
+   DE LAGEN WORDEN MEEGEGEVEN EN NIET HIER GELEZEN. `verrijk()` krijgt ze als
+   argument, net als `netbeheerder` en `congestie`. Deze module leest geen
+   bestanden; wie haar aanroept bepaalt welke stand zij te zien krijgt, en dat
+   is wat een toets een eigen stand laat meten.
+
+   ZONDER LAAG BLIJFT HET VELD ONTBREKEN, met zijn oude reden. Vijf van de
+   3.646 terreinen dragen in de bron geen geometrie; hun profiel zegt dat nog
+   precies zo. Een veld dat stil op nul zou gaan, zou erger zijn dan een veld
+   dat ontbreekt. */
+function veldBegrenzing(rij, { grens = null } = {}) {
+  if (!grens) {
+    return ontbreekt('geografische_begrenzing', VELDEN.geografische_begrenzing.waarom_niet);
+  }
+  return feit('geografische_begrenzing', {
+    oppervlakte_m2: grens.oppervlakte_m2,
+    oppervlakte_ha: grens.oppervlakte_ha,
+    omtrek_m: grens.omtrek_m,
+    aantal_vlakken: grens.aantal_vlakken,
+    gaten: grens.gaten,
+    compactheid: grens.compactheid,
+    bbox_rd: grens.bbox_rd,
+    zwaartepunt_rd: grens.zwaartepunt_rd,
+    ha_register: grens.ha_register,
+    ha_kaart_vs_register: grens.ha_kaart_vs_register,
+  }, {
+    bron: BRONNAAM,
+    attribuut: 'the_geom',
+    peiljaar: grens.jaar ?? rij.jaar ?? null,
+    let_op:
+      'de maten zijn op de ingetekende grens gerekend in EPSG:28992 (RD), dus in meters zonder '
+      + 'projectiecorrectie. `ha_kaart_vs_register` is het verschil met HA_BRUTO uit dezelfde '
+      + 'bron: beide zijn van IBIS en meten iets anders — de kaartgrens tegenover de '
+      + 'administratieve bruto-oppervlakte. De compactheid is 4·pi·A/P² en kan niet boven 1,0 '
+      + 'komen; 1,0 hoort bij een cirkel.',
+  });
 }
 
 function veldGemeente(rij, { gemeenteInRegister }) {
@@ -386,7 +453,27 @@ function veldWoonplaats(rij, { terugval }) {
   );
 }
 
-function veldVastgoedvoorraad(rij, { context }) {
+function veldVastgoedvoorraad(rij, { context, pandenOpTerrein = null }) {
+  if (pandenOpTerrein) {
+    return feit('vastgoedvoorraad', {
+      panden: pandenOpTerrein.panden,
+      panden_in_gebruik: pandenOpTerrein.panden_in_gebruik,
+      grondvlak_m2: pandenOpTerrein.grondvlak_m2,
+      grondvlak_mediaan_m2: pandenOpTerrein.grondvlak_mediaan_m2,
+      grondvlak_grootste_m2: pandenOpTerrein.grondvlak_grootste_m2,
+      verblijfsobjecten: pandenOpTerrein.verblijfsobjecten,
+    }, {
+      bron: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK',
+      attribuut: 'bag:pand',
+      peiljaar: null,
+      let_op:
+        'geteld binnen de ingetekende terreingrens: een pand hoort bij het terrein waarin zijn '
+        + 'ZWAARTEPUNT ligt, en vlakken worden niet gesneden. Een pand dat over de grens heen ligt '
+        + 'telt dus met zijn hele vlak bij één terrein. `verblijfsobjecten` is het aantal '
+        + 'bedrijfseenheden uit de BAG en niet het aantal bedrijven: één bedrijf kan meerdere '
+        + 'eenheden huren en een eenheid kan leegstaan.',
+    });
+  }
   const panden = context?.gebiedsprofiel?.panden ?? null;
   return ontbreekt('vastgoedvoorraad', VELDEN.vastgoedvoorraad.waarom_niet, {
     nabij: isGetal(panden)
@@ -404,8 +491,59 @@ function veldVastgoedvoorraad(rij, { context }) {
   });
 }
 
-function veldBedrijfssectoren(rij, { context }) {
+/* DE GEBRUIKSMIX VULT DIT VELD NIET, ZIJ STAAT ERNAAST. §3 van
+   docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt een
+   "sectormix per bedrijventerrein", en wat er met een rechtmatige bron op
+   terreinniveau te meten is, is het GEBRUIKSDOEL van de panden uit de BAG.
+
+   DAT IS NIET HETZELFDE GEGEVEN. De BAG zegt waarvoor een gebouw is bestemd —
+   industriefunctie, kantoorfunctie, winkelfunctie — en niet in welke
+   bedrijfstak de huurder zit: een kantoorfunctie kan een accountant of een
+   groothandel huisvesten, en een industriehal een assemblagebedrijf of een
+   distributiecentrum. Dit veld in de mix laten vullen zou een sectorverdeling
+   voorwenden die niemand heeft gemeten.
+
+   `nabijeMeting()` is precies voor dit geval gemaakt: een meting die ernaast
+   hoort te staan met de mededeling wat zij NIET is. Daarom staan er nu twee —
+   de typologie uit IBIS en de gebruiksmix uit de BAG — en blijft het veld zelf
+   op ONTBREEKT met zijn eigen reden.
+
+   EN HET BLIJVEN VEERTIEN VELDEN. §15 van de eerdere opdracht noemt veertien
+   kenmerken, en `test/index.test.mjs` legt het veldenboek daar naast. Een
+   vijftiende veld erbij zetten zou die telling laten liegen; een nabije meting
+   past in het contract dat er al is. Hier stond eerst wél een vijftiende veld
+   `gebruiksfuncties`, en die toets heeft hem terecht geweigerd. */
+function veldBedrijfssectoren(rij, { context, pandenOpTerrein = null }) {
   const takken = context?.bedrijfstakken?.takken;
+  const mix = pandenOpTerrein?.gebruiksmix
+    ? Object.fromEntries(Object.entries(pandenOpTerrein.gebruiksmix).filter(([k]) => k !== 'onbekend'))
+    : null;
+  if (mix && Object.keys(mix).length) {
+    return ontbreekt('bedrijfssectoren', VELDEN.bedrijfssectoren.waarom_niet, {
+      nabij: nabijeMeting({
+        veld: 'gebruiksdoelen_van_de_panden',
+        waarde: {
+          per_functie: mix,
+          panden_zonder_gebruiksdoel: pandenOpTerrein.gebruiksmix.onbekend || 0,
+          panden: pandenOpTerrein.panden,
+          werklocatietype: rij.type ?? null,
+          max_milieucategorie: rij.max_milieucategorie ?? null,
+        },
+        bron: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK',
+        attribuut: 'bag:pand/gebruiksdoel',
+        is_niet:
+          'dit is de mix van GEBOUWFUNCTIES en geen sectorverdeling: de BAG zegt waarvoor een '
+          + 'gebouw is bestemd, niet in welke bedrijfstak de huurder zit. Een kantoorfunctie kan '
+          + 'een accountant of een groothandel huisvesten. Eén pand kan twee functies dragen, dus '
+          + 'de som is niet gelijk aan het aantal panden. De typologie van het terrein uit IBIS '
+          + '(WLOC_TYPE) reist hier mee als `werklocatietype` en is óók geen sectorverdeling; '
+          + 'gemeten draagt dat veld 19 verschillende waarden en er is geen codeboek. '
+          + (Array.isArray(takken) && takken.length
+            ? 'De bedrijfstakverdeling van de GEMEENTE staat in gemeentelijke_context.'
+            : 'Er is ook geen bedrijfstakverdeling van de gemeente meegegeven.'),
+      }),
+    });
+  }
   return ontbreekt('bedrijfssectoren', VELDEN.bedrijfssectoren.waarom_niet, {
     nabij: rij.type
       ? nabijeMeting({
@@ -429,7 +567,24 @@ function veldBedrijfssectoren(rij, { context }) {
   });
 }
 
-function veldBouwjaren(rij) {
+function veldBouwjaren(rij, { pandenOpTerrein = null } = {}) {
+  if (pandenOpTerrein && pandenOpTerrein.bouwjaar_oudste !== null) {
+    return feit('bouwjaren', {
+      oudste: pandenOpTerrein.bouwjaar_oudste,
+      mediaan: pandenOpTerrein.bouwjaar_mediaan,
+      nieuwste: pandenOpTerrein.bouwjaar_nieuwste,
+      panden_voor_1992: pandenOpTerrein.panden_voor_1992,
+      panden_met_bouwjaar: pandenOpTerrein.panden,
+    }, {
+      bron: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK',
+      attribuut: 'bag:pand/bouwjaar',
+      peiljaar: null,
+      let_op:
+        '1992 is het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit, en daarom de '
+        + 'scheidslijn die hier wordt geteld. Een bouwjaar zegt niets over wat er sindsdien aan '
+        + 'het pand is gedaan: een hal uit 1975 met een nieuw dak uit 2015 staat hier als 1975.',
+    });
+  }
   const jaar = rij.start_jaar;
   let nabij = null;
   if (isGetal(jaar) && jaar >= STARTJAAR_ONDERGRENS && jaar <= STARTJAAR_BOVENGRENS) {
@@ -459,7 +614,41 @@ function veldBouwjaren(rij) {
   return ontbreekt('bouwjaren', VELDEN.bouwjaren.waarom_niet, { nabij });
 }
 
-function veldDakpotentieel(rij) {
+function veldDakpotentieel(rij, { pandenOpTerrein = null, grens = null } = {}) {
+  if (pandenOpTerrein && pandenOpTerrein.dakvlak_m2_plat > 0) {
+    /* DE BEBOUWINGSGRAAD IS NU GEMETEN, EN DAT WAS DE ONTBREKENDE SCHAKEL. De
+       oude reden onder dit veld zei: "hectares terrein zijn geen vierkante
+       meters dak. De omrekening vraagt een bebouwingsgraad, en die is voor
+       bedrijventerreinen in deze repository niet gemeten." Dat is nu wel zo:
+       grondvlak van de panden binnen de grens, gedeeld door de oppervlakte van
+       die grens.
+
+       ER STAAT NOG GEEN kWp, en die grendel blijft staan. `M2_PER_KWP = 5` in
+       module-gebied.mjs noemt zichzelf "een AANNAME over de maat van een
+       module, geen meting", en `toetsGeenGebiedsverbruik()` weigert een
+       kWp-sleutel op terreinniveau. Dit veld draagt dus het gemeten DAKVLAK en
+       niets wat daaruit is doorgerekend. */
+    const graad = (grens && grens.oppervlakte_m2)
+      ? Number((pandenOpTerrein.grondvlak_m2 / grens.oppervlakte_m2).toFixed(4))
+      : null;
+    return feit('dakpotentieel', {
+      dakvlak_m2_plat: pandenOpTerrein.dakvlak_m2_plat,
+      dakvlak_ha_plat: Number((pandenOpTerrein.dakvlak_m2_plat / 10000).toFixed(2)),
+      grootste_dak_m2: pandenOpTerrein.grondvlak_grootste_m2,
+      bebouwingsgraad: graad,
+      panden: pandenOpTerrein.panden,
+    }, {
+      bron: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK',
+      attribuut: 'bag:pand (voetafdruk)',
+      peiljaar: null,
+      let_op:
+        'dit is het GRONDVLAK van de panden en geldt dus als dakvlak voor een PLAT dak; een schuin '
+        + 'dak is groter. De werkelijke dakvorm per pand staat in de 3DBAG (`b3_dak_type`, '
+        + '`b3_opp_dak_schuin`) en is niet opgehaald. Er staat met opzet GEEN kWp bij: de '
+        + 'omrekening gebruikt M2_PER_KWP = 5 uit module-gebied.mjs en dat is een aanname, geen '
+        + 'meting. Wat een dak werkelijk draagt, hangt bovendien aan de constructie.',
+    });
+  }
   return ontbreekt('dakpotentieel', VELDEN.dakpotentieel.waarom_niet, {
     nabij: positief(rij.ha_netto) || positief(rij.ha_bruto)
       ? nabijeMeting({
@@ -839,6 +1028,7 @@ export function verrijk(rij, {
   terugval = false, gemeenteInRegister = null, gemeentenaam = null,
   netbeheerder = null, congestie = null, initiatieven = null,
   bedrijfstakken = null, gebiedsprofiel = null,
+  grens = null, panden = null,
 } = {}) {
   if (!rij || !rij.rin) {
     return { ok: false, waarom: 'dit is geen terreinrij uit het register: er is geen RIN' };
@@ -851,13 +1041,13 @@ export function verrijk(rij, {
 
   const velden = {};
   velden.naam = veldNaam(rij);
-  velden.geografische_begrenzing = veldBegrenzing();
+  velden.geografische_begrenzing = veldBegrenzing(rij, { grens });
   velden.gemeente = veldGemeente(rij, { gemeenteInRegister });
   velden.woonplaats = veldWoonplaats(rij, { terugval });
-  velden.vastgoedvoorraad = veldVastgoedvoorraad(rij, { context });
-  velden.bedrijfssectoren = veldBedrijfssectoren(rij, { context });
-  velden.bouwjaren = veldBouwjaren(rij);
-  velden.dakpotentieel = veldDakpotentieel(rij);
+  velden.vastgoedvoorraad = veldVastgoedvoorraad(rij, { context, pandenOpTerrein: panden });
+  velden.bedrijfssectoren = veldBedrijfssectoren(rij, { context, pandenOpTerrein: panden });
+  velden.bouwjaren = veldBouwjaren(rij, { pandenOpTerrein: panden });
+  velden.dakpotentieel = veldDakpotentieel(rij, { pandenOpTerrein: panden, grens });
   velden.netbeheerder = veldNetbeheerder(rij, { context });
   velden.congestiegebieden = veldCongestie(rij, { context });
   const inits = initiatiefvelden(rij, { context });
@@ -886,7 +1076,12 @@ export function verrijk(rij, {
     voorwaarde: RECHTEN.ibis.voorwaarde,
     registersoort: terugval ? REGISTERSOORT.BEWIJS_TERUGVAL : REGISTERSOORT.KENMERKEN,
     gemeentelijke_context: context,
-    wacht_op_de_terreingrens: WACHT_OP_DE_TERREINGRENS,
+    /* ALLEEN DE VELDEN DIE VOOR DÍT TERREIN ONTBREKEN. Zie het blok bij
+       HANGT_AAN_DE_TERREINGRENS: een vaste lijst van vier zou liegen zodra de
+       grens- en pandenlaag zijn meegegeven. */
+    wacht_op_de_terreingrens: Object.freeze(
+      HANGT_AAN_DE_TERREINGRENS.filter((v) => velden[v]?.stand !== VELDSTAND.FEIT)
+    ),
     voorbehoud: Object.freeze([
       `Peiljaar ${rij.jaar ?? 'onbekend'}. ${RECHTEN.ibis.voorwaarde}.`,
       'Dit profiel gaat over een GEBIED en niet over een aansluiting, een pand of een bedrijf.',
@@ -1021,6 +1216,7 @@ export function verrijkGemeente(gemeentecode, {
   register, gemeentenaam = null, gemeenteInRegister = null,
   netbeheerder = null, congestie = null, initiatieven = null,
   bedrijfstakken = null, gebiedsprofiel = null,
+  grenzen = null, panden = null,
 } = {}) {
   if (!register?.ok) {
     return { ok: false, waarom: register?.waarom || 'er is geen bruikbaar terreinregister meegegeven' };
@@ -1034,9 +1230,15 @@ export function verrijkGemeente(gemeentecode, {
     aantal: rijen.length,
     registersoort: register.soort,
     waarom_terugval: register.waarom_terugval || null,
+    /* DE TWEE NIEUWE LAGEN WORDEN PER TERREIN OPGEZOCHT, OP RIN. `grenzen` en
+       `panden` zijn Maps van RIN naar rij; een Map die ze niet kent levert
+       `undefined` en dan blijft het veld ontbreken met zijn eigen reden. Deze
+       functie leest geen bestanden — zie het blok bij veldBegrenzing(). */
     terreinen: rijen.map((rij) => verrijk(rij, {
       terugval, gemeenteInRegister, gemeentenaam,
       netbeheerder, congestie, initiatieven, bedrijfstakken, gebiedsprofiel,
+      grens: grenzen ? (grenzen.get(String(rij.rin)) || null) : null,
+      panden: panden ? (panden.get(String(rij.rin)) || null) : null,
     })),
     terreinmetingen: terreinmetingen(rijen),
   };
@@ -1161,7 +1363,10 @@ export function keurKansbrug(objectregister = OBJECTREGEL) {
  * @param {string|number} gemeentecode
  * @param {{register:object, gemeentenaam?:string}} opties
  */
-export function terreinkansenVoorGemeente(gemeentecode, { register, gemeentenaam = null } = {}) {
+export function terreinkansenVoorGemeente(
+  gemeentecode,
+  { register, gemeentenaam = null, grenzen = null, panden = null } = {}
+) {
   if (!register?.ok) {
     return { ok: false, waarom: register?.waarom || 'er is geen bruikbaar terreinregister meegegeven' };
   }
@@ -1206,12 +1411,70 @@ export function terreinkansenVoorGemeente(gemeentecode, { register, gemeentenaam
     }));
   }
 
+  /* ══ HET GEMETEN DAKVLAK VAN DEZE GEMEENTE, UIT DE TWEE NIEUWE LAGEN ══════
+     §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt
+     de nieuwe gegevenslagen te integreren in onder meer de rapportagegenerator.
+     Dit is de plek waar een gebiedsrapportage de terreinen van een gemeente
+     leest, dus hoort de optelling hier.
+
+     WAT ER WORDT OPGETELD EN WAT NIET. Opgeteld: het aantal panden, het
+     dakvlak en het aantal panden van vóór 1992, over de terreinen van DEZE
+     gemeente waarvoor een pandentelling bestaat. Niet opgeteld: een
+     bebouwingsgraad over de hele gemeente — die zou de grote en de kleine
+     terreinen door elkaar delen en daarmee een getal opleveren dat voor geen
+     enkel terrein geldt.
+
+     DE DEKKING STAAT ERBIJ, en dat is de reden dat dit veld te lezen is: hoeveel
+     van de terreinen van deze gemeente in de optelling zitten. Zonder dat getal
+     leest een som over 3 van 11 terreinen als een som over de gemeente.
+
+     GEEN kWp, ook hier niet. Zie het blok bij veldDakpotentieel(). */
+  const pandRijen = panden
+    ? rijen.map((r) => panden.get(String(r.rin))).filter(Boolean)
+    : [];
+  const dakvlak = pandRijen.length
+    ? Object.freeze({
+      terreinen_geteld: pandRijen.length,
+      terreinen_totaal: rijen.length,
+      panden: pandRijen.reduce((n, r) => n + (r.panden || 0), 0),
+      dakvlak_m2_plat: pandRijen.reduce((n, r) => n + (r.dakvlak_m2_plat || 0), 0),
+      dakvlak_ha_plat: Number((pandRijen.reduce((n, r) => n + (r.dakvlak_m2_plat || 0), 0) / 10000).toFixed(1)),
+      panden_voor_1992: pandRijen.reduce((n, r) => n + (r.panden_voor_1992 || 0), 0),
+      bron: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK, binnen de IBIS-terreingrens',
+      let_op:
+        'dit is het GRONDVLAK van de panden en geldt als dakvlak voor een plat dak; een schuin dak '
+        + 'is groter. Er staat met opzet geen kWp bij: die omrekening rust op een aanname. En het '
+        + 'is een som over de terreinen waarvoor een pandentelling bestaat — zie '
+        + '`terreinen_geteld` tegenover `terreinen_totaal`.',
+    })
+    : null;
+  const oppervlak = grenzen
+    ? (() => {
+      const g = rijen.map((r) => grenzen.get(String(r.rin))).filter(Boolean);
+      if (!g.length) return null;
+      return Object.freeze({
+        terreinen_geteld: g.length,
+        terreinen_totaal: rijen.length,
+        oppervlakte_ha: Number(g.reduce((n, x) => n + (x.oppervlakte_ha || 0), 0).toFixed(1)),
+        langgerekt: g.filter((x) => x.compactheid !== null && x.compactheid < 0.3785).length,
+        in_meer_dan_een_vlak: g.filter((x) => x.aantal_vlakken > 1).length,
+        bron: 'IBIS Bedrijventerreinen (Interprovinciaal Overleg), attribuut the_geom',
+        let_op:
+          'de oppervlakte is op de ingetekende grens gerekend en kan afwijken van HA_BRUTO uit '
+          + 'hetzelfde register: dat is de administratieve omvang. De grens 0,3785 voor '
+          + '"langgerekt" is het eerste kwartiel van de compactheid over 3.641 terreinen.',
+      });
+    })()
+    : null;
+
   return Object.freeze({
     ok: true,
     geldt_voor: 'DE BEDRIJVENTERREINEN VAN DEZE GEMEENTE',
     geldt_niet_voor: TERREINKANSEN_GELDT_NIET_VOOR,
     gemeentecode: code,
     gemeentenaam,
+    dakvlak,
+    terreingrenzen: oppervlak,
     registersoort: register.soort,
     register_pad: register.pad,
     bron: register.bron,

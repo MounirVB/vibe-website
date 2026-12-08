@@ -28,6 +28,7 @@ import assert from 'node:assert/strict';
 
 import {
   beoordeelBatches, plafondVoor, BATCHSTAND_NAAM,
+  ZONDER_REGISTERRIJ,
 } from '../batches.mjs';
 import { registerplafond, rijenZonderFamilie, ADVIES, entiteitregister } from '../entiteiten.mjs';
 import { alleKandidaten } from '../kandidaten.mjs';
@@ -75,13 +76,26 @@ test('elke goedgekeurde pagina zit in precies één batch', () => {
 });
 
 test('de batch is de registerrij, en elk lid draagt die rij werkelijk', () => {
+  /* ÉÉN BATCH KAN SINDS 8 DECEMBER 2026 GEEN REGISTERRIJ ZIJN, en zij draagt
+     dan de naam van die toestand plus de opdracht waarop zij bestaat. §1 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md: "Een
+     ontbrekende registerrij is geen reden om een relevante categorie niet te
+     onderzoeken of ontwikkelen." De eis blijft dat elke batchnaam ERGENS op
+     berust: óf een rij in het register, óf een vastgelegd opdrachtdocument.
+     Een batch met een naam die nergens op berust, valt hier nog steeds door. */
   const { uitslag } = batch();
   const namen = new Set(entiteitregister().adviezen.map((a) => a.naam));
   for (const b of uitslag.batches) {
-    assert.ok(namen.has(b.registerrij), `de batch '${b.registerrij}' bestaat niet in het register`);
+    if (b.registerrij === ZONDER_REGISTERRIJ) {
+      assert.ok(b.besluit && b.besluit.startsWith('docs/'),
+        'de batch zonder registerrij noemt geen vastgelegd opdrachtdocument');
+    } else {
+      assert.ok(namen.has(b.registerrij), `de batch '${b.registerrij}' bestaat niet in het register`);
+    }
     for (const l of b.leden) {
       const k = batch().rijen.find((r) => r.kandidaat.url === l.url).kandidaat;
-      assert.equal(k.registerrij, b.registerrij, `${l.url} zit in de verkeerde batch`);
+      assert.equal(k.registerrij || ZONDER_REGISTERRIJ, b.registerrij,
+        `${l.url} zit in de verkeerde batch`);
       assert.equal(k.advies, b.advies, `${l.url} draagt een ander advies dan zijn batch`);
     }
   }

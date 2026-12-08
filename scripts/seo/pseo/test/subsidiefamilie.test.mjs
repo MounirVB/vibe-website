@@ -70,9 +70,23 @@ test('elke regeling uit het register wordt een entiteit of staat met een reden i
     assert.ok(erin !== over,
       `${r.sleutel} staat ${erin && over ? 'in beide lijsten' : 'in geen van beide lijsten'}`);
   }
+  /* TWEE REDENEN OM OVER TE SLAAN, EN ZIJ ZIJN NIET HETZELFDE SOORT BESLUIT.
+     `NIET_SAMENSTELBAAR_SUBSIDIE` zegt: van deze regeling is geen pagina te
+     maken, want haar uitspraak is verlopen. `GEEN_GEMETEN_INHOUD` zegt: de BRON
+     draagt te weinig om een pagina te rechtvaardigen — geen loketstand, geen
+     bedrag, geen budget. De vervolgstap is tegengesteld: de ene vraagt een
+     nieuwe meting van het loket, de andere vraagt dat iemand de regelingstekst
+     leest en het register vult.
+
+     EEN REGELING DIE AL EEN PAGINA HEEFT, STAAT HIER NIET. Die krijgt de ROUTE
+     van die pagina en wordt door P3_KANNIBALISATIE geweigerd met URL_BESTAAT —
+     zichtbaar in het poortverslag in plaats van weg uit de telling. Gemeten op
+     8 december 2026: zonder die routecorrectie zette de ketenrun
+     /subsidies/sde naast het bestaande /subsidies/sde-plus-plus. */
+  const REDENEN = new Set([NIET_SAMENSTELBAAR_SUBSIDIE, 'GEEN_GEMETEN_INHOUD']);
   for (const o of overgeslagen) {
     assert.ok(o.waarom, `${o.sleutel} is overgeslagen zonder reden`);
-    assert.equal(o.reden, NIET_SAMENSTELBAAR_SUBSIDIE);
+    assert.ok(REDENEN.has(o.reden), `${o.sleutel}: onbekende overslaanreden '${o.reden}'`);
   }
 });
 
@@ -109,7 +123,25 @@ test('P1 laat precies BOUWEN en PROEF door, en weigert de andere drie elk met hu
     const p1 = p1Vraagbewijs(k);
     const positief = k.advies === ADVIES.BOUWEN || k.advies === ADVIES.PROEF;
     assert.equal(p1.ok, positief, `${k.url} (${k.advies}): P1 zegt ${p1.ok} — ${p1.waarom}`);
-    assert.equal(p1.meting.advies, k.advies);
+
+    /* `meting` DRAAGT DE METING EN NIET HET GELDENDE ADVIES. Hier stond
+       `p1.meting.advies === k.advies`, en dat was waar zolang advies en meting
+       hetzelfde ding waren. Sinds 8 december 2026 is `advies` wat er GELDT en
+       de meting wat er is GEMETEN — voor deze familie is dat ONGEMETEN, want
+       'subsidieregeling' heeft geen rij in het entiteitregister. Zou de poort
+       hier BOUWEN rapporteren onder de sleutel `meting`, dan stond er een
+       meting in het verslag die niemand heeft gedaan. */
+    const meting = adviesVoor(k.registerrij).rij;
+    const gemeten = meting ? meting.advies : ADVIES.ONGEMETEN;
+    assert.equal(p1.meting.advies, gemeten,
+      `${k.url}: P1 rapporteert '${p1.meting.advies}' als meting, gemeten is '${gemeten}'`);
+    if (gemeten !== k.advies) {
+      assert.ok(p1.besluit,
+        `${k.url}: het geldende advies '${k.advies}' wijkt af van de meting '${gemeten}' zonder `
+        + 'dat P1 een besluit noemt. Dan is de afwijking onnaspeurbaar.');
+      assert.equal(p1.besluit.advies, k.advies);
+      assert.ok(p1.besluit.opdracht.startsWith('docs/'));
+    }
     if (positief) continue;
     const verwacht = {
       [ADVIES.AFWIJZEN]: /wijst de soort .* AF/,

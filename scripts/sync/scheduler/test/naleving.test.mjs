@@ -224,13 +224,35 @@ describe('§10 · elke geldige eindstand is te bereiken én te verlaten', () => 
     assert.ok(BRONREGISTER[bron]?.adapter,
       `${bron} hoort een adapter in het bronregister te dragen; anders meet deze proef iets anders`);
 
-    /* ZONDER TAAK, en met de echte graaf: de 358 datasets die de graaf aan deze
-       bron hangt zijn alle 358 onze eigen gebiedsprofielen, dus `registers` is
-       nul en dit is precies het geval dat PER_AANVRAAG beschrijft. */
+    /* ZONDER TAAK EN ZONDER EIGEN REGISTER, en die tweede helft is op
+       8 december 2026 nodig geworden.
+
+       WAT ER VERANDERDE. De premisse hier was: "de 358 datasets die de graaf
+       aan deze bron hangt zijn alle 358 onze eigen gebiedsprofielen, dus
+       `registers` is nul". Dat was waar tot `scripts/seo/haal-panden.mjs`
+       `data/bedrijventerreinen/panden.json` schreef — een EIGEN register van
+       deze bron. Daarmee werd de stand AAN_TE_SLUITEN ("er is iets te
+       synchroniseren én iets dat omvalt als het niet gebeurt"), en die stand
+       is juist: de poort heeft het gat gevonden en de taak `terreinpanden` is
+       er daarop gekomen.
+
+       DE PROEF MEET NOG HETZELFDE MECHANISME, maar nu op een geconstrueerd
+       geval dat de werkelijkheid niet meer tegenspreekt: dezelfde bron, zonder
+       taak EN met een graaf waarin zij geen eigen register draagt. Dat is per
+       definitie PER_AANVRAAG, en de stand blijft zo bereikbaar zodra er een
+       nieuwe adapterbron wordt gebouwd. */
     const zonderTaak = Object.fromEntries(
       Object.entries(taakregister()).filter(([, def]) => def.bron !== bron)
     );
-    const metAdapter = naleving({ register: BRONREGISTER, graaf: GRAAF, taken: zonderTaak })
+    const info = GRAAF.bronnen.get(bron);
+    const graafZonderRegister = {
+      ...GRAAF,
+      bronnen: new Map([
+        ...GRAAF.bronnen,
+        [bron, { ...info, datasets: (info.datasets || []).filter((d) => !d.startsWith('data/bedrijventerreinen/')) }],
+      ]),
+    };
+    const metAdapter = naleving({ register: BRONREGISTER, graaf: graafZonderRegister, taken: zonderTaak })
       .rijen.find((x) => x.bron === bron);
     assert.equal(metAdapter.eindstand, NALEVING.PER_AANVRAAG,
       `${bron} draagt een gemeten adapter en geen register van zichzelf; zonder taak hoort dat `

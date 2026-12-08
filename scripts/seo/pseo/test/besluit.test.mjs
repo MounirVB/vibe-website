@@ -526,11 +526,27 @@ test('de pilot keurt niet alles goed — dan zouden er geen poorten zijn', () =>
    is aangetoond in test/publicatiegereed.test.mjs op een familie zonder
    bronsleutel.
 
+   P1_VRAAGBEWIJS STAAT ER SINDS 8 DECEMBER 2026 BIJ, en de reden is een
+   BESLUIT en geen verzwakking. §1 van
+   docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md zet alle
+   entiteitstypen en paginafamilies op ACTIEF ONTWIKKELEN en zegt: "Een
+   ontbrekende registerrij is geen reden om een relevante categorie niet te
+   onderzoeken of ontwikkelen." Daarmee is zoekvraag een PRIORITERINGSGEGEVEN
+   geworden en geen blokkade; P1 rapporteert de meting nog voluit — met het
+   besluit ernaast — maar weigert er niemand meer op.
+
+   DAT HIJ WERKELIJK KAN WEIGEREN, BLIJFT AANGETOOND. In
+   test/directiebesluiten.test.mjs krijgt `adviesVoor()` een besluitenbestand
+   ZONDER dat overkoepelende besluit mee, en dan levert elke rij weer haar
+   eigen advies en een onbekende rij ONGEMETEN. Trekt de directie het besluit
+   in, dan grendelt deze poort weer. Zonder die tegenproef zou 'P1 weigert
+   niemand' niet te onderscheiden zijn van 'P1 is uitgezet'.
+
    DEZE LIJST IS EEN VERZAMELING EN GEEN ONDERGRENS. Komt er een poort bij die
    niemand weigert, dan is deze toets rood tot iemand hem hier opschrijft mét de
    reden — precies zoals het hoort. Gaat een poort uit de lijst wél weigeren,
    dan is de toets óók rood, want dan is de reden hierboven niet meer waar. */
-const POORTEN_ZONDER_WEIGERING = ['P7_BRONRECHTEN'];
+const POORTEN_ZONDER_WEIGERING = ['P1_VRAAGBEWIJS', 'P7_BRONRECHTEN'];
 
 test('elke poort weigert in de pilot minstens één kandidaat, op een benoemde lijst na', () => {
   const t = telling(beslisAlles(alleKandidaten()));

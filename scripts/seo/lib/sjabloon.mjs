@@ -531,7 +531,23 @@ ${projecten
     oude sjabloon stond de datum als een grijze regel van 13px onder de lead.
     .ve-feiten is de vorm die de projectpagina's daar al voor gebruiken.
     feiten: [{label, waarde, accent?}] */
-export function artikelkop({ kruimels, kruimelLabel, h1, lead, meta, feiten, img, bijschrift, breedte = '52rem' }) {
+/* `bronnen` IS HET AFBOUWPAD VAN DE RATEL IN POORT 10, en het ontbrak hier.
+   Die poort telt nationale pagina's met een sectie die een cijfer draagt zonder
+   zichtbare bronregel, en noemt in zijn eigen faalboodschap het afbouwpad: "een
+   bronveld voor de opening, het directe antwoord en de FAQ — een
+   renderwijziging, niet een inhoudelijke". `opening()` kreeg dat veld al via
+   `naLead`; `artikelkop()` niet, en dat is juist de kop die ELKE kennispagina
+   gebruikt. Een lead met een cijfer kon daar dus zijn bron niet tonen.
+
+   GEMETEN AANLEIDING: de landelijke dakanalyse draagt in haar lead 292.307
+   panden en 26.415 hectare, en poort 10 bracht de teller daarmee van 54 naar 55
+   tegen een ratel van 54. Zonder `bronnen` blijft de uitvoer byte-identiek aan
+   die van vóór deze wijziging — de bestaande kennispagina's geven het veld niet
+   mee. */
+export function artikelkop({
+  kruimels, kruimelLabel, h1, lead, meta, feiten, img, bijschrift, bronnen = null,
+  breedte = '52rem',
+}) {
   const feitenHtml =
     feiten && feiten.length
       ? `
@@ -561,8 +577,8 @@ ${feiten
     ${kruimelsHtml(kruimels || [], kruimelLabel)}
       <h1 class="ve-display" style="max-width:${breedte};margin-top:var(--ve-s-lg)">${esc(h1)}</h1>
       <p class="ve-lead ve-measure-wide" style="margin-top:var(--ve-s-lg)">${lead}</p>${
-    meta ? `\n      ${meta}` : ''
-  }${feitenHtml}${beeld}
+    bronnen && bronnen.length ? `\n      ${bronregel(bronnen)}` : ''
+  }${meta ? `\n      ${meta}` : ''}${feitenHtml}${beeld}
     </div>
   </section>`;
 }

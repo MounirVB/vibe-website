@@ -581,6 +581,17 @@ export function kandidaatVoor(e) {
     subjectmodule: e.subjectmodule,
     registerrij: e.registerrij,
     advies: e.advies,
+
+    /* DE METING EN HET BESLUIT REIZEN MEE, ANDERS BEREIKT HET BESLUIT DE POORT
+       NOOIT. `alleEntiteiten()` hangt `adviesrij` (de oorspronkelijke meting)
+       en `adviesbesluit` (de herkomst van een afwijking) aan elke entiteit, en
+       P1 leest ze om meting en besluit APART te rapporteren. Deze kopieerlaag
+       liet ze vallen, en dat was met een toets te vinden: een subsidieregeling
+       zonder registerrij werd geweigerd met "er is geen meting die zegt dat er
+       vraag naar is" terwijl §1 van de elfde opdracht die weigering juist
+       opheft. Het besluit stond vast, de poort kon het alleen niet zien. */
+    adviesrij: e.adviesrij ?? null,
+    adviesbesluit: e.adviesbesluit ?? null,
     feiten: e.feiten,
     bronnen: e.bronnen,
     waarschuwingen: e.waarschuwingen,

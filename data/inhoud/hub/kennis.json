@@ -166,6 +166,12 @@
           "tekst": "Hoeveel laadpunten passen er achter mijn aansluiting? Waarom het aantal punten maal het vermogen zelden de werkelijke vraag is, en hoe u gelijktijdigheid bepaalt in plaats van hem te schatten.",
           "route": "kennis/laadinfrastructuur-dimensioneren",
           "label": "Laadinfrastructuur dimensioneren"
+        },
+        {
+          "kop": "Dakvlak op bedrijventerreinen",
+          "tekst": "Hoeveel dak ligt er op de Nederlandse bedrijventerreinen? Onze eigen telling uit het IBIS-register en de BAG, met de methode, de verdeling over de terreinen en de voorbehouden erbij.",
+          "route": "kennis/dakvlak-op-bedrijventerreinen",
+          "label": "Dakvlak op bedrijventerreinen"
         }
       ]
     },

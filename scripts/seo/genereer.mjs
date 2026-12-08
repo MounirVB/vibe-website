@@ -532,6 +532,21 @@ function terreinroutesVan(g) {
   return terreinenPerGemeente.get(g.gemeentecode) || [];
 }
 
+/* DE ROUTE NAAR DE NETBEHEERDERPAGINA VAN DEZE GEMEENTE, of een lege lijst.
+   De slug is de kleine-letterversie van de korte naam uit
+   data/bewijs/netbeheerders.json ('Enexis' -> 'enexis'), dezelfde regel die
+   pseo/entiteiten.mjs voor de netbeheerderfamilie gebruikt. `verwantBlok()`
+   filtert daarna op INDEX, dus een netbeheerder zonder pagina valt weg. */
+function netbeheerderRouteVan(g) {
+  const nb = (nbBron?.per_gemeente || {})[g.gemeentecode];
+  if (!nb || !nb.netbeheerder) return [];
+  const slug = String(nb.netbeheerder).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!slug) return [];
+  return [{ route: `netbeheerders/${slug}`, naam: nb.netbeheerder_naam || nb.netbeheerder }];
+}
+
 /** De verwante-blokken, altijd gefilterd op INDEX. */
 function verwantBlok(route, groepen) {
   const schoon = groepen
@@ -1431,6 +1446,24 @@ function bouwGemeente(g) {
          `verwantBlok()` filtert zelf op INDEX, dus een terrein dat de selectie
          niet heeft gehaald komt er niet in. */
       { kop: `Bedrijventerreinen in ${g.naam}`, items: terreinroutesVan(g) },
+      /* DE NETBEHEERDER VAN DEZE GEMEENTE, ALS DIE EEN PAGINA HEEFT.
+         §4 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md:
+         "Verbind gemeenten, woonplaatsen, bedrijventerreinen, netbeheerders en
+         relevante oplossingen met elkaar." De eerste vier woorden van die
+         opsomming stonden er al; de netbeheerder ontbrak.
+
+         GEMETEN GEBREK, en het is klein maar eenzijdig: de gemeentepagina
+         NOEMT haar netbeheerder in de bewijsregels (`bw.netbeheerder`), maar
+         linkte niet naar de pagina van die netbeheerder. De
+         netbeheerderpagina's linken wél naar hun gemeenten. Een verband dat
+         één kant op loopt, is voor een lezer een doodlopend eind en voor een
+         crawler een pagina zonder inkomende link vanuit het gebied.
+
+         `verwantBlok()` filtert zelf op INDEX, dus een netbeheerder zonder
+         pagina levert een lege groep en die valt weg. Vandaag heeft één van de
+         zeven netbeheerders een pagina; de overige zes vallen om op P2 of P6
+         en komen er automatisch bij zodra zij die poorten halen. */
+      { kop: `De netbeheerder van ${g.naam}`, items: netbeheerderRouteVan(g) },
       { kop: `Oplossingen in ${g.naam}`, items: fams.map((f) => ({ route: f.route, naam: f.naam })) },
       /* Profielgestuurd: de sectoren en toepassingen die bij de bedrijvigheid
          van DEZE gemeente horen. Dit is de keten sector -> toepassing -> regio

@@ -222,11 +222,29 @@ export function bouwKandidaten({ motor, schrijf, reg }) {
        automatisch opgenomen zodra de selectie hem kiest. De groep varieert
        ook per pagina — zij noemt de ANDERE leden — en voegt dus
        onderscheidende tekst toe in plaats van gedeelde. */
-    const zusters = [...teDoen]
-      .filter((r) => r !== route)
+    /* DE GROEP ROTEERT EN NEEMT NIET DE EERSTE ZES, en dat is op 8 december 2026
+       met een gefaalde poort gevonden. `.slice(0, 6)` op een vaste ordening
+       betekent dat elke pagina DEZELFDE eerste zes zusters noemt; wie op plek
+       zeven of later staat, wordt door niemand genoemd. Poort 8 meldde precies
+       dat: /verplichtingen/laadpunten-nieuwbouw,
+       /verplichtingen/laadpunten-ingrijpende-renovatie en
+       /verplichtingen/rapportage-werkgebonden-personenmobiliteit stonden als
+       weespagina in een familie van elf.
+
+       Met een rotatie — ieder noemt de ZES NA ZICHZELF, cyclisch — wordt elk
+       lid door zes anderen genoemd, ongeacht de omvang van de familie. Het
+       plafond van zes blijft staan: het houdt de groep leesbaar en voorkomt dat
+       een familie van elf elf keer dezelfde elf regels deelt, wat de
+       overlapmeting van P6 juist zou verslechteren. */
+    const familieleden = [...teDoen]
       .map((r) => perRoute.get(r))
       .filter((z) => z && z.familie === k.familie && motor.isIndex(String(z.url || '').replace(/^\//, '')))
-      .slice(0, 6)
+      .sort((a, b) => String(a.url).localeCompare(String(b.url)));
+    const mijnPlek = familieleden.findIndex((z) => String(z.url || '').replace(/^\//, '') === route);
+    const zusters = (mijnPlek < 0 ? [] : Array.from(
+      { length: Math.min(6, Math.max(familieleden.length - 1, 0)) },
+      (_, i) => familieleden[(mijnPlek + 1 + i) % familieleden.length]
+    ))
       .map((z) => ({
         route: String(z.url || '').replace(/^\//, ''),
         naam: String(z.titel || '').replace(/\s*\|\s*Vibe Energy\s*$/, '').split(':')[0].trim(),

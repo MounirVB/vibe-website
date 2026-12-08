@@ -1,0 +1,327 @@
+{
+  "route": "kennis/dakvlak-op-bedrijventerreinen",
+  "type": "kennis",
+  "titel": "Dakvlak op bedrijventerreinen: 26.415 ha | Vibe Energy",
+  "beschrijving": "Hoeveel dak ligt er op Nederlandse bedrijventerreinen? Wij hebben het geteld: 292.307 panden binnen 3.586 terreingrenzen, 26.415 hectare dakvlak. Met de methode erbij.",
+  "og_titel": "26.415 hectare dak op Nederlandse bedrijventerreinen",
+  "h1": "Hoeveel dak ligt er op de bedrijventerreinen van Nederland?",
+  "lead": "Wij hebben het geteld in plaats van geschat: 292.307 panden binnen de ingetekende grens van 3.586 bedrijventerreinen, met samen 26.415 hectare dakvlak. Dat is de grootste onbenutte vierkante meter van zakelijk Nederland, en hij is in bezit van de bedrijven die er al zitten.",
+  "lead_bronnen": [
+    {
+      "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+      "url": "https://www.ibis-bedrijventerreinen.nl/",
+      "datum": "2026-12-08"
+    },
+    {
+      "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+      "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "datum": "2026-12-08"
+    }
+  ],
+  "data_pagina": "kennis",
+  "kruimels": [
+    {
+      "naam": "Kennis",
+      "route": "kennis"
+    }
+  ],
+  "kruimel_label": "Dakvlak op bedrijventerreinen",
+  "gepubliceerd": "2026-12-08",
+  "gewijzigd": "2026-12-08",
+  "direct_antwoord": {
+    "vraag": "Hoeveel dakoppervlak ligt er op Nederlandse bedrijventerreinen?",
+    "antwoord": "Op de 3.586 Nederlandse bedrijventerreinen waarvoor dat te meten is, staan 292.307 panden met samen 26.415 hectare dakvlak. Het mediane terrein draagt 39 panden en 30.257 m² dak; het grootste — Moerdijk — 237 hectare over 1.153 panden. Van die panden zijn 99.499 gebouwd vóór 1992, het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit. De telling komt uit twee open registers: de ingetekende terreingrenzen van IBIS (peiljaar 2022 of 2024 per terrein) en de pandenlaag van de BAG, opgehaald op 8 december 2026.",
+    "voorbehoud": "Dit is het GRONDVLAK van de panden en geldt dus als dakvlak voor een plat dak; een schuin dak is groter. Het zegt niets over wat er aan panelen op past: paneelmaat, dakconstructie, schaduw, dakopbouwen en de afstand tot de rand bepalen dat per pand. Het zegt ook niet dat elk pand een bedrijfspand is — 39.295 van de getelde panden dragen in de BAG een woonfunctie, omdat een ingetekend terrein regelmatig aanpalende woningen omsluit.",
+    "bronnen": [
+      {
+        "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+        "url": "https://www.ibis-bedrijventerreinen.nl/",
+        "datum": "2026-12-08"
+      },
+      {
+        "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+        "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+        "datum": "2026-12-08"
+      }
+    ]
+  },
+  "secties": [
+    {
+      "soort": "tekst",
+      "id": "wat-er-precies-is-geteld",
+      "kop": "Wat er precies is geteld",
+      "alineas": [
+        "Het IBIS-register van het Interprovinciaal Overleg bevat 3.646 bedrijventerreinen. Van 3.641 daarvan is de ingetekende grens op te vragen; vijf terreinen dragen in de bron geen geometrie. Binnen elke grens is de BAG-pandenlaag bevraagd, en elk pand is toegewezen aan het terrein waarin het zwaartepunt van zijn voetafdruk ligt — zo telt een pand dat over de grens heen ligt bij één terrein en niet bij twee.",
+        "Dat levert 292.307 panden op 3.586 terreinen. De overige 55 terreinen met een grens dragen geen enkel pand: dat zijn braakliggende of nog uit te geven locaties."
+      ],
+      "bronnen": [
+        {
+          "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+          "url": "https://www.ibis-bedrijventerreinen.nl/",
+          "datum": "2026-12-08"
+        },
+        {
+          "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+          "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+          "datum": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "de-verdeling-een-handvol-terreinen-draag",
+      "kop": "De verdeling: een handvol terreinen draagt onevenredig veel dak",
+      "alineas": [
+        "Het dakvlak is scheef verdeeld. Het mediane terrein draagt 30.257 m²; het negentigste percentiel 173.115 m²; het grootste 2.373.184 m². De vijf grootste:",
+        "<ul><li>Moerdijk — 237,3 ha over 1.153 panden</li><li>Bargermeer in Emmen — 140,7 ha over 1.506 panden</li><li>Vosdonk in Etten-Leur — 130,9 ha over 765 panden</li><li>Trade Port Noord in Venlo — 129,2 ha over 77 panden</li><li>Lage Weide in Utrecht — 127,5 ha over 962 panden</li></ul>",
+        "Trade Port Noord laat zien waarom het aantal panden weinig zegt: 77 panden met bijna evenveel dak als Bargermeer met 1.506. Grote distributiehallen leveren veel dak per pand; een oud gemengd terrein veel panden met klein dak."
+      ],
+      "bronnen": [
+        {
+          "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+          "url": "https://www.ibis-bedrijventerreinen.nl/",
+          "datum": "2026-12-08"
+        },
+        {
+          "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+          "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+          "datum": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "bijna-driekwart-van-het-terrein-is-niet-",
+      "kop": "Bijna driekwart van het terrein is niet bebouwd",
+      "alineas": [
+        "Deelt u het grondvlak van de panden door de oppervlakte binnen de grens, dan is de bebouwingsgraad van het mediane bedrijventerrein 28,9 procent. Het tiende percentiel zit op 13,0 procent, het negentigste op 43,0 procent. Driekwart van de oppervlakte is dus niet bebouwd: dat is wegen, parkeren, laad- en losruimte, groen en uitgeefbare grond.",
+        "Voor een energieplan telt dat onderscheid. Een terrein met een lage bebouwingsgraad heeft ruimte voor carports, een veldopstelling of een batterij op een eigen plek; een vol gebouwd terrein moet het van de daken hebben."
+      ],
+      "bronnen": [
+        {
+          "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+          "url": "https://www.ibis-bedrijventerreinen.nl/",
+          "datum": "2026-12-08"
+        },
+        {
+          "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+          "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+          "datum": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "een-derde-van-de-panden-is-van-v-r-de-ee",
+      "kop": "Een derde van de panden is van vóór de eerste isolatie-eis",
+      "alineas": [
+        "99.499 van de 292.307 panden zijn gebouwd vóór 1992, het jaar waarin het Bouwbesluit voor het eerst landelijke isolatie-eisen stelde. Op 2.937 van de 3.586 terreinen staat minstens één zo'n pand.",
+        "Bij een hal uit die tijd zijn twee dingen vaker een vraag dan bij nieuwbouw: of het dak het gewicht van panelen draagt, en of de warmtevraag niet eerst met isolatie omlaag moet voordat een warmtepomp iets oplevert. Een bouwjaar zegt niets over wat er sindsdien aan het pand is gedaan — een hal uit 1975 met een nieuw dak uit 2015 staat in de BAG als 1975."
+      ],
+      "bronnen": [
+        {
+          "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+          "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+          "datum": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "wat-er-op-een-bedrijventerrein-staat-is-",
+      "kop": "Wat er op een bedrijventerrein staat is niet alleen bedrijf",
+      "alineas": [
+        "De BAG kent per pand een gebruiksdoel. Binnen de terreingrenzen is dat 146.200 keer industriefunctie, 39.295 keer woonfunctie, 36.775 keer kantoorfunctie, 17.922 keer overige gebruiksfunctie en 16.611 keer winkelfunctie; 78.400 panden dragen geen gebruiksdoel, wat voorkomt bij panden zonder verblijfsobject zoals een loods, een trafostation of een installatie. Eén pand kan twee functies dragen, dus de som is hoger dan het aantal panden.",
+        "Die 39.295 woningen zijn geen meetfout maar een eigenschap van de grens: een ingetekend bedrijventerrein omsluit regelmatig aanpalende woningen, bedrijfswoningen of een stukje woonstraat. Wie dit als \"bedrijfspanden\" leest, telt die woningen mee.",
+        "Dit is een mix van GEBOUWFUNCTIES en geen sectorverdeling: de BAG zegt waarvoor een gebouw is bestemd, niet in welke bedrijfstak de huurder zit. Een sectorverdeling per bedrijventerrein bestaat in geen open bron — het CBS publiceert bedrijfstakken per gemeente en het handelsregister is niet open."
+      ],
+      "bronnen": [
+        {
+          "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+          "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+          "datum": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "hoe-deze-cijfers-tot-stand-komen-en-wat-",
+      "kop": "Hoe deze cijfers tot stand komen, en wat zij niet zeggen",
+      "alineas": [
+        "De methode in vijf stappen. Eén: de terreingrenzen komen uit de IBIS-laag van het Interprovinciaal Overleg, met per terrein het peiljaar erbij — 311 terreinen op peiljaar 2022 en 3.335 op 2024. Twee: per grens is de BAG-pandenlaag van PDOK bevraagd op de omhullende rechthoek. Drie: van elk pand is de voetafdruk berekend en is het zwaartepunt bepaald. Vier: een pand hoort bij het terrein waarin dat zwaartepunt ligt; vlakken worden niet gesneden, dus een pand op de grens telt met zijn hele dak bij één terrein. Vijf: de oppervlakten zijn in RD-coördinaten gerekend, dus in meters zonder projectiecorrectie.",
+        "Wat deze cijfers niet zeggen. Zij zeggen geen vermogen: de stap van vierkante meters dak naar kilowattpiek vraagt een aanname over de paneelmaat, en een aanname is geen meting. Zij zeggen niets over de dakconstructie, de oriëntatie van schuine dakdelen, schaduw of dakopbouwen. En zij zeggen niets over één pand: dit is een telling over een gebied, en een gebiedsgetal is geen uitspraak over uw aansluiting."
+      ],
+      "bronnen": [
+        {
+          "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+          "url": "https://www.ibis-bedrijventerreinen.nl/",
+          "datum": "2026-12-08"
+        },
+        {
+          "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+          "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+          "datum": "2026-12-08"
+        }
+      ]
+    }
+  ],
+  "faq_kop": "Vragen over deze telling",
+  "faq": [
+    {
+      "vraag": "Is 26.415 hectare het dakoppervlak of het grondvlak?",
+      "antwoord": "Het grondvlak van de panden. Voor een plat dak zijn die twee gelijk, en op een bedrijventerrein is het platte dak de regel. Een schuin dak is groter dan zijn grondvlak; die opslag zit hier niet in, dus is 26.415 hectare een ondergrens."
+    },
+    {
+      "vraag": "Hoeveel zonnepanelen passen daarop?",
+      "antwoord": "Dat staat hier met opzet niet. De omrekening van vierkante meters naar kilowattpiek vraagt een aanname over de maat van een paneel, en wat een dak werkelijk draagt hangt af van de constructie, de dakopbouwen, de schaduw en de afstand tot de rand. Per pand is dat te berekenen; over 292.307 panden zou het een getal zijn dat niemand kan weerleggen."
+    },
+    {
+      "vraag": "Waarom staan er woningen in een telling over bedrijventerreinen?",
+      "antwoord": "Omdat de ingetekende terreingrens ze omsluit. 39.295 van de getelde panden dragen in de BAG een woonfunctie: bedrijfswoningen, aanpalende woningen of een stukje woonstraat binnen de grens. Wij tellen wat binnen de grens staat en zeggen erbij wat het is, in plaats van een selectie te maken die niemand kan navolgen."
+    },
+    {
+      "vraag": "Zijn alle 3.646 bedrijventerreinen meegeteld?",
+      "antwoord": "Nee. Van 3.641 terreinen is de grens op te vragen — vijf dragen in de bron geen geometrie — en op 3.586 daarvan staat minstens één pand. De overige 55 zijn braakliggend of nog uit te geven."
+    },
+    {
+      "vraag": "Hoe actueel is dit?",
+      "antwoord": "De pandenlaag is opgehaald op 8 december 2026; de BAG wijzigt dagelijks. De terreingrenzen dragen per terrein hun eigen IBIS-peiljaar: 311 terreinen 2022 en 3.335 terreinen 2024."
+    }
+  ],
+  "faq_bronnen": [
+    {
+      "naam": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+      "url": "https://www.ibis-bedrijventerreinen.nl/",
+      "datum": "2026-12-08"
+    },
+    {
+      "naam": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+      "url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "datum": "2026-12-08"
+    }
+  ],
+  "verwant": [
+    {
+      "kop": "Verder over gebied en bedrijventerrein",
+      "items": [
+        {
+          "route": "sectoren/bedrijventerreinen",
+          "naam": "Energie op bedrijventerreinen"
+        },
+        {
+          "route": "energy-hubs",
+          "naam": "Energy hubs"
+        },
+        {
+          "route": "kennis/netcongestie-uitgelegd",
+          "naam": "Netcongestie uitgelegd"
+        },
+        {
+          "route": "kennis/transportvermogen-versus-aansluitwaarde",
+          "naam": "Transportvermogen versus aansluitwaarde"
+        },
+        {
+          "route": "kennis/normen-en-keuringen",
+          "naam": "Normen en keuringen"
+        }
+      ]
+    },
+    {
+      "kop": "Wat u met een dak kunt doen",
+      "items": [
+        {
+          "route": "systeem-zonnepanelen",
+          "naam": "Zonnepanelen"
+        },
+        {
+          "route": "systeem-energieopslag",
+          "naam": "Energieopslag"
+        },
+        {
+          "route": "kennis/energieprestatie-meten",
+          "naam": "Energieprestatie meten"
+        }
+      ]
+    }
+  ],
+  "conversie": {
+    "kop": "Wat ligt er op uw terrein?",
+    "tekst": "Wij hebben per bedrijventerrein de grens, de panden, het dakvlak, de bouwjaren en de gebruiksmix. Vraag de gebiedsrapportage aan en u krijgt die cijfers voor uw eigen terrein, met de bron en het peiljaar per getal.",
+    "primair": {
+      "route": "aanvraag",
+      "label": "Vraag de gebiedsrapportage aan"
+    },
+    "secundair": {
+      "route": "sectoren/bedrijventerreinen",
+      "label": "Energie op bedrijventerreinen"
+    }
+  },
+  "claims": [
+    {
+      "tekst": "292.307 panden binnen de grens van 3.586 bedrijventerreinen",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK, geteld binnen de IBIS-terreingrenzen",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "26.415 hectare dakvlak",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK — som van de pandvoetafdrukken binnen de IBIS-terreingrenzen",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "mediaan 39 panden en 30.257 m² dak per terrein",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "90e percentiel 173.115 m² en hoogste 2.373.184 m² dakvlak per terrein",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster via PDOK",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "Moerdijk 237,3 ha over 1.153 panden; Bargermeer 140,7 ha over 1.506 panden; Vosdonk 130,9 ha over 765 panden; Trade Port Noord 129,2 ha over 77 panden; Lage Weide 127,5 ha over 962 panden",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG) binnen de IBIS-terreingrenzen",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "bebouwingsgraad mediaan 28,9 procent, p10 13,0 procent, p90 43,0 procent",
+      "bron": "grondvlak uit de BAG gedeeld door de oppervlakte binnen de IBIS-terreingrens",
+      "bron_url": "https://www.ibis-bedrijventerreinen.nl/",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "99.499 panden gebouwd vóór 1992, op 2.937 van de 3.586 terreinen",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG), bouwjaar per pand",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "gebruiksdoelen: 146.200 industriefunctie, 39.295 woonfunctie, 36.775 kantoorfunctie, 17.922 overige gebruiksfunctie, 16.611 winkelfunctie, 78.400 zonder gebruiksdoel",
+      "bron": "Basisregistratie Adressen en Gebouwen (BAG), gebruiksdoel per pand",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "3.646 bedrijventerreinen in het register, 3.641 met een ingetekende grens, 55 met een grens maar zonder pand",
+      "bron": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+      "bron_url": "https://www.ibis-bedrijventerreinen.nl/",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "peiljaren: 311 terreinen 2022 en 3.335 terreinen 2024",
+      "bron": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+      "bron_url": "https://www.ibis-bedrijventerreinen.nl/",
+      "bron_datum": "2026-12-08"
+    },
+    {
+      "tekst": "1992 is het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit",
+      "bron": "Bouwbesluit 1992",
+      "bron_url": "https://wetten.overheid.nl/BWBR0005310/",
+      "bron_datum": "2026-12-08"
+    }
+  ]
+}

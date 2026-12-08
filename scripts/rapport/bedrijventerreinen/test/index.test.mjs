@@ -287,7 +287,20 @@ describe('één ontbrekende dataset blokkeert de rest niet (§15, letterlijk)', 
       + 'een lege lijst leest als "deze gemeente heeft geen terreinen"');
   });
 
-  test('de vier velden die op de terreingrens wachten, wachten op ÉÉN dataset', () => {
+  test('de vier velden die aan de terreingrens hangen, worden een FEIT zodra zij er is', () => {
+    /* DEZE TOETS MAT TOT 8 DECEMBER 2026 DAT ALLE VIER ONTBRAKEN, en dat was
+       juist: de grens was niet geïmporteerd. §3 van
+       docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md draagt op
+       haar werkelijk te ontsluiten, en sindsdien hangt het antwoord aan wat de
+       aanroeper MEEGEEFT. Daarom meet deze toets nu beide kanten:
+
+         zonder laag  de vier ontbreken, en de reden noemt de keten waaraan zij
+                      hangen (terreingrens, the_geom of de pandentelling)
+         met laag     de vier zijn een FEIT met een bron, en
+                      `wacht_op_de_terreingrens` is leeg
+
+       Zonder de tweede helft zou een lezer niet zien dat de reparatie werkt;
+       zonder de eerste zou een terrein ZONDER grens stil op nul kunnen gaan. */
     assert.deepEqual([...WACHT_OP_DE_TERREINGRENS].sort(), [
       'bouwjaren', 'dakpotentieel', 'geografische_begrenzing', 'vastgoedvoorraad',
     ]);
@@ -295,12 +308,63 @@ describe('één ontbrekende dataset blokkeert de rest niet (§15, letterlijk)', 
     for (const sleutel of WACHT_OP_DE_TERREINGRENS) {
       assert.equal(u.velden[sleutel].stand, VELDSTAND.ONTBREEKT);
       assert.match(
-        u.velden[sleutel].waarom, /terreingrens|the_geom/,
-        `veld '${sleutel}' ontbreekt, maar de reden noemt de terreingrens niet. Juist die ene `
-        + 'ontbrekende dataset verbindt deze vier velden; zonder die verbinding lijkt het alsof er '
-        + 'vier losse problemen zijn in plaats van één.',
+        u.velden[sleutel].waarom, /terreingrens|the_geom|pandentelling/,
+        `veld '${sleutel}' ontbreekt, maar de reden noemt de keten niet waaraan het hangt. Juist `
+        + 'die ene ontbrekende dataset verbindt deze vier velden; zonder die verbinding lijkt het '
+        + 'alsof er vier losse problemen zijn in plaats van één.',
       );
     }
+    assert.deepEqual([...u.wacht_op_de_terreingrens].sort(), [
+      'bouwjaren', 'dakpotentieel', 'geografische_begrenzing', 'vastgoedvoorraad',
+    ]);
+
+    /* ── EN NU MET DE TWEE LAGEN ERBIJ ───────────────────────────────────── */
+    const rij = eerste();
+    const grens = {
+      rin: String(rij.rin), jaar: rij.jaar,
+      oppervlakte_m2: 112000, oppervlakte_ha: 11.2, omtrek_m: 1500,
+      aantal_vlakken: 1, gaten: 0, compactheid: 0.6254,
+      bbox_rd: [100000, 400000, 100400, 400400],
+      zwaartepunt_rd: { x: 100200, y: 400200 },
+      ha_register: rij.ha_bruto ?? null, ha_kaart_vs_register: 0.19,
+    };
+    const panden = {
+      rin: String(rij.rin), panden: 24, panden_in_gebruik: 21,
+      grondvlak_m2: 38400, dakvlak_m2_plat: 38400,
+      grondvlak_mediaan_m2: 900, grondvlak_grootste_m2: 8700,
+      verblijfsobjecten: 31,
+      bouwjaar_oudste: 1968, bouwjaar_mediaan: 1989, bouwjaar_nieuwste: 2021,
+      panden_voor_1992: 14,
+      gebruiksmix: { industriefunctie: 15, kantoorfunctie: 6, onbekend: 3 },
+    };
+    const met = verrijk(rij, {
+      gemeenteInRegister: true,
+      gemeentenaam: 'Arnhem',
+      netbeheerder: netbeheerderstand(),
+      congestie: congestiestand(),
+      initiatieven: initiatievenstand({ opTerrein: TERREIN_VOLLEDIG.naam }),
+      bedrijfstakken: { takken: [{ letter: 'C', naam: 'industrie', vestigingen: 500 }] },
+      gebiedsprofiel: { panden: 93276 },
+      grens,
+      panden,
+    });
+    for (const sleutel of WACHT_OP_DE_TERREINGRENS) {
+      assert.equal(met.velden[sleutel].stand, VELDSTAND.FEIT,
+        `veld '${sleutel}' is geen feit terwijl de grens en de panden zijn meegegeven: `
+        + `${met.velden[sleutel].waarom || ''}`);
+      assert.ok(met.velden[sleutel].bron, `veld '${sleutel}' is een feit zonder bron`);
+    }
+    assert.deepEqual([...met.wacht_op_de_terreingrens], [],
+      'met beide lagen erbij hoort er geen veld meer op de grens te wachten');
+
+    /* DE GRENDEL BLIJFT: geen kWp en geen verbruik, ook niet nu het dakvlak
+       gemeten is. */
+    assert.equal(keurUitkomst(met).verbruik.ok, true,
+      JSON.stringify(keurUitkomst(met).verbruik.bevindingen));
+
+    /* EN DE GEBRUIKSMIX VULT `bedrijfssectoren` NIET — zij staat ernaast. */
+    assert.equal(met.velden.bedrijfssectoren.stand, VELDSTAND.ONTBREEKT);
+    assert.match(met.velden.bedrijfssectoren.nabij.is_niet, /GEBOUWFUNCTIES|geen sectorverdeling/);
     /* En de tien andere velden zijn er dus ondanks die vier. */
     const rest = VELDORDE.filter((s) => !WACHT_OP_DE_TERREINGRENS.includes(s));
     assert.equal(rest.length, 10);
@@ -342,11 +406,19 @@ describe('geen fictief gebiedsverbruik', () => {
     const d = u.velden.dakpotentieel;
     assert.equal(d.stand, VELDSTAND.ONTBREEKT);
     assert.equal(d.waarde, null);
+    /* DE ZIN DIE HIER MOET STAAN, is dat uit hectares geen dakoppervlak volgt.
+       Zij stond er met het woord 'bebouwingsgraad' erin, en die bebouwingsgraad
+       is sinds 8 december 2026 wél gemeten — uit de panden binnen de grens, niet
+       uit een aanname. De eis is daarom scherper geworden en niet losser: de
+       reden moet zeggen dat HECTARES geen dak zijn, want dat is de verleiding
+       die zij moet tegenhouden. */
     assert.match(
-      d.waarom, /bebouwingsgraad/,
-      'het dakpotentieel ontbreekt, en de reden moet zeggen dat de omrekening een bebouwingsgraad '
-      + 'vraagt die niet is gemeten. Zonder die zin is de volgende stap om hem te verzinnen.',
+      d.waarom, /UIT HECTARES VOLGT GEEN DAKOPPERVLAK|bebouwingsgraad/,
+      'het dakpotentieel ontbreekt, en de reden moet zeggen dat uit hectares geen dakoppervlak '
+      + 'volgt. Zonder die zin is de volgende stap om er een aanname op te zetten.',
     );
+    assert.match(d.waarom, /M2_PER_KWP/,
+      'de reden moet noemen dat er geen M2_PER_KWP op wordt gezet; dat is de concrete verleiding');
     /* De naburige meting mag het oppervlak noemen, maar moet zeggen dat het
        géén dak is. */
     assert.ok(d.nabij, 'het netto oppervlak mag als naburige meting meereizen');

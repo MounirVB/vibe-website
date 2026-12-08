@@ -33,9 +33,15 @@
    draagt. Een ontbrekend veld blijft ontbrekend en wordt op de pagina ook zo
    benoemd. §4 van de opdracht: "Verzin geen gegevens."
    ========================================================================== */
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import {
   laadTerreinregister, terreinenVoorGemeente, verrijk, KANSREGELS,
 } from '../../rapport/bedrijventerreinen/index.mjs';
+
+export const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /* ----------------------------------------------------------------- SLEUTELS
    `slugify` staat ook in pseo/entiteiten.mjs. Die module trekt het hele
@@ -190,6 +196,22 @@ export const ONDERSCHEIDENDE_VELDEN = Object.freeze([
    verslag; §11 van de opdracht vraagt het aantal afgekeurde pagina's met
    concrete redenen.
 
+   DE TERREINGRENS TELT HIER MET OPZET NIET MEE, en dat is een keuze tegen het
+   gemak in. Sinds 8 december 2026 draagt elk terrein ook vier gemeten waarden
+   uit zijn grens — oppervlakte, omtrek, aantal losse vlakken en compactheid.
+   Die aan `ONDERSCHEIDENDE_VELDEN` toevoegen zou elk terrein vier punten
+   hoger zetten, en dan zou deze grens van 11 plots 95,9 % naar bijna 100 %
+   doorlaten zonder dat er één terrein inhoudelijk rijker is geworden. De
+   verdeling en de grens horen bij elkaar; wie de ene verschuift, moet de
+   andere opnieuw afleiden met dezelfde regel (tussen het 10e percentiel en de
+   mediaan). Dat is hier niet gedaan.
+
+   WAAR DE GRENS WEL WERKT: in de TEKST. De vormsecties in
+   genereer-terreinen.mjs zetten per terrein eigen regels op de pagina, en die
+   verlagen de overlap die `kies-terreinen.mjs` meet. Dat is de weg waarlangs
+   méér terreinen publiceerbaar worden — meer eigen tekst, niet een lagere
+   drempel. §10 van de elfde opdracht: "Geen verlaging van kwaliteitscriteria."
+
    DIT IS GEEN VRIJE KNOP. `test/terreinen.test.mjs` rekent de verdeling bij
    elke run opnieuw na en wordt rood zodra zij verschuift, zodat een latere
    lezer ziet dat de grens aan de data hangt en niet aan een voorkeur. Verlagen
@@ -278,12 +300,151 @@ export function kansenVoorTerrein(rij) {
    een deterministische volgorde: gemeentecode, dan RIN. Deterministisch omdat
    de routebouwer en de generator dezelfde lijst twee keer lopen, en een
    afwijkende volgorde daar een route zonder bestand van maakt. */
+/* ============================================================================
+   DE TERREINGRENS — EEN TWEEDE LAAG OVER DEZELFDE TERREINEN
+   ----------------------------------------------------------------------------
+   §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt de
+   geografische terreingrenzen te ontsluiten en in de inhoud te integreren.
+   `scripts/seo/haal-terreingrenzen.mjs` doet het ophalen en bewaart de
+   AFGELEIDE maten per RIN in `data/bedrijventerreinen/terreingrenzen.json`:
+   oppervlakte, omtrek, aantal losse vlakken, gaten, compactheid, omhullende
+   rechthoek en zwaartepunt, alle in RD.
+
+   WAT DIE LAAG TOEVOEGT DAT HET REGISTER NIET HEEFT: de VORM. Het register
+   noemt hectares; de kaart zegt of die hectares in één blok liggen of in vijf
+   losse stukken, en of het terrein compact is of een lint langs een kanaal.
+   Dat is per terrein verschillend en het is niet uit een andere kolom af te
+   leiden.
+
+   DE LAAG MAG ONTBREKEN. Gemeten op 8 december 2026: 3.641 van de 3.646
+   terreinen in het register hebben een grens; vijf features in de bron dragen
+   geen `the_geom`. Een terrein zonder grens krijgt `grens: null` en zijn pagina
+   laat de vormsectie weg — niet een lege sectie met streepjes. */
+let _grenzen = null;
+
+export function laadGrenzen(pad = null) {
+  if (_grenzen && !pad) return _grenzen;
+  const bestand = pad || join(WORTEL, 'data', 'bedrijventerreinen', 'terreingrenzen.json');
+  if (!existsSync(bestand)) {
+    const leeg = { ok: false, waarom: `${bestand} staat er niet`, perRin: new Map(), laag: null };
+    if (!pad) _grenzen = leeg;
+    return leeg;
+  }
+  const laag = JSON.parse(readFileSync(bestand, 'utf8'));
+  const perRin = new Map();
+  for (const lijst of Object.values(laag.per_gemeente || {})) {
+    for (const rij of lijst) perRin.set(String(rij.rin), rij);
+  }
+  const uit = { ok: true, waarom: null, perRin, laag };
+  if (!pad) _grenzen = uit;
+  return uit;
+}
+
+/** Alleen voor toetsen die een eigen grenslaag willen laten lezen. */
+export function herlaadGrenzen() {
+  _grenzen = null;
+}
+
+/* ============================================================================
+   DE PANDEN OP HET TERREIN — DE DERDE LAAG VAN §3
+   ----------------------------------------------------------------------------
+   `scripts/seo/haal-panden.mjs` meet per terrein welke BAG-panden binnen de
+   grens staan en vat ze samen: aantal, grondvlak, dakvlak (plat gelezen),
+   bouwjaren, gebruiksmix en verblijfsobjecten. Dat dekt twee van de drie lagen
+   die §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md
+   noemt — het dakoppervlak en de sectormix — en het doet dat met een bron die
+   per pand antwoordt in plaats van met een toerekening.
+
+   DE BEBOUWINGSGRAAD IS NU EEN MEtING EN GEEN AANNAME, en dat is de
+   belangrijkste verschuiving. `scripts/rapport/bedrijventerreinen/velden.mjs`
+   heeft een grendel die een kWp-getal op terreinniveau weigert, met als grond:
+   "een kWp-getal op terreinniveau ontstaat uit hectares × bebouwingsgraad ×
+   M2_PER_KWP, en die bebouwingsgraad is niet gemeten." Die grond is voor het
+   middelste deel vervallen: grondvlak ÷ terreinoppervlak is nu per terrein
+   gemeten.
+
+   DE GRENDEL BLIJFT TOCH STAAN, en met opzet. `M2_PER_KWP = 5` in
+   module-gebied.mjs noemt zichzelf met zoveel woorden "een AANNAME over de maat
+   van een module, geen meting". Een kWp-getal zou dus nog steeds op een aanname
+   rusten, en een paginagetal dat een aanname verbergt is precies wat §10
+   verbiedt. De terreinpagina noemt daarom het GEMETEN dakvlak en de GEMETEN
+   bebouwingsgraad, en laat de omrekening naar kWp waar zij hoort: in de
+   rapportage, met de aanname erbij. */
+let _panden = null;
+
+export function laadPanden(pad = null) {
+  if (_panden && !pad) return _panden;
+  const bestand = pad || join(WORTEL, 'data', 'bedrijventerreinen', 'panden.json');
+  if (!existsSync(bestand)) {
+    const leeg = { ok: false, waarom: `${bestand} staat er niet`, perRin: new Map(), laag: null };
+    if (!pad) _panden = leeg;
+    return leeg;
+  }
+  const laag = JSON.parse(readFileSync(bestand, 'utf8'));
+  const perRin = new Map();
+  for (const lijst of Object.values(laag.per_gemeente || {})) {
+    for (const rij of lijst) perRin.set(String(rij.rin), rij);
+  }
+  const uit = { ok: true, waarom: null, perRin, laag };
+  if (!pad) _panden = uit;
+  return uit;
+}
+
+/** Alleen voor toetsen die een eigen pandenlaag willen laten lezen. */
+export function herlaadPanden() {
+  _panden = null;
+}
+
+/**
+ * De bebouwingsgraad: welk deel van het terrein is bebouwd?
+ *
+ * GEMETEN EN NIET AANGENOMEN: het grondvlak van de panden binnen de grens,
+ * gedeeld door de oppervlakte van die grens. Geeft null zodra een van de twee
+ * ontbreekt — een deling op een ontbrekende noemer is geen nul maar geen
+ * antwoord.
+ */
+export function bebouwingsgraad(panden, grens) {
+  if (!panden || !grens) return null;
+  if (!grens.oppervlakte_m2 || !Number.isFinite(panden.grondvlak_m2)) return null;
+  return Number((panden.grondvlak_m2 / grens.oppervlakte_m2).toFixed(4));
+}
+
+/* DE VORM IN WOORDEN, EN DE GRENZEN ZIJN GEMETEN. De compactheid 4·pi·A/P²
+   loopt over deze 3.641 terreinen van 0,017 tot 1,0 met mediaan 0,523 (gemeten
+   8 december 2026). De twee grenzen hieronder zijn het eerste en het derde
+   kwartiel van die verdeling, zodat elk woord ongeveer een kwart van de
+   terreinen beschrijft en het middelste deel 'gewoon' heet. Zij staan hier als
+   getal mét hun herkomst, want een woord als 'langgerekt' zonder grens is een
+   mening. */
+export const VORMGRENZEN = Object.freeze({
+  langgerekt_onder: 0.3785,
+  compact_boven: 0.64,
+  gemeten_op: '2026-12-08',
+  gemeten_hoe: 'het eerste en derde kwartiel van de compactheid over de 3.641 terreinen met een '
+    + 'grens: min 0,017 · q1 0,3785 · mediaan 0,523 · q3 0,64 · max 1,0. Daarmee heet 910 keer '
+    + 'langgerekt, 1.821 keer gewoon van vorm en 910 keer compact.',
+  /* HIER STOND EERST 0,39 EN DAT WAS EEN GOK. Ik schreef het kwartiel op vóór
+     ik het had gemeten; de meting gaf 0,3785. Het verschil is klein en precies
+     daarom gevaarlijk — een afgerond getal dat op een meting lijkt, is niet van
+     een meting te onderscheiden. Beide grenzen zijn nu nagerekend op de laag
+     zelf. */
+});
+
+export function vormWoord(compactheid) {
+  if (compactheid === null || compactheid === undefined) return null;
+  if (compactheid < VORMGRENZEN.langgerekt_onder) return 'langgerekt';
+  if (compactheid > VORMGRENZEN.compact_boven) return 'compact';
+  return 'gewoon van vorm';
+}
+
 export function alleTerreinen({ register = null, gemeenten } = {}) {
   if (!Array.isArray(gemeenten) || !gemeenten.length) {
     throw new Error('alleTerreinen() heeft de gemeentelijst nodig voor slug en provincie');
   }
   const reg = register || laadTerreinregister();
   if (!reg.ok) throw new Error(`het terreinregister is niet leesbaar: ${reg.waarom || 'geen reden'}`);
+  const grenzen = laadGrenzen();
+  const panden = laadPanden();
 
   const perCode = new Map(gemeenten.map((g) => [g.gemeentecode, g]));
   const uit = [];
@@ -315,6 +476,8 @@ export function alleTerreinen({ register = null, gemeenten } = {}) {
         oordeel,
         kansen: kansenVoorTerrein(rij),
         peiljaar: rij.jaar,
+        grens: grenzen.perRin.get(String(rij.rin)) || null,
+        panden: panden.perRin.get(String(rij.rin)) || null,
       });
     }
   }

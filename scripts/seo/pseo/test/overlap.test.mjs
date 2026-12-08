@@ -280,9 +280,21 @@ test('hetzelfde aanbod op hetzelfde gebied botst, ook op een andere url', () => 
     rapportagetype: 'gebiedsrapportage',
     geografie: { niveau: 'gemeente', naam: 'Arnhem', plaats: null },
   });
-  const raak = b.find((x) => x.regel === 'ZELFDE_AANBOD_ZELFDE_GEBIED');
-  assert.ok(raak, 'de gemeentepagina van Arnhem had moeten botsen');
-  assert.equal(raak.url, '/regios/gelderland/arnhem');
+  /* DE EIGENSCHAP IS DAT DE GEMEENTEPAGINA ERBIJ ZIT, en niet dat zij de EERSTE
+     is. Hier stond `raak.url === '/regios/gelderland/arnhem'`, en dat hield
+     zolang Arnhem één pagina op gemeenteniveau had. Op 8 december 2026 zijn er
+     terreinpagina's bijgekomen die in de classificatie óók niveau `gemeente`
+     met naam `Arnhem` dragen — /bedrijventerreinen/arnhem/het-broek staat nu
+     vooraan. Dat is geen defect: het is precies wat de regel moet vinden, en
+     welke van de botsingen eerst in de lijst staat, hangt aan de leesvolgorde
+     van de classificatie. */
+  const treffers = b.filter((x) => x.regel === 'ZELFDE_AANBOD_ZELFDE_GEBIED');
+  assert.ok(treffers.length, 'de gemeentepagina van Arnhem had moeten botsen');
+  assert.ok(
+    treffers.some((x) => x.url === '/regios/gelderland/arnhem'),
+    `de gemeentepagina van Arnhem zit niet bij de ${treffers.length} botsing(en): `
+    + treffers.map((x) => x.url).slice(0, 5).join(', ')
+  );
 });
 
 test('op niveau land geldt de gebiedsregel NIET — anders botst elke nationale pagina', () => {

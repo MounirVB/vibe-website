@@ -208,25 +208,125 @@ export function directiebesluiten(pad = DIRECTIEBESLUITENPAD) {
   return uit;
 }
 
+/* ============================================================================
+   HET OVERKOEPELENDE BESLUIT — ÉÉN BESLUIT OVER ALLE FAMILIES
+   ----------------------------------------------------------------------------
+   §1 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md zet
+   ALLE relevante entiteitstypen en paginafamilies op ACTIEF ONTWIKKELEN en
+   zegt: "Dit besluit vervangt alle eerdere categorische strategische
+   uitsluitingen." Twee gevolgen die deze lezer moet dragen:
+
+     1 een registerrij met advies AFWIJZEN, UITSTELLEN of PROEF levert
+       BOUWEN op;
+     2 een registerrij die NIET in het register staat, levert ook BOUWEN op.
+       §1: "Een ontbrekende registerrij is geen reden om een relevante
+       categorie niet te onderzoeken of ontwikkelen."
+
+   DAARMEE IS ZOEKVRAAG EEN PRIORITERINGSGEGEVEN GEWORDEN EN GEEN BLOKKADE. Dat
+   is precies wat P1_VRAAGBEWIJS tot nu toe was, en het is de enige poort die
+   verandert: hij rapporteert nog, maar weigert niet meer op het register.
+
+   DE METING VERDWIJNT NIET. `rij` blijft onverkort het oorspronkelijke advies,
+   `zoekvraag_oordeel` en `commercieel` dragen, en P1 geeft meting en besluit
+   apart terug. §1 eist dat ook: "Behoud de historische metingen en adviezen
+   intact als onderzoeksbewijs."
+
+   WAT DIT NIET DOET. §1 sluit af met: "Dit besluit geeft geen toestemming om
+   inhoudelijke kwaliteitscriteria, bronrechten of technische
+   veiligheidsvoorwaarden te omzeilen." P2 tot P8 blijven onverkort gelden, en
+   dat zijn de poorten die het werk doen: op 7 december 2026 weerden P3, P5 en
+   P6 samen 713 van de 1.472 kandidaten.
+
+   EEN RIJBESLUIT IS SPECIFIEKER EN GAAT VOOR. Staat er voor deze rij een
+   besluit in `besluiten[]`, dan geldt dat — met zijn eigen tegenproef op
+   `advies_was`, die een stil bijgewerkt register betrapt. Zo blijft leesbaar
+   waarom juist die twee rijen op 7 december als eerste open gingen.
+
+   HET PAD IS EEN ARGUMENT OMDAT DE TEGENPROEF ANDERS NIET MEETBAAR IS. Een
+   lezer die altijd BOUWEN teruggeeft, is niet te onderscheiden van een lezer
+   die een besluit uitvoert, tenzij een toets hem een bestand ZONDER dat
+   besluit kan meegeven. Vandaar `pad`; de toets in
+   test/directiebesluiten.test.mjs gebruikt hem.
+   ========================================================================== */
+const _overkoepelendPerPad = new Map();
+
+function overkoepelend(pad = DIRECTIEBESLUITENPAD) {
+  if (_overkoepelendPerPad.has(pad)) return _overkoepelendPerPad.get(pad);
+
+  let uit = null;
+  if (existsSync(pad)) {
+    const o = JSON.parse(readFileSync(pad, 'utf8'))._overkoepelend;
+    if (o && o.van_kracht === true) {
+      /* DEZELFDE HERKOMSTEIS ALS BIJ EEN RIJBESLUIT. Een overkoepelend besluit
+         raakt méér rijen, niet minder, dus de eis is niet lichter. */
+      const mist = ['advies_wordt', 'opdracht', 'datum'].filter((v) => !o[v]);
+      if (mist.length) {
+        throw new Error(
+          `directiebesluiten.json: _overkoepelend mist ${mist.join(', ')}. Een besluit over ALLE `
+          + 'families zonder opdracht en datum is niet narekenbaar en wordt geweigerd.'
+        );
+      }
+      if (!Object.hasOwn(ADVIES, o.advies_wordt)) {
+        throw new Error(
+          `directiebesluiten.json: _overkoepelend draagt '${o.advies_wordt}' en dat is geen advies `
+          + `dat de poort kent (${Object.keys(ADVIES).join(', ')})`
+        );
+      }
+      uit = o;
+    }
+  }
+  _overkoepelendPerPad.set(pad, uit);
+  return uit;
+}
+
 /**
  * Het advies voor een registerrij.
  *
- * Een rij die niet bestaat levert ONGEMETEN op en NOOIT een standaardadvies.
- * Dat is de hele reden dat dit register er is: de geografische as is gebouwd
- * zonder dat de vraag ernaar was gemeten, en pas achteraf bleek dat 349
- * pagina's samen 29 klikken opleverden. Dat getal is sinds 7 december 2026
- * historische nulmeting en geen afwijzingsgrond meer — zie het blok hierboven.
- *
  * Levert `{advies, rij, besluit}`. `advies` is wat er nú geldt, `rij` is de
  * oorspronkelijke meting en `besluit` is null wanneer er niets is overruled.
+ *
+ * ZONDER BESLUIT levert een rij die niet bestaat ONGEMETEN op en NOOIT een
+ * standaardadvies. Dat was de hele reden dat dit register er is: de
+ * geografische as is gebouwd zonder dat de vraag ernaar was gemeten, en pas
+ * achteraf bleek dat 349 pagina's samen 29 klikken opleverden. Dat getal is
+ * sinds 7 december 2026 historische nulmeting en geen afwijzingsgrond meer, en
+ * sinds 8 december 2026 vervangt het overkoepelende besluit (blok hierboven)
+ * elke categorische uitsluiting — óók die van een ontbrekende rij.
  */
-export function adviesVoor(registerrij) {
-  if (!registerrij) return { advies: ADVIES.ONGEMETEN, rij: null, besluit: null };
-  const rij = entiteitregister().adviezen.find((a) => a.naam === registerrij);
-  if (!rij) return { advies: ADVIES.ONGEMETEN, rij: null, besluit: null };
+export function adviesVoor(registerrij, pad = DIRECTIEBESLUITENPAD) {
+  const alles = overkoepelend(pad);
 
-  const besluit = directiebesluiten().get(registerrij) || null;
-  if (!besluit) return { advies: rij.advies, rij, besluit: null };
+  /* GEEN RIJ, OF EEN RIJ DIE HET REGISTER NIET KENT. Zonder overkoepelend
+     besluit is dat ONGEMETEN en weigert P1. Met het besluit is het BOUWEN, en
+     dan reist het besluit mee zodat een lezer ziet dat hier NIETS is gemeten
+     maar wel iets is besloten — `rij` blijft null en liegt dus niet over een
+     meting die er niet is. */
+  const zonderRij = () => (alles
+    ? {
+      advies: alles.advies_wordt,
+      rij: null,
+      besluit: { ...alles, soort: 'OVERKOEPELEND', advies_was: ADVIES.ONGEMETEN },
+    }
+    : { advies: ADVIES.ONGEMETEN, rij: null, besluit: null });
+
+  if (!registerrij) return zonderRij();
+  const rij = entiteitregister().adviezen.find((a) => a.naam === registerrij);
+  if (!rij) return zonderRij();
+
+  const besluit = directiebesluiten(pad).get(registerrij) || null;
+  if (!besluit) {
+    if (!alles) return { advies: rij.advies, rij, besluit: null };
+    if (alles.advies_wordt === rij.advies) {
+      /* Het besluit verandert hier niets; dan hoort er ook geen besluit in het
+         antwoord te staan. Anders leest elke rij als overruled. */
+      return { advies: rij.advies, rij, besluit: null };
+    }
+    return {
+      advies: alles.advies_wordt,
+      rij,
+      besluit: { ...alles, soort: 'OVERKOEPELEND', advies_was: rij.advies },
+    };
+  }
 
   /* DE TEGENPROEF OP HET BESLUIT ZELF. Staat er `advies_was: AFWIJZEN` terwijl
      de meting ondertussen op iets anders staat, dan is het besluit genomen over
@@ -1599,11 +1699,77 @@ function bouwSubsidieregelingen({ peildatum = null, registerpad = undefined } = 
       continue;
     }
 
-    /* DE SLEUTEL VAN DE ROUTE IS DE AFKORTING EN NIET DE REGISTERSLEUTEL, want
-       'sde_plus_plus' is een bestandsnaam en 'SDE++' is hoe de regeling heet.
-       Een botsing na het slugificeren zou twee regelingen op één route zetten;
-       dat is geen zeldzaam geval om te negeren maar een gooi. */
-    const slug = slugify(r.afkorting || r.sleutel);
+    /* EEN REGELING ZONDER GEMETEN LOKETSTAND, ZONDER BEDRAG EN ZONDER BUDGET
+       LEVERT GEEN PAGINA, en dat is een KWALITEITSEIS en geen smaak.
+
+       De rij `lokaal` ("Lokale en provinciale subsidieregelingen") draagt
+       `loket.stand: NIET_GEMETEN`, `bedragen: []` en `budget: null`, en haar
+       eigen `niet_gemeten` zegt het met zoveel woorden: "De bedragen,
+       percentages, openstellingsperiodes en voorwaarden van elke lokale
+       regeling. Alleen de publicatiemetadata is gemeten, niet de
+       regelingstekst." Een pagina die een subsidieregeling aankondigt zonder
+       stand, bedrag of budget vertelt dus niets wat een aanvrager verder
+       brengt — zij belooft een categorie die zij niet heeft gelezen.
+
+       WAAROM DIT HIER STAAT EN NIET IN EEN VERSLAG. Tot 8 december 2026 was dit
+       een prozaoordeel in docs/strategisch-dossier/16-verslag-autonome-run.md,
+       en de poorten kenden het niet. Zodra /subsidies/sde van deze weg af ging,
+       haalde /subsidies/lokaal-en-provinciaal alle acht poorten en zou hij zijn
+       gepubliceerd. Een inhoudelijk oordeel dat alleen in een document staat,
+       is geen poort. Nu is het er een, met de bron als grond.
+
+       DRIE VELDEN SAMEN EN NIET ÉÉN. Flex-e draagt `nog_beschikbaar: 0` en
+       geen enkel bedrag in `bedragen`, maar wel een budget met een gemeten
+       stand; die mag dus wel. Pas als alle drie ontbreken, is er niets te
+       vertellen. */
+    const geenStand = !r.loket || r.loket.stand === 'NIET_GEMETEN' || !r.loket.stand;
+    const geenBedrag = !(r.bedragen || []).length;
+    const geenBudget = !r.budget;
+    if (geenStand && geenBedrag && geenBudget) {
+      overgeslagen.push({
+        sleutel: r.sleutel,
+        reden: 'GEEN_GEMETEN_INHOUD',
+        waarom: `de loketstand is ${r.loket?.stand || 'afwezig'}, er is geen enkel bedrag gemeten `
+          + 'en er is geen budget. Een pagina over een subsidieregeling zonder stand, bedrag en '
+          + 'budget belooft een regeling die dit register niet heeft gelezen. De bron zegt dat '
+          + `zelf: "${(r.niet_gemeten || [])[0] || r.loket?.waarom || 'geen toelichting'}"`,
+      });
+      continue;
+    }
+
+    /* DE ROUTE VOLGT HET INHOUDSBESTAND WANNEER DAT BESTAAT, en dat is op
+       8 december 2026 met een echte dubbele pagina gevonden.
+
+       De inhoudsmachine publiceert `data/inhoud/subsidie/<naam>.json` op
+       `/subsidies/<naam>`. Deze familie leidde haar route af van de AFKORTING —
+       'sde_plus_plus' is een bestandsnaam en 'SDE++' is hoe de regeling heet —
+       en voor vijf van de zes regelingen levert dat dezelfde slug. Dan weigert
+       P3_KANNIBALISATIE de kandidaat met URL_BESTAAT en is er niets aan de
+       hand. Voor SDE++ niet: het inhoudsbestand heet `sde-plus-plus` en de
+       afkorting slugificeert naar `sde`. De poorten zagen twee verschillende
+       url's, lieten de kandidaat door, en de ketenrun zette `/subsidies/sde`
+       naast het bestaande `/subsidies/sde-plus-plus` — twee pagina's over één
+       regeling. Poort 8 ving het op als weespagina, want niets linkte naar de
+       tweede.
+
+       DE REPARATIE IS DE ROUTE EN NIET EEN OVERSLAANLIJST. Zou de regeling hier
+       worden overgeslagen, dan verdween zij ook uit de poortverslagen en uit de
+       telling, en meet de familie minder dan zij kan. Door de route te laten
+       samenvallen met de pagina die er al is, zegt P3_KANNIBALISATIE precies
+       wat er aan de hand is: deze entiteit HEEFT een pagina. Eén entiteit, één
+       route, één poort die het uitlegt.
+
+       DRIE SPELLINGEN WORDEN GEPROBEERD omdat de registersleutel `flex_e` en
+       `sde_plus_plus` met lage streepjes draagt terwijl de bestanden
+       `flex-e.json` en `sde-plus-plus.json` heten.
+
+       EEN BOTSING NA HET SLUGIFICEREN BLIJFT GOOIEN: twee regelingen op één
+       route is geen zeldzaam geval om te negeren maar een gooi. */
+    const spellingen = [...new Set([r.sleutel, slugify(r.sleutel), slugify(r.afkorting || r.sleutel)])];
+    const alBelegd = spellingen.find(
+      (naam) => existsSync(join(WORTEL, 'data', 'inhoud', 'subsidie', `${naam}.json`))
+    );
+    const slug = alBelegd || slugify(r.afkorting || r.sleutel);
     if (slugs.has(slug)) {
       throw new Error(
         `twee regelingen leveren de routesleutel '${slug}': ${slugs.get(slug)} en ${r.sleutel}`

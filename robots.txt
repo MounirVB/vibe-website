@@ -24,7 +24,7 @@ Allow: /
 # is dit wat er nog overblijft.
 #
 # Bij elke keten nagemeten door scripts/geo/test/robots-llms.test.mjs: van de
-# 858 URL's in de drie sitemaps valt er NUL onder een van deze zeven regels. Er
+# 1263 URL's in de drie sitemaps valt er NUL onder een van deze zeven regels. Er
 # wordt dus niets geblokkeerd dat gevonden moet worden. Het getal wordt door
 # scripts/seo/sitemap.mjs bijgewerkt; hier stond een vaste meetdatum, en die
 # zou bij de eerste volgende publicatie een ouder moment noemen dan het getal.
@@ -108,6 +108,6 @@ Content-Signal: search=yes, ai-input=yes
 Sitemap: https://www.vibeenergy.nl/sitemap.xml
 
 # Er is naast de sitemaps een machineleesbare samenvatting van de site op
-# /llms.txt, voor een lezer die de 858 sitemap-URL's niet wil doorlopen.
+# /llms.txt, voor een lezer die de 1263 sitemap-URL's niet wil doorlopen.
 # robots.txt kent geen directive om daarnaar te verwijzen, dus dit is een
 # toelichting en geen regel; de vindbaarheid hangt aan het vaste pad.

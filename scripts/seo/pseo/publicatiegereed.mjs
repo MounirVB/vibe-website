@@ -844,13 +844,50 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    te zien aan `gegenereerd_laagste`, die niet beweegt. */
 export const INTERNE_LINKS = Object.freeze({
   ondergrens: 6,
-  gemeten_op: '2026-12-07',
+  /* HERMETEN OP 8 DECEMBER 2026, en alleen de TELLING is veranderd: 822 -> 828.
+     Er zijn zes verplichtingenpagina's bijgekomen — de kandidaten die de
+     poorten goedkeurden zodra de zelfvergelijking was gerepareerd (§6 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md) — en de
+     subsidiepagina /subsidies/sde is vervallen omdat haar regeling al op
+     /subsidies/sde-plus-plus staat.
+
+     EN DAARNA 828 -> 1.226, LATER OP DIEZELFDE DAG. De terreinselectie ging van
+     406 naar 804 pagina's nadat de terreingrens en de pandenlaag per terrein
+     eigen tekst gaven; §3 van de elfde opdracht vroeg juist die lagen.
+
+     DE ONDERGRENS BLEEF 6 EN DE LAAGSTE GEMETEN WAARDE OOK: geen enkele
+     gegenereerde pagina telt minder dan 6 interne INDEX-links in <main>. De
+     mediaan zakte van 14 naar 12 en de hoogste steeg van 72 naar 76 — beide
+     gevolgen van de nieuwe terreinpagina's: er zijn er meer (dus meer pagina's
+     met het minimum aan zusterlinks) en de gemeentepagina's halen er meer aan
+     (dus meer uitgaande links op land-van-cuijk). Geen van beide verschuivingen
+     raakt de eis.
+
+     EN TEN SLOTTE 1.226 -> 1.227, DEZELFDE DAG, DOOR ÉÉN KENNISPAGINA. De
+     landelijke dakanalyse /kennis/dakvlak-op-bedrijventerreinen is erbij
+     gekomen (§7 van de elfde opdracht). Alleen de telling beweegt; laagste 6,
+     mediaan 12, hoogste 76 en bestaand_aantal 34 blijven staan.
+
+     DEZE TOETS HEEFT DAARBIJ ECHT WERK GEDAAN, en dat hoort hier te staan. De
+     nieuwe pagina droeg bij haar eerste bouw VIJF interne INDEX-links in
+     <main>, één onder de ondergrens, en `gegenereerd_laagste` zakte daardoor
+     van 6 naar 5. De verleiding is dan om de ondergrens te verlagen; §10 van
+     de elfde opdracht verbiedt dat, en terecht. Wat er werkelijk aan de hand
+     was: haar `verwant` noemde zes routes, maar drie ervan (/energy-hubs,
+     /systeem-zonnepanelen, /systeem-energieopslag) staan al in de vaste
+     navigatie en worden door `verwant()` ontdubbeld — zie de achtste
+     bijwerking hierboven. Er zijn twee kennisroutes bijgezet die inhoudelijk
+     doorlopen waar deze pagina ophoudt: transportvermogen-versus-aansluitwaarde
+     (dakvlak zegt niets over de aansluiting) en normen-en-keuringen (de
+     draagkracht die in geen open bron staat). Zij draagt er nu zeven, en de
+     laagste gemeten waarde staat weer op 6 — op 50 routes. */
+  gemeten_op: '2026-12-08',
   gegenereerd_laagste: 6,
-  gegenereerd_laagste_route: 'bedrijventerreinen/aalsmeer/floraholland-aalsmeer',
-  gegenereerd_mediaan: 14,
-  gegenereerd_hoogste: 72,
+  gegenereerd_laagste_route: 'bedrijventerreinen/alblasserdam/nedstaal-en-klein-nieuwland',
+  gegenereerd_mediaan: 12,
+  gegenereerd_hoogste: 76,
   gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
-  gegenereerd_aantal: 822,
+  gegenereerd_aantal: 1227,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

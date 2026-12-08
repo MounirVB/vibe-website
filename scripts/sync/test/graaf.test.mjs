@@ -184,8 +184,15 @@ describe('2 · een bron die niemand gebruikt wordt gemeld', () => {
     const info = GRAAF.bronnen.get('ibis');
     assert.equal(info.ongebruikt, false,
       'ibis heeft sinds de bedrijventerreinenlaag een afnemer; hij hoort niet meer ongebruikt te heten');
-    assert.deepEqual(info.datasets, ['data/bedrijventerreinen/ibis-kenmerken.json'],
-      'de dataset die hem gebruikt, hoort aan de bron te hangen');
+    /* TWEE DATASETS SINDS 8 DECEMBER 2026. `terreingrenzen.json` is erbij
+       gekomen — de geometrie uit dezelfde IBIS-laag, afgeleid naar oppervlakte,
+       omtrek, vorm en ligging per terrein (§3 van de elfde opdracht). Hij
+       noemt in `bron` net als de kenmerkenlaag de BRONHOUDER en de hoster
+       staat in `kanaal`, dus hangt hij ondubbelzinnig aan `ibis`. */
+    assert.deepEqual([...info.datasets].sort(), [
+      'data/bedrijventerreinen/ibis-kenmerken.json',
+      'data/bedrijventerreinen/terreingrenzen.json',
+    ], 'de datasets die hem gebruiken, horen aan de bron te hangen');
     assert.equal(GRAAF.datasets.get('data/bedrijventerreinen/ibis-kenmerken.json').gelezen_door
       .includes('scripts/rapport/bedrijventerreinen/haal.mjs'), true,
       'de afnemer is `scripts/rapport/bedrijventerreinen/haal.mjs`; leest niemand dat bestand meer, dan '

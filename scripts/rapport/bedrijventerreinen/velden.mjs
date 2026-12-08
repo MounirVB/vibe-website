@@ -87,16 +87,23 @@ export const VELDEN = Object.freeze({
   geografische_begrenzing: Object.freeze({
     nummer: 2,
     titel: 'Geografische begrenzing',
-    kan_feit_zijn: false,
-    uit: 'IBIS the_geom — aanwezig in de bron, niet geïmporteerd',
+    kan_feit_zijn: true,
+    uit: 'IBIS the_geom via scripts/seo/haal-terreingrenzen.mjs',
+    /* OPGEHAALD OP 8 DECEMBER 2026, en de oude schatting is daarbij weerlegd.
+       Hier stond: "Eén feature MET geometrie kost 1.871 B (gemeten met
+       count=1), dus 3.744 features kosten minstens ongeveer 7,0 MB." Het
+       werkelijke antwoord is 22.336.885 B — ruim drie keer zoveel. De eerste
+       feature is een van de kleinste terreinen van het land.
+
+       De veelhoeken zelf worden niet bewaard; `data/bedrijventerreinen/
+       terreingrenzen.json` draagt de AFGELEIDE maten per terrein (oppervlakte,
+       omtrek, aantal vlakken, gaten, compactheid, omhullende rechthoek,
+       zwaartepunt) en dat is 1,8 MB. Zie de kop van haal-terreingrenzen.mjs. */
     waarom_niet:
-      'de terreingrens staat in het attribuut `the_geom` van de IBIS-laag '
-      + '(gml:MultiSurfacePropertyType, EPSG:28992, gemeten met DescribeFeatureType op 3 december '
-      + '2026) en is NIET geïmporteerd. Eén feature MET geometrie kost 1.871 B (gemeten met '
-      + 'count=1), dus 3.744 features kosten minstens ongeveer 7,0 MB. Zolang de grens er niet is, '
-      + 'bestaat er geen enkel getal OVER het terrein dat uit de panden erop volgt — zie de velden '
-      + 'vastgoedvoorraad, bouwjaren en dakpotentieel, die alle drie op deze ene ontbrekende '
-      + 'dataset wachten. Het importcontract in bron.mjs vraagt haar op.',
+      'voor dit terrein is er geen grens: van de 3.744 features in de bron dragen vijf geen '
+      + '`the_geom` (gemeten 8 december 2026). De laag zelf is er wel — zie '
+      + 'data/bedrijventerreinen/terreingrenzen.json, 3.641 terreinen — maar dit terrein staat er '
+      + 'niet in, en zonder grens volgt er ook geen pand, bouwjaar of dakvlak uit.',
   }),
   gemeente: Object.freeze({
     nummer: 3,
@@ -113,13 +120,11 @@ export const VELDEN = Object.freeze({
   vastgoedvoorraad: Object.freeze({
     nummer: 5,
     titel: 'Vastgoedvoorraad',
-    kan_feit_zijn: false,
-    uit: 'PDOK BAG WFS — pas mogelijk met de terreingrens',
+    kan_feit_zijn: true,
+    uit: 'PDOK BAG WFS (bag:pand) binnen de terreingrens, via scripts/seo/haal-panden.mjs',
     waarom_niet:
-      'een pandtelling binnen een terrein vraagt de terreingrens, en die ontbreekt (zie '
-      + 'geografische_begrenzing). De BAG kan wél tellen op een polygoon — gemeten in '
-      + 'gebiedsprofielen/bronmeting.mjs, route `bag_wfs_telling`: 869 panden in een vierkant van '
-      + '500 × 500 m in één verzoek van 751 B — maar er is geen polygoon om op te tellen. '
+      'een pandtelling binnen een terrein vraagt de terreingrens, en voor dit terrein is er geen '
+      + 'pandentelling in data/bedrijventerreinen/panden.json. '
       + 'DE GEMEENTELIJKE PANDTELLING IS GEEN ANTWOORD: die staat in 341 gebiedsprofielen en gaat '
       + 'over de hele gemeente. Hem aan een terrein hangen is dezelfde fout als een gebiedsstand '
       + 'een uitspraak over één aansluiting maken.',
@@ -134,30 +139,45 @@ export const VELDEN = Object.freeze({
       + 'CBS 81575NED is gemeentelijk (data/bewijs/bedrijfstakken.json, 342 gemeenten, scope '
       + 'GEMEENTELIJK) en het KvK-handelsregister is geen open bron. Wat IBIS wél draagt is de '
       + 'TYPOLOGIE van het terrein (WLOC_TYPE) en de hoogste toegestane milieucategorie '
-      + '(MAX_MILIEU) — dat is geen sectorverdeling, en het reist mee als `nabij`.',
+      + '(MAX_MILIEU) — dat is geen sectorverdeling, en het reist mee als `nabij`. '
+      + 'SINDS 8 DECEMBER 2026 REIST ER EEN TWEEDE NABIJE METING MEE: de mix van GEBRUIKSDOELEN '
+      + 'van de panden binnen de terreingrens, uit de BAG (industriefunctie, kantoorfunctie, '
+      + 'winkelfunctie). Dat is de mix van GEBOUWFUNCTIES en geen bedrijfstakverdeling — de BAG '
+      + 'zegt waarvoor een gebouw is bestemd, niet in welke sector de huurder zit. Zij vult dit '
+      + 'veld daarom niet; zij staat ernaast met dat voorbehoud erbij.',
   }),
   bouwjaren: Object.freeze({
     nummer: 7,
     titel: 'Bouwjaren',
-    kan_feit_zijn: false,
-    uit: 'PDOK BAG WFS / 3DBAG — pas mogelijk met de terreingrens',
+    kan_feit_zijn: true,
+    uit: 'PDOK BAG WFS (bag:pand/bouwjaar) binnen de terreingrens',
     waarom_niet:
-      'de bouwjaren van de panden op een terrein vragen de panden, en die vragen de terreingrens '
-      + '(zie geografische_begrenzing). IBIS draagt wel START_JAAR, het startjaar van het TERREIN; '
-      + 'dat is een ander gegeven en het reist mee als `nabij`.',
+      'de bouwjaren van de panden op een terrein vragen de panden, en voor dit terrein is er geen '
+      + 'pandentelling — of de panden dragen geen bouwjaar. IBIS draagt wel START_JAAR, het '
+      + 'startjaar van het TERREIN; dat is een ander gegeven en het reist mee als `nabij`.',
   }),
   dakpotentieel: Object.freeze({
     nummer: 8,
     titel: 'Dakpotentieel',
-    kan_feit_zijn: false,
-    uit: '3DBAG — pas mogelijk met de terreingrens',
+    kan_feit_zijn: true,
+    uit: 'PDOK BAG WFS (voetafdruk per pand) binnen de terreingrens',
+    /* DE BEBOUWINGSGRAAD IS SINDS 8 DECEMBER 2026 GEMETEN, en dat was de
+       ontbrekende schakel in de oude reden: "UIT HECTARES VOLGT GEEN
+       DAKOPPERVLAK: daarvoor is een bebouwingsgraad nodig, en die is voor
+       bedrijventerreinen in deze repository niet gemeten." Hij volgt nu uit het
+       grondvlak van de panden binnen de grens, gedeeld door de oppervlakte van
+       die grens.
+
+       ER STAAT NOG GEEN kWp, en die grendel blijft. `M2_PER_KWP = 5` in
+       module-gebied.mjs noemt zichzelf een aanname, en
+       `toetsGeenGebiedsverbruik()` weigert een kWp-sleutel op terreinniveau.
+       Het veld draagt het gemeten dakvlak en niets wat daaruit is
+       doorgerekend. */
     waarom_niet:
-      'dakpotentieel vraagt dakoppervlak per pand, en dat staat in de 3DBAG per pand '
-      + '(`b3_opp_dak_plat`, `b3_opp_dak_schuin`) — dus opnieuw: eerst de panden, dus eerst de '
-      + 'terreingrens. UIT HECTARES VOLGT GEEN DAKOPPERVLAK: daarvoor is een bebouwingsgraad '
-      + 'nodig, en die is voor bedrijventerreinen in deze repository niet gemeten. Een aanname '
-      + 'verzinnen en er M2_PER_KWP op zetten levert een getal op dat niemand kan weerleggen, en '
-      + 'dat is precies wat §16 met "indicatief" niet bedoelt.',
+      'het dakvlak vraagt de voetafdrukken van de panden op dit terrein, en voor dit terrein is er '
+      + 'geen pandentelling. UIT HECTARES VOLGT GEEN DAKOPPERVLAK: een aanname verzinnen en er '
+      + 'M2_PER_KWP op zetten levert een getal op dat niemand kan weerleggen, en dat is precies '
+      + 'wat §16 met "indicatief" niet bedoelt.',
   }),
   netbeheerder: Object.freeze({
     nummer: 9,

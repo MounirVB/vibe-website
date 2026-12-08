@@ -188,12 +188,95 @@ jobs:
   wortelsuite:
     name: Release 1b — de centrale suite en de ketenpoorten
     runs-on: ubuntu-latest
+
+    # DRIE VOORWAARDEN DIE DEZE SUITE ECHT NODIG HEEFT, en zij staan hier omdat
+    # ze op 8 december 2026 in het logboek van deze job zijn GETELD en niet
+    # bedacht. Van de 56 rode toetsen in die run kwamen er achttien uit de
+    # omgeving en niet uit de code:
+    #
+    #   10×  `spawnSync pdftoppm ENOENT`      — poppler-utils staat niet op de
+    #        runner; de PDF-vergelijkingslaag rendert bladen met pdftoppm
+    #    6×  BLOB_WEG, `ambiguous argument 'HEAD~2'`, "de kloon draagt 1
+    #        commits" — `actions/checkout@v4` haalt standaard DIEPTE 1, en de
+    #        herkomst- en rollbacktoetsen lezen echte historie
+    #    1×  `Author identity unknown`        — een runner heeft geen
+    #        git-identiteit, en de back-upproef maakt zelf commits
+    #    1×  "ontbreekt PostgreSQL op deze machine" — de herstelproef van §60
+    #
+    # DIE TOETSEN WEIGEREN TERECHT. Zij melden NIET GEDRAAID en rekenen dat als
+    # een fout, precies zoals de staande regel wil: een stap die niet heeft
+    # gedraaid is geen PASS. Dan hoort de omgeving te worden gegeven, niet de
+    # toets verzacht.
+    #
+    # GEEN `services: postgres`, EN DAT IS GEEN BEZUINIGING. `vindPgMap()` in
+    # scripts/release/herstelproef.mjs zoekt een MAP met initdb, pg_ctl, psql,
+    # pg_dump en pg_restore, en start daarmee een eigen wegwerpcluster op een
+    # unix-socket in een tijdelijke map (`-h ''`, dus geen TCP). Zij heeft dus
+    # het GEREEDSCHAP nodig en geen draaiende server; een servicecontainer zou
+    # een poort openzetten die dit script niet eens gebruikt.
     steps:
       - uses: actions/checkout@v4
+        with:
+          # VOLLEDIGE HISTORIE. Met de standaarddiepte 1 bestaat `HEAD~2` niet
+          # en kan `git cat-file` geen enkele oudere blob vinden; zes toetsen
+          # melden dat dan als een herschreven historie, wat het niet is.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: poppler-utils en het PostgreSQL-gereedschap
+        # `postgresql` levert initdb, pg_ctl, psql, pg_dump en pg_restore in
+        # /usr/lib/postgresql/<major>/bin — precies de vijf die `vindPgMap()`
+        # eist. PG_BIN wordt daarna GEMETEN en niet aangenomen: de major
+        # verschilt per runner-image, en een vast pad zou hier stil breken.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils postgresql
+          map=""
+          for kandidaat in /usr/lib/postgresql/*/bin; do
+            volledig=1
+            for programma in initdb pg_ctl psql pg_dump pg_restore; do
+              [ -x "${kandidaat}/${programma}" ] || volledig=0
+            done
+            [ "${volledig}" = "1" ] && map="${kandidaat}"
+          done
+          if [ -z "${map}" ]; then
+            echo "::error::geen map met alle vijf PostgreSQL-programma's gevonden onder /usr/lib/postgresql"
+            ls -la /usr/lib/postgresql || true
+            exit 1
+          fi
+          echo "PG_BIN=${map}" >> "${GITHUB_ENV}"
+          echo "PG_BIN = ${map}"
+          "${map}/initdb" --version
+          pdftoppm -v
+
+      - name: Een git-identiteit voor de proefcommits
+        # De back-up- en rollbackproeven maken in een WEGWERPKLOON eigen
+        # commits. Zonder identiteit faalt `git commit-tree` met "Author
+        # identity unknown" en meldt de proef NIET GEDRAAID.
+        run: |
+          git config --global user.name  "vibe-poort"
+          git config --global user.email "poort@vibeenergy.nl"
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      # DE API-AFHANKELIJKHEDEN, EN WAAROM ZE HIER STAAN.
+      # `scripts/toets.mjs` ontdekt ALLE .test.mjs in de boom, en `api/test/`
+      # hoort daarbij: 41 toetsbestanden die `express` importeren. Die
+      # dependency staat in `api/package.json` en niet in de wortel, dus zonder
+      # deze stap faalt de suite in CI op
+      # `ERR_MODULE_NOT_FOUND: Cannot find package 'express'` — gemeten op
+      # 8 december 2026, 41 rode bestanden terwijl dezelfde suite lokaal groen
+      # is omdat daar `api/node_modules` staat.
+      #
+      # `npm ci` en niet `npm install`: ci respecteert de lockfile en faalt als
+      # package.json en de lockfile uit elkaar lopen.
+      - name: De api-afhankelijkheden uit de lockfile
+        working-directory: api
+        run: npm ci
 
       - name: De centrale suite
         # Ontdekt zijn eigen bestanden; een nieuwe laag met toetsen komt er

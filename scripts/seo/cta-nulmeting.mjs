@@ -329,6 +329,96 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(0);
   }
 
+  /* ══ --vul · ALLEEN DE PAGINA'S ERBIJ DIE ER NOG NIET IN STAAN ═══════════
+     WAAROM DIT BESTAAT, en waarom het geen `--schrijf` is. De nulmeting is
+     HISTORISCH: elk record zegt wat er op de nulmetingscommit stond, en de
+     `--controle`-tak keurt elke WIJZIGING van een bestaand record af. Maar de
+     paginavoorraad groeit: elke publicatieronde zet pagina's neer die op die
+     commit niet bestonden, en zonder record krijgen zij `publicatiestatus:
+     onbekend` — "de oorspronkelijke stand is niet te reconstrueren" — terwijl
+     die stand juist exact bekend is, namelijk niets.
+
+     DAT MET DE HAND BIJSCHRIJVEN IS PRECIES DE STRUCTURELE AFHANKELIJKHEID DIE
+     DE OPDRACHTEN VERBIEDEN. §4 van de negende opdracht: "Geen verplicht
+     handmatig geschreven bestand per pagina." Op 8 december 2026 kwamen er in
+     één ronde 136 terreinpagina's en zes verplichtingenpagina's bij; dat is
+     geen handwerk meer.
+
+     WAT DEZE TAK WEL EN NIET DOET:
+       · hij VOEGT records TOE voor pagina's die in de classificatie staan en
+         niet in de nulmeting;
+       · hij RAAKT GEEN BESTAAND RECORD AAN — niet de velden, niet de volgorde,
+         en ook niet de met de hand geschreven `waarom`-regels, die
+         `bouwNulmeting()` niet kan reproduceren;
+       · hij EIST de nulmetingsboom (`--boom`), want de grond onder elk nieuw
+         record is dat het bestand in die boom NIET voorkomt. Zonder boom is dat
+         een aanname en weigert hij.
+
+     De boom is op te halen zonder de repository aan te raken:
+       mkdir -p /tmp/boom && git archive <sha> | tar -x -C /tmp/boom */
+  if (argv.includes('--vul')) {
+    if (!oud) {
+      console.error(`VUL: ${relative(WORTEL, NULMETINGPAD)} bestaat niet; er is niets om te vullen.`);
+      process.exit(1);
+    }
+    if (!boom) {
+      console.error('VUL vraagt --boom <pad naar de uitgepakte nulmetingsboom>. Zonder die boom is '
+        + '"deze pagina bestond toen niet" een aanname en geen meting.');
+      process.exit(1);
+    }
+    const bestaand = new Set(oud.paginas.map((p) => p.url));
+    const nu = bouwNulmeting({ boom, boomSha: sha || oud._boom_sha });
+    const erbij = nu.paginas.filter((p) => !bestaand.has(p.url));
+
+    const geweigerd = [];
+    const toegevoegd = [];
+    for (const p of erbij) {
+      if (p.herkomst !== HERKOMST.NA_DE_NULMETING) {
+        /* EEN PAGINA DIE WÉL IN DE BOOM STAAT, hoort niet via deze tak binnen
+           te komen: dan is haar oorspronkelijke stand te meten en is dit geen
+           aanvulling maar een herinterpretatie. */
+        geweigerd.push(`${p.url} (herkomst ${p.herkomst})`);
+        continue;
+      }
+      toegevoegd.push({
+        ...p,
+        waarom: `Deze pagina bestond op de nulmetingscommit ${(sha || oud._boom_sha).slice(0, 7)} `
+          + 'NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en '
+          + 'te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf '
+          + 'de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met '
+          + '`cta-nulmeting.mjs --vul`.',
+      });
+    }
+
+    console.log(`VUL tegen ${relative(WORTEL, NULMETINGPAD)}`);
+    console.log(`  records op schijf   ${oud.paginas.length}`);
+    console.log(`  pagina's nu         ${nu.paginas.length}`);
+    console.log(`  TOE TE VOEGEN       ${toegevoegd.length}`);
+    for (const p of toegevoegd.slice(0, 10)) console.log(`    ${p.url}`);
+    if (toegevoegd.length > 10) console.log(`    ... en ${toegevoegd.length - 10} meer`);
+    if (geweigerd.length) {
+      console.log(`  GEWEIGERD           ${geweigerd.length} (bestaan wél in de boom)`);
+      for (const g of geweigerd.slice(0, 5)) console.log(`    ${g}`);
+    }
+
+    if (!SCHRIJF) {
+      console.log('\nDROOGLOOP — er is NIETS geschreven. Draai met --vul --schrijf --boom <pad>.');
+      process.exit(0);
+    }
+    if (!toegevoegd.length) {
+      console.log('\nNIETS TOE TE VOEGEN: elke geclassificeerde pagina heeft al een record.');
+      process.exit(0);
+    }
+    const uit = {
+      ...oud,
+      paginas: [...oud.paginas, ...toegevoegd].sort((a, b) => a.url.localeCompare(b.url)),
+    };
+    writeFileSync(NULMETINGPAD, `${JSON.stringify(uit, null, 2)}\n`);
+    console.log(`\nGESCHREVEN: ${relative(WORTEL, NULMETINGPAD)} — ${toegevoegd.length} record(s) `
+      + `toegevoegd, ${oud.paginas.length} bestaande records onaangeroerd.`);
+    process.exit(0);
+  }
+
   const nieuw = bouwNulmeting({ boom, boomSha: sha });
   const tel = {};
   for (const p of nieuw.paginas) tel[p.herkomst] = (tel[p.herkomst] || 0) + 1;

@@ -46,10 +46,31 @@ test('het entiteitregister draagt 53 adviezen met een herkomst erbij', () => {
   assert.deepEqual(r._telling, { AFWIJZEN: 23, BOUWEN: 12, UITSTELLEN: 8, PROEF: 10 });
 });
 
-test('een registerrij die niet bestaat levert ONGEMETEN en geen standaardadvies', () => {
-  assert.equal(adviesVoor('deze rij bestaat niet').advies, ADVIES.ONGEMETEN);
-  assert.equal(adviesVoor(null).advies, ADVIES.ONGEMETEN);
-  assert.equal(adviesVoor('').advies, ADVIES.ONGEMETEN);
+test('een registerrij die niet bestaat levert geen MEtING, ook niet met een besluit', () => {
+  /* HIER STOND `advies === ADVIES.ONGEMETEN` EN DAT PINDE DE BESLISSING. §1 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md zegt: "Een
+     ontbrekende registerrij is geen reden om een relevante categorie niet te
+     onderzoeken of ontwikkelen." Een onbekende rij levert sindsdien BOUWEN op,
+     en deze toets werd rood zonder dat er iets was verzwakt.
+
+     De eigenschap die telt en die hier nu wordt gemeten, is scherper: een
+     onbekende rij levert nooit een MEtING op. `rij` blijft null, want er is
+     niets gemeten, en wijkt het advies af van ONGEMETEN dan ligt daar een
+     vastgelegd besluit onder met opdracht en datum. Een lezer die stil een
+     standaardadvies verzint — zonder besluit — valt hier nog steeds door. */
+  for (const onbekend of ['deze rij bestaat niet', null, '']) {
+    const uit = adviesVoor(onbekend);
+    assert.equal(uit.rij, null, `'${onbekend}': er is een meting teruggegeven die niet bestaat`);
+    if (uit.advies === ADVIES.ONGEMETEN) {
+      assert.equal(uit.besluit, null);
+      continue;
+    }
+    assert.ok(uit.besluit,
+      `'${onbekend}': advies '${uit.advies}' zonder vastgelegd besluit is een verzonnen standaard`);
+    assert.equal(uit.besluit.advies_wordt, uit.advies);
+    assert.ok(uit.besluit.opdracht.startsWith('docs/'));
+    assert.match(uit.besluit.datum, /^\d{4}-\d{2}-\d{2}$/);
+  }
 });
 
 test('elke registerrij die een familie noemt, bestaat werkelijk in het register', () => {

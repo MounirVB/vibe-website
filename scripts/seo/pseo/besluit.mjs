@@ -77,6 +77,7 @@ import { fileURLToPath } from 'node:url';
 import { conversieVoor, vlagVoor } from '../conversie.mjs';
 import {
   shingles, hoogsteOverlap, feitenNietElders, kannibalisatie, bestaandePaginas,
+  eigenPaginas,
   PILOTDREMPEL, KERNSIGNAAL_DREMPEL, POORT11,
 } from './overlap.mjs';
 import { dekkingVoor } from './dekking.mjs';
@@ -229,6 +230,32 @@ function besluitVoor(sleutel) {
 
 export function p1Vraagbewijs(k, { proefPlekken = new Map() } = {}) {
   if (!k.registerrij) {
+    /* EEN ONTBREKENDE RIJ IS SINDS 8 DECEMBER 2026 GEEN WEIGERINGSGROND MEER,
+       maar zij blijft een ONTBREKENDE METING. §1 van
+       docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md: "Een
+       ontbrekende registerrij is geen reden om een relevante categorie niet te
+       onderzoeken of ontwikkelen."
+
+       Deze poort laat zo'n soort nu door wanneer er een vastgelegd
+       overkoepelend besluit onder ligt, en NOOIT op zichzelf: zonder dat
+       besluit staat de weigering er nog precies zo. En `meting` blijft
+       ONGEMETEN, want er is nog steeds niets gemeten — het besluit staat
+       apart onder `besluit`, zodat een lezer die twee niet verwart. */
+    if (k.adviesbesluit && k.advies !== ADVIES.ONGEMETEN && k.advies !== ADVIES.AFWIJZEN) {
+      const b = k.adviesbesluit;
+      return {
+        ok: true,
+        waarom: `de soort '${k.familie}' heeft GEEN rij in het entiteitregister en er is dus geen `
+          + `meting die zegt dat er vraag naar is. Een DIRECTIEBESLUIT laat haar toch ontwikkelen `
+          + `(${b.opdrachtregel || b.opdracht}, ${b.datum}). De ontbrekende meting blijft een `
+          + 'ontbrekende meting en is een prioriteringsgegeven; de overige poorten blijven '
+          + 'onverkort gelden',
+        meting: { advies: ADVIES.ONGEMETEN, registerrij: null },
+        besluit: {
+          advies: k.advies, opdracht: b.opdracht, regel: b.opdrachtregel || null, datum: b.datum,
+        },
+      };
+    }
     return {
       ok: false,
       waarom: `de soort '${k.familie}' heeft geen rij in het entiteitregister, dus is er geen `
@@ -323,17 +350,31 @@ export function p1Vraagbewijs(k, { proefPlekken = new Map() } = {}) {
 const corpusOmvang = () => bestaandePaginas().length;
 
 export function p2EigenInhoud(k, opties = {}) {
-  const nieuw = feitenNietElders(k.feiten, opties);
+  /* DE EIGEN GEPUBLICEERDE PAGINA HOORT NIET IN HET CORPUS WAARTEGEN DEZE
+     KANDIDAAT WORDT GEMETEN. Zonder deze uitsluiting staan al zijn feiten 'al
+     ergens' zodra hij één keer is gepubliceerd, en weigert deze poort hem met
+     '0 van de 6 feiten komen nergens voor'. Dat is zelfvergelijking en geen
+     kwaliteitsoordeel; §6 van de elfde opdracht draagt de reparatie op. De
+     vergelijking met alle ANDERE pagina's blijft onverkort. */
+  const eigen = opties.eigen || eigenPaginas(k, opties);
+  const nieuw = feitenNietElders(k.feiten, { ...opties, uitgezonderd: eigen });
   const bronnenMetUrl = (k.bronnen || []).filter((b) => b.url && b.opgehaald);
   const drempel = PILOTDREMPEL.min_eigen_feiten;
+  const corpusNu = corpusOmvang() - eigen.size;
+  const eigenNoot = eigen.size
+    ? ` (de eigen gepubliceerde pagina ${[...eigen].join(', ')} is buiten de vergelijking gelaten)`
+    : '';
 
   if (nieuw.length < drempel) {
     return {
       ok: false,
       waarom: `${nieuw.length} van de ${k.feiten.length} feiten komen nergens in de `
-        + `${corpusOmvang()} bestaande pagina's voor; de drempel is ${drempel}. Minder dan dat is `
-        + 'geen onderwerp maar een herschikking van wat er al staat',
-      meting: { eigen_feiten: nieuw.length, feiten_totaal: k.feiten.length, drempel },
+        + `${corpusNu} bestaande pagina's voor; de drempel is ${drempel}. Minder dan dat is `
+        + `geen onderwerp maar een herschikking van wat er al staat${eigenNoot}`,
+      meting: {
+        eigen_feiten: nieuw.length, feiten_totaal: k.feiten.length, drempel,
+        corpus: corpusNu, eigen_uitgezonderd: [...eigen],
+      },
     };
   }
   if (!bronnenMetUrl.length) {
@@ -361,25 +402,42 @@ export function p2EigenInhoud(k, opties = {}) {
 
 /* -- P3 · kannibaliseert hij een bestaande of eerder goedgekeurde pagina? ---- */
 
-export function p3Kannibalisatie(k, { wortel = WORTEL, goedgekeurd = [] } = {}) {
-  const tegenBestaand = kannibalisatie(k, { wortel });
-  const tegenEigen = goedgekeurd.length ? kannibalisatie(k, { wortel, tegen: goedgekeurd }) : [];
+export function p3Kannibalisatie(k, { wortel = WORTEL, goedgekeurd = [], eigen = null } = {}) {
+  /* EEN PAGINA KANNIBALISEERT ZICHZELF NIET. Staat deze route in de registers
+     die DEZE motor zelf schrijft, dan is de pagina op die url de kandidaat
+     zelf — niet een concurrent. §6 van de elfde opdracht: "Een gepubliceerde
+     pagina mag niet worden afgekeurd uitsluitend omdat haar eigen URL al
+     bestaat." Een pagina van een andere generator op dezelfde url staat NIET
+     in die registers en blijft dus een botsing; dat is de weigering die de
+     bestaande gemeente-URL's beschermt. */
+  const mij = eigen || eigenPaginas(k, { wortel });
+  const tegenBestaand = kannibalisatie(k, { wortel, uitgezonderd: mij });
+  const tegenEigen = goedgekeurd.length
+    ? kannibalisatie(k, { wortel, tegen: goedgekeurd, uitgezonderd: mij })
+    : [];
   const alles = [...tegenBestaand, ...tegenEigen];
+  const eigenNoot = mij.size
+    ? `. De eigen gepubliceerde pagina (${[...mij].join(', ')}) is buiten de vergelijking gelaten`
+    : '';
 
   if (alles.length) {
     return {
       ok: false,
       waarom: `${alles.length} botsing(en): ${alles.slice(0, 3).map((b) => `${b.regel} met ${b.url}`).join('; ')}`
-        + `${alles.length > 3 ? ` en ${alles.length - 3} meer` : ''}`,
-      meting: { botsingen: alles, drempel_kernsignaal: KERNSIGNAAL_DREMPEL },
+        + `${alles.length > 3 ? ` en ${alles.length - 3} meer` : ''}${eigenNoot}`,
+      meting: {
+        botsingen: alles, drempel_kernsignaal: KERNSIGNAAL_DREMPEL, eigen_uitgezonderd: [...mij],
+      },
     };
   }
   return {
     ok: true,
-    waarom: `geen botsing met de ${corpusOmvang()} bestaande pagina's en geen met de ${goedgekeurd.length} eerder `
-      + `goedgekeurde kandidaten: geen gelijke url, geen gelijk aanbod op hetzelfde gebied, en `
-      + `het kernsignaal blijft onder ${KERNSIGNAAL_DREMPEL}`,
-    meting: { botsingen: [], drempel_kernsignaal: KERNSIGNAAL_DREMPEL },
+    waarom: `geen botsing met de ${corpusOmvang() - mij.size} bestaande pagina's en geen met de `
+      + `${goedgekeurd.length} eerder goedgekeurde kandidaten: geen gelijke url, geen gelijk aanbod `
+      + `op hetzelfde gebied, en het kernsignaal blijft onder ${KERNSIGNAAL_DREMPEL}${eigenNoot}`,
+    meting: {
+      botsingen: [], drempel_kernsignaal: KERNSIGNAAL_DREMPEL, eigen_uitgezonderd: [...mij],
+    },
   };
 }
 
@@ -547,7 +605,10 @@ export function p5Conversieweg(k, opties = {}) {
  * blok, en zo'n pagina is naar inhoud grotendeels hetzelfde als elke andere
  * pagina van haar soort. Dat is een goede reden om haar niet te publiceren.
  */
-export function p6Uniciteit(k, { wortel = WORTEL, conversie = null, extra = null } = {}) {
+export function p6Uniciteit(
+  k,
+  { wortel = WORTEL, conversie = null, extra = null, eigen = null } = {}
+) {
   const tekst = hoofdtekstVan(k, conversie);
   const set = shingles(tekst);
   if (set.size < 40) {
@@ -562,7 +623,14 @@ export function p6Uniciteit(k, { wortel = WORTEL, conversie = null, extra = null
       meting: { shingles: set.size, ondergrens: 40 },
     };
   }
-  const h = hoogsteOverlap(set, { wortel, extra });
+  /* DE EIGEN GEPUBLICEERDE PAGINA WORDT NIET MET ZICHZELF VERGELEKEN. Gemeten
+     op 7 december 2026: jaccard 0,5849 van een kandidaat met zijn eigen
+     pagina, ruim boven de pilotdrempel van 0,16. §6 van de elfde opdracht:
+     "Haar eigen tekst onderdeel is van de overlapmeting" mag geen
+     afkeuringsgrond zijn. Alle andere pagina's blijven meedoen, dus een
+     tweede pagina over hetzelfde onderwerp valt hier nog steeds door. */
+  const mij = eigen || eigenPaginas(k, { wortel });
+  const h = hoogsteOverlap(set, { wortel, extra, uitgezonderd: mij });
   if (h.jaccard > PILOTDREMPEL.jaccard) {
     return {
       ok: false,
@@ -597,6 +665,7 @@ export function p6Uniciteit(k, { wortel = WORTEL, conversie = null, extra = null
       dekking: h.hoogste_dekking,
       dekking_tegen: h.hoogste_dekking_url,
       vergeleken_met: h.paren,
+      eigen_uitgezonderd: h.eigen_overgeslagen || [],
       drempels: { jaccard: PILOTDREMPEL.jaccard, dekking: PILOTDREMPEL.dekking },
     },
     tekstShingles: set,

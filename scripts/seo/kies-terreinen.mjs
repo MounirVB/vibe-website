@@ -117,13 +117,24 @@ export function tekstVanMain(html) {
      5 ronden  selectie 0,6000 → poort 11 0,6036   (rest 0,0036)
 
    De iteratie brengt de rest omlaag maar niet naar nul, want zij komt niet uit
-   de selectie maar uit een latere pas. De marge staat daarom op 0,01 — bijna
-   drie keer de gemeten rest bij een vast punt — en op 0,02 voor de dekking,
-   waar dezelfde verhouding geldt. Dit is GEEN verlaging van de poortdrempel:
-   poort 11 blijft op 0,60 en heeft het laatste woord in dezelfde ketenrun.
-   Deze marge maakt alleen dat de selectie niet iets voorstelt wat die poort
-   daarna afkeurt. */
-export const MARGE = Object.freeze({ jaccard: 0.01, dekking: 0.02 });
+   de selectie maar uit een latere pas. Dit is GEEN verlaging van de
+   poortdrempel: poort 11 blijft op 0,60 en heeft het laatste woord in dezelfde
+   ketenrun. Deze marge maakt alleen dat de selectie niet iets voorstelt wat die
+   poort daarna afkeurt.
+
+   ──── 0,01 -> 0,02 OP 8 DECEMBER 2026, EN DE REST IS OPNIEUW GEMETEN ───────
+   De marge stond op 0,01, en dat was ruim bij een rest van 0,0036 tot 0,0182.
+   Met de vorm- en pandensecties erbij zijn de pagina's langer geworden, en de
+   rest met hen: de selectie mat 0,5899 als hoogste overlap en poort 11 mat
+   daarna 0,60 op ELF paren. De rest is dus minstens 0,0101 en de marge van
+   0,01 was te klein — niet verkeerd gekozen, maar achterhaald door langere
+   tekst.
+
+   Hij gaat daarom naar 0,02 voor de jaccard en 0,03 voor de dekking. Dat maakt
+   de selectie STRENGER (zij kiest onder 0,58 in plaats van onder 0,59) en
+   levert dus eerder minder pagina's dan meer. De poortdrempel is niet
+   aangeraakt; §10 van de elfde opdracht verbiedt dat ook. */
+export const MARGE = Object.freeze({ jaccard: 0.02, dekking: 0.03 });
 
 export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = null } = {}) {
   const drempel = {
@@ -235,8 +246,68 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
      geven. Zij worden niet gepubliceerd, met deze reden erbij. */
   const ONDERGRENS_LINKS = 6;
 
+  /* ══ WAT AL GEPUBLICEERD IS, HOUDT ZIJN PLEK ═════════════════════════════
+     GEMETEN REGRESSIE OP 8 DECEMBER 2026, en zij is ernstig. Deze selectie is
+     een GRETIGE optimalisatie: zij ordent de kandidaten op de omvang van hun
+     shingleverzameling en neemt er een zolang hij niet te veel op de AL GEKOZEN
+     terreinen lijkt. Dat is een goede regel voor een eerste keuze, maar hij
+     heeft geen geheugen.
+
+     Toen de vorm- en pandensecties erbij kwamen, veranderde de tekst van elk
+     terrein — dus de ordening, dus welke terreinen elkaars plek innemen. De
+     uitkomst: 406 → 542 terreinen, maar NIET als uitbreiding. Er kwamen er 241
+     bij en er vielen er 105 AF, en die 105 waren al gepubliceerd. Dat zijn 105
+     bestaande URL's die zouden verdwijnen, en §10 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md zegt:
+     "Bescherm bestaande rankings, URL's en productiefunctionaliteit."
+
+     DE REPARATIE IS EEN ZAAILIJST EN GEEN UITZONDERING. De routes die al op
+     INDEX staan gaan vóór in de ordening, in hun eigen volgorde; daarna vult
+     de gretige lus aan met nieuwe kandidaten. Daarmee is de uitkomst van deze
+     stap monotoon: wat er stond blijft staan, en wat erbij kan komt erbij.
+
+     DIT ZET DE DREMPEL NIET UIT. Een al gepubliceerd terrein wordt nog steeds
+     GEMETEN tegen de rest; haalt het de drempel niet meer, dan blijft het op
+     INDEX — want een pagina offline halen is een onomkeerbare stap die een mens
+     neemt — maar het krijgt `herbeoordeling_vereist` met de meting erbij, zodat
+     het in het verslag staat in plaats van stil door te glippen. Dezelfde
+     afspraak als in kies-kandidaten.mjs; zie §6 van de opdracht.
+
+     EN HET IS GEEN EEUWIGE VRIJBRIEF: verdwijnt het terrein uit het
+     IBIS-register, dan is er geen kandidaat meer en valt de route hier ook weg.
+     Dat is de enige weg waarop een terreinpagina verdwijnt.
+
+     DE ZAAILIJST IS HET BESTAND OP SCHIJF, EN DAT IS DE GEPUBLICEERDE STAND —
+     mits het bestand is gecommit. In normale werking is dat zo: de selectie en
+     de pagina's gaan in één commit mee. Tijdens een ronde waarin dit bestand al
+     een keer is overschreven met een nog NIET gepubliceerde selectie, is de
+     zaailijst dus die tussenstand en niet wat er live staat. Wie een strengere
+     drempel wil meten zonder die tussenstand als vast te beschouwen, zet het
+     bestand eerst terug op de gecommitte stand:
+
+       git checkout -- data/seo/terreinselectie.json
+
+     Dat is op 8 december 2026 één keer werkelijk nodig geweest: de marge ging
+     omhoog en de tussenstand van 1.107 routes zou anders als gepubliceerd zijn
+     vastgehouden — inclusief elf paren die poort 11 juist afkeurde. */
+  const alPubliek = (() => {
+    const bestaand = leesSelectie();
+    const uit = new Map();
+    let i = 0;
+    for (const t of bestaand?.terreinen || []) {
+      if (t.staat === 'INDEX') uit.set(t.route, i++);
+    }
+    return uit;
+  })();
+
   const kiesUit = (lijst, sets, woorden, links) => {
     const geordend = [...lijst].sort((a, b) => {
+      /* EERST DE AL GEPUBLICEERDE, IN HUN EIGEN ORDE. */
+      const pa = alPubliek.has(a.route) ? alPubliek.get(a.route) : null;
+      const pb = alPubliek.has(b.route) ? alPubliek.get(b.route) : null;
+      if (pa !== null && pb !== null) return pa - pb;
+      if (pa !== null) return -1;
+      if (pb !== null) return 1;
       const d = (sets.get(b.route)?.size || 0) - (sets.get(a.route)?.size || 0);
       return d !== 0 ? d : String(a.rin).localeCompare(String(b.rin));
     });
@@ -249,7 +320,8 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
         continue;
       }
       const aantalLinks = links.get(x.route) || 0;
-      if (aantalLinks < ONDERGRENS_LINKS) {
+      const isPubliek = alPubliek.has(x.route);
+      if (aantalLinks < ONDERGRENS_LINKS && !isPubliek) {
         afgewezen.push({
           route: x.route,
           rin: x.rin,
@@ -259,6 +331,11 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
             + 'en er is geen ander gekozen terrein in deze gemeente om naar te verwijzen',
         });
         continue;
+      }
+      const herbeoordeling = [];
+      if (aantalLinks < ONDERGRENS_LINKS) {
+        herbeoordeling.push(`${aantalLinks} interne INDEX-links in <main>, ondergrens `
+          + `${ONDERGRENS_LINKS}`);
       }
       let hoogsteJ = 0;
       let hoogsteD = 0;
@@ -272,7 +349,7 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
         if (d > hoogsteD) hoogsteD = d;
         if (hoogsteJ > drempel.jaccard || hoogsteD > drempel.dekking) { teveel = true; break; }
       }
-      if (teveel) {
+      if (teveel && !isPubliek) {
         afgewezen.push({
           route: x.route,
           rin: x.rin,
@@ -281,6 +358,11 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
             + `${tegen}; drempel ${drempel.jaccard} / ${drempel.dekking}`,
         });
         continue;
+      }
+      if (teveel) {
+        herbeoordeling.push(`overlap jaccard ${hoogsteJ.toFixed(4)} / dekking `
+          + `${hoogsteD.toFixed(4)} tegen ${tegen}; drempel ${drempel.jaccard} / `
+          + `${drempel.dekking}`);
       }
       gekozen.push({
         route: x.route,
@@ -294,6 +376,19 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
         interne_links: aantalLinks,
         hoogste_jaccard: Number(hoogsteJ.toFixed(4)),
         hoogste_dekking: Number(hoogsteD.toFixed(4)),
+        /* EEN AL GEPUBLICEERDE ROUTE DIE DE DREMPEL NU NIET MEER HAALT, BLIJFT
+           STAAN MAAR ZEGT HET. Zie het blok WAT AL GEPUBLICEERD IS, HOUDT ZIJN
+           PLEK: offline halen is een onomkeerbare stap die een mens neemt, en
+           stil doorlaten zou de meting verzwijgen. */
+        ...(herbeoordeling.length
+          ? {
+            status_besluit: 'HERBEOORDELING_VEREIST',
+            herbeoordeling_vereist: true,
+            waarom_toch_index: 'deze route stond al op INDEX en haalt de drempel nu niet meer: '
+              + `${herbeoordeling.join('; ')}. §10 van de elfde opdracht beschermt bestaande `
+              + "URL's, dus blijft zij staan; de meting staat hier zodat een mens kan besluiten.",
+          }
+          : {}),
       });
     }
     return { gekozen, afgewezen };
@@ -400,7 +495,13 @@ if (isCli) {
       console.log(`\n  bij de ${naam}:`);
       for (const [k, v] of Object.entries(g)) console.log(`    ${k.padEnd(34)} ${v}`);
     }
-    console.log(`\n  ${schrijf ? 'GESCHREVEN' : 'DROOGLOOP — niets geschreven'}: ${SELECTIEPAD}`);
+    /* DEZE REGEL ZEI 'GESCHREVEN' VOORDAT ER IETS WAS BESLOTEN, en dat is op
+       8 december 2026 in een ketenlog teruggelezen: 'GESCHREVEN:
+       terreinselectie.json' met twee regels eronder 'ONGEWIJZIGD: ... blijft
+       het bestand byte-identiek staan'. Een van die twee was onwaar. Wat er
+       werkelijk gebeurt, zegt de branch onderaan dit bestand; hier staat
+       alleen nog om welk bestand het gaat. */
+    console.log(`\n  ${schrijf ? 'DOEL' : 'DROOGLOOP — niets geschreven'}: ${SELECTIEPAD}`);
   }
 
   /* ══ DE SELECTIE WORDT NIET BIJ ELKE KETENRUN HERBEREKEND ════════════════
@@ -420,35 +521,54 @@ if (isCli) {
 
      De selectie is daarom een BESLUITREGISTER en geen herberekening, net als
      `data/seo/publicatiebesluit.json` en net als `data/bewijs/*`: één schrijver
-     op afroep, de rest leest. Zij wordt overgeschreven zodra de INVOER
-     verandert — het peiljaar of de omvang van het IBIS-register — en anders
-     niet. `--forceer` overrulet dat met de hand.
+     op afroep, de rest leest.
+
+     ──── 8 DECEMBER 2026: DE VINGERAFDRUK IS DE UITKOMST GEWORDEN ──────────
+     Tot dan was dat `aantal terreinen @ bron_datum`, dus de INVOER. Dat is een
+     proxy, en §6 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md
+     vraagt een echte herbeoordeling bij gewijzigde brondata: verandert de
+     INHOUD van het IBIS-register zonder dat het aantal terreinen of de
+     brondatum verandert, dan bleef de oude selectie staan.
+
+     DE METING IS OP DIT PUNT AL GEDAAN — de selectie rendert elke kandidaat en
+     iterent naar een vast punt — dus de uitkomst vergelijken is gratis. Er
+     wordt geschreven zodra de SELECTIE verschilt, en anders blijft het bestand
+     byte-identiek. Dat is wat de CI-poort eist ("`git status` leeg na een
+     ketenrun") en het is nu een eigenschap van de uitkomst in plaats van van
+     een hulpgetal.
 
      DIT IS GEEN BEVRIEZING VAN DE MACHINE. §4 van de opdracht vraagt dat het
      systeem niet van handmatige opdrachten afhangt, en dat blijft zo: de stap
-     staat in de keten en draait zodra er nieuwe IBIS-data is. Wat hij niet doet
-     is bij gelijke invoer een andere uitkomst geven. */
+     staat in de keten en draait elke run. Wat hij niet doet is bij gelijke
+     uitkomst een ander bestand schrijven. */
   const invoerVingerafdruk = `${uit.bij_poort11.kandidaten_in_register}`
     + `@${JSON.parse(readFileSync(resolve(WORTEL, 'data', 'bedrijventerreinen', 'ibis-kenmerken.json'), 'utf8')).bron_datum}`;
   const bestaand = leesSelectie();
-  const zelfdeInvoer = bestaand && bestaand._invoer === invoerVingerafdruk;
   const forceer = argv.includes('--forceer');
 
   uit._invoer = invoerVingerafdruk;
-  uit._invoer_waarom = 'aantal terreinen in het register plus de brondatum. Verandert dit niet, '
-    + 'dan blijft de bestaande selectie staan: zie het blok DE SELECTIE WORDT NIET BIJ ELKE '
-    + 'KETENRUN HERBEREKEND in scripts/seo/kies-terreinen.mjs.';
+  uit._invoer_waarom = 'aantal terreinen in het register plus de brondatum, als leesbaar kenmerk. '
+    + 'Het is GEEN vingerafdruk meer: of er wordt geschreven, hangt af van de UITKOMST van de '
+    + 'selectie. Zie het blok DE SELECTIE WORDT NIET BIJ ELKE KETENRUN HERBEREKEND in '
+    + 'scripts/seo/kies-terreinen.mjs.';
 
-  if (schrijf && zelfdeInvoer && !forceer) {
-    console.log(`\n  ONGEWIJZIGD: de invoer is dezelfde (${invoerVingerafdruk}), dus de bestaande `
-      + `selectie van ${(bestaand.terreinen || []).filter((t) => t.staat === 'INDEX').length} `
-      + 'terreinen blijft staan. Overschrijven met --forceer.');
+  /* De uitkomst zonder de velden die bij elke run mogen verschillen. */
+  const uitkomstVan = (j) => JSON.stringify((j?.terreinen || [])
+    .map((t) => ({ route: t.route, staat: t.staat, waarom: t.waarom || null })));
+  const zelfdeUitkomst = bestaand && uitkomstVan(bestaand) === uitkomstVan(uit);
+
+  if (schrijf && zelfdeUitkomst && !forceer) {
+    console.log(`\n  ONGEWIJZIGD: de selectie geeft exact dezelfde uitkomst als het bestaande `
+      + `register (${(uit.terreinen || []).filter((t) => t.staat === 'INDEX').length} op INDEX), `
+      + 'dus blijft het bestand byte-identiek staan.');
   } else if (schrijf) {
     /* HET BESTAND WORDT VERVANGEN EN NIET BIJGEWERKT, met opzet: het is de
        UITKOMST van een meting over de volle populatie, geen grootboek. Een
        bijwerkbare versie zou een terrein kunnen houden dat bij de nieuwe
        meting is afgevallen. */
     writeFileSync(SELECTIEPAD, `${JSON.stringify(uit, null, 2)}\n`);
+    console.log(`\n  GESCHREVEN: ${(uit.terreinen || []).filter((t) => t.staat === 'INDEX').length} `
+      + `terrein(en) op INDEX in ${SELECTIEPAD}`);
   }
 }
 

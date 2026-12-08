@@ -64,6 +64,21 @@ const stappen = [
      gemeenteregister nodig om CBS-rijen van opgeheven gemeenten te negeren. */
   { naam: 'haal-bedrijfstakken', netwerk: true },
   { naam: 'haal-netbeheerder', netwerk: true },
+  /* DE TERREINGRENZEN. §3 van
+     docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt deze
+     laag te ontsluiten; `haal-terreingrenzen.mjs` haalt 22 MB geometrie op en
+     bewaart de afgeleide maten (ongeveer 1,8 MB). Gemeten duur: 2 tot 5 s voor
+     3.744 features. Hij staat IN de keten omdat de uitkomst idempotent is —
+     dezelfde bron geeft hetzelfde bestand — en omdat de terreinselectie en de
+     terreinpagina's hem lezen.
+
+     `haal-panden.mjs` staat hier met opzet NIET in. Die stap doet één
+     BAG-bevraging per terrein (3.641 stuks) en duurt daarmee ordes langer dan
+     de hele keten; de BAG wijzigt maandelijks en IBIS jaarlijks, dus hoort hij
+     bij de actualisatiefrequenties van §8 en niet bij elke build. Draai hem
+     met de hand of uit de planner:
+       node scripts/seo/haal-panden.mjs --schrijf --hervat */
+  { naam: 'haal-terreingrenzen', netwerk: true, args: ['--schrijf'], toelichting: 'de ingetekende grens per bedrijventerrein' },
   /* vrijgeven-r31.mjs staat BEWUST NIET in deze keten.
 
      Hij stond er eerst wel, en dat was fout. Het publicatiebesluit is geen
