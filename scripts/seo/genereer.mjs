@@ -1695,6 +1695,16 @@ if (terr.geschreven.length) {
   console.log(`bedrijventerreinen: ${terr.geschreven.length} pagina('s) geschreven`);
 }
 
+/* De pSEO-kandidaten — netbeheerders, transportvormen, verplichtingen en elke
+   familie die er later bij komt. Eén renderer voor alle families; zie de kop
+   van die module. Komt NA bouwNationaal en NA bouwTerreinen: deze pagina's
+   linken naar /netcongestie, /kennis en de oplossingspagina's. */
+const { bouwKandidaten } = await import('./genereer-kandidaten.mjs');
+const kand = bouwKandidaten({ motor, schrijf, reg });
+if (kand.geschreven.length) {
+  console.log(`pSEO-kandidaten: ${kand.geschreven.length} pagina('s) geschreven`);
+}
+
 /* Het nieuwskanaal. Eigen module omdat een nieuwsartikel zijn navigatie en
    bronnenlijst afleidt uit de contractvelden in plaats van ze uit te typen.
    Komt NA bouwNationaal: de hub en de artikelen linken naar nationale

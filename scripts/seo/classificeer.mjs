@@ -493,6 +493,21 @@ const ROUTEBESLUITEN = {
     'h1 "Flex-e — subsidie voor flexibiliteitsmaatregelen, en waar die regeling nu staat"; de '
     + 'pagina draagt de loketperiode, 40 procent tot 300.000 euro en een budget dat op 16 oktober '
     + '2026 op nul stond, en vraagt om de flexibiliteit zonder regeling door te rekenen'],
+  'subsidies/svve': ['kennis', 'vve-analyse', null,
+    'h1 "SVVE — de regeling voor verenigingen van eigenaars, en wat er van het budget over is"; de '
+    + 'pagina draagt de budgetstand per 31 oktober 2026 met 42.886.348 euro nog beschikbaar. '
+    + 'Rapportagetype `vve-analyse` en niet `subsidieverkenning`: de doelgroep is een VvE, een '
+    + 'woonvereniging of een wooncooperatie, en dat is exact de entiteit van dat type'],
+  'subsidies/dumava': ['kennis', 'vastgoedenergieanalyse', null,
+    'h1 "DUMAVA — waarom een integraal project twee keer zo veel subsidie krijgt als een losse '
+    + 'maatregel"; de pagina draagt de percentages 20/30/40 en het maximum van 1,5 miljoen euro. '
+    + 'Rapportagetype `vastgoedenergieanalyse`: de regeling gaat over een GEBOUW en de vraag is wat '
+    + 'daar integraal haalbaar is'],
+  'subsidies/sde-plus-plus': ['kennis', 'zonpotentieel', null,
+    'h1 "SDE++ — waarom dit geen subsidie op uw investering is maar op uw productie"; de pagina legt '
+    + 'het verschil tussen exploitatie- en investeringssubsidie uit. Rapportagetype `zonpotentieel`: '
+    + 'de vraag die vóór deze regeling komt is hoeveel een dak opwekt en hoeveel daarvan zelf wordt '
+    + 'gebruikt'],
   'subsidies/eia': ['kennis', 'subsidieverkenning', null,
     'h1 "EIA — energie-investeringsaftrek: een aftrekpost van 40 procent, geen subsidie van 40 '
     + 'procent"; de pagina legt het verschil tussen aftrekpost en uitkering uit en benoemt vijf '
@@ -795,6 +810,45 @@ function regelBesluit(bestand, p, tekst, producten, geo) {
      gemeente waarin het terrein ligt, is wél wat de motor levert. Zodra die
      vlag aangaat, hoort dit type mee te veranderen; `conversie.test.mjs`
      bewaakt de koppeling tussen vlag en type. */
+  /* DE pSEO-FAMILIES, OP PAD. Zelfde grond als bij de bedrijventerreinen
+     hieronder: er zijn er te veel voor een rij per route in ROUTEBESLUITEN, en
+     een handmatige rij per publicatie is precies de afhankelijkheid die §6 van
+     de tiende opdracht verbiedt.
+
+     HET RAPPORTAGETYPE KOMT UIT `FAMILIE_RAPPORTAGETYPE` in
+     scripts/seo/pseo/kandidaten.mjs en is hier niet opnieuw gekozen: die tabel
+     draagt per familie het type MET de reden waarom dat type bij die belofte
+     past. Gemeten op 7 december 2026: netbeheerder en transportvorm dragen
+     `ems-verkenning`, verplichting `vastgoedenergieanalyse`. Wijkt deze
+     afleiding daarvan af, dan belooft de pagina een andere rapportage dan de
+     kandidaat waaruit zij is gegenereerd.
+
+     ZONDER DEZE REGELS VIEL DE PAGINA OP `paginatype: overig` MET
+     `rapportagetype: null`, en dan levert `conversieVoor()` null: een
+     commerciële landingspagina buiten de conversielaag. Poort 13 en de
+     conversietoets betrapten dat op zeven pagina's in één keer. */
+  if (delen[0] === 'netbeheerders' && delen.length === 2) {
+    return ['kennis', 'ems-verkenning', null,
+      `pad netbeheerders/<netbeheerder> en h1 "${p.h1}" — de transportvormen van één `
+      + 'netbeheerder; rapportagetype uit FAMILIE_RAPPORTAGETYPE.netbeheerder'];
+  }
+  if (delen[0] === 'transportvormen' && delen.length === 2) {
+    return ['kennis', 'ems-verkenning', null,
+      `pad transportvormen/<vorm> en h1 "${p.h1}" — één transportvorm of flexibiliteitsregeling; `
+      + 'rapportagetype uit FAMILIE_RAPPORTAGETYPE.transportvorm'];
+  }
+  if (delen[0] === 'verplichtingen' && delen.length === 2) {
+    /* DE DERDE WAARDE IS `vastgoedcontext` EN MOET EEN SLEUTEL IN
+       VASTGOEDTYPEN ZIJN — niet een entiteitsoort. Hier stond `'pand'` en dat
+       liet `classificeerAlles()` omvallen op
+       `VASTGOEDTYPEN[vastgoedcontext].label` van undefined; de hele keten
+       stopte bij classificeer. Een verplichtingenpagina meet geen vastgoedtype
+       (zij geldt voor elk pand dat aan de criteria voldoet), dus hij blijft
+       leeg — met de grond erbij, zoals elke andere lege waarde hier. */
+    return ['kennis', 'vastgoedenergieanalyse', null,
+      `pad verplichtingen/<verplichting> en h1 "${p.h1}" — één wettelijke verplichting met de `
+      + 'grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting'];
+  }
   if (delen[0] === 'bedrijventerreinen' && delen.length === 3) {
     return ['gemeente', 'gebiedsrapportage', 'gebied',
       `pad bedrijventerreinen/<gemeente>/<terrein> en h1 "${p.h1}" — één bedrijventerrein `

@@ -174,9 +174,10 @@ Vier meetfouten, elk door een poort of een toets gevonden, elk gerepareerd op zi
 1. **`X` en `Y` zijn IBIS-plaatshouders, geen waarden.** Mijn eerste publicatieoordeel telde ze als
    feit, waardoor alle 3.646 terreinen elke ondergrens haalden — een poort die alles doorlaat meet
    niets. Uitgesloten; de verdeling werd min 7 / mediaan 16 / max 19.
-2. **Drie administratieve velden onderscheiden niets.** `status` varieert in 5 van de 324 gemeenten
-   met meer dan één terrein, `gegevensbeheer` in 13, `terreinbeheer` in 19. Zij tellen niet mee in
-   het oordeel; zij mogen wel op de pagina staan.
+2. **Drie administratieve velden onderscheiden niets.** Gemeten over de 324 gemeenten die méér dan
+   één bedrijventerrein hebben — niet over alle 342 gemeenten van Nederland, en de dossierpoort
+   betrapte die formulering hier terecht: `status` varieert in 5 van die 324, `gegevensbeheer` in 13,
+   `terreinbeheer` in 19. Zij tellen niet mee in het oordeel; zij mogen wel op de pagina staan.
 3. **Een kringverwijzing maakte de hele publicatie onreproduceerbaar.** `conversieVoor()` leest
    `paginaclassificatie.json`, dat de keten uit de pagina's zelf bouwt: paginatekst → classificatie
    → CTA → paginatekst. Twee opeenvolgende ketenruns gaven overlap 0,5932 en 0,7070 zonder dat er

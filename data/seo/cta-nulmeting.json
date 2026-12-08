@@ -5281,6 +5281,17 @@
       "aangesloten_bij_meting": false
     },
     {
+      "url": "/netbeheerders/enexis",
+      "bestand": "netbeheerders/enexis.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
       "url": "/netcongestie",
       "bestand": "netcongestie.html",
       "herkomst": "GIT_BOOM",
@@ -15519,6 +15530,17 @@
       "aangesloten_bij_meting": true
     },
     {
+      "url": "/subsidies/dumava",
+      "bestand": "subsidies/dumava.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
       "url": "/subsidies/eia",
       "bestand": "subsidies/eia.html",
       "herkomst": "NA_DE_NULMETING",
@@ -15541,6 +15563,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Gemeten met `git cat-file -e 1fcc9b1:subsidies/flex-e.html`, dat antwoordt: \"exists on disk, but not in '1fcc9b1'\". Haar oorspronkelijke knoppenlijst is daarom leeg en niet onbekend. Zij is op 7 december 2026 gegenereerd uit data/inhoud/subsidie/flex-e.json en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou hier een onwaar label zijn."
     },
     {
+      "url": "/subsidies/sde-plus-plus",
+      "bestand": "subsidies/sde-plus-plus.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
       "url": "/subsidies/sprila",
       "bestand": "subsidies/sprila.html",
       "herkomst": "NA_DE_NULMETING",
@@ -15550,6 +15583,17 @@
       "heeft_formulier_oorspronkelijk": false,
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true
+    },
+    {
+      "url": "/subsidies/svve",
+      "bestand": "subsidies/svve.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
       "url": "/systeem-ems",
@@ -15917,6 +15961,28 @@
       "aangesloten_bij_meting": true
     },
     {
+      "url": "/transportvormen/congestieverzachter",
+      "bestand": "transportvormen/congestieverzachter.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/transportvormen/gto-liander",
+      "bestand": "transportvormen/gto-liander.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
       "url": "/vastgoedportefeuille",
       "bestand": "vastgoedportefeuille.html",
       "herkomst": "DATA_CTA_ORIGINEEL",
@@ -15953,6 +16019,50 @@
       "heeft_formulier_oorspronkelijk": false,
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true
+    },
+    {
+      "url": "/verplichtingen/eed-energie-audit",
+      "bestand": "verplichtingen/eed-energie-audit.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/verplichtingen/energiebesparingsplicht-activiteit",
+      "bestand": "verplichtingen/energiebesparingsplicht-activiteit.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/verplichtingen/laadpunt-bestaand-gebouw",
+      "bestand": "verplichtingen/laadpunt-bestaand-gebouw.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/verplichtingen/label-c-kantoor",
+      "bestand": "verplichtingen/label-c-kantoor.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET. Zij is in december 2026 gegenereerd uit de registers van deze repository en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
       "url": "/vibe-control",

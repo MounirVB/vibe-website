@@ -5,7 +5,7 @@
     "scripts/seo/herstel-bestaand.mjs — de handgeschreven wortelpaginas"
   ],
   "_samenvoegen": "Elke schrijver werkt uitsluitend zijn EIGEN routes bij en laat de rest staan. Een route die uit de site verdwijnt blijft daarom achter; dat is onschadelijk, want sitemap.mjs zoekt alleen INDEX-routes op.",
-  "aantal": 1766,
+  "aantal": 1783,
   "routes": {
     "": {
       "hash": "d2cac0761d19380d",
@@ -20,12 +20,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/aa-en-hunze/bloemakkers-uitbreiding": {
-      "hash": "15d89d7750ff5f19",
-      "gewijzigd": "2026-12-07"
+      "hash": "eb9e89f52c2e57dc",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/aalsmeer/floraholland-aalsmeer": {
-      "hash": "38f6d8dd5076c36c",
-      "gewijzigd": "2026-12-07"
+      "hash": "c0de61b295c4f631",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/aalsmeer/green-park-aalsmeer": {
       "hash": "bf0615f733c7c93a",
@@ -40,8 +40,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/aalten/t-hietveld-fase-1a": {
-      "hash": "f532cfb112f9a0ec",
-      "gewijzigd": "2026-12-07"
+      "hash": "7ab9d0e2731e8b1f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/aalten/vierde-broekdijk": {
       "hash": "1d9ee58e468f0970",
@@ -56,8 +56,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/achtkarspelen/bedrijvenlocatie-munewyk": {
-      "hash": "c8b528906df6e742",
-      "gewijzigd": "2026-12-07"
+      "hash": "cac6f3417f08bd0d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/achtkarspelen/de-bosk": {
       "hash": "ca739344786d3212",
@@ -76,16 +76,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/achtkarspelen/de-swadde-ii": {
-      "hash": "cfa0984abd407c52",
-      "gewijzigd": "2026-12-07"
+      "hash": "ed6c6b4a2a9ed85b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/achtkarspelen/locatie-vdm": {
-      "hash": "c351c1eda7913dfb",
-      "gewijzigd": "2026-12-07"
+      "hash": "f69eb74463f04ef1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/achtkarspelen/locatie-zuivelfabriek": {
-      "hash": "2baad7ed6ff51f9f",
-      "gewijzigd": "2026-12-07"
+      "hash": "ae9859ae94c714d3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/achtkarspelen/oostkern": {
       "hash": "17a07165d1277207",
@@ -104,8 +104,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/alblasserdam/nedstaal-en-klein-nieuwland": {
-      "hash": "169ed7c7bc976d16",
-      "gewijzigd": "2026-12-07"
+      "hash": "568285e1cc046846",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alblasserdam/nieuwland-parc": {
       "hash": "1468ad03b6601688",
@@ -120,44 +120,44 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almelo/buitenhaven-incl-graslaan": {
-      "hash": "87f8b8aa558a4d35",
-      "gewijzigd": "2026-12-07"
+      "hash": "aca9a31d62204ba6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almelo/george-breitnerstraat": {
       "hash": "5d6abf19229d7f46",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almelo/jacques-perkstraat": {
-      "hash": "f2d6f14cc8dc6986",
-      "gewijzigd": "2026-12-07"
+      "hash": "7d8e0a678ef76e47",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almelo/turfkade": {
       "hash": "f4c22fddd2e6c286",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almelo/xl-businesspark-twente-rbt": {
-      "hash": "02279d2f39235947",
-      "gewijzigd": "2026-12-07"
+      "hash": "55b9b75a9e0ab22f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/de-paal": {
       "hash": "3882c3ad035e45db",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almere/de-rederij": {
-      "hash": "69f214258dcb4e03",
-      "gewijzigd": "2026-12-07"
+      "hash": "968bc0d9598969da",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/de-uitgeverij": {
       "hash": "3ac0458efc56853b",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almere/de-vaart-i-ii-iii": {
-      "hash": "4693e9df7439369d",
-      "gewijzigd": "2026-12-07"
+      "hash": "b36cdafd6ea2403d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/de-vaart-iv": {
-      "hash": "bd900be4b11f22c1",
-      "gewijzigd": "2026-12-07"
+      "hash": "78fc9ea13218f5af",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/hanzekwartier": {
       "hash": "7bf615f5f83d3eb6",
@@ -168,28 +168,28 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almere/lage-kant": {
-      "hash": "71246f605468c446",
-      "gewijzigd": "2026-12-07"
+      "hash": "0c09718c857c1ebc",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/markerkant-bedrijventerrein": {
       "hash": "e3d7440369bb7ac8",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almere/poldervlak": {
-      "hash": "60fbfb959785359c",
-      "gewijzigd": "2026-12-07"
+      "hash": "d4d54919147de6a8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/randstad-bedrijventerrein": {
-      "hash": "415a4199f9b723ef",
-      "gewijzigd": "2026-12-07"
+      "hash": "de875922828f9270",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/sallandsekant-bedrijventerrein": {
       "hash": "852ab2325f234a67",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/almere/stichtse-kant": {
-      "hash": "1545f3d594e2726b",
-      "gewijzigd": "2026-12-07"
+      "hash": "1cf974efdd79b9b3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/almere/twentsekant-bedrijventerrein": {
       "hash": "ff2d29a381317424",
@@ -200,36 +200,36 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/crown-business-center": {
-      "hash": "175a9cd6b78a7fce",
-      "gewijzigd": "2026-12-07"
+      "hash": "d555cd51a57d5911",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/de-schans-i": {
       "hash": "200af7e56c5a484b",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/de-schans-ii": {
-      "hash": "44484cd00e5ec869",
-      "gewijzigd": "2026-12-07"
+      "hash": "2147fa8f96393581",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/de-werven": {
       "hash": "db5161d630d58acd",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/hoogewaard": {
-      "hash": "ba0d0d06fa735b7e",
-      "gewijzigd": "2026-12-07"
+      "hash": "bb7ddf2ae9559e2e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/rijneke-boulevard-rijnwoude": {
-      "hash": "5d7871a1748252b5",
-      "gewijzigd": "2026-12-07"
+      "hash": "7ab2b5976d9d4d7a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/rijnhaven-alphen-a-d-rijn": {
-      "hash": "7f51c28593b0efdd",
-      "gewijzigd": "2026-12-07"
+      "hash": "26c435a24d15695d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alphen-aan-den-rijn/steekterpoort-i": {
-      "hash": "3f354e5e640a066b",
-      "gewijzigd": "2026-12-07"
+      "hash": "670f227fa09d4ad2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/alphen-chaam/uitbreiding-baarleseweg-noord": {
       "hash": "9a99b920ba7f87e6",
@@ -240,16 +240,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/altena/bruine-kil-iii-oost": {
-      "hash": "d9a4ccb68b1ab0d8",
-      "gewijzigd": "2026-12-07"
+      "hash": "422765ededbb8a10",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/altena/buitendijks-bedrijventerrein": {
       "hash": "667f8b61f9cd100e",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/altena/de-rietdijk": {
-      "hash": "196960c1b08c22f6",
-      "gewijzigd": "2026-12-07"
+      "hash": "2773df805ea7ef7f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/altena/de-witte-molen": {
       "hash": "67e1ea111474dca5",
@@ -276,8 +276,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amersfoort/de-hoef": {
-      "hash": "5131a026a7b33a20",
-      "gewijzigd": "2026-12-07"
+      "hash": "d749948d17575aa9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amersfoort/de-wieken": {
       "hash": "4a6ba4d358c02238",
@@ -288,24 +288,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amersfoort/vathorst": {
-      "hash": "204a698de194a651",
-      "gewijzigd": "2026-12-07"
+      "hash": "a847e34c29345307",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amersfoort/vinkenhoef": {
       "hash": "fc1f3e4db56072b7",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amstelveen/amstelveen-zuid-n201": {
-      "hash": "9630f249527be232",
-      "gewijzigd": "2026-12-07"
+      "hash": "d6b6c656edc3b197",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amstelveen/nieuwer-amstel-oude-dorp": {
       "hash": "4b2a9fd7a01620f8",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amsterdam/afrika-en-amerikahaven-kadegebonden": {
-      "hash": "9c6c303bba1d19df",
-      "gewijzigd": "2026-12-07"
+      "hash": "fb249c24a5f18381",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/alfa-driehoek-niet-kadegebonden": {
       "hash": "1f386663134d9b1d",
@@ -324,40 +324,40 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amsterdam/cd-0-1-kadegebonden": {
-      "hash": "2a79d198a7af5e56",
-      "gewijzigd": "2026-12-07"
+      "hash": "0261cc15b2e24d2a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/cd-0-1-niet-kadegebonden": {
       "hash": "4a30fd58667760ad",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amsterdam/coen-en-vlothaven-kadegebonden": {
-      "hash": "0342f2f4e10741a1",
-      "gewijzigd": "2026-12-07"
+      "hash": "f6f74f9ad324a707",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/coen-en-vlothaven-niet-kadegebonden": {
-      "hash": "39ef1ed6348501d0",
-      "gewijzigd": "2026-12-07"
+      "hash": "7417ee767f830634",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/foodcenter-amsterdam-westerkwartier": {
       "hash": "5aac1171a025dda2",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amsterdam/minervahaven-hempoint-kadegebonden": {
-      "hash": "5c9be55cd800b383",
-      "gewijzigd": "2026-12-07"
+      "hash": "54c6b540197f9698",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/minervahaven-hempoint-niet-kadegebonden": {
-      "hash": "c2ced1a86d2369f0",
-      "gewijzigd": "2026-12-07"
+      "hash": "84d9d0ea4554503c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/ndsm-niet-kadegebonden": {
       "hash": "97c15ff4c806e93c",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/amsterdam/nijverheidslaan": {
-      "hash": "5f90e574605d82e8",
-      "gewijzigd": "2026-12-07"
+      "hash": "a661b6e658d25952",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/amsterdam/noord": {
       "hash": "627b6564b872338a",
@@ -428,8 +428,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/assen/groene-dijk": {
-      "hash": "0b1fe31c34603641",
-      "gewijzigd": "2026-12-07"
+      "hash": "dc9d4bc73c40668e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/assen/huize-nassau": {
       "hash": "41093e1c44459f5e",
@@ -444,16 +444,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/assen/zendmastlocatie": {
-      "hash": "a25eb228c0a07d6a",
-      "gewijzigd": "2026-12-07"
+      "hash": "95b113d4a159c7d8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/baarle-nassau/visweg-kappelakkers": {
       "hash": "f5a0c4856afb93e7",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/baarn/uitbreiding-noordschil": {
-      "hash": "1173e63a55a24641",
-      "gewijzigd": "2026-12-07"
+      "hash": "804d5ba76325ade4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/barendrecht/barendrecht-oost": {
       "hash": "8636b123cb18acf2",
@@ -488,8 +488,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/beek/technoport-europe-tpe": {
-      "hash": "53914f6b4f4bb97f",
-      "gewijzigd": "2026-12-07"
+      "hash": "2d67ced76a6ddbbd",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/beekdaelen/de-breinder": {
       "hash": "8d93b07ddae839da",
@@ -520,8 +520,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/bergen-nh/bedrijfsterrein-egmond-a-d-hoef": {
-      "hash": "17e2401ca225b7ef",
-      "gewijzigd": "2026-12-07"
+      "hash": "21a74c47710fd776",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/bergen-op-zoom/de-lage-meren": {
       "hash": "2818930796b8bcdf",
@@ -532,16 +532,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/bergen-op-zoom/geertruidapolder": {
-      "hash": "64a38ca06c9e41c0",
-      "gewijzigd": "2026-12-07"
+      "hash": "a4e6c180f68eb476",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/bergen-op-zoom/noordland": {
       "hash": "d40d9aacebbf127c",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/bergen-op-zoom/oude-molen": {
-      "hash": "725f329131da2fdf",
-      "gewijzigd": "2026-12-07"
+      "hash": "5f1f8e9a398f63aa",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/berkelland/bedrijventerrein-t-halt-rietmolen": {
       "hash": "177ae7f05cc31335",
@@ -560,24 +560,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/bernheze/het-runneke": {
-      "hash": "3a27a79cf5d1f1e8",
-      "gewijzigd": "2026-12-07"
+      "hash": "3f604cdbbd169f8c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/best/ploegstraat-park-batadorp": {
       "hash": "66e2baac8d881548",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/best/t-zand": {
-      "hash": "f46dd1549a483be4",
-      "gewijzigd": "2026-12-07"
+      "hash": "230e1d58f4442498",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/beverwijk/de-pijp-noord": {
-      "hash": "112de664e2c36ca0",
-      "gewijzigd": "2026-12-07"
+      "hash": "52c50b7def30b9e1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/beverwijk/de-pijp-zuid-kadegebonden": {
-      "hash": "35c7a0010f334ca4",
-      "gewijzigd": "2026-12-07"
+      "hash": "dd29a94c67f2bc5e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/beverwijk/kagerweg": {
       "hash": "bd9c505c9e73a4c3",
@@ -600,8 +600,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/borger-odoorn/aan-de-strengen": {
-      "hash": "8a2870011b7f09be",
-      "gewijzigd": "2026-12-07"
+      "hash": "e8d3347bd1cae433",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/borger-odoorn/buinen": {
       "hash": "23e474376286fec6",
@@ -648,12 +648,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/borsele/uitbreiding-noordzak-fase-3": {
-      "hash": "38f63e532fee7280",
-      "gewijzigd": "2026-12-07"
+      "hash": "714b7fc9cc7d899a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/borsele/zeehaven-sloegebied": {
-      "hash": "43339555e4a341f9",
-      "gewijzigd": "2026-12-07"
+      "hash": "810bcf20c5bdb2af",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/boxtel/ladonk-vorst": {
       "hash": "2385a374959796b2",
@@ -680,8 +680,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/breda/rithmeesterpark": {
-      "hash": "6bf08ec5472db192",
-      "gewijzigd": "2026-12-07"
+      "hash": "cf7bbcb1fc079e03",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/bronckhorst/de-vinkenkamp": {
       "hash": "b980e8798a4b7391",
@@ -712,8 +712,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/brunssum/ora-et-labora": {
-      "hash": "3e0d2129d54ed466",
-      "gewijzigd": "2026-12-07"
+      "hash": "8b048949475d6a86",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/brunssum/rimburgerweg": {
       "hash": "c73c8c88c327375d",
@@ -732,8 +732,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/bunnik/industriegebied-zuid-kosterijland": {
-      "hash": "1d523ec0d073341d",
-      "gewijzigd": "2026-12-07"
+      "hash": "49dd28471751497e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/bunnik/t-zand": {
       "hash": "c20a73e0aacc7c31",
@@ -756,8 +756,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/capelle-aan-den-ijssel/capelle-trade-centre": {
-      "hash": "8c5c8fc79181cd5c",
-      "gewijzigd": "2026-12-07"
+      "hash": "448cd9703eb34db4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/capelle-aan-den-ijssel/fascinatio": {
       "hash": "dc2ccb747680c5c4",
@@ -768,12 +768,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/capelle-aan-den-ijssel/hoofdweg-noord": {
-      "hash": "1f16a2630c831883",
-      "gewijzigd": "2026-12-07"
+      "hash": "6afd95304bf4277b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/capelle-aan-den-ijssel/ijsseldijk": {
-      "hash": "d0176d8f03785893",
-      "gewijzigd": "2026-12-07"
+      "hash": "8b302c796998c004",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/capelle-aan-den-ijssel/rivium": {
       "hash": "bce560379e9f7a76",
@@ -788,12 +788,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/coevorden/de-holwert": {
-      "hash": "e9b787d9d2d5b175",
-      "gewijzigd": "2026-12-07"
+      "hash": "287ecbfad6571d0f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/coevorden/europark": {
-      "hash": "1b7f36adad86dae7",
-      "gewijzigd": "2026-12-07"
+      "hash": "21ac35887175366a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/coevorden/roc": {
       "hash": "15716a2a652deefd",
@@ -808,12 +808,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/coevorden/t-kleine-veld-ii": {
-      "hash": "845ea0c3a095e7b2",
-      "gewijzigd": "2026-12-07"
+      "hash": "85081014774e48f0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/coevorden/t-kleine-veld-iii": {
-      "hash": "55a858f6ad8ace72",
-      "gewijzigd": "2026-12-07"
+      "hash": "076cc9723f6b6305",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/cranendonck/i-t-dorplein": {
       "hash": "2d61785073453b98",
@@ -832,8 +832,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dalfsen/de-brink-ii": {
-      "hash": "c85e34f6f8037e48",
-      "gewijzigd": "2026-12-07"
+      "hash": "526d862f147ab74e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dalfsen/muldersveld": {
       "hash": "8ef870ecae098fbb",
@@ -848,8 +848,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dalfsen/uitbreiding-de-grift-iii": {
-      "hash": "880a8f32e82c44b8",
-      "gewijzigd": "2026-12-07"
+      "hash": "96b2d83755001f93",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dalfsen/uitbreiding-t-febriek-gedeelte-stappenbelt": {
       "hash": "7c3e3b72cbff24be",
@@ -864,8 +864,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dantumadiel/de-vogelsang": {
-      "hash": "ace3999aeaedb0fc",
-      "gewijzigd": "2026-12-07"
+      "hash": "7dfcecb5bb5cde69",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dantumadiel/de-zwette": {
       "hash": "8c3110f520a818fe",
@@ -892,8 +892,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/de-fryske-marren/de-burde-uitbreiding-2": {
-      "hash": "e9b159b47f678837",
-      "gewijzigd": "2026-12-07"
+      "hash": "0eb7fc6d38cb7e51",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/de-fryske-marren/de-ekers-1-2": {
       "hash": "f788f89ed6b6e4fd",
@@ -904,8 +904,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/de-fryske-marren/het-slot-i-iii": {
-      "hash": "8085e3ac59845aa1",
-      "gewijzigd": "2026-12-07"
+      "hash": "01b7cd79f22d1d35",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/de-fryske-marren/lemsterhoek": {
       "hash": "56fd8b48f11fc399",
@@ -916,8 +916,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/de-fryske-marren/lemsterpoort-uitbreiding": {
-      "hash": "81b213026b236c2b",
-      "gewijzigd": "2026-12-07"
+      "hash": "2dbf7a3dcc00b056",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/de-fryske-marren/lyts-dykje": {
       "hash": "38fb2b4c12263062",
@@ -928,20 +928,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/de-fryske-marren/woudfennen-iii": {
-      "hash": "08aca1b25fe8064d",
-      "gewijzigd": "2026-12-07"
+      "hash": "9061c22f2b13754d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/de-ronde-venen/baambrugge-noord": {
       "hash": "e4035e88ce1b9dc5",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/de-ronde-venen/bedrijventerrein-amstelhoek": {
-      "hash": "d4eb604fdfbf9cc3",
-      "gewijzigd": "2026-12-07"
+      "hash": "a0d75f01a1551dc8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/de-ronde-venen/bedrijventerrein-mijdrecht": {
-      "hash": "75a82510cb25c3d5",
-      "gewijzigd": "2026-12-07"
+      "hash": "a8715f7d7acaed19",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/de-ronde-venen/hollandse-kade": {
       "hash": "dedac2db0d2ffd29",
@@ -960,32 +960,32 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/delft/dsm": {
-      "hash": "d1eea9f6694708cc",
-      "gewijzigd": "2026-12-07"
+      "hash": "c58a1a2ee5e1ec4b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/delft/rotterdamseweg-zuid": {
       "hash": "a44d13466f8e97da",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/delft/schieoevers-noord": {
-      "hash": "47bc204c50d63067",
-      "gewijzigd": "2026-12-07"
+      "hash": "d34070b056f709d0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/delft/tanthof-west": {
       "hash": "534e8c634cd795d6",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/delft/tu-campus-zuid": {
-      "hash": "f44aa5d9dcf33b65",
-      "gewijzigd": "2026-12-07"
+      "hash": "a6f3b471d94ff70b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/den-haag/bedrijvenpark-ypenburg-deelplan-21-fokker": {
       "hash": "b7298ffafe7df140",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/den-haag/de-bras-ypenburg-a13-deelplan-22": {
-      "hash": "8d309a85e899b8b0",
-      "gewijzigd": "2026-12-07"
+      "hash": "73899f09653c5859",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/den-haag/forepark": {
       "hash": "59637a38505c3a1d",
@@ -996,8 +996,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/den-haag/scheveningse-1e-2e-haven": {
-      "hash": "1ff447dd6a4b763a",
-      "gewijzigd": "2026-12-07"
+      "hash": "616152e26c4e59f4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/den-haag/westvlietweg-iii": {
       "hash": "dbd9088cfb315721",
@@ -1012,8 +1012,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/den-helder/haven-den-helder": {
-      "hash": "3a44170599a67070",
-      "gewijzigd": "2026-12-07"
+      "hash": "f998e58d4e95b298",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/den-helder/heldair-business-port": {
       "hash": "8be76848a8a5f725",
@@ -1024,16 +1024,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/den-helder/oostoever": {
-      "hash": "09725a70012a00a1",
-      "gewijzigd": "2026-12-07"
+      "hash": "f0488219423f6be9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/deventer/bedrijvenpark-a1": {
       "hash": "368ef4f2f198c702",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/deventer/bergweide": {
-      "hash": "709f7a19d193365a",
-      "gewijzigd": "2026-12-07"
+      "hash": "208d764dd61f24b0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/deventer/blauwenoord": {
       "hash": "7816cc4175340b78",
@@ -1056,8 +1056,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dijk-en-waard/breekland": {
-      "hash": "e2aaa55ac9984781",
-      "gewijzigd": "2026-12-07"
+      "hash": "b452236f5c746a4a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dijk-en-waard/de-frans": {
       "hash": "28251284263d5f05",
@@ -1068,8 +1068,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dijk-en-waard/de-vaandel": {
-      "hash": "3363116acd5d7d6b",
-      "gewijzigd": "2026-12-07"
+      "hash": "0a3abe752dbb9576",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dijk-en-waard/zandhorst": {
       "hash": "245e7a87b84deca0",
@@ -1080,8 +1080,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dinkelland/de-mors-ootmarsum": {
-      "hash": "711ddd6e8452f0c3",
-      "gewijzigd": "2026-12-07"
+      "hash": "c9b707c1f419e79d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dinkelland/veldzijde": {
       "hash": "3b9c5cb952408c17",
@@ -1108,8 +1108,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dordrecht/2e-merwedehaven": {
-      "hash": "9e59bd2094d5742d",
-      "gewijzigd": "2026-12-07"
+      "hash": "a30ac16ee9375517",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dordrecht/3e-merwedehaven": {
       "hash": "95c0066c52624633",
@@ -1136,44 +1136,44 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dordrecht/krabbegors": {
-      "hash": "aea2b811916b70a7",
-      "gewijzigd": "2026-12-07"
+      "hash": "af0f03db3a81138f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dordrecht/krabbepolder": {
-      "hash": "ad1c223c74da0e48",
-      "gewijzigd": "2026-12-07"
+      "hash": "3c1eccc0752d00ce",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dordrecht/wilhelminahaven-dordrecht": {
-      "hash": "6be4de1868bb3b5d",
-      "gewijzigd": "2026-12-07"
+      "hash": "50c57d65c7574ed5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/drimmelen/louisapolder": {
       "hash": "b7b615e07d541f5d",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dronten/business-zone-delta": {
-      "hash": "52c6eaf971822f84",
-      "gewijzigd": "2026-12-07"
+      "hash": "307022a41382f386",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dronten/de-noord-dronten": {
       "hash": "8701e99d4d1e5112",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dronten/ecu": {
-      "hash": "9d783fa8fea41a9d",
-      "gewijzigd": "2026-12-07"
+      "hash": "a5a5447317ffb62f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dronten/noorderbaan-v-h-de-driehoek": {
-      "hash": "add5672d5f42f46f",
-      "gewijzigd": "2026-12-07"
+      "hash": "c79e05dbb6daa66a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dronten/oldebroekerweg": {
       "hash": "0b039e99e184146c",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/dronten/poort-van-dronten": {
-      "hash": "43637067497f21cc",
-      "gewijzigd": "2026-12-07"
+      "hash": "5569da30a75dd700",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/dronten/uitbreiding-oldebroekerweg": {
       "hash": "facd6532303cdd7f",
@@ -1204,8 +1204,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/echt-susteren/de-loop": {
-      "hash": "d6fbe6fd6d62e93c",
-      "gewijzigd": "2026-12-07"
+      "hash": "46d41fdac0ec73dd",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/ede/bedrijvenpark-de-vallei": {
       "hash": "c8b4fb5b59713403",
@@ -1236,8 +1236,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/eemnes/zuidpolder": {
-      "hash": "3748448bbe45b987",
-      "gewijzigd": "2026-12-07"
+      "hash": "34ca8775872fcb75",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/eemsdelta/bedrijvenpark-fivelpoort": {
       "hash": "0839ff2f10ac4565",
@@ -1296,36 +1296,36 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/emmen/bargermeer": {
-      "hash": "64d645f337e59c63",
-      "gewijzigd": "2026-12-07"
+      "hash": "4e6c95d0fce64c8f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/bargeroostveld": {
       "hash": "423a1fa8166fcd25",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/emmen/bedrijvenpark-a37": {
-      "hash": "6dbeb5bed7607823",
-      "gewijzigd": "2026-12-07"
+      "hash": "81dea363f25bfa74",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/businesspark-meerdijk": {
-      "hash": "fb8f6fd95c5ccf0e",
-      "gewijzigd": "2026-12-07"
+      "hash": "af94032b265b62a8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/klazienaveen": {
-      "hash": "2809311ccca9144a",
-      "gewijzigd": "2026-12-07"
+      "hash": "3c5f19dd579d331e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/pollux": {
-      "hash": "64c284dea84c288b",
-      "gewijzigd": "2026-12-07"
+      "hash": "c14107d5ebeb8f07",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/tweeling-oost": {
-      "hash": "6cf350dc7b5ac0e5",
-      "gewijzigd": "2026-12-07"
+      "hash": "047d9561bd596708",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/tweeling-west": {
-      "hash": "0a83cd310b64bda0",
-      "gewijzigd": "2026-12-07"
+      "hash": "0fcfd5a93c8db4f5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/vierslagen-i": {
       "hash": "2567c2e46548ba50",
@@ -1336,8 +1336,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/emmen/vierslagen-uitbreiding": {
-      "hash": "cb3109f5b8727116",
-      "gewijzigd": "2026-12-07"
+      "hash": "37b6390b31aca87c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/emmen/weiteveen": {
       "hash": "123192d67c5dc43f",
@@ -1368,8 +1368,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/enschede/havengebied": {
-      "hash": "b5da94ef07fbbbb1",
-      "gewijzigd": "2026-12-07"
+      "hash": "61bfb2c15e4d0832",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/enschede/josink-es": {
       "hash": "090b77056a166baf",
@@ -1380,8 +1380,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/enschede/zuiderval-kotmanplaats": {
-      "hash": "5625e68ef49f57b2",
-      "gewijzigd": "2026-12-07"
+      "hash": "d397ffd45fd3ca5c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/ermelo/veldzicht-noord-fase-iv": {
       "hash": "5aaca4996ce73f6f",
@@ -1460,20 +1460,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/goes/de-poel-i-en-iv": {
-      "hash": "a469c021e1e063c6",
-      "gewijzigd": "2026-12-07"
+      "hash": "f11887670abd62e1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/goes/de-poel-ii-en-iii": {
-      "hash": "a50844753394852f",
-      "gewijzigd": "2026-12-07"
+      "hash": "319e14ba0d6d80eb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/goes/de-puyeweg": {
-      "hash": "3a3dfe46fb3a3059",
-      "gewijzigd": "2026-12-07"
+      "hash": "b77e85a855b2b962",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/goes/stationspark-carels-e-o": {
-      "hash": "84a10e3ebbefcf62",
-      "gewijzigd": "2026-12-07"
+      "hash": "080598a25442969f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/goirle/uitbreiding-tijvoort": {
       "hash": "1c6127cf451a38ae",
@@ -1516,8 +1516,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/groningen/b-geb-dijkshn": {
-      "hash": "da0e3086bd932d03",
-      "gewijzigd": "2026-12-07"
+      "hash": "a1863d2cad7f2af6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/groningen/b-kuyperweg": {
       "hash": "5621b4854126e7b4",
@@ -1536,8 +1536,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/groningen/euvelgunne": {
-      "hash": "0b2bb1788bed3472",
-      "gewijzigd": "2026-12-07"
+      "hash": "b841feae08dec6e9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/groningen/friese-straatweg": {
       "hash": "c26dc242f2fd52d2",
@@ -1560,20 +1560,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/groningen/westpoort": {
-      "hash": "2a03b556feef445f",
-      "gewijzigd": "2026-12-07"
+      "hash": "2e12858f8005d572",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/groningen/winschoterdiep-a": {
       "hash": "80b4022f0e6fd089",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/groningen/winschoterdiep-eemskanaal": {
-      "hash": "4da877ca7a1c1c7e",
-      "gewijzigd": "2026-12-07"
+      "hash": "9314f50750d4d363",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/groningen/zernike-science": {
-      "hash": "ed08126504818dd0",
-      "gewijzigd": "2026-12-07"
+      "hash": "bb3e2fdb5c127704",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haaksbergen/de-greune": {
       "hash": "4e4bab6928851973",
@@ -1588,8 +1588,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haaksbergen/stepelerveld-fase-1": {
-      "hash": "8dfa787b97d3cf09",
-      "gewijzigd": "2026-12-07"
+      "hash": "22e75215566c1d8b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haaksbergen/t-vark": {
       "hash": "f49bc9fb3467b9b4",
@@ -1608,28 +1608,28 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlem/waarderpolder": {
-      "hash": "c67f796e8ff964b9",
-      "gewijzigd": "2026-12-07"
+      "hash": "e0b100d994ad2a36",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/anthoniushoeve": {
       "hash": "aa371cdeeb24f948",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/badhoevedorp-zuid-bedrijventerrein": {
-      "hash": "bf68734993751512",
-      "gewijzigd": "2026-12-07"
+      "hash": "e1163616ba240cd8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/bols-nieuw-vennep": {
-      "hash": "5ddba56eceda8935",
-      "gewijzigd": "2026-12-07"
+      "hash": "c18d9bc051cb486f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/cruquius": {
       "hash": "744d5e2308d79078",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/cruquius-oost": {
-      "hash": "31bbc2eb82d48805",
-      "gewijzigd": "2026-12-07"
+      "hash": "8a88756812c2cb85",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/cruquius-zuid": {
       "hash": "139c7f64380bfc79",
@@ -1644,20 +1644,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/de-liede-noord": {
-      "hash": "9f78f7bad44aa3be",
-      "gewijzigd": "2026-12-07"
+      "hash": "dc24863c9a8c2aa2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/de-liede-west": {
-      "hash": "ca52734903fbc217",
-      "gewijzigd": "2026-12-07"
+      "hash": "9e2fa504ba6da5bf",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/de-liede-zuid": {
       "hash": "e9e91385f283ad08",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/graan-voor-visch-zuid": {
-      "hash": "ee7c8ababfa4002c",
-      "gewijzigd": "2026-12-07"
+      "hash": "1c5b35643e800909",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/groenenbergterrein": {
       "hash": "b5782dbedd5f9ae0",
@@ -1668,20 +1668,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/lijnden-q4": {
-      "hash": "9ec26da5852848b7",
-      "gewijzigd": "2026-12-07"
+      "hash": "c697e56f8ef87924",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/lijndenhof-oost": {
-      "hash": "8c15c48bb07d428c",
-      "gewijzigd": "2026-12-07"
+      "hash": "2ea2e22dfd2507b0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/lijndenhof-west": {
-      "hash": "2b4479302b664f56",
-      "gewijzigd": "2026-12-07"
+      "hash": "bbcf494af18c0690",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/nieuw-vennep-zuid": {
-      "hash": "23d7a5480b2971dd",
-      "gewijzigd": "2026-12-07"
+      "hash": "a18ab872162f1729",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/oude-meer": {
       "hash": "4801a2ea72bf37ca",
@@ -1700,16 +1700,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/president-2-0": {
-      "hash": "18333378da449a69",
-      "gewijzigd": "2026-12-07"
+      "hash": "2827bc55b1347976",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/rijsenhout-centrum": {
       "hash": "81a1fbeec1c492bf",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/ringvaart-halfweg": {
-      "hash": "fde552cf984a2b35",
-      "gewijzigd": "2026-12-07"
+      "hash": "62f9e4f6182b2078",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/schiphol-logistics-park-oost": {
       "hash": "7f5ce63a1c56e4ed",
@@ -1720,8 +1720,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/schiphol-rijk-bedrijventerrein": {
-      "hash": "93c5874eef9c006a",
-      "gewijzigd": "2026-12-07"
+      "hash": "7cf73250a21b2b1e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/schiphol-trade-park-a4-skyzone": {
       "hash": "6ff3f433e65eb23f",
@@ -1736,8 +1736,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/schiphol-zuid-oost": {
-      "hash": "e34c0b9d87a61da8",
-      "gewijzigd": "2026-12-07"
+      "hash": "f47e8c04cef193c6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/schiphol-zuid-oost-nieuw": {
       "hash": "887b1e647ef652ec",
@@ -1748,8 +1748,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/haarlemmermeer/spoorzicht-noord": {
-      "hash": "606f91f8b3f36cda",
-      "gewijzigd": "2026-12-07"
+      "hash": "4e4d175cff9180de",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/haarlemmermeer/spoorzicht-vicon": {
       "hash": "f64382d05feb0e30",
@@ -1764,12 +1764,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/halderberge/borchwerf-ii-d-halderberge": {
-      "hash": "6da9e3a55dec03be",
-      "gewijzigd": "2026-12-07"
+      "hash": "9836b3a6f7e60829",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/halderberge/borchwerf-ii-f-halderberge": {
-      "hash": "105b17ca417921e7",
-      "gewijzigd": "2026-12-07"
+      "hash": "7977acbea4d5900c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/halderberge/de-hoge-akker": {
       "hash": "9146a84f8ce69060",
@@ -1784,28 +1784,28 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hardenberg/de-krim-ii": {
-      "hash": "1eb97d489ab5fa45",
-      "gewijzigd": "2026-12-07"
+      "hash": "48f640660258ce25",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hardenberg/gezondheidspark-hardenberg-1": {
       "hash": "f3be2aaf530ef9c8",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hardenberg/heemserpoort": {
-      "hash": "d28c34e86d446319",
-      "gewijzigd": "2026-12-07"
+      "hash": "64497584de34cbd4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hardenberg/mercator": {
       "hash": "ed8129090e04e488",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hardenberg/rollepaal-zuid": {
-      "hash": "3af43da75abd5515",
-      "gewijzigd": "2026-12-07"
+      "hash": "56c116dfc0071edf",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hardenberg/werkgebied-moeshoek": {
-      "hash": "fc020512623b2654",
-      "gewijzigd": "2026-12-07"
+      "hash": "aaa7ddaaf8e0f3d6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/harderwijk/de-sypel-werkgebied-sypel": {
       "hash": "a65a662fdda0c589",
@@ -1828,12 +1828,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hardinxveld-giessendam/boven-hardinxveld": {
-      "hash": "4175aeac8a1e2133",
-      "gewijzigd": "2026-12-07"
+      "hash": "0d6d11b30ff371e3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hardinxveld-giessendam/tussen-de-sporen-t-oog": {
-      "hash": "d221147f8d8dd4a7",
-      "gewijzigd": "2026-12-07"
+      "hash": "c36fe9aebbc2738c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/harlingen/industriehaven": {
       "hash": "244702d19b097dd3",
@@ -1844,8 +1844,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/heemskerk/de-trompet": {
-      "hash": "1f47f59de97d5f6f",
-      "gewijzigd": "2026-12-07"
+      "hash": "a8be143a316d7f17",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerde/eeuwlandseweg-zuid-noord": {
       "hash": "53eecf37c835b848",
@@ -1856,12 +1856,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/heerenveen/businesspark-friesland-oost": {
-      "hash": "d33845197ef625fa",
-      "gewijzigd": "2026-12-07"
+      "hash": "6b5a0876330a7b19",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerenveen/businesspark-friesland-west": {
-      "hash": "5c6d615ec7ad11df",
-      "gewijzigd": "2026-12-07"
+      "hash": "851cfe6e80e94b34",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerenveen/de-kavels": {
       "hash": "1e18bba31891ffba",
@@ -1872,12 +1872,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/heerenveen/het-meer": {
-      "hash": "5761047053862c63",
-      "gewijzigd": "2026-12-07"
+      "hash": "571509526d5d0f0f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerenveen/ibf": {
-      "hash": "7792b2932b3d1872",
-      "gewijzigd": "2026-12-07"
+      "hash": "d8b2e4951925caee",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerenveen/kanaal-oost": {
       "hash": "413aa9ae5c76b106",
@@ -1896,16 +1896,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/heerlen/bedrijvenstrook-heerlerbaan-sd": {
-      "hash": "e451aae7e4de367b",
-      "gewijzigd": "2026-12-07"
+      "hash": "15ebbd49cb6e3f2e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerlen/emma-heerlen": {
       "hash": "cfd7daec805be4d7",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/heerlen/in-de-cramer": {
-      "hash": "f6f26d30d60bbfe9",
-      "gewijzigd": "2026-12-07"
+      "hash": "69057848b035ca7a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/heerlen/kantorenboulevard-heerlen-sd": {
       "hash": "e7901ad99706464f",
@@ -1940,8 +1940,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hellendoorn/nijverdal-noord-iii": {
-      "hash": "4e456ce6885289f7",
-      "gewijzigd": "2026-12-07"
+      "hash": "1fa3681a606a8230",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hellendoorn/pc-stamstraat": {
       "hash": "a6ca7093c8674e19",
@@ -1956,12 +1956,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hellendoorn/t-lochter-oost-i": {
-      "hash": "c5a7e66d49892ba8",
-      "gewijzigd": "2026-12-07"
+      "hash": "56e760675ac4127f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hellendoorn/t-lochter-oost-ii": {
-      "hash": "54e91b0f705042a1",
-      "gewijzigd": "2026-12-07"
+      "hash": "f10211599ede301e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/helmond/bzob-terrein": {
       "hash": "12f6ea919100db66",
@@ -1996,8 +1996,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hengelo/berflo-es-b": {
-      "hash": "7fbf835841ff57a6",
-      "gewijzigd": "2026-12-07"
+      "hash": "58e143a98417781e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hengelo/oosterveld-weijinkshoek": {
       "hash": "253a0c80a9a0b9b7",
@@ -2008,24 +2008,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hengelo/twentekanaal-noord": {
-      "hash": "1ddf651a36552c1e",
-      "gewijzigd": "2026-12-07"
+      "hash": "7cbeb7eb3d7e39ad",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hengelo/twentekanaal-zuid": {
       "hash": "56de6cc74daf5261",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hengelo/westermaat-kw-ii": {
-      "hash": "54633bb49b750991",
-      "gewijzigd": "2026-12-07"
+      "hash": "1a6e92ee5d667500",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hengelo/westermaat-zuid-oost": {
       "hash": "bb2f93d9cb596f42",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/het-hogeland/bedrijvenpark-boterdiep-fase-1": {
-      "hash": "51dd87230368031c",
-      "gewijzigd": "2026-12-07"
+      "hash": "ac54a2729171ca29",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/het-hogeland/bedrijventerrein-langs-n-363": {
       "hash": "01ac93d4890731db",
@@ -2036,8 +2036,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/het-hogeland/eemshaven": {
-      "hash": "2675cd677c827af0",
-      "gewijzigd": "2026-12-07"
+      "hash": "4c9508250fdfc67e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/het-hogeland/eenrum-noord": {
       "hash": "5b15f5e8ec19b78b",
@@ -2052,12 +2052,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/het-hogeland/hogeweg": {
-      "hash": "85aca7eef91568eb",
-      "gewijzigd": "2026-12-07"
+      "hash": "8ef44a7a107c6f1d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/het-hogeland/hoornse-vaart": {
-      "hash": "4003ce9d118e6cd1",
-      "gewijzigd": "2026-12-07"
+      "hash": "3efc56bded4963de",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/het-hogeland/industrieterrein-176": {
       "hash": "357029a58958634d",
@@ -2076,12 +2076,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/het-hogeland/ringoven": {
-      "hash": "dca7f69132fa5010",
-      "gewijzigd": "2026-12-07"
+      "hash": "94704c1b7b28f8a1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/het-hogeland/roodeschool-stat": {
-      "hash": "7c7271aa7a5172d5",
-      "gewijzigd": "2026-12-07"
+      "hash": "dd96aafe51da47c6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/het-hogeland/schouwerzijlsterweg": {
       "hash": "bb61d5a706c95952",
@@ -2124,16 +2124,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hoeksche-waard/bedrijventerrein-vi": {
-      "hash": "c2b362a0be7de9c5",
-      "gewijzigd": "2026-12-07"
+      "hash": "22399e57d69ffe55",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoeksche-waard/de-hoogerwerf": {
       "hash": "35434ae85503cdb3",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hoeksche-waard/klein-koninkrijk": {
-      "hash": "5055bd8818d4840d",
-      "gewijzigd": "2026-12-07"
+      "hash": "f240a0ad1ffd8cb2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoeksche-waard/koni-terrein-langeweg": {
       "hash": "39c322aabe1c7d9d",
@@ -2144,28 +2144,28 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hoeksche-waard/regionaal-bedrijventerrein-hoeksche-waard": {
-      "hash": "fc0f49d2f3f37614",
-      "gewijzigd": "2026-12-07"
+      "hash": "7766683435857d67",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoeksche-waard/weverseinde-excl-slib-binnen-buitendijks": {
-      "hash": "c43c9f43ddf24d2a",
-      "gewijzigd": "2026-12-07"
+      "hash": "f64c934388e58185",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoeksche-waard/zuid-beijerland-de-leeuw": {
       "hash": "7ea19c61228e03e9",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hof-van-twente/zenkeldamshoek-omz": {
-      "hash": "9b4178cdbb1dbdaa",
-      "gewijzigd": "2026-12-07"
+      "hash": "6a28cdd725566e53",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/agriport-a7": {
       "hash": "23b1bbe404408a90",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hollands-kroon/cyrus-one": {
-      "hash": "2c0754c54b46ff3a",
-      "gewijzigd": "2026-12-07"
+      "hash": "2c51f1c3779851fe",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/deelgebied-b1": {
       "hash": "b701e982e41890c9",
@@ -2176,24 +2176,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hollands-kroon/den-oever-zuid": {
-      "hash": "a65fcd9702fcb208",
-      "gewijzigd": "2026-12-07"
+      "hash": "94dfb1ad16573806",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/het-venster": {
       "hash": "b6eb6a7890b41ddd",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hollands-kroon/industrieweg-middenmeer": {
-      "hash": "db13c459809213e1",
-      "gewijzigd": "2026-12-07"
+      "hash": "2b735c5bf43df7ec",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/kooyhaven": {
-      "hash": "cd9e6d738c095ace",
-      "gewijzigd": "2026-12-07"
+      "hash": "bc2c72f661767457",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/kruiswijk": {
-      "hash": "e487c85b5e2a86cd",
-      "gewijzigd": "2026-12-07"
+      "hash": "8806e5a71cdc82a8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/nimble": {
       "hash": "8647446114b8256a",
@@ -2204,8 +2204,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hollands-kroon/visserijhaven": {
-      "hash": "b37c691a3568e6a8",
-      "gewijzigd": "2026-12-07"
+      "hash": "b0de3403707de7d7",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hollands-kroon/waterpark-wieringermeer": {
       "hash": "4306e50298f3b163",
@@ -2216,16 +2216,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hoogeveen/bedrijventerrein-hollandsche-veld": {
-      "hash": "782cd6c994b0904f",
-      "gewijzigd": "2026-12-07"
+      "hash": "3bace50d572e99b4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoogeveen/buitenvaart-i": {
-      "hash": "ad37f33dbdcee2c4",
-      "gewijzigd": "2026-12-07"
+      "hash": "c96d49a85b1a9dc4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoogeveen/de-wieken": {
-      "hash": "6c707a75d1252527",
-      "gewijzigd": "2026-12-07"
+      "hash": "1f7fb68425ba9ef0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoogeveen/elim": {
       "hash": "6f6d594b4f409546",
@@ -2240,12 +2240,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hoogeveen/riegmeer": {
-      "hash": "ac6f4eb0fa0197b3",
-      "gewijzigd": "2026-12-07"
+      "hash": "3847d8e9ed058ac8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoorn/de-oude-veiling": {
-      "hash": "569646ce2602c179",
-      "gewijzigd": "2026-12-07"
+      "hash": "0459106a55d01cc7",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hoorn/nautisch-bedrijventerrein-hoorn": {
       "hash": "fb06b9380dcdf8f5",
@@ -2264,8 +2264,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/horst-aan-de-maas/de-asdonck": {
-      "hash": "6b3e98161620f38d",
-      "gewijzigd": "2026-12-07"
+      "hash": "7f5dc942204b9fd0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/horst-aan-de-maas/hoogveld-horst": {
       "hash": "30ca9e9bcbdc3303",
@@ -2276,12 +2276,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/horst-aan-de-maas/tienray": {
-      "hash": "8d51c8d47eacc2e3",
-      "gewijzigd": "2026-12-07"
+      "hash": "f375f351f4fa67ca",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/horst-aan-de-maas/trade-port-noord-sevenum": {
-      "hash": "c2ddea5b3bfd3b7a",
-      "gewijzigd": "2026-12-07"
+      "hash": "8487a67e68e97e12",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/houten/bedrijventerrein-de-kroon": {
       "hash": "e23dc7c3d8732046",
@@ -2292,8 +2292,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/houten/sport-en-werklandschap-de-meerpaal": {
-      "hash": "8fb06dac998e17d0",
-      "gewijzigd": "2026-12-07"
+      "hash": "e5b83e943f7d823b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/huizen/kalkzandsteenfabriek": {
       "hash": "c3e5caae12f0e625",
@@ -2316,8 +2316,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/hulst/st-janstraat": {
-      "hash": "844679f69e3036d3",
-      "gewijzigd": "2026-12-07"
+      "hash": "3c8fad40feba4ef6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/hulst/van-looij-warandastraat": {
       "hash": "52d4a7c16ba75a8a",
@@ -2336,12 +2336,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/kampen/bedrijvenpark-rijksweg-50": {
-      "hash": "0140c9101a98fa4c",
-      "gewijzigd": "2026-12-07"
+      "hash": "fbaf94b49ac6e441",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/kampen/grafhorst": {
-      "hash": "6ea483acf82b9bc0",
-      "gewijzigd": "2026-12-07"
+      "hash": "1eecff9419d1d66c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/kampen/haatland": {
       "hash": "9883c8c5535b95c6",
@@ -2352,8 +2352,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/kampen/koekoekspolder": {
-      "hash": "4b92b181c55bfadf",
-      "gewijzigd": "2026-12-07"
+      "hash": "da98784e0dd88164",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/kampen/spoorlanden": {
       "hash": "c53cadd3890f8e3d",
@@ -2368,8 +2368,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/katwijk/florapark-i": {
-      "hash": "09ab4745590d79de",
-      "gewijzigd": "2026-12-07"
+      "hash": "49da0e167d760292",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/katwijk/florapark-ii": {
       "hash": "256d7afc117fda0f",
@@ -2392,12 +2392,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/kerkrade/julia": {
-      "hash": "a19748b273bbcdca",
-      "gewijzigd": "2026-12-07"
+      "hash": "c969aa6f41fbf9c1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/kerkrade/rodaboulevard-i": {
-      "hash": "22c79f494b7adbb1",
-      "gewijzigd": "2026-12-07"
+      "hash": "84948d129b399e15",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/kerkrade/sportstraat-kaalheide": {
       "hash": "724d8db6c8fe78e5",
@@ -2408,8 +2408,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/krimpen-aan-den-ijssel/stormpolder": {
-      "hash": "d96254f0d3f3af84",
-      "gewijzigd": "2026-12-07"
+      "hash": "1d91fe64d467ce1b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/krimpenerwaard/de-nieuwe-wetering": {
       "hash": "9c294114ae556367",
@@ -2424,20 +2424,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/krimpenerwaard/schoonhoven-noord": {
-      "hash": "d79b89a959ee95d6",
-      "gewijzigd": "2026-12-07"
+      "hash": "0314e7bd275efa56",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/laarbeek/bemmer-a-b-van-thiel": {
-      "hash": "2d8c78063e12e462",
-      "gewijzigd": "2026-12-07"
+      "hash": "8d92a56fa4b9dd7f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/laarbeek/bemmer-iv": {
       "hash": "473078ffddbb6b41",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/land-van-cuijk/beyerd-en-t-riet": {
-      "hash": "27e3c7b102f5206b",
-      "gewijzigd": "2026-12-07"
+      "hash": "0fce99a7e03f19e1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/land-van-cuijk/brakels-eng": {
       "hash": "f5789f6357d72e79",
@@ -2448,8 +2448,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/land-van-cuijk/de-eek": {
-      "hash": "dd34a7dff30d1632",
-      "gewijzigd": "2026-12-07"
+      "hash": "acf27ccb08a6afd8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/land-van-cuijk/de-elzen": {
       "hash": "408b9276ccf760b5",
@@ -2464,8 +2464,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/land-van-cuijk/heeswijkse-kampen-fase-iii": {
-      "hash": "e8222d6007c6019b",
-      "gewijzigd": "2026-12-07"
+      "hash": "9a4cb9c7d3ade364",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/land-van-cuijk/het-leucker": {
       "hash": "ba07abcbd4db7252",
@@ -2480,16 +2480,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/land-van-cuijk/molenveld-fase-ii": {
-      "hash": "04c17ef060ff8441",
-      "gewijzigd": "2026-12-07"
+      "hash": "dde75c55b6fc3df9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/land-van-cuijk/regionaal-bedrijvenpark-laarakker": {
-      "hash": "1353505d4f89bc6d",
-      "gewijzigd": "2026-12-07"
+      "hash": "c0b4c61f36e0d31d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/land-van-cuijk/regionaal-bedrijvenpark-laarakker-zuid": {
-      "hash": "ba98dbc7067ee231",
-      "gewijzigd": "2026-12-07"
+      "hash": "d419c2ab0bf72c01",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/land-van-cuijk/sterckwijck-healthcampus": {
       "hash": "dba60253c2256137",
@@ -2512,8 +2512,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/lansingerland/veiling-bleiswijk": {
-      "hash": "2640d8dd6e91a09c",
-      "gewijzigd": "2026-12-07"
+      "hash": "bff48f87a56a4ae5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leeuwarden/de-greuns": {
       "hash": "e7da480d79944087",
@@ -2524,16 +2524,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leeuwarden/de-zwette-i-t-m-iii": {
-      "hash": "2c7c1c0d9e5bf790",
-      "gewijzigd": "2026-12-07"
+      "hash": "bda1ad51c1932fa2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leeuwarden/de-zwette-iv": {
       "hash": "024e82a4c097605d",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leeuwarden/de-zwette-v": {
-      "hash": "677ae744ce5293d8",
-      "gewijzigd": "2026-12-07"
+      "hash": "154c52a242338312",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leeuwarden/energiecampus": {
       "hash": "6e21527eee34e7fa",
@@ -2544,16 +2544,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leeuwarden/goutum-noord": {
-      "hash": "a62b0140ba6df37d",
-      "gewijzigd": "2026-12-07"
+      "hash": "2b9df12da7ff9781",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leeuwarden/hemrik": {
       "hash": "c41087dcb1e833e4",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leeuwarden/it-noarderfjild": {
-      "hash": "8ab77ae0317d3158",
-      "gewijzigd": "2026-12-07"
+      "hash": "943de8c95e6a2905",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leeuwarden/it-string": {
       "hash": "1e863f0375b49d6f",
@@ -2568,8 +2568,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leeuwarden/warten": {
-      "hash": "363947351cf1c959",
-      "gewijzigd": "2026-12-07"
+      "hash": "7a913d7cc8f60290",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leiden/bio-science-park-leeuwenhoek": {
       "hash": "002b3a327a5e1967",
@@ -2584,16 +2584,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leidschendam-voorburg/loo-t": {
-      "hash": "658202e9f59a6b0a",
-      "gewijzigd": "2026-12-07"
+      "hash": "6cbe83aad1b29213",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/flevokust": {
       "hash": "1ad2bfb85493f6ae",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/lelystad/flevokust-kadegebonden": {
-      "hash": "21a01f195d6fe346",
-      "gewijzigd": "2026-12-07"
+      "hash": "7aca64558701166f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/flevopoort": {
       "hash": "4d4c2b4d08c5e71c",
@@ -2616,28 +2616,28 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/lelystad/lelystad-airport-business-park-flight-district": {
-      "hash": "4219a414bec6b52d",
-      "gewijzigd": "2026-12-07"
+      "hash": "05327ea22e227782",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/luchthaven": {
-      "hash": "550ec245106b4d21",
-      "gewijzigd": "2026-12-07"
+      "hash": "4b9929cf8e438a02",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/merwede-v-h-rivierenbrt-zo-excl-laerserboog": {
-      "hash": "ff4bea2f0a3fd16c",
-      "gewijzigd": "2026-12-07"
+      "hash": "e4774c2be32d97c3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/noordersluis-v-h-noordersluis-zo-westerdreef": {
-      "hash": "add1fed4b3081568",
-      "gewijzigd": "2026-12-07"
+      "hash": "3db10839cfc30752",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/oostervaart-oost": {
       "hash": "8ebbc3b6c3fb17ac",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/lelystad/trekkersveld-iv": {
-      "hash": "a8e97f916b79e42d",
-      "gewijzigd": "2026-12-07"
+      "hash": "626302d3ec69b631",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lelystad/zuiderpark": {
       "hash": "e2b8d27e586dec47",
@@ -2652,20 +2652,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leudal/world-biobased-centre-zevenellen": {
-      "hash": "ed6c2546a2d0516b",
-      "gewijzigd": "2026-12-07"
+      "hash": "9e37e2a7bb67fee2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leudal/zevenellen-epz-buggenum": {
       "hash": "ca1067b6de170b5f",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/leusden/t-spieghel-deelplan-buitenplaats": {
-      "hash": "592f8af884fb608e",
-      "gewijzigd": "2026-12-07"
+      "hash": "671b680d8c1a9138",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/leusden/t-spieghel-deelplan-de-plantage": {
-      "hash": "1d3b1d0ce75417fe",
-      "gewijzigd": "2026-12-07"
+      "hash": "d1b55a22200b8ada",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lingewaard/agropark-2e-fase": {
       "hash": "c614e45c0e7013dd",
@@ -2688,8 +2688,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/lochem/kantorenterrein-stijgoord": {
-      "hash": "b1a7fb1bcfc49245",
-      "gewijzigd": "2026-12-07"
+      "hash": "f5fdf3e56059b05e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/lochem/lts-terrein-larenseweg": {
       "hash": "60e055e436884210",
@@ -2700,8 +2700,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/loon-op-zand/bedrijvenpark-kaatsheuvel-deel-2": {
-      "hash": "8684b9421c4b1435",
-      "gewijzigd": "2026-12-07"
+      "hash": "5ef340fcd2f447fb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/loon-op-zand/de-hoogt": {
       "hash": "50be4a0aa26dd8e3",
@@ -2756,8 +2756,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/maassluis/lelyterrein-weverskade": {
-      "hash": "4dfddf890d90975d",
-      "gewijzigd": "2026-12-07"
+      "hash": "525049ceb2833d97",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/maastricht/bedrijvenpark-maastricht-zuid": {
       "hash": "585e70cffd3a78db",
@@ -2768,8 +2768,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/maastricht/ceramique-sd": {
-      "hash": "88a293271034a770",
-      "gewijzigd": "2026-12-07"
+      "hash": "0e0746a0d5698b59",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/maastricht/dbu-groeve": {
       "hash": "2ff993c3a7ac3971",
@@ -2792,8 +2792,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/maastricht/randwyck-zuid-i": {
-      "hash": "587dfe493878b6d5",
-      "gewijzigd": "2026-12-07"
+      "hash": "7090b3eab3e46d68",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/maastricht/scharn-noord-2": {
       "hash": "c8f65b6429397015",
@@ -2828,24 +2828,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/meierijstad/molenakker-ii": {
-      "hash": "28cf50d333728cfc",
-      "gewijzigd": "2026-12-07"
+      "hash": "a4041720299a79cb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/meppel/bedr-terr-oevers-abc": {
-      "hash": "fb504936b2fae3ba",
-      "gewijzigd": "2026-12-07"
+      "hash": "5d0e701ced10f41d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/meppel/ezinge": {
-      "hash": "19114c1593c87cf4",
-      "gewijzigd": "2026-12-07"
+      "hash": "2f99339f019f5a11",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/meppel/nat-ind-ter-oevers-d": {
-      "hash": "0f06516763f93496",
-      "gewijzigd": "2026-12-07"
+      "hash": "587261a0c8c2da3d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/meppel/noord-fase-1": {
-      "hash": "cc9495f8fd1807e8",
-      "gewijzigd": "2026-12-07"
+      "hash": "948aba23c0ca9f2e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/meppel/noord-fase-ii": {
       "hash": "6c5e048eef453003",
@@ -2856,8 +2856,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/meppel/spijkerserve": {
-      "hash": "f886537d4ab79860",
-      "gewijzigd": "2026-12-07"
+      "hash": "2863cbe160be9b5d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/meppel/steenwijkerstrwg-galgenkampwg": {
       "hash": "51cb1d59acbddcb5",
@@ -2892,20 +2892,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/midden-drenthe/leemdijk-west": {
-      "hash": "531a4e187f2214b3",
-      "gewijzigd": "2026-12-07"
+      "hash": "b56a94c45a06c9c5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/midden-drenthe/vam-mera-terrein": {
-      "hash": "49a44acce6b24c08",
-      "gewijzigd": "2026-12-07"
+      "hash": "cba49605afba0b1e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/midden-drenthe/zuidmaten": {
       "hash": "ffe970c42e14ac19",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/midden-groningen/achter-de-wal": {
-      "hash": "04b67db04da71dec",
-      "gewijzigd": "2026-12-07"
+      "hash": "82a0368f3bac7c34",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/midden-groningen/bedrijvenpark-rengers": {
       "hash": "2655effe64089643",
@@ -2924,12 +2924,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/midden-groningen/industrieterrein-fase-i": {
-      "hash": "c2b0e1e8e45c1e82",
-      "gewijzigd": "2026-12-07"
+      "hash": "4f3a25b0a280049b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/midden-groningen/industrieterrein-fase-ii": {
-      "hash": "1659a78a600ad1d2",
-      "gewijzigd": "2026-12-07"
+      "hash": "8607798a7b3bf9a3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/midden-groningen/korte-gron-weg": {
       "hash": "3051102fb5445aa4",
@@ -2948,8 +2948,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/midden-groningen/rscg-noord": {
-      "hash": "9a09876d56915c6e",
-      "gewijzigd": "2026-12-07"
+      "hash": "a0e960a41ffdbd7e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/midden-groningen/sappemeer-oost": {
       "hash": "ca88ee64c58f41d7",
@@ -2968,8 +2968,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/moerdijk/moerdijk": {
-      "hash": "1dd05d685933ea4a",
-      "gewijzigd": "2026-12-07"
+      "hash": "76bc2f1575b672a4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/moerdijk/zevenbergen-noord": {
       "hash": "36e6d8eec5ac42af",
@@ -3004,8 +3004,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/mook-en-middelaar/spijkerweg": {
-      "hash": "4a909e13f9f8ecb2",
-      "gewijzigd": "2026-12-07"
+      "hash": "c63915d5cf63ed34",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/neder-betuwe/casterhoven-bedrijvigheid": {
       "hash": "8e04c932ef10d9d9",
@@ -3024,12 +3024,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/nieuwegein/het-klooster": {
-      "hash": "4c41bf1aa67efceb",
-      "gewijzigd": "2026-12-07"
+      "hash": "4889883f5cea6c49",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/nieuwkoop/woerdense-verlaat-i-en-ii": {
-      "hash": "689b8bd8542f2611",
-      "gewijzigd": "2026-12-07"
+      "hash": "3722e243c97473f5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/nijkerk/de-flier-en-omgeving": {
       "hash": "318e073d883cc04e",
@@ -3064,8 +3064,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/nissewaard/bedrijventerrein-zuidland": {
-      "hash": "9fcbe04a714f86c5",
-      "gewijzigd": "2026-12-07"
+      "hash": "e74634ab7fc724f5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/nissewaard/halfweg-iii": {
       "hash": "a11f3411a2e2f9b8",
@@ -3092,8 +3092,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noardeast-fryslan/industrie-ferwerd-i": {
-      "hash": "d8397cbe7fcffed9",
-      "gewijzigd": "2026-12-07"
+      "hash": "9af4a55f04b8ddee",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noardeast-fryslan/t-oogh": {
       "hash": "7aee57c449f46f5b",
@@ -3108,8 +3108,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noord-beveland/het-rip": {
-      "hash": "82263b15aab33ed9",
-      "gewijzigd": "2026-12-07"
+      "hash": "15e6fb81bf32de42",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noord-beveland/torendijk": {
       "hash": "6cf7d0faffceddd2",
@@ -3124,44 +3124,44 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noordenveld/grootveen-ii": {
-      "hash": "72f7881585acd50a",
-      "gewijzigd": "2026-12-07"
+      "hash": "1b6c0a162a200b3d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordenveld/haarveld": {
       "hash": "f09f61f68fc15b2f",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noordenveld/kern-een": {
-      "hash": "d80ef4d154e739e5",
-      "gewijzigd": "2026-12-07"
+      "hash": "86f5a2a9633506ce",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordenveld/noordhoek": {
       "hash": "500c21b281d95617",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noordenveld/vrijetijdsboulevard": {
-      "hash": "73c188770204ca87",
-      "gewijzigd": "2026-12-07"
+      "hash": "9126b846e560cf45",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordenveld/wester-es": {
-      "hash": "4cc46419a42b3e38",
-      "gewijzigd": "2026-12-07"
+      "hash": "3a0baf474fdd5580",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordoostpolder/bedrijventerrein-creilerpad-v-h-kavel-b61": {
-      "hash": "d9ef1ff4e5e08b2f",
-      "gewijzigd": "2026-12-07"
+      "hash": "d13d7e8e34ff185f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordoostpolder/bedrijventerrein-marknesse": {
       "hash": "7772ea089ab8bef2",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noordoostpolder/de-munt-ii-fase-i": {
-      "hash": "cefd7257858c93cc",
-      "gewijzigd": "2026-12-07"
+      "hash": "d8365cafc7061ff5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordoostpolder/dyntes-tech-park-nlr": {
-      "hash": "ead4d452c10dceda",
-      "gewijzigd": "2026-12-07"
+      "hash": "edb6fe35fe6a0de3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordoostpolder/ecopark": {
       "hash": "9299eeaa081add1e",
@@ -3176,16 +3176,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noordoostpolder/industrieterrein-marknesse": {
-      "hash": "465066afd6642420",
-      "gewijzigd": "2026-12-07"
+      "hash": "e07a8c0f7b061c64",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordoostpolder/industrieterrein-rutten": {
       "hash": "720b2a4edd2da6db",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/noordoostpolder/voormalig-rwzi-terrein": {
-      "hash": "8512a885bb9820cf",
-      "gewijzigd": "2026-12-07"
+      "hash": "6800ba0ddfd57b4b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/noordwijk/space-business-park": {
       "hash": "ef8e807db90c4b6c",
@@ -3200,8 +3200,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/nuenen-gerwen-en-nederwetten/eeneind-ii-zuid": {
-      "hash": "8321703999b3767d",
-      "gewijzigd": "2026-12-07"
+      "hash": "b078ae970b268878",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/nuenen-gerwen-en-nederwetten/eeneind-west": {
       "hash": "c57e92418e1131af",
@@ -3224,12 +3224,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oegstgeest/kamphuizerpolder-oegstgeest-flora": {
-      "hash": "d9e6b1fd19dcb9fd",
-      "gewijzigd": "2026-12-07"
+      "hash": "3d6572913a4e3f1d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oegstgeest/leiden-bio-science-park-locatie-oegstgeest": {
-      "hash": "4cef6b8d2619e8f1",
-      "gewijzigd": "2026-12-07"
+      "hash": "ae89ef4de3f38370",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oirschot/bedrijvenstrip-moorland": {
       "hash": "526aca2600cd3c8f",
@@ -3256,8 +3256,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oldambt/bedrijventerrein-heiligerlee": {
-      "hash": "a386b0a5d06bbabd",
-      "gewijzigd": "2026-12-07"
+      "hash": "92a4b6e3b1e4d916",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/bedrijventerrein-midwolda": {
       "hash": "ddfc072e1abef078",
@@ -3268,16 +3268,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oldambt/de-dageraad": {
-      "hash": "619461c14d69e53d",
-      "gewijzigd": "2026-12-07"
+      "hash": "dd70deba7aa9f0c0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/de-dollard": {
       "hash": "0218aadb4d1da8ac",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oldambt/eextahaven-fase-iii-1e-fase-2e-deel": {
-      "hash": "1637f68b8c6a534a",
-      "gewijzigd": "2026-12-07"
+      "hash": "194647aed647e59d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/eextahaven-i": {
       "hash": "ebcb475108dc0cb7",
@@ -3292,32 +3292,32 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oldambt/hoogebrug-3": {
-      "hash": "abdaa1d456489e07",
-      "gewijzigd": "2026-12-07"
+      "hash": "04e5edfdb12206bb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/hoogebrug-i": {
-      "hash": "2f5069fb11689f6f",
-      "gewijzigd": "2026-12-07"
+      "hash": "0f11630318487569",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/reiderland-1": {
-      "hash": "c23a33f35b2e1c31",
-      "gewijzigd": "2026-12-07"
+      "hash": "ed442e77d1d62217",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/rensel": {
-      "hash": "749483c3643c5eb7",
-      "gewijzigd": "2026-12-07"
+      "hash": "05b9a270b150bb23",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/scheemder-hoogte": {
-      "hash": "4f2775e9581ad494",
-      "gewijzigd": "2026-12-07"
+      "hash": "08940fef6611bf72",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/scheemdermeer": {
-      "hash": "58a5fd8f5784fbc8",
-      "gewijzigd": "2026-12-07"
+      "hash": "0f34bb44caf75f37",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/sint-vitusholt": {
-      "hash": "47e8a8a3e205f735",
-      "gewijzigd": "2026-12-07"
+      "hash": "03b981fb34ab9b1c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oldambt/sint-vitusstraat": {
       "hash": "d9e271c5c1b670db",
@@ -3332,20 +3332,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oldenzaal/jufferbeek-zuid": {
-      "hash": "c0a6005e9ee81910",
-      "gewijzigd": "2026-12-07"
+      "hash": "38437de1931b2f20",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/olst-wijhe/de-enk": {
       "hash": "28f59dcf16240c61",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/olst-wijhe/de-meente-noord": {
-      "hash": "1cdcfc56c9726670",
-      "gewijzigd": "2026-12-07"
+      "hash": "37f48795a0bb0c45",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/olst-wijhe/de-meente-zuid": {
-      "hash": "55777301032dd59e",
-      "gewijzigd": "2026-12-07"
+      "hash": "53ad047ced638809",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/ommen/beerzerveld": {
       "hash": "69c6d0829c263f2a",
@@ -3384,8 +3384,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oosterhout/vijf-eiken": {
-      "hash": "641716af2236507a",
-      "gewijzigd": "2026-12-07"
+      "hash": "d340f3a8963af06a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oosterhout/weststad-fase-1-2": {
       "hash": "c341e1c27f57109b",
@@ -3396,8 +3396,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/ooststellingwerf/donkerbroek-nabij-n-381": {
-      "hash": "ccf88c30bd43d20f",
-      "gewijzigd": "2026-12-07"
+      "hash": "ac45ca34c89017ff",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/ooststellingwerf/heerenveenseweg": {
       "hash": "5b65bf2d939fe7f5",
@@ -3432,16 +3432,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/opsterland/de-ripen": {
-      "hash": "541c9f13a3939926",
-      "gewijzigd": "2026-12-07"
+      "hash": "87b83cc13415257b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/opsterland/overtoom": {
       "hash": "e1e2e5925fab030e",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/opsterland/overtoom-uitbreiding": {
-      "hash": "cadf45e15eb4d4f4",
-      "gewijzigd": "2026-12-07"
+      "hash": "f971b6ca4903fe51",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/opsterland/tolbaas": {
       "hash": "fbf8f33b6d34a903",
@@ -3452,8 +3452,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oss/elzenburg-a": {
-      "hash": "7b077595632c5265",
-      "gewijzigd": "2026-12-07"
+      "hash": "732873e2f64b2923",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/oss/moleneind": {
       "hash": "b8d7b8923371f292",
@@ -3488,24 +3488,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/ouder-amstel/werkstad-noord-en-weespertrekvaart": {
-      "hash": "ec8d3474ab408d60",
-      "gewijzigd": "2026-12-07"
+      "hash": "acc671c2861f73f1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/ouder-amstel/werkstad-zuid": {
       "hash": "ae2a4788cffbeb23",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/oudewater/tappersheul-iii": {
-      "hash": "2faadee8dd70b85a",
-      "gewijzigd": "2026-12-07"
+      "hash": "2842f77350112fd9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/overbetuwe/de-aam": {
       "hash": "9f6f200a90e101aa",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/overbetuwe/merm": {
-      "hash": "5ec6a256a430fde6",
-      "gewijzigd": "2026-12-07"
+      "hash": "c99d01b951c9c49f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/overbetuwe/merm-oost": {
       "hash": "6cf88de8921159f9",
@@ -3516,8 +3516,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/overbetuwe/poort-van-midden-gelderland-zuid-heterenkum": {
-      "hash": "1aee1298f66b4297",
-      "gewijzigd": "2026-12-07"
+      "hash": "0c3f14be3580f64d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/overbetuwe/stationsomgeving-zetten-andelst": {
       "hash": "259e93375d22a856",
@@ -3532,8 +3532,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/peel-en-maas/businesspark-siberie": {
-      "hash": "c0575f874d6fdee4",
-      "gewijzigd": "2026-12-07"
+      "hash": "fdea543886a7295d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/peel-en-maas/de-kruisberg": {
       "hash": "644582801c643e4e",
@@ -3544,12 +3544,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/peel-en-maas/i-t-panningen": {
-      "hash": "2e29634e6dcf5162",
-      "gewijzigd": "2026-12-07"
+      "hash": "a39f6924da50f6f7",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/peel-en-maas/trafficport-venlo": {
-      "hash": "ac348c6ce3099370",
-      "gewijzigd": "2026-12-07"
+      "hash": "15a84d4d2e1fd919",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/pekela/aa-stroom": {
       "hash": "373147fe6e9439b6",
@@ -3572,12 +3572,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/purmerend/de-baanstee-noord": {
-      "hash": "9f4d1c48ffc285d5",
-      "gewijzigd": "2026-12-07"
+      "hash": "8348deea73bf362e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/purmerend/de-koog": {
-      "hash": "fdb047509a7d6efd",
-      "gewijzigd": "2026-12-07"
+      "hash": "59fc69e243f2670f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/raalte/de-zegge-i-t-m-v": {
       "hash": "ecb39247fbc44540",
@@ -3588,12 +3588,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/raalte/de-zegge-vii": {
-      "hash": "c39693b9d1533160",
-      "gewijzigd": "2026-12-07"
+      "hash": "37d8cd126880efb8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/raalte/luttenberg": {
-      "hash": "e0eb15da8a91223d",
-      "gewijzigd": "2026-12-07"
+      "hash": "71d1c2a586c7fedb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/raalte/oost-i-gebied-beaphar": {
       "hash": "764533d4fdb1b5ee",
@@ -3616,24 +3616,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/reimerswaal/oude-rijksweg-van-langevelde": {
-      "hash": "b419c25b782895d3",
-      "gewijzigd": "2026-12-07"
+      "hash": "c014446406d6da59",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/reimerswaal/werfdijk": {
-      "hash": "1b9eb58f68736ae8",
-      "gewijzigd": "2026-12-07"
+      "hash": "e9fe91681b6192c9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/renswoude/de-hooge-hoek-2e-fase": {
-      "hash": "82b362d1d1742d0a",
-      "gewijzigd": "2026-12-07"
+      "hash": "33ed4848a9480995",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/renswoude/uitbreiding-groot-overeem": {
       "hash": "72317cd501851718",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/reusel-de-mierden/kleine-hoeven": {
-      "hash": "aa22e35209b04ae2",
-      "gewijzigd": "2026-12-07"
+      "hash": "99ec22fb6631214f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/reusel-de-mierden/kleine-hoeven-2": {
       "hash": "7581ac90fe45ecd2",
@@ -3672,8 +3672,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/roerdalen/stationsweg": {
-      "hash": "3989bc0656a5a30b",
-      "gewijzigd": "2026-12-07"
+      "hash": "213e9095c2af6700",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/roerdalen/t-sittert": {
       "hash": "d8f4ec4f8851c2ab",
@@ -3692,28 +3692,28 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/roermond/businesspark-de-hanze": {
-      "hash": "ac2a169506c494d5",
-      "gewijzigd": "2026-12-07"
+      "hash": "f97fc9f128acf84b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/roermond/designer-outlet-roermond-sd": {
       "hash": "a69f0a03ec5761b3",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/roermond/huis-en-tuinboulevard-sd": {
-      "hash": "ccd96a093caa8ebd",
-      "gewijzigd": "2026-12-07"
+      "hash": "a9e089dcbd5c7ebf",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/roermond/kapellerpoort-sd": {
-      "hash": "3a3d265f2fb5347f",
-      "gewijzigd": "2026-12-07"
+      "hash": "77bd8465ce07f923",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/roermond/outdoor-center-roermond-sd": {
-      "hash": "17cbfcb9995f419f",
-      "gewijzigd": "2026-12-07"
+      "hash": "57d724a4cdd88786",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/roermond/pr-bernhardstr-gebroek-heide": {
-      "hash": "3a92389040529d80",
-      "gewijzigd": "2026-12-07"
+      "hash": "0ece6b7bacdc0d70",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/roermond/spoorzone-broekhin": {
       "hash": "edfb339b3e630427",
@@ -3736,24 +3736,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/rotterdam/boezembocht": {
-      "hash": "75a9f231a00950ca",
-      "gewijzigd": "2026-12-07"
+      "hash": "8243e21bb4b997e1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rotterdam/botlek-europoort-oost": {
-      "hash": "48c011f892a8a248",
-      "gewijzigd": "2026-12-07"
+      "hash": "be13be007ecfe585",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rotterdam/charloisse-poort-i": {
-      "hash": "00f1ffa5accc9fb0",
-      "gewijzigd": "2026-12-07"
+      "hash": "08eb768be6cdb1f0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rotterdam/distripark-botlek": {
       "hash": "cfa1a40602a8759d",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/rotterdam/distripark-maasvlakte": {
-      "hash": "c5762f0045763535",
-      "gewijzigd": "2026-12-07"
+      "hash": "a1144b7d852fb798",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rotterdam/hoog-zestienhoven": {
       "hash": "3a8668e34ddf8695",
@@ -3772,16 +3772,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/rotterdam/rotterdam-airport-business-park": {
-      "hash": "50af738f608299f8",
-      "gewijzigd": "2026-12-07"
+      "hash": "d98ff7b039582864",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rotterdam/spaanse-polder": {
-      "hash": "7ae35d0bdb813781",
-      "gewijzigd": "2026-12-07"
+      "hash": "da30990122c84d29",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rotterdam/vondelingenplaat-pernis": {
-      "hash": "d929bb45681c0ac3",
-      "gewijzigd": "2026-12-07"
+      "hash": "7a37405b9f136468",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/rucphen/doortrekking-vosdonkseweg": {
       "hash": "51bbb92e2837b877",
@@ -3824,8 +3824,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/schagen/energy-health-campus": {
-      "hash": "382f2abb15f85217",
-      "gewijzigd": "2026-12-07"
+      "hash": "536e61a9032e7fa2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/schagen/lagedijk": {
       "hash": "25e5fecf88523744",
@@ -3856,8 +3856,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/schiedam/wilhelminahaven": {
-      "hash": "8b11ec9530143bbc",
-      "gewijzigd": "2026-12-07"
+      "hash": "ddba8d89ceaec802",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/schiermonnikoog/melle-grietjespad": {
       "hash": "5b331464a647a59b",
@@ -3868,24 +3868,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/schouwen-duiveland/business-park": {
-      "hash": "ea27e60171860668",
-      "gewijzigd": "2026-12-07"
+      "hash": "80bb12b7fa716661",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/schouwen-duiveland/de-roterij": {
-      "hash": "0d54c6cd902209de",
-      "gewijzigd": "2026-12-07"
+      "hash": "44e2e252434ef06a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/schouwen-duiveland/korte-moermondseweg": {
-      "hash": "057f67c9549d6531",
-      "gewijzigd": "2026-12-07"
+      "hash": "0199481be852ce6c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/schouwen-duiveland/spuiwekken": {
       "hash": "1d62c7b9b7135251",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/schouwen-duiveland/straalweg": {
-      "hash": "927b8ee7109e8f2a",
-      "gewijzigd": "2026-12-07"
+      "hash": "260c01827788d946",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/simpelveld/bocholtzerweg": {
       "hash": "74bddec087ae2572",
@@ -3916,8 +3916,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/sittard-geleen/sportzone-fortuna-sittard-stadion-sd": {
-      "hash": "f0cfe084251914be",
-      "gewijzigd": "2026-12-07"
+      "hash": "b70ac05fabd3b653",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sliedrecht/de-driehoek": {
       "hash": "a08fb5826cdf0290",
@@ -3956,8 +3956,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/smallingerland/bedrijvenpark-azeven-noord": {
-      "hash": "9fcadd2e2a432e92",
-      "gewijzigd": "2026-12-07"
+      "hash": "b500fbebf8d577b6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/smallingerland/de-haven": {
       "hash": "8afe243e63ad2810",
@@ -3984,8 +3984,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/someren/uitbreiding-lage-akkerweg": {
-      "hash": "cf64bfc80cf4a202",
-      "gewijzigd": "2026-12-07"
+      "hash": "983eb3e68e24bda9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/someren/witvrouwenbergweg-ii": {
       "hash": "433623b93a2d1028",
@@ -3996,8 +3996,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/stadskanaal/bedrijvenpark-stadskanaal": {
-      "hash": "2422701d15034fb9",
-      "gewijzigd": "2026-12-07"
+      "hash": "1323e430e142b02b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/stadskanaal/dideldom": {
       "hash": "26b78645ace8d50d",
@@ -4020,12 +4020,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/stede-broec/centrale-zone": {
-      "hash": "b3eb17ce10784f16",
-      "gewijzigd": "2026-12-07"
+      "hash": "d560fcaf28ad5fc7",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/steenbergen/agro-food-cluster-nieuw-prinsenland": {
-      "hash": "6d89c07b7f102162",
-      "gewijzigd": "2026-12-07"
+      "hash": "fabb3d422a755b01",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/steenbergen/reinierpolder-ii-fase-1": {
       "hash": "8960f0b61c64d051",
@@ -4044,36 +4044,36 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/steenwijkerland/kanaalweg": {
-      "hash": "282937eaec93f1d6",
-      "gewijzigd": "2026-12-07"
+      "hash": "9608de59766efe3e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/steenwijkerland/kuinre": {
       "hash": "bc8e0c1147a5093e",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/steenwijkerland/malle-gat-ii": {
-      "hash": "df47f4823b805298",
-      "gewijzigd": "2026-12-07"
+      "hash": "845569c919b94a80",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/steenwijkerland/meppelerweg": {
-      "hash": "334a4ee1928a3d74",
-      "gewijzigd": "2026-12-07"
+      "hash": "c4a4b65b05da69bb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/steenwijkerland/woldmeenthe": {
-      "hash": "62a2511d5554c1c6",
-      "gewijzigd": "2026-12-07"
+      "hash": "3362fb0a1f00bfac",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/steenwijkerland/woldmeentherand": {
       "hash": "005811a2b0f8efd3",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/stein/business-park-stein": {
-      "hash": "637fe4c0e4a5458a",
-      "gewijzigd": "2026-12-07"
+      "hash": "bebb3eb99a285e84",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/stein/haven-stein": {
-      "hash": "599585e62c5b5b1e",
-      "gewijzigd": "2026-12-07"
+      "hash": "2688f1810ac1a8d1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/stichtse-vecht/angstelkade": {
       "hash": "ba6b09160b7e0fa0",
@@ -4112,12 +4112,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/sudwest-fryslan/de-dolten": {
-      "hash": "f26e71b62158f8e9",
-      "gewijzigd": "2026-12-07"
+      "hash": "2a58b02ef4dbd076",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/de-hemmen-a7": {
-      "hash": "a1911b3037f67739",
-      "gewijzigd": "2026-12-07"
+      "hash": "e8a55bcdc2038a59",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/de-hemmen-iii": {
       "hash": "b68e0669ecc47ee4",
@@ -4132,32 +4132,32 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/sudwest-fryslan/de-skou": {
-      "hash": "8db9fc3e5b19f4e6",
-      "gewijzigd": "2026-12-07"
+      "hash": "30510ff1f74907fe",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/de-welle-i": {
       "hash": "11012cf2823db9a3",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/sudwest-fryslan/de-welle-ii": {
-      "hash": "c482783605677776",
-      "gewijzigd": "2026-12-07"
+      "hash": "534c93145f4db104",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/de-welle-ii-uitbreiding": {
       "hash": "d6cbe7bea2124fb0",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/sudwest-fryslan/de-woudvaart": {
-      "hash": "7bfffbd85ce047dd",
-      "gewijzigd": "2026-12-07"
+      "hash": "6c7e5e8209aa379c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/heare-keunst": {
-      "hash": "56d84749402370ec",
-      "gewijzigd": "2026-12-07"
+      "hash": "16af18f084fec64e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/industriepark": {
-      "hash": "7f76a7fa552fc140",
-      "gewijzigd": "2026-12-07"
+      "hash": "424c68b42e019ba2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/sudwest-fryslan/it-gruthof": {
       "hash": "df4465895d8e8e75",
@@ -4176,16 +4176,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/sudwest-fryslan/stavoren": {
-      "hash": "36f4c76669a4be4e",
-      "gewijzigd": "2026-12-07"
+      "hash": "89d97e9202a8e70d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/terneuzen/achterweg": {
       "hash": "f4f2cc81c0f20496",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/terneuzen/axelse-sassing": {
-      "hash": "8450045a163e9f43",
-      "gewijzigd": "2026-12-07"
+      "hash": "09c96d7b2d3483c2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/terneuzen/axelse-vlakte-i": {
       "hash": "fa94ed966d8b1e0d",
@@ -4204,12 +4204,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/terneuzen/hulsterweg": {
-      "hash": "903a311030c8c7b4",
-      "gewijzigd": "2026-12-07"
+      "hash": "0d8f67885956b961",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/terneuzen/kinderdijk-z-o": {
-      "hash": "65e341212040e91d",
-      "gewijzigd": "2026-12-07"
+      "hash": "d1ef3966ebe0e939",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/terneuzen/koegorspolder": {
       "hash": "13073e7f626b79ca",
@@ -4220,20 +4220,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/terneuzen/sas-v-gent-noord": {
-      "hash": "962e13f8dc875bf4",
-      "gewijzigd": "2026-12-07"
+      "hash": "d2b67d20b491b7d3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/texel/de-koog-texel": {
       "hash": "ff9421b85c148ae1",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/texel/nioz-haven": {
-      "hash": "9344a2cf2db51bdb",
-      "gewijzigd": "2026-12-07"
+      "hash": "123477e26b601c9c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/texel/wezenland-den-burg-zuid": {
-      "hash": "752f354471e30ca3",
-      "gewijzigd": "2026-12-07"
+      "hash": "fcdc9042f711ba52",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/teylingen/akzo-nobel-terrein-rijksstraatweg": {
       "hash": "6a73bec167ed3863",
@@ -4252,8 +4252,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/tholen/st-annaland": {
-      "hash": "37c99df4d72414b1",
-      "gewijzigd": "2026-12-07"
+      "hash": "4b11811a3584089a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/tholen/st-maartensdijk": {
       "hash": "3916c9a51a444e1f",
@@ -4264,12 +4264,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/tholen/welgelegen-iii": {
-      "hash": "81a02321831c2810",
-      "gewijzigd": "2026-12-07"
+      "hash": "db0e4fd0c469eb8e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/tiel/bedrijvenpark-medel-afronding-fase-2": {
-      "hash": "e76140d928ee1cf1",
-      "gewijzigd": "2026-12-07"
+      "hash": "57c8709213849f1f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/tiel/bedrijvenpark-medel-fase-1a": {
       "hash": "ac9d498fa9ac00fd",
@@ -4312,16 +4312,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/tubbergen/bedrijventerrein-albergen": {
-      "hash": "02516b6091504328",
-      "gewijzigd": "2026-12-07"
+      "hash": "84e00c5c2348cb68",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/twenterand/almeloseweg": {
       "hash": "9313c3230dc42ac0",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/twenterand/kroezen-west-2": {
-      "hash": "ba7a158907883186",
-      "gewijzigd": "2026-12-07"
+      "hash": "f02656ba9833eb5f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/twenterand/oosterweilanden": {
       "hash": "8303b32e5ee18554",
@@ -4340,8 +4340,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/tynaarlo/vriezerbrug-uitbr-ii": {
-      "hash": "96167a16306366c2",
-      "gewijzigd": "2026-12-07"
+      "hash": "b943fe08d2587d46",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/tytsjerksteradiel/bedrijvenpark-burgum-west": {
       "hash": "8661cffe80b6241f",
@@ -4388,16 +4388,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/uithoorn/de-kwakel": {
-      "hash": "eceacb82782c60ad",
-      "gewijzigd": "2026-12-07"
+      "hash": "00de5d8c38b22608",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/uithoorn/industrieterrein-uithoorn": {
-      "hash": "169439eb911bdfc9",
-      "gewijzigd": "2026-12-07"
+      "hash": "77d301435422f7eb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/urk/port-of-urk-binnendijks": {
-      "hash": "b6689d910259dcff",
-      "gewijzigd": "2026-12-07"
+      "hash": "fa18f0057526d1ed",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/urk/zwolsehoek-fase-i": {
       "hash": "4ed6d835fed44f93",
@@ -4408,8 +4408,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/utrecht/de-wetering-zuid": {
-      "hash": "295607e156e5c735",
-      "gewijzigd": "2026-12-07"
+      "hash": "1d52727d29aba09d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/utrecht/haarrijn": {
       "hash": "bad5bbef40806aae",
@@ -4428,8 +4428,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/utrecht/park-voorn": {
-      "hash": "997409b25b25ca9f",
-      "gewijzigd": "2026-12-07"
+      "hash": "a5585aaf78a288b1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/utrecht/strijkviertel": {
       "hash": "4aaa85a89e28496f",
@@ -4444,12 +4444,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/veendam/beneden-dwarsdiep": {
-      "hash": "79254877cf94488d",
-      "gewijzigd": "2026-12-07"
+      "hash": "4b217b9ec8eb2718",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/veendam/groningen-railport-rscg": {
-      "hash": "25a66c0ab102a021",
-      "gewijzigd": "2026-12-07"
+      "hash": "8d91b052f0e67594",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/veendam/lloyd": {
       "hash": "d0f19cc3c4482ef9",
@@ -4472,16 +4472,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/veenendaal/de-groene-zoom": {
-      "hash": "487e0448306ef39e",
-      "gewijzigd": "2026-12-07"
+      "hash": "7389323b07c78c57",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/veere/bedr-terr-schoolstraat": {
-      "hash": "5bd099d41ab34a37",
-      "gewijzigd": "2026-12-07"
+      "hash": "794f1f058f3c2879",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/veere/oude-zandweg": {
-      "hash": "d17b391811a2c0ec",
-      "gewijzigd": "2026-12-07"
+      "hash": "2e6a98e5fd36f8d0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/veere/pauluswegeling-naam-aangepast": {
       "hash": "9d8bc8cd870d87a8",
@@ -4512,20 +4512,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/velsen/businesspark-ijmond-e-o-niet-kadegebonden": {
-      "hash": "aec65fd3cbc89dc9",
-      "gewijzigd": "2026-12-07"
+      "hash": "ac26bb74db98588e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/velsen/grote-hout-niet-kadegebonden": {
       "hash": "2352432f275c13d5",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/velsen/haringhaven-en-vissershaven-e-o-kadegebonden": {
-      "hash": "a5778c10dd31a83f",
-      "gewijzigd": "2026-12-07"
+      "hash": "b487ce51b83ed5e1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/velsen/haringhaven-en-vissershaven-e-o-niet-kadegebonden": {
-      "hash": "4cacf08c8f12eff9",
-      "gewijzigd": "2026-12-07"
+      "hash": "9d4334225aff83aa",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/velsen/ijmondhaven-niet-kadegebonden": {
       "hash": "5e25cd13d7d7faae",
@@ -4544,12 +4544,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/velsen/tata-steel": {
-      "hash": "9c9c2837be97970d",
-      "gewijzigd": "2026-12-07"
+      "hash": "478b7ff0a9cf2d4b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/velsen/zone-kromhoutstraat-amperestraat": {
-      "hash": "01102da382722456",
-      "gewijzigd": "2026-12-07"
+      "hash": "14ce8a8a20a72541",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/venlo/brightlands-campus-greenport-venlo-sd": {
       "hash": "f22960a0326c2cd9",
@@ -4560,16 +4560,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/venlo/greenport-business-park": {
-      "hash": "c89b9f8a2527cfa7",
-      "gewijzigd": "2026-12-07"
+      "hash": "be1ab1769b20e2a3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/venlo/hagerhof": {
       "hash": "a1f307e7715cba3c",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/venlo/kantorenpark-noorderpoort-sd": {
-      "hash": "86f481cf40e1ee23",
-      "gewijzigd": "2026-12-07"
+      "hash": "cca33150b3d72982",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/venlo/keulse-barierre": {
       "hash": "7a551d8b63584db8",
@@ -4584,8 +4584,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/venlo/venlo-trade-port": {
-      "hash": "b77b2d768536cea9",
-      "gewijzigd": "2026-12-07"
+      "hash": "c6fffd86d81fd06b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/venlo/witveldweg": {
       "hash": "7c25742708adce12",
@@ -4600,20 +4600,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/venray/haven-en-industrieterrein-wanssum": {
-      "hash": "bd539c57df49d487",
-      "gewijzigd": "2026-12-07"
+      "hash": "638d615162f47856",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/venray/op-de-beete": {
-      "hash": "f53b01989dcbf110",
-      "gewijzigd": "2026-12-07"
+      "hash": "977b04d6c48d03c8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/vijfheerenlanden/aan-de-zodeslagen": {
       "hash": "661138f35ee8ffed",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/vijfheerenlanden/de-hagen-de-biezen": {
-      "hash": "5ac631382531da02",
-      "gewijzigd": "2026-12-07"
+      "hash": "b7cf5efb42535cdf",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/vijfheerenlanden/kortenhoeven": {
       "hash": "b60dee15e2265cdb",
@@ -4636,16 +4636,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/vlaardingen/koningin-wilhelminahaven": {
-      "hash": "dc163cd5efe2cb39",
-      "gewijzigd": "2026-12-07"
+      "hash": "e96a4e4fdd29c2da",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/vlaardingen/vergulde-hand-west": {
       "hash": "b3f85289da1d50e6",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/vlaardingen/zevenmanshaven": {
-      "hash": "da64ce60aef0c0ca",
-      "gewijzigd": "2026-12-07"
+      "hash": "68fed9ed2dfb22e1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/vlissingen/baskensburg-i": {
       "hash": "cd2595106084bf59",
@@ -4656,12 +4656,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/vlissingen/zeehaven-sloegebied": {
-      "hash": "ef0e471b871327f9",
-      "gewijzigd": "2026-12-07"
+      "hash": "08113e03febcbfa3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/voerendaal/lindelaufer-gewande-fase-iii": {
-      "hash": "949613ed587437bb",
-      "gewijzigd": "2026-12-07"
+      "hash": "62e5953f0256f97c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/voorst/herstructurering-bedrijventerrein-t-belt": {
       "hash": "62fe128a676f5935",
@@ -4676,12 +4676,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waadhoeke/berlikum-west-fase-1-2": {
-      "hash": "3643d6e17080198f",
-      "gewijzigd": "2026-12-07"
+      "hash": "74796411623f6212",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waadhoeke/de-polle": {
-      "hash": "4db9b07d877c9f50",
-      "gewijzigd": "2026-12-07"
+      "hash": "31833e9103c9dcb9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waadhoeke/de-wissel": {
       "hash": "fe18996f2145943e",
@@ -4696,24 +4696,24 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waadhoeke/het-want": {
-      "hash": "7d3df2ca30e403c2",
-      "gewijzigd": "2026-12-07"
+      "hash": "a28cede94ea39803",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waadhoeke/kadal": {
       "hash": "f2cfe61f5d9990cd",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waadhoeke/kie-fase-1": {
-      "hash": "46e443ca644fcf4d",
-      "gewijzigd": "2026-12-07"
+      "hash": "b0a7a1afb3455b3a",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waadhoeke/kieuwhoek": {
       "hash": "a70a74ce98140634",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waadhoeke/nij-toerenburg-ii": {
-      "hash": "f280510864d65339",
-      "gewijzigd": "2026-12-07"
+      "hash": "53d49162be2afe46",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waadhoeke/ny-toerenburg": {
       "hash": "8f2627667b882c78",
@@ -4728,20 +4728,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waadhoeke/west": {
-      "hash": "187ab6ff408c9d80",
-      "gewijzigd": "2026-12-07"
+      "hash": "cb9a9d9b5614ef26",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalre/bedrijvenpark-het-broek": {
-      "hash": "bb47fbbfe145c9c3",
-      "gewijzigd": "2026-12-07"
+      "hash": "c738882b065593cb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalre/high-tech-campus-eindhoven-zuid": {
       "hash": "6b2bb2e7d69b9c0e",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waalwijk/afbouw-haven-i-t-m-vi": {
-      "hash": "5bcf0eb49cfc42c1",
-      "gewijzigd": "2026-12-07"
+      "hash": "257c06ae38bb4646",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalwijk/besoyen-west": {
       "hash": "e63fd8ce193cab8a",
@@ -4752,12 +4752,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waalwijk/haven-viii-oost-fase-2": {
-      "hash": "5c0984abcd8f89fc",
-      "gewijzigd": "2026-12-07"
+      "hash": "0786a62992f90758",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalwijk/kerkvaartsche-haven": {
-      "hash": "cdf06d8fa250daed",
-      "gewijzigd": "2026-12-07"
+      "hash": "ab73e440eb0b274b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalwijk/laag-einde": {
       "hash": "e3d64145d356bfc3",
@@ -4768,20 +4768,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waalwijk/waalwijk-insteekhaven": {
-      "hash": "d5da99c18a0acd41",
-      "gewijzigd": "2026-12-07"
+      "hash": "707a5f26c777f149",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalwijk/zanddonk": {
-      "hash": "c0746e3dcd257348",
-      "gewijzigd": "2026-12-07"
+      "hash": "03df6e3788322fb1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waalwijk/zanddonk-nw": {
       "hash": "cc739f5bf6c775d0",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/waddinxveen/distripark-a-12": {
-      "hash": "c008daf80f45436a",
-      "gewijzigd": "2026-12-07"
+      "hash": "6c8e565fb64f3d99",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/waddinxveen/logistiek-park-a12": {
       "hash": "aba7a071257d946c",
@@ -4800,12 +4800,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/wageningen/business-en-science-park-agro-business-park-1": {
-      "hash": "303c107bb8665dc1",
-      "gewijzigd": "2026-12-07"
+      "hash": "25d827a2785498be",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wageningen/business-en-science-park-kortenoord": {
-      "hash": "4951585a17fd38f9",
-      "gewijzigd": "2026-12-07"
+      "hash": "1ffaf84578395cc4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wageningen/nudepark-1": {
       "hash": "60583f5e89edc01d",
@@ -4816,8 +4816,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/wageningen/wageningen-campus-business-strip": {
-      "hash": "1fe073b89cedb2d1",
-      "gewijzigd": "2026-12-07"
+      "hash": "3eb4ab89e89da378",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wassenaar/hallstraat-v": {
       "hash": "e8d5602c72a99b98",
@@ -4832,8 +4832,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/weert/centrum-noord-sd": {
-      "hash": "20bbb70c8775e25f",
-      "gewijzigd": "2026-12-07"
+      "hash": "af77252ca2097c37",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/weert/de-kempen": {
       "hash": "5e133b03f9d6d27b",
@@ -4852,20 +4852,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/west-betuwe/hondsgemet-zuid": {
-      "hash": "9d261b277deb24e0",
-      "gewijzigd": "2026-12-07"
+      "hash": "ad3561b26a17cc60",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/west-betuwe/t-overrijke-uitbreiding": {
-      "hash": "d98e446a5cb13c07",
-      "gewijzigd": "2026-12-07"
+      "hash": "020adb446a0e4bf0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/west-betuwe/waardenburg-west-uitbreiding": {
-      "hash": "0c6c1ef11f63e1db",
-      "gewijzigd": "2026-12-07"
+      "hash": "d5a793ec47d5f1fb",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/west-betuwe/zeiving-noord-west": {
-      "hash": "2a05054a8c02e61b",
-      "gewijzigd": "2026-12-07"
+      "hash": "27bd9133e65f7ccf",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/west-maas-en-waal/industrieterrein-beneden-leeuwen": {
       "hash": "9da47ac51c953a3b",
@@ -4884,16 +4884,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/west-maas-en-waal/industrieterrein-maasbommel-kapelstraat": {
-      "hash": "46fd1a5990ebc12c",
-      "gewijzigd": "2026-12-07"
+      "hash": "99623c9c6198a0c8",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/west-maas-en-waal/veesteeg-oost": {
       "hash": "f7d2b0a21430880e",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerkwartier/bedrijventerrein-lauwerskwartier": {
-      "hash": "b96d57162bb956f6",
-      "gewijzigd": "2026-12-07"
+      "hash": "a0215e76345b0e2e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerkwartier/de-poort-i": {
       "hash": "911b637fa448f272",
@@ -4908,8 +4908,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerkwartier/industriepark-leek": {
-      "hash": "fac35ff6c6b875de",
-      "gewijzigd": "2026-12-07"
+      "hash": "4364f20b0d9f337c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerkwartier/leeksterveld": {
       "hash": "79b3c7ff27aa2490",
@@ -4932,32 +4932,32 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerkwartier/park-west-ii": {
-      "hash": "d75617c2cb533873",
-      "gewijzigd": "2026-12-07"
+      "hash": "c614e9ae63ebaac6",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerkwartier/terrein-noorderweg": {
-      "hash": "c678b2f61ced1974",
-      "gewijzigd": "2026-12-07"
+      "hash": "65636e75b51f5f21",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerveld/de-valderse-ii": {
       "hash": "d7ec72cab74b65a4",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerveld/oeveraseweg": {
-      "hash": "950c411f4bd0d0b6",
-      "gewijzigd": "2026-12-07"
+      "hash": "ba3b680541afebb2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westervoort/het-ambacht": {
       "hash": "c025c61f4b4bd596",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerwolde/avebe-terrein": {
-      "hash": "dde5033d24f7533a",
-      "gewijzigd": "2026-12-07"
+      "hash": "c480618f3b5576b0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerwolde/azc-pi-c-a": {
-      "hash": "87c731974f5c9e1e",
-      "gewijzigd": "2026-12-07"
+      "hash": "ac75619539f4ef49",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerwolde/bedrijventerrein-vlagtwedde": {
       "hash": "5255f4466a223f6a",
@@ -4976,20 +4976,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerwolde/t-heem": {
-      "hash": "2d2ab509d2c8eba3",
-      "gewijzigd": "2026-12-07"
+      "hash": "0518b4491b4f06b3",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westerwolde/wtm-terrein": {
       "hash": "12122841c057ebc3",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/westerwolde/zuid-groningen-fase-2": {
-      "hash": "5f150025bc6b30d3",
-      "gewijzigd": "2026-12-07"
+      "hash": "9173333b5661eebe",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westland/abc-westland": {
-      "hash": "ea5226fe04264a4a",
-      "gewijzigd": "2026-12-07"
+      "hash": "f093b14c72013ac5",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/westland/coldenhovenlaan-agrologistiek-centrum": {
       "hash": "5360873d401195db",
@@ -5020,60 +5020,60 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/weststellingwerf/bedrijventerrein-noordwolde": {
-      "hash": "195702cfd63e3bcd",
-      "gewijzigd": "2026-12-07"
+      "hash": "06ffc0540df810fd",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/weststellingwerf/de-plantage": {
       "hash": "11dfa7979fba35db",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/weststellingwerf/de-scheene-noordkant": {
-      "hash": "5b3cf8422a95d49e",
-      "gewijzigd": "2026-12-07"
+      "hash": "a35a238efe7f87e4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/weststellingwerf/heerendeel": {
       "hash": "a8c006cd0db8ab1c",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/weststellingwerf/schipsloot": {
-      "hash": "90848bec9093923d",
-      "gewijzigd": "2026-12-07"
+      "hash": "67f228c3f09820b0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/weststellingwerf/uitbreiding-schipsloot-fase-1-2": {
-      "hash": "569a9f130c4f7de5",
-      "gewijzigd": "2026-12-07"
+      "hash": "c2eb0c78584f122f",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wierden/baanakkers": {
-      "hash": "7dbd7253a5b8b43b",
-      "gewijzigd": "2026-12-07"
+      "hash": "41b1efb92fa67715",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wierden/baanakkers-iii": {
       "hash": "f9edf50f168b9180",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/wierden/elsmoat-fase-ii": {
-      "hash": "9dbb210637974492",
-      "gewijzigd": "2026-12-07"
+      "hash": "af9ee0e9eae3e6c4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wierden/hogelucht": {
-      "hash": "1a9e5f24da75b741",
-      "gewijzigd": "2026-12-07"
+      "hash": "354f5b42756e72f9",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wierden/kluinveen": {
-      "hash": "c029ac51bbaff479",
-      "gewijzigd": "2026-12-07"
+      "hash": "b553f8fa3da33187",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wijdemeren/de-zodde": {
-      "hash": "51ab4e3aca1f4fd2",
-      "gewijzigd": "2026-12-07"
+      "hash": "b4957ef1429f34ce",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wijdemeren/nieuw-walden-machineweg": {
       "hash": "7e7fc5f86f7c0301",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/wijk-bij-duurstede/broekweg-noord": {
-      "hash": "03af5cdb13a2688c",
-      "gewijzigd": "2026-12-07"
+      "hash": "2d5ab4670a2906a1",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/wijk-bij-duurstede/bt-cothen": {
       "hash": "d2e0ad42cca7e392",
@@ -5096,8 +5096,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/woensdrecht/bus-park-aviolanda": {
-      "hash": "7274be626f55372f",
-      "gewijzigd": "2026-12-07"
+      "hash": "00a2a9903c0d8e06",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/woensdrecht/uitbreiding-de-kooi": {
       "hash": "e74dd12dcd2ddaf3",
@@ -5124,8 +5124,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zaanstad/krommenie-oost-incl-noordervaartdijk": {
-      "hash": "fe3cdd5d2457e55c",
-      "gewijzigd": "2026-12-07"
+      "hash": "1b880425d9aee69e",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zaanstad/multifunctiestrook-saendelft": {
       "hash": "e0004c37ac90e139",
@@ -5144,16 +5144,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zaltbommel/burgemeester-posweg-kraaijenhoef": {
-      "hash": "c61d568f74abac23",
-      "gewijzigd": "2026-12-07"
+      "hash": "3fed19765c20571c",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zaltbommel/de-ormeling-3e-fase-incl-ambachtshof": {
       "hash": "66e39c74f009a76d",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zaltbommel/de-wildeman-1-veilingweg": {
-      "hash": "9cef42ee2e79c677",
-      "gewijzigd": "2026-12-07"
+      "hash": "6b51026634347c73",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zaltbommel/van-voordenpark-2": {
       "hash": "7f97d740fd65628b",
@@ -5188,8 +5188,8 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zeist/odijkerweg-kwekerijweg": {
-      "hash": "493f3f66457bcad4",
-      "gewijzigd": "2026-12-07"
+      "hash": "b1d53469fd7eceb0",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zeist/willem-arntzlaan": {
       "hash": "ab1aec35a8b82217",
@@ -5216,12 +5216,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zoeterwoude/heineken-terrein-barre-polder": {
-      "hash": "2dbc70a4055de63e",
-      "gewijzigd": "2026-12-07"
+      "hash": "b5225df1218a44f2",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zoeterwoude/rijneke-boulevard-oosthoek": {
-      "hash": "a19cff5063161d6b",
-      "gewijzigd": "2026-12-07"
+      "hash": "22892647ab15a5e4",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zuidplas/het-ambacht": {
       "hash": "de716ec0c9a13f86",
@@ -5260,20 +5260,20 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zwartewaterland/bedrijventerrein-de-breker": {
-      "hash": "d27fdce0e96fc5e9",
-      "gewijzigd": "2026-12-07"
+      "hash": "675ca245a139578b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zwartewaterland/bedrijventerrein-hasselt": {
-      "hash": "01e12d533301b071",
-      "gewijzigd": "2026-12-07"
+      "hash": "036f5f92e6ddcb24",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zwartewaterland/bt-1982": {
       "hash": "36cf4fffc33d165d",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zwartewaterland/meppelerdiep": {
-      "hash": "a3b1411bdeb1489c",
-      "gewijzigd": "2026-12-07"
+      "hash": "9eecf49f6a41ac38",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zwartewaterland/riethandel-van-rees": {
       "hash": "5253bd15bb051dc3",
@@ -5288,12 +5288,12 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zwartewaterland/zevenhont-oost-genemuiden": {
-      "hash": "f542ddee0ebec118",
-      "gewijzigd": "2026-12-07"
+      "hash": "bf8b25b66b3a505d",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zwartewaterland/zevenhont-zuid": {
-      "hash": "545dda74154eddce",
-      "gewijzigd": "2026-12-07"
+      "hash": "1f61e89cf77dfdde",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zwijndrecht/develpoort": {
       "hash": "a2d628fa5703203e",
@@ -5308,16 +5308,16 @@
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zwolle/hessenpoort-iii": {
-      "hash": "4e0e0597bd9f91fa",
-      "gewijzigd": "2026-12-07"
+      "hash": "ae0649247e6b493b",
+      "gewijzigd": "2026-12-08"
     },
     "bedrijventerreinen/zwolle/marslanden": {
       "hash": "95a5d42d89cdb324",
       "gewijzigd": "2026-12-07"
     },
     "bedrijventerreinen/zwolle/scholtenssteeg": {
-      "hash": "ea921a55fe0b248f",
-      "gewijzigd": "2026-12-07"
+      "hash": "b6f34f6da93ec986",
+      "gewijzigd": "2026-12-08"
     },
     "contact": {
       "hash": "443a7256d5c04882",
@@ -5356,7 +5356,7 @@
       "gewijzigd": "2026-12-07"
     },
     "kennis": {
-      "hash": "c1b3924f947720dc",
+      "hash": "ea6c5f42a2dec083",
       "gewijzigd": "2026-12-07"
     },
     "kennis/batterij-dimensioneren": {
@@ -5447,8 +5447,16 @@
       "hash": "6d5e64aa2576ba4f",
       "gewijzigd": "2026-12-07"
     },
+    "netbeheerders/enexis": {
+      "hash": "3dc6f227bf83a79c",
+      "gewijzigd": "2026-12-08"
+    },
+    "netbeheerders/liander": {
+      "hash": "6f64487fcaaf5ae5",
+      "gewijzigd": "2026-12-07"
+    },
     "netcongestie": {
-      "hash": "6b62bbd842a117c5",
+      "hash": "7acc5c36ed5c2cd7",
       "gewijzigd": "2026-12-07"
     },
     "nieuws": {
@@ -6988,8 +6996,12 @@
       "gewijzigd": "2026-12-07"
     },
     "subsidies": {
-      "hash": "442cfee3d99c391f",
-      "gewijzigd": "2026-12-07"
+      "hash": "c16a508b39ce9b95",
+      "gewijzigd": "2026-12-08"
+    },
+    "subsidies/dumava": {
+      "hash": "9342377f526efa10",
+      "gewijzigd": "2026-12-08"
     },
     "subsidies/eia": {
       "hash": "1970be52e756e34a",
@@ -6999,9 +7011,17 @@
       "hash": "9ce0609f08dab758",
       "gewijzigd": "2026-12-07"
     },
+    "subsidies/sde-plus-plus": {
+      "hash": "32c26debc99e327b",
+      "gewijzigd": "2026-12-08"
+    },
     "subsidies/sprila": {
       "hash": "7f9c12acf642d3b9",
       "gewijzigd": "2026-12-07"
+    },
+    "subsidies/svve": {
+      "hash": "70c73a99193de316",
+      "gewijzigd": "2026-12-08"
     },
     "systeem-energieopslag": {
       "hash": "30d1d0cb8b0b2532",
@@ -7059,6 +7079,30 @@
       "hash": "698b0a6cf03d3937",
       "gewijzigd": "2026-12-07"
     },
+    "transportvormen/blokstroom-liander": {
+      "hash": "ec2574ae24bff9c2",
+      "gewijzigd": "2026-12-07"
+    },
+    "transportvormen/congestieverzachter": {
+      "hash": "be3c84b0b3ba6742",
+      "gewijzigd": "2026-12-08"
+    },
+    "transportvormen/deelnameverplichting-congestiemanagement": {
+      "hash": "90b080c6d4ca0cde",
+      "gewijzigd": "2026-12-07"
+    },
+    "transportvormen/groeps-cbc-liander": {
+      "hash": "17640be14cf1b328",
+      "gewijzigd": "2026-12-07"
+    },
+    "transportvormen/gto-enexis": {
+      "hash": "2c17814301a716a3",
+      "gewijzigd": "2026-12-07"
+    },
+    "transportvormen/gto-liander": {
+      "hash": "4c58905d2720509d",
+      "gewijzigd": "2026-12-08"
+    },
     "vastgoedportefeuille": {
       "hash": "ccc26399df018f00",
       "gewijzigd": "2026-12-07"
@@ -7066,6 +7110,30 @@
     "verduurzaming-bedrijfspanden": {
       "hash": "e11da46f24212364",
       "gewijzigd": "2026-12-07"
+    },
+    "verplichtingen/eed-energie-audit": {
+      "hash": "9d3c0cdc27a95c55",
+      "gewijzigd": "2026-12-08"
+    },
+    "verplichtingen/energiebesparingsplicht-activiteit": {
+      "hash": "f14bee35ebb8a4ae",
+      "gewijzigd": "2026-12-08"
+    },
+    "verplichtingen/energiebesparingsplicht-gebouw": {
+      "hash": "3b3ae0f446d54726",
+      "gewijzigd": "2026-12-07"
+    },
+    "verplichtingen/informatieplicht-energiebesparing": {
+      "hash": "5592dfe039eb2ed4",
+      "gewijzigd": "2026-12-07"
+    },
+    "verplichtingen/laadpunt-bestaand-gebouw": {
+      "hash": "a724816afb2ef9ae",
+      "gewijzigd": "2026-12-08"
+    },
+    "verplichtingen/label-c-kantoor": {
+      "hash": "7ad68a7528a0dc67",
+      "gewijzigd": "2026-12-08"
     },
     "vibe-control": {
       "hash": "363bc0c744957036",

@@ -405,6 +405,54 @@ if (existsSync(terreinselectiePad)) {
     + 'Draai eerst: node scripts/seo/kies-terreinen.mjs --schrijf');
 }
 
+/* ============================================================================
+   DE pSEO-KANDIDATEN — netbeheerders, transportvormen, verplichtingen en de rest
+   ----------------------------------------------------------------------------
+   §1 van docs/strategisch-dossier/15-opdracht-autonome-run.md. Net als bij de
+   bedrijventerreinen komt de staat NIET uit deze lus maar uit een register:
+   `data/seo/kandidaatselectie.json`, geschreven door
+   `scripts/seo/kies-kandidaten.mjs`. Dat besluit is de uitspraak van alle acht
+   poorten van `besluit.mjs`, en die poorten lezen onder meer de bestaande
+   paginaclassificatie — iets wat deze registerbouwer niet kan en ook niet
+   hoort te doen.
+
+   ONTBREEKT HET SELECTIEBESTAND, DAN KOMT ER GEEN ENKELE ROUTE. Dat is de
+   veilige kant: een route zonder poortbesluit zou een pagina opleveren
+   waarvan niemand heeft gemeten of zij eigen inhoud draagt, of zij
+   kannibaliseert en of haar bronrechten publicatie toestaan.
+   ========================================================================== */
+const kandidaatselectiePad = resolve(wortel, 'data', 'seo', 'kandidaatselectie.json');
+let kandidaatrijen = 0;
+let kandidatenIndex = 0;
+if (existsSync(kandidaatselectiePad)) {
+  const sel = JSON.parse(readFileSync(kandidaatselectiePad, 'utf8'));
+  for (const k of sel.kandidaten || []) {
+    /* Een route die al door een ANDERE familie is geregistreerd, wordt hier
+       niet nog eens gezet. Dat gebeurt bij de gemeentefamilie: haar kandidaten
+       wijzen naar `regios/<provincie>/<gemeente>`, en die routes staan al in
+       het register van de gemeentehubs hierboven. Twee regels voor één route
+       zou poort 1 terecht rood maken. */
+    if (routes.some((r) => r.route === k.route)) continue;
+    kandidaatrijen += 1;
+    if (k.staat === 'INDEX') kandidatenIndex += 1;
+    zet({
+      route: k.route,
+      soort: 'nationaal',
+      subsoort: `pseo-${k.familie}`,
+      staat: k.staat,
+      reden: k.staat === 'INDEX'
+        ? `Gekozen in data/seo/kandidaatselectie.json: alle acht poorten van besluit.mjs GOED `
+          + `(familie ${k.familie}, ${k.feiten} gemeten feiten, ${k.bronnen} bron(nen), `
+          + `rapportagetype ${k.rapportagetype || 'geen'}).`
+        : k.waarom,
+    });
+  }
+  console.log(`pSEO-kandidaten: ${kandidatenIndex} INDEX van ${kandidaatrijen} uit de selectie`);
+} else {
+  console.log('pSEO-kandidaten: GEEN selectiebestand, dus geen routes. '
+    + 'Draai eerst: node scripts/seo/kies-kandidaten.mjs --schrijf');
+}
+
 /* ---- bestaande doorverwijsstubs: NOINDEX met reden ---- */
 const stubs = readdirSync(wortel)
   .filter((f) => f.endsWith('.html'))

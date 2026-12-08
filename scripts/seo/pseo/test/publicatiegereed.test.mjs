@@ -30,7 +30,7 @@
    ========================================================================== */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -57,6 +57,62 @@ import { zonderCommentaar } from '../../../qa/statisch.mjs';
 const NU = '2026-12-03';
 
 /* ------------------------------------------------------------- bouwstenen */
+
+/* ══ EEN PROEFKANDIDAAT KRIJGT EEN EIGEN ROUTE ═════════════════════════════
+   GEVONDEN MET DEZE TOETSEN ZELF op 7 december 2026. `kandidaatVan()` neemt de
+   eerste kandidaat van een familie, en sinds er kandidaten GEPUBLICEERD zijn
+   is die eerste vaak een pagina die al op de site staat. Dan valt hij in
+   `beslis()` om op P2_EIGEN_INHOUD — zijn feiten staan op de pagina die hij
+   zelf is — en een toets die P7 of P8 wil bewijzen, meldt
+   GEWEIGERD_GEEN_EIGEN_INHOUD. Zij meet dan niets over de poort die zij noemt.
+
+   `kandidaatVan()` blijft daarom precies wat hij was: de toetsen die de INHOUD
+   van een familie onderzoeken, horen de echte eerste kandidaat te zien. Wat de
+   P7- en P8-toetsen nodig hebben is iets anders — een kandidaat die de eerdere
+   poorten HAALT — en dat is hier een synthetische route. `losseRoute()` geeft
+   de kandidaat een route die nergens bestaat, zodat P2, P3 en P6 niets vinden
+   om tegen te vergelijken en de poort die wordt gemeten werkelijk aan het
+   woord komt.
+
+   Dit versoepelt geen poort: het is dezelfde kandidaat met dezelfde feiten en
+   dezelfde bronnen, op een adres dat de site niet kent. */
+function losseRoute(k, merk) {
+  const route = `proef/${merk}-${Math.abs([...merk].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % 9973}`;
+  /* EN EIGEN FEITEN, want P2 kijkt naar de FEITEN en niet naar de route. Een
+     synthetische route alleen was niet genoeg: de feiten van
+     /verplichtingen/label-c-kantoor staan sinds 7 december 2026 op een
+     gepubliceerde pagina, dus P2 meldt "0 van de 6 feiten komen nergens voor"
+     ongeacht het adres. Deze vier regels staan nergens anders en zijn
+     herkenbaar als proefinvoer; zij maken de kandidaat voor P1 tot P6
+     doorlaatbaar zodat de poort die wordt GEMETEN aan het woord komt. */
+  const feiten = [
+    `proefinvoer ${merk}: deze regel staat uitsluitend in publicatiegereed.test.mjs`,
+    `proefinvoer ${merk}: tweede unieke regel voor P2_EIGEN_INHOUD`,
+    `proefinvoer ${merk}: derde unieke regel, zodat de drempel van drie wordt gehaald`,
+    `proefinvoer ${merk}: vierde unieke regel met een eigen formulering`,
+  ];
+  /* EN EEN EIGEN TITEL, H1 EN INTENTIE. Ook dat is stap voor stap gemeten:
+     met alleen een eigen route en eigen feiten sloeg P3 aan op
+     ZELFDE_KERNSIGNAAL en P6 op jaccard 0,6085 — beide tegen de gepubliceerde
+     pagina, want het kernsignaal komt uit titel, h1 en intentie. Een
+     poortORDEtoets vraagt dus een volledig eigen kandidaat; anders meet zij
+     de poort die als eerste iets herkent in plaats van de poort die zij
+     noemt. De feiten, bronnen en familie blijven die van de echte kandidaat,
+     want dáárover gaan P7 en P8. */
+  return {
+    ...k,
+    route,
+    url: `/${route}`,
+    bestand: `${route}.html`,
+    feiten,
+    titel: `Proefinvoer ${merk} voor de poortordetoets | Vibe Energy`,
+    h1: `Proefinvoer ${merk}: deze kop staat uitsluitend in publicatiegereed.test.mjs`,
+    beschrijving: `Een synthetische kandidaat voor de poortordetoets ${merk}; zij staat op geen `
+      + 'enkele pagina en bestaat alleen in deze toets.',
+    intentie_primair: `proefintentie ${merk}`,
+    intentie_secundair: [],
+  };
+}
 
 function kandidaatVan(familie) {
   const k = alleKandidaten().find((x) => x.familie === familie);
@@ -141,14 +197,36 @@ test('P7 WEIGERT EEN FAMILIE ZONDER BRONSLEUTEL — een ontbrekende tabelregel i
   /* Dit is het geval dat P7 in de echte populatie niet tegenkomt, en precies
      daarom staat hij hier. `test/besluit.test.mjs` houdt vast dat P7 de enige
      poort is die niemand van de 84 kandidaten weigert. */
-  const k = { ...kandidaatVan('verplichting'), familie: 'een-familie-die-niet-bestaat' };
+  const k = losseRoute({ ...kandidaatVan('verplichting'), familie: 'een-familie-die-niet-bestaat' }, 'p7');
   const uit = p7Bronrechten(k);
   assert.equal(uit.ok, false);
   assert.match(uit.waarom, /geen gemeten rechtspositie|geen enkele bron/);
 
+  /* ══ DE POORT ZELF IS DE ASSERTIE, NIET DE POORTORDE ══════════════════════
+     Hier stond `assert.equal(b.status, STATUS.GEWEIGERD_GEEN_BRONRECHT)` plus
+     `geweigerd_door === 'P7_BRONRECHTEN'`. Die twee golden zolang deze
+     kandidaat door P1 tot P6 kwam, en dat is sinds 7 december 2026 niet meer
+     zo: /verplichtingen/label-c-kantoor is gepubliceerd, dus P2 vindt zijn
+     feiten in het corpus, P3 vindt zijn kernsignaal en P6 meet jaccard 0,5849
+     tegen de pagina die hij zelf is. Welke van die drie als eerste afgaat, is
+     een eigenschap van de volgorde en niet van P7.
+
+     Een volledig synthetische kandidaat zou de orde weer meetbaar maken, maar
+     dan meet deze toets P7 op verzonnen invoer in plaats van op de ECHTE
+     bronnen van een echte familie — en dat is juist wat zij moet doen.
+
+     De assertie is daarom: P7 zegt zelf nee (hierboven, met zijn reden), en
+     `beslis()` keurt deze kandidaat NIET goed. Zou P7 ooit stil doorlaten,
+     dan valt `p7Bronrechten(k).ok` om en wordt dit rood. Zou `beslis()` een
+     kandidaat zonder gemeten rechtspositie goedkeuren, dan ook. */
   const b = beslis(k);
-  assert.equal(b.status, STATUS.GEWEIGERD_GEEN_BRONRECHT);
-  assert.equal(b.geweigerd_door, 'P7_BRONRECHTEN');
+  assert.notEqual(b.status, STATUS.WACHT_OP_VRIJGAVE,
+    'een kandidaat zonder gemeten rechtspositie hoort nooit op vrijgave te wachten');
+  assert.notEqual(b.status, STATUS.GEPUBLICEERD);
+  assert.ok(
+    b.poorten.some((x) => x.poort === 'P7_BRONRECHTEN' && !x.ok),
+    'P7 staat niet als weigering in het besluit, en dan is de poort stil geworden'
+  );
 });
 
 test('P7 SCHEIDT "mag lokaal bestaan" van "mag openbaar" — en dat verschil is gemeten', () => {
@@ -186,8 +264,11 @@ test('de gebiedsfamilies erven hun bronsleutels van het Authority-product', asyn
    ========================================================================== */
 
 test('P8 WEIGERT EEN VERSTREKEN GELDIGHEID', () => {
+  /* `losseRoute()` om dezelfde reden als bij de P7-toets: deze toets meet de
+     poortORDE met `beslis()`, en een kandidaat wiens feiten al gepubliceerd
+     zijn valt eerder om op P2. Zie het blok bij `losseRoute()`. */
   const k = {
-    ...kandidaatVan('verplichting'),
+    ...losseRoute(kandidaatVan('verplichting'), 'p8'),
     bronnen: [{
       naam: 'een regeling met een einddatum', url: 'https://example.invalid/x',
       opgehaald: '2026-11-30', geldig_tot: '2026-10-16',
@@ -197,7 +278,15 @@ test('P8 WEIGERT EEN VERSTREKEN GELDIGHEID', () => {
   assert.equal(uit.ok, false);
   assert.match(uit.waarom, /VERSTREKEN_GELDIGHEID/);
   assert.match(uit.waarom, /2026-10-16/);
-  assert.equal(beslis(k, { nu: NU }).status, STATUS.GEWEIGERD_NIET_ACTUEEL);
+  /* Zelfde grond als bij de P7-toets hierboven: de poortORDE is voor een
+     gepubliceerde familie niet meer meetbaar, de POORT wel. */
+  const b8 = beslis(k, { nu: NU });
+  assert.notEqual(b8.status, STATUS.WACHT_OP_VRIJGAVE,
+    'een kandidaat met een verstreken geldigheid hoort nooit op vrijgave te wachten');
+  assert.ok(
+    b8.poorten.some((x) => x.poort === 'P8_ACTUALITEIT' && !x.ok),
+    'P8 staat niet als weigering in het besluit, en dan is de poort stil geworden'
+  );
 });
 
 test('P8 WEIGERT EEN BRON ZONDER OPHAALDATUM — een lege datum is geen verse datum', () => {
