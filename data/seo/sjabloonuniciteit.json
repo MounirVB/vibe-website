@@ -1,0 +1,35 @@
+{
+  "_toelichting": "De grootste groep pagina's die ná normalisatie van plaatsnaam en getal hetzelfde titel- of H1-skelet draagt. §23 verbiedt plaatsnaamvervanging in generieke teksten; poort 18 in scripts/seo/audit.mjs meet dat, en dit register legt de stand vast waartegen hij meet.",
+  "_gelezen_door": "poort 18 in scripts/seo/audit.mjs",
+  "_waarom_dit_register_bestaat_en_de_getallen_niet_meer_in_de_poort_staan": "De twee grenzen stonden als MAX_TITEL_SKELETTEN = 339 en MAX_H1_SKELETTEN = 343 in de body van poort 18. Daarmee waren zij een TOLERANTIE: de poort blokkeerde alleen wat er bovenuit kwam, en een afwijking die alleen niet groter mag worden is een afwijking die blijft. Dat is de bevinding die G-482f7456 benoemt. Een getal in een poortbody draagt bovendien geen leesdatum en geen termijn, dus kon niemand zien wanneer het was gemeten of wanneer het weg hoorde te zijn.",
+  "_de_drie_regels_die_de_poort_nu_afdwingt": [
+    "OMHOOG MAG NIET. Komt de gemeten grootste groep boven de erkende stand, dan blokkeert de poort. Dat was de oude tolerantie en die blijft.",
+    "OMLAAG MOET WORDEN VASTGEZET. Is de gemeten grootste groep KLEINER dan de erkende stand, dan blokkeert de poort óók — met de nieuwe waarde erbij. Zo kan een verbetering niet stil weglekken en wordt de ratel werkelijk een ratel: hij kan alleen naar beneden. Dit is de regel die de oude constante niet had.",
+    "DE ERKENNING VERVALT. Na herstel_voor blokkeert de afwijking alsnog, ook als zij niet is gegroeid. Een erkenning zonder termijn is een parkeerplaats; dit is hetzelfde patroon dat data/seo/vervaldata.json gebruikt voor verlopen inhoud, en het is hier bijgeschakeld en niet nagebouwd."
+  ],
+  "_gemeten_op": "2026-12-06",
+  "_gemeten_met": "node scripts/seo/audit.mjs, poort 18, over de INDEX-routes in data/seo/routes.json, na de volledige ketenrun `node scripts/seo/bouw.mjs --offline`",
+  "_de_ratel_is_een_keer_omlaag_gegaan": {
+    "wanneer": "2026-12-06",
+    "van": { "titel": 339, "h1": 343 },
+    "naar": { "titel": 54, "h1": 12 },
+    "waardoor": "De kop van een gemeentepagina rust niet meer op de plaatsnaam maar op een GEMETEN lokaal feit. Het register staat in scripts/seo/lib/gemeentekop.mjs; `genereer.mjs` leest het en bouwt er titel en H1 uit. Drie feiten, elk met zijn bron: (1) de bedrijfstak met het hoogste locatiequotient uit data/bewijs/bedrijfstakken.json, alleen boven de sterkgrens LQ_STERK = 1,25 — gemeten 282 van de 342 gemeenten, verdeeld over zeven takken (industrie 101, bouwnijverheid 41, vastgoed 32, horeca 30, vervoer en opslag 28, zorg 27, handel 23); (2) de netbeheerder uit data/bewijs/netbeheerders.json, alleen bij zekerheid EENDUIDIG — gemeten 311 van de 342, tegen 21 OVERWEGEND en 10 VERDEELD; (3) het bedrijventerrein met het grootste NETTO oppervlak uit data/bewijs/bedrijventerreinen.json, dat per gemeente vrijwel altijd een eigen naam is.",
+    "wat_de_poort_hierop_deed": "Exact wat regel 2 voorschrijft: hij BLOKKEERDE op de verbetering met 'de grootste titel-groep is 54 en de erkende stand staat nog op 339. Doen: zet 54 in data/seo/sjabloonuniciteit.json'. Dat is de meting waarmee deze regel is aangetoond te werken, en zij is hier verwerkt in plaats van omzeild.",
+    "het_merkachtervoegsel_is_voorwaardelijk_geworden": "Een onderscheidend feit kost tekens, en Google kapt een titel boven circa 60 af. ` | Vibe Energy` wijkt daarom waar de titel anders te lang wordt. Dat is tegelijk de reden dat er TWEE titelskeletten met 'industrie' zijn (54 met en 45 zonder merk): de scheiding is een gevolg van de lengtegrens en niet van een tweede sjabloon."
+  },
+  "erkende_afwijking": {
+    "titel": {
+      "grootste_groep": 54,
+      "skelet": "zakelijke energie voor industrie in «plaats» | vibe energy",
+      "van_hoeveel_pagina_s": 436
+    },
+    "h1": {
+      "grootste_groep": 12,
+      "van_hoeveel_pagina_s": 436
+    },
+    "waarom": "WAT ER NOG STAAT, EN WAT ER IS OPGELOST. Opgelost is de vorm die §23 verbiedt: een generieke tekst met uitsluitend een plaatsnaamslot. Elke gemeentepagina draagt nu in titel én H1 een gemeten feit van zichzelf. Wat OVERBLIJFT is een gevolg van de verdeling van die feiten: 101 van de 342 gemeenten hebben industrie als sterkste tak, dus delen die pagina's een titelvorm — met hun eigen plaatsnaam erin, maar met hetzelfde takwoord. Dat is geen plaatsnaamvervanging meer; het is een echte overeenkomst tussen 101 gemeenten die werkelijk hetzelfde bedrijvenprofiel hebben. De H1-groep van 12 zijn de provinciepagina's plus de gemeenten zonder bedrijventerrein in IBIS.",
+    "wat_het_oplossen_werkelijk_vraagt": "De resterende titelgroep verkleinen vraagt een VIERDE feit dat de 101 industriegemeenten onderling scheidt, en dat feit moet iets zeggen wat een bezoeker leest. De kandidaten die deze repository al draagt, zijn gemeten en elk afgewezen met een reden: het vestigingsaantal en het terreinaantal zijn GETALLEN en de skeletnormalisatie van poort 18 vervangt die (terecht — twee pagina's die alleen in een getal verschillen, beloven hetzelfde); de pandtelling uit het gebiedsprofiel idem; de congestiestand staat in .sync en is niet in elke werkboom beschikbaar. Een vierde woordas toevoegen om een poortgetal te verlagen zou de poort dienen en niet de lezer, en §34 noemt dat met zoveel woorden. De volgende echte stap is daarom commercieel en niet technisch: de regio-as INKRIMPEN. Van die as is gemeten wat zij oplevert — 349 pagina's, 29 klikken over 2026-08-28 t/m 2026-11-27, bij 4.014 vertoningen — en dat besluit over 339 gepubliceerde pagina's is van de directie.",
+    "herstel_voor": "2027-03-01",
+    "waarom_die_termijn": "Onveranderd overgenomen van de stand van 5 december 2026, en met opzet NIET verlengd omdat de afwijking kleiner is geworden. Wat er nog staat, vraagt een besluit over de regio-as; de datum dwingt af dat dat besluit wordt genomen in plaats van dat de restafwijking blijft liggen. De directie kan de datum verzetten."
+  }
+}

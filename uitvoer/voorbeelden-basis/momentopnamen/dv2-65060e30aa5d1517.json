@@ -1,0 +1,986 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "complex",
+      "straat": "Van Beethovenstraat",
+      "huisnummer": "4A-20",
+      "postcode": "6521EN",
+      "plaats": "Nijmegen",
+      "rol": "vve_bestuurder",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "adres": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vbo_id": "0268010000100170",
+        "nummeraanduiding_id": "0268200000101675",
+        "gemeentecode": "0268",
+        "gemeentenaam": "Nijmegen",
+        "provincienaam": "Gelderland",
+        "postcode": "6521EN",
+        "straat": "van Beethovenstraat",
+        "huisnummer": 4,
+        "woonplaats": "Nijmegen",
+        "coordinaat": "POINT(5.87228433 51.83728646)",
+        "adressen_met_dit_huisnummer": 20,
+        "kandidaten": [
+          {
+            "vbo_id": "0268010000100170",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "20",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100138",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "4",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100141",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "1",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100146",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "10",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100147",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "11",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100136",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "12",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100135",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "13",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100134",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "14",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100133",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "15",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100132",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "16",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100131",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "17",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          },
+          {
+            "vbo_id": "0268010000100172",
+            "straatnaam": "van Beethovenstraat",
+            "huisnummer": 4,
+            "huisletter": "A",
+            "huisnummertoevoeging": "18",
+            "postcode": "6521EN",
+            "woonplaatsnaam": "Nijmegen",
+            "gemeentenaam": "Nijmegen"
+          }
+        ]
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK Locatieserver",
+      "bron_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Van%20Beethovenstraat%204A-20%206521EN%20Nijmegen&fq=type:adres&rows=20&fl=type,weergavenaam,gemeentecode,gemeentenaam,provincienaam,adresseerbaarobject_id,nummeraanduiding_id,pandid,centroide_ll,postcode,huisnummer,huisletter,huisnummertoevoeging,straatnaam,woonplaatsnaam&wt=json",
+      "matchkwaliteit": "B",
+      "waarom": "20 verschillende adressen in dezelfde gemeente passen bij de vraag",
+      "reden": "MEERDERE_RESULTATEN",
+      "conflict": [],
+      "voorbehouden": [],
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": false,
+        "publiek": false,
+        "licentie": "GEEN licentieverklaring gevonden. Uitsluitend als resolver gebruiken; de getoonde gegevens komen uit de BAG."
+      }
+    },
+    "gemeente": {
+      "gemeentecode": "0268",
+      "naam": "Nijmegen",
+      "naam_officieel": "Nijmegen",
+      "slug": "nijmegen",
+      "slug_afwijkt_reden": null,
+      "aliassen": [],
+      "provinciecode": "PV25",
+      "provincie": "Gelderland",
+      "provincie_slug": "gelderland",
+      "centroide": {
+        "lon": 5.83679287,
+        "lat": 51.83850928
+      }
+    },
+    "gemeenteNaamGelicentieerd": true,
+    "geoBron": {
+      "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+      "endpoint": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+      "ophaaldatum": "2026-11-29",
+      "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0"
+    },
+    "verblijfsobject": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "0268010000100170",
+        "pand_id": "0268100000093498",
+        "oppervlakte_m2": 46,
+        "gebruiksdoel": "woonfunctie",
+        "status": "Verblijfsobject in gebruik",
+        "pandstatus": "Pand in gebruik",
+        "bouwjaar": 2022,
+        "adresregel": "van Beethovenstraat 4A-20, 6521EN Nijmegen",
+        "postcode": "6521EN",
+        "woonplaats": "Nijmegen"
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268010000100170%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "pand": {
+      "status": "GEMETEN",
+      "waarde": {
+        "identificatie": "0268100000093498",
+        "bouwjaar": 2022,
+        "status": "Pand in gebruik",
+        "gebruiksdoel": "woonfunctie",
+        "oppervlakte_min": 38,
+        "oppervlakte_max": 68,
+        "aantal_verblijfsobjecten": 30
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK BAG WFS (bag:pand)",
+      "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      }
+    },
+    "dak": {
+      "status": "GEMETEN",
+      "waarde": {
+        "collectieversie": "2.0",
+        "opp_dak_plat_m2": 758.58,
+        "opp_dak_schuin_m2": 0.06,
+        "opp_dak_totaal_m2": 758.6,
+        "dak_type": "multiple horizontal",
+        "bouwlagen": null,
+        "hoogte_boven_maaiveld_m": 6,
+        "hoogte_dak_nap_m": 43.1,
+        "opp_grondvlak_m2": 757.3,
+        "glasdak": false,
+        "kas": false,
+        "extrusie": "standard",
+        "doosdeksel": false,
+        "kwaliteit_ok": true,
+        "nodata_hoogte": false,
+        "bouwjaar": 2022
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "3DBAG",
+      "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0268100000093498",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC BY 4.0",
+        "credit": "© 3DBAG door tudelft3d en 3DGI",
+        "credit_print": "© 3DBAG door tudelft3d en 3DGI — 3dbag.nl. Gegevens bewerkt door Vibe Energy."
+      },
+      "voorbehoud": "Het dakoppervlak komt uit een landelijk 3D-model en is geen opmeting. Het attribuut voor plat dak kan afwijken van de gemodelleerde dakvlakken. Een dakoppervlak zegt niets over de technische geschiktheid voor zonnepanelen: dakconstructie, obstakels, schaduw en de aansluiting bepalen dat."
+    },
+    "opbrengst": {
+      "status": "GEMETEN",
+      "waarde": {
+        "kwh_per_kwp_per_jaar": 943,
+        "aannames": {
+          "hellingshoek_graden": 12,
+          "azimut_graden": 0,
+          "systeemverlies_procent": 14,
+          "modelversie": "PVGIS-SARAH3",
+          "jaren": "2005–2023"
+        },
+        "modelversie": "PVGIS-SARAH3"
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "PVGIS (JRC, Europese Commissie)",
+      "bron_url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=51.83728646&lon=5.87228433&peakpower=1&loss=14&angle=12&aspect=0&outputformat=json",
+      "herkomst": "INDICATIEVE_SCHATTING",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "EC-hergebruiksbesluit 2011/833/EU, CC BY 4.0 — met voorbehoud: geen licentietekst op de bron zelf",
+        "credit": "Eigen berekening van Vibe Energy op basis van PVGIS (JRC, Europese Commissie)",
+        "voorwaarde": "uitsluitend als eigen berekening presenteren, nooit als herpublicatie van de stralingsreeks"
+      },
+      "voorbehoud": "Een indicatie bij de genoemde aannames. Een andere hellingshoek of oriëntatie verandert de uitkomst met tientallen procenten; dit is geen opbrengstgarantie en geen dimensionering."
+    },
+    "netbeheerder": {
+      "status": "GEMETEN",
+      "waarde": {
+        "netbeheerder": "Liander",
+        "zekerheid": "EENDUIDIG",
+        "aandeel_grootste": 100,
+        "verdeling": [
+          {
+            "label": "Liander",
+            "aandeel": 100
+          }
+        ],
+        "alternatieven": []
+      },
+      "opgehaald": null,
+      "bron": "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+      "bron_url": null,
+      "herkomst": "AFGELEID",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).",
+        "credit": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+      },
+      "voorbehoud": "De netbeheerder is per gemeente bepaald. Een gemeente kan door meer dan één netbeheerder worden bediend; controleer uw eigen aansluiting voordat u een aanvraag doet."
+    },
+    "projecten": {
+      "status": "GEMETEN",
+      "waarde": {
+        "niveau": "gemeente",
+        "projecten": [
+          {
+            "slug": "project-van-beethovenstraat",
+            "titel": "Van Beethovenstraat, Nijmegen",
+            "kop": "Een wooncomplex collectief verduurzaamd.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Juni 2024",
+            "beeld": "assets/projects/beethovenstraat",
+            "beeldAlt": "Wooncomplex aan de Van Beethovenstraat in Nijmegen met zonnepanelen op het dak",
+            "lead": "Een wooncomplex aan de Van Beethovenstraat in Nijmegen, collectief voorzien van eigen opwek.",
+            "uitdaging": "De bewoners van het complex wilden hun energiekosten verlagen en hun woningen verduurzamen. De opgave was een oplossing die financieel aantrekkelijk is én de energieprestatie van het complex verbetert, zonder ingrijpende aanpassingen aan de woningen zelf.",
+            "aanpak": "Vibe Energy ontwierp en installeerde een zonne-energie-installatie voor het complex. Met in totaal 284 zonnepanelen is het beschikbare dakoppervlak benut.",
+            "resultaat": "Het complex is voorzien van 284 zonnepanelen, opgeleverd in juni 2024 na een traject van enkele maanden, zonder ingrijpende aanpassingen aan de woningen.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "284 zonnepanelen",
+                "tekst": "Collectief geëngineerd over het hele dakoppervlak."
+              },
+              {
+                "icoon": "tijd",
+                "titel": "Enkele maanden",
+                "tekst": "Van voorbereiding tot oplevering in juni 2024."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "284",
+                "label": "Zonnepanelen",
+                "accent": true
+              },
+              {
+                "waarde": "Juni 2024",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Onbenut dakoppervlak boven het complex.",
+              "Geen collectieve opwek aanwezig."
+            ],
+            "na": [
+              "284 panelen in bedrijf voor het complex.",
+              "Eigen groene stroom voor de bewoners."
+            ],
+            "gerelateerd": [
+              "project-burchtstraat",
+              "project-nieuw-schoonoord"
+            ],
+            "statement": "Eén dak, één installatie, voor het hele complex."
+          },
+          {
+            "slug": "project-burchtstraat",
+            "titel": "Burchtstraat, Nijmegen",
+            "kop": "52 woningen verduurzaamd.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Oktober 2024",
+            "beeld": "assets/projects/burchtstraat",
+            "beeldAlt": "Wooncomplex aan de Burchtstraat in Nijmegen met zonnepanelen op het dak",
+            "lead": "Een wooncomplex in het centrum van Nijmegen, collectief voorzien van eigen opwek.",
+            "uitdaging": "De bewoners van het complex wilden hun energiekosten verlagen en hun woningen verduurzamen, met een oplossing die financieel aantrekkelijk is en tegelijk de energieprestatie verbetert — zonder ingrijpende aanpassingen aan de woningen.",
+            "aanpak": "Vibe Energy ontwierp en installeerde een zonne-energie-installatie die past bij de woonomgeving. Met in totaal 190 zonnepanelen van 480 Wp is het beschikbare dakoppervlak benut.",
+            "resultaat": "52 woningen voorzien van eigen opwek. De aansluitingen zijn op 28 oktober 2024 in bedrijf gesteld, zonder ingrijpende aanpassingen aan de woningen.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "190 zonnepanelen",
+                "tekst": "Panelen van 480 Wp over het beschikbare dakoppervlak."
+              },
+              {
+                "icoon": "woning",
+                "titel": "52 woningen",
+                "tekst": "Als één complex aangepakt in plaats van per woning."
+              },
+              {
+                "icoon": "tijd",
+                "titel": "Inbedrijfname oktober 2024",
+                "tekst": "De aansluitingen zijn op 28 oktober 2024 in bedrijf gesteld."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "52",
+                "label": "Woningen",
+                "accent": true
+              },
+              {
+                "waarde": "190",
+                "label": "Zonnepanelen, 480 Wp"
+              },
+              {
+                "waarde": "Okt 2024",
+                "label": "Inbedrijfname"
+              }
+            ],
+            "voor": [
+              "Onbenut dakoppervlak boven 52 woningen.",
+              "Verduurzaming moest zonder ingrepen in de woningen."
+            ],
+            "na": [
+              "190 panelen van 480 Wp in bedrijf voor het complex.",
+              "Eigen groene stroom voor de bewoners.",
+              "In bedrijf sinds 28 oktober 2024."
+            ],
+            "gerelateerd": [
+              "project-van-beethovenstraat",
+              "project-ketsheuvel"
+            ],
+            "statement": "Een complex in de binnenstad, collectief van eigen stroom voorzien."
+          },
+          {
+            "slug": "project-kwakkenbergflat",
+            "titel": "Kwakkenbergflat, Nijmegen",
+            "kop": "56 panelen op een woongebouw.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Maart 2024",
+            "beeld": "assets/projects/kwakkenbergflat",
+            "beeldAlt": "Rijen zonnepanelen op het platte dak van de Kwakkenbergflat in Nijmegen, met bomen op de achtergrond",
+            "galerij": [
+              {
+                "basis": "assets/projects/kwakkenbergflat-1",
+                "alt": "De panelenrijen op het platte dak, schuin van opzij gezien"
+              },
+              {
+                "basis": "assets/projects/kwakkenbergflat-2",
+                "alt": "Het dakvlak met de geplaatste panelen en de bosrand erachter"
+              },
+              {
+                "basis": "assets/projects/kwakkenbergflat-3",
+                "alt": "De omvormer tegen de buitenmuur van het gebouw"
+              }
+            ],
+            "lead": "Een woongebouw in Nijmegen, collectief voorzien van 56 zonnepanelen op het platte dak.",
+            "uitdaging": "De Kwakkenbergflat in Nijmegen heeft een plat dak dat onbenut was. De opgave was dat dakvlak inzetten voor eigen opwek, zonder ingrepen in de woningen.",
+            "aanpak": "Vibe Energy plaatste 56 zonnepanelen van 450 Wp, samen 25,2 kWp, op een geballaste Van der Valk ValkPro+-onderconstructie. De panelen zijn aangesloten op zes APsystems micro-omvormers en één Huawei-omvormer van 17 kW.",
+            "resultaat": "De installatie is begin maart 2024 opgeleverd.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "56 zonnepanelen",
+                "tekst": "Panelen van 450 Wp, samen 25,2 kWp."
+              },
+              {
+                "icoon": "meter",
+                "titel": "Zes micro-omvormers",
+                "tekst": "APsystems micro-omvormers, aangevuld met één Huawei van 17 kW."
+              },
+              {
+                "icoon": "woning",
+                "titel": "ValkPro+ onderconstructie",
+                "tekst": "Geballaste opstelling op het platte dak."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "56",
+                "label": "Zonnepanelen, 450 Wp",
+                "accent": true
+              },
+              {
+                "waarde": "25,2 kWp",
+                "label": "Opgesteld vermogen"
+              },
+              {
+                "waarde": "Mrt 2024",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Een plat dak dat onbenut was.",
+              "Geen collectieve opwek op het gebouw."
+            ],
+            "na": [
+              "56 panelen in bedrijf, samen 25,2 kWp.",
+              "Geballaste opstelling, zonder ingrepen in de woningen."
+            ],
+            "gerelateerd": [
+              "project-bart-crumstraat",
+              "project-piersonstraat"
+            ],
+            "statement": "Een plat dak boven de woningen, nu goed voor 25,2 kWp."
+          },
+          {
+            "slug": "project-piersonstraat",
+            "titel": "Piersonstraat 75-77, Nijmegen",
+            "kop": "70 panelen oost-west op het dak.",
+            "plaats": "Nijmegen",
+            "sector": "Wooncomplex",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "Juli 2025",
+            "beeld": "assets/projects/piersonstraat",
+            "beeldAlt": "Zonnepanelen op het platte dak aan de Piersonstraat in Nijmegen, met de stad op de achtergrond",
+            "galerij": [
+              {
+                "basis": "assets/projects/piersonstraat-1",
+                "alt": "De panelenrijen op het dakvlak, met woningen en bomen erachter"
+              },
+              {
+                "basis": "assets/projects/piersonstraat-2",
+                "alt": "Het langgerekte dakvlak met de panelen, met de stadssilhouet op de achtergrond"
+              },
+              {
+                "basis": "assets/projects/piersonstraat-3",
+                "alt": "Drie omvormers naast elkaar aan de wand, met bekabeling"
+              }
+            ],
+            "lead": "Een wooncomplex aan de Piersonstraat 75-77 in Nijmegen, voorzien van zeventig zonnepanelen in een oost-westopstelling.",
+            "uitdaging": "Het platte dak aan de Piersonstraat 75-77 in Nijmegen moest zo veel mogelijk panelen dragen zonder dat de rijen elkaar beschaduwen.",
+            "aanpak": "Vibe Energy plaatste zeventig zonnepanelen van 480 Wp, samen 33,6 kWp, in een oost-westopstelling op een geballaste constructie. Die opstelling benut het dakvlak vollediger dan een opstelling op het zuiden.",
+            "resultaat": "De installatie is eind juni, begin juli 2025 opgeleverd en levert driefasig terug.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "70 zonnepanelen",
+                "tekst": "Panelen van 480 Wp, samen 33,6 kWp."
+              },
+              {
+                "icoon": "gebied",
+                "titel": "Oost-westopstelling",
+                "tekst": "Benut het dakvlak vollediger dan een opstelling op het zuiden."
+              },
+              {
+                "icoon": "meter",
+                "titel": "Driefasig teruggeleverd",
+                "tekst": "De installatie levert driefasig terug op de aansluiting."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "70",
+                "label": "Zonnepanelen, 480 Wp",
+                "accent": true
+              },
+              {
+                "waarde": "33,6 kWp",
+                "label": "Opgesteld vermogen"
+              },
+              {
+                "waarde": "Juli 2025",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Een plat dakvlak dat onbenut was.",
+              "Beperkte ruimte voor een opstelling op het zuiden."
+            ],
+            "na": [
+              "70 panelen in bedrijf, samen 33,6 kWp.",
+              "Oost-westopstelling over het hele dakvlak."
+            ],
+            "gerelateerd": [
+              "project-kwakkenbergflat",
+              "project-burchtstraat"
+            ],
+            "statement": "Oost-west, zodat het hele dakvlak meedoet."
+          }
+        ]
+      },
+      "opgehaald": "2026-12-05",
+      "bron": "Eigen projectregister",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen gegevens"
+      }
+    },
+    "congestie": {
+      "status": "ONBEKEND",
+      "waarde": null,
+      "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+      "waarom": "er is nog geen capaciteitsvoorraad opgehaald. Draai `node scripts/sync/cli.mjs capaciteit-vernieuwen`; de rapportage haalt met opzet niet zelf op, want dat zou per rapportage zes bestanden bij de bron opvragen.",
+      "wat_dit_niet_betekent": "dit is GEEN uitspraak dat er in dit gebied geen congestie is. Er is niets gemeten."
+    },
+    "vestigingen": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vestigingen": 25190
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,Value&$top=1000&$count=true",
+      "opgehaald": "2026-10-10",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "bedrijfstakken": {
+      "status": "GEMETEN",
+      "waarde": {
+        "totaal_cbs": 25190,
+        "totaal_secties": 25195,
+        "afronding_verschil": 5,
+        "takken": [
+          {
+            "sbi": "403300",
+            "letter": "M",
+            "naam": "specialistische zakelijke diensten",
+            "vestigingen": 5410,
+            "aandeel_pct": 21.5,
+            "lq": 1.03,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "422400",
+            "letter": "Q",
+            "naam": "gezondheids- en welzijnszorg",
+            "vestigingen": 4565,
+            "aandeel_pct": 18.1,
+            "lq": 1.71,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "354200",
+            "letter": "G",
+            "naam": "handel",
+            "vestigingen": 2755,
+            "aandeel_pct": 10.9,
+            "lq": 0.85,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "419000",
+            "letter": "P",
+            "naam": "onderwijs",
+            "vestigingen": 2000,
+            "aandeel_pct": 7.9,
+            "lq": 1.36,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "428100",
+            "letter": "R",
+            "naam": "cultuur, sport en recreatie",
+            "vestigingen": 1940,
+            "aandeel_pct": 7.7,
+            "lq": 1.38,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "350000",
+            "letter": "F",
+            "naam": "bouwnijverheid",
+            "vestigingen": 1610,
+            "aandeel_pct": 6.4,
+            "lq": 0.61,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "391600",
+            "letter": "J",
+            "naam": "informatie en communicatie",
+            "vestigingen": 1490,
+            "aandeel_pct": 5.9,
+            "lq": 1.13,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "410200",
+            "letter": "N",
+            "naam": "verhuur en overige zakelijke diensten",
+            "vestigingen": 1270,
+            "aandeel_pct": 5,
+            "lq": 0.94,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "435500",
+            "letter": "S",
+            "naam": "overige dienstverlening",
+            "vestigingen": 1220,
+            "aandeel_pct": 4.8,
+            "lq": 0.9,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "389100",
+            "letter": "I",
+            "naam": "horeca",
+            "vestigingen": 925,
+            "aandeel_pct": 3.7,
+            "lq": 1.06,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "307500",
+            "letter": "C",
+            "naam": "industrie",
+            "vestigingen": 590,
+            "aandeel_pct": 2.3,
+            "lq": 0.67,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "396300",
+            "letter": "K",
+            "naam": "financiële dienstverlening",
+            "vestigingen": 485,
+            "aandeel_pct": 1.9,
+            "lq": 0.69,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "383100",
+            "letter": "H",
+            "naam": "vervoer en opslag",
+            "vestigingen": 460,
+            "aandeel_pct": 1.8,
+            "lq": 0.65,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "402000",
+            "letter": "L",
+            "naam": "verhuur en handel van onroerend goed",
+            "vestigingen": 310,
+            "aandeel_pct": 1.2,
+            "lq": 0.73,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "301000",
+            "letter": "A",
+            "naam": "landbouw, bosbouw en visserij",
+            "vestigingen": 65,
+            "aandeel_pct": 0.3,
+            "lq": 0.08,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "348000",
+            "letter": "E",
+            "naam": "waterbedrijven en afvalbeheer",
+            "vestigingen": 50,
+            "aandeel_pct": 0.2,
+            "lq": 1.65,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "417400",
+            "letter": "O",
+            "naam": "openbaar bestuur en overheidsdiensten",
+            "vestigingen": 30,
+            "aandeel_pct": 0.1,
+            "lq": 0.81,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "346600",
+            "letter": "D",
+            "naam": "energievoorziening",
+            "vestigingen": 15,
+            "aandeel_pct": 0.1,
+            "lq": 0.63,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "305700",
+            "letter": "B",
+            "naam": "delfstoffenwinning",
+            "vestigingen": 5,
+            "aandeel_pct": 0,
+            "lq": 0.86,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440000",
+            "letter": "T",
+            "naam": "huishoudens",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440900",
+            "letter": "U",
+            "naam": "extraterritoriale organisaties",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          }
+        ],
+        "periode": "2026JJ00"
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&$top=1000&$skip=0&$count=true",
+      "opgehaald": "2026-10-12",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "_geweigerd": [
+      {
+        "bron": "Capaciteitskaart Netbeheer Nederland",
+        "reden": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "veld": "congestiestatus"
+      },
+      {
+        "bron": "EP-Online",
+        "reden": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+        "veld": "energielabel"
+      }
+    ],
+    "_bronhashes": {
+      "data/geo/gemeenten.json": "8ebd12ccdf81",
+      "data/geo/bron.json": "1a45e674233a",
+      "data/bewijs/netbeheerders.json": "bf0effcd665c",
+      "data/bewijs/projecten-geo.json": "53e501755bec",
+      "data/bewijs/vestigingen.json": "80cdd51c4ec0",
+      "data/bewijs/bedrijfstakken.json": "955de24da2eb",
+      "data/geo/bestuurlijke-gebieden.json": "e50544434670",
+      "scripts/projecten.json": "69c930bd5e1e"
+    },
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "complex",
+      "entiteit": "pand",
+      "collectief": true,
+      "rol": "vve_bestuurder",
+      "panden": [
+        {
+          "pand_id": "0268100000093498",
+          "via": "pand",
+          "eigen_verblijfsobjecten": 1
+        }
+      ],
+      "dak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "panden": [
+          "0268100000093498"
+        ],
+        "dubbel_overgeslagen": 1,
+        "aantal_verblijfsobjecten": 30,
+        "genegeerd": {
+          "zoektreffers": 20,
+          "waarom": "een telling van zoektreffers is geen telling van verblijfsobjecten in een pand. Gemeten op Utrechtseweg 310 Arnhem: 20 treffers, terwijl het gevonden pand één verblijfsobject heeft. De complexvraag wordt uitsluitend op bag:pand beantwoord."
+        },
+        "waarom": "deze rapportage gaat over het pand zelf — de vereniging of het complex — en het dak hoort bij het pand. Er is hier geen eenheid waaraan het dak ten onrechte zou kunnen toevallen."
+      },
+      "oppervlak": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "basis": "pand_per_eenheid",
+        "m2": null,
+        "m2_min": 38,
+        "m2_max": 68,
+        "waarom": "de Basisregistratie geeft hier een oppervlakteband per eenheid en geen pandtotaal. Wij tellen die band niet op tot één getal en rekenen het oppervlak van één eenheid niet aan het hele pand toe."
+      },
+      "potentieel": {
+        "magToerekenen": true,
+        "aan": "pand",
+        "waarom": "het dakpotentieel hoort bij het pand waar deze rapportage over gaat.",
+        "panden": [
+          "0268100000093498"
+        ],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": null
+      }
+    },
+    "_generatiedatum": "2026-12-05"
+  },
+  "aanvraag": {
+    "vastgoedtype": "complex",
+    "straat": "Van Beethovenstraat",
+    "huisnummer": "4A-20",
+    "postcode": "6521EN",
+    "plaats": "Nijmegen",
+    "rol": "vve_bestuurder",
+    "synthetisch": true
+  },
+  "gemeten": {
+    "samenvatting": 224.35,
+    "samenvatting#0": 37.25,
+    "samenvatting#1": 35.32,
+    "samenvatting#2": 91.69,
+    "samenvatting#2@0": 15.06,
+    "samenvatting#2@1": 15.06,
+    "samenvatting#2@2": 15.06,
+    "samenvatting#2@3": 14.92,
+    "samenvatting#2@voet": 4.64,
+    "samenvatting#3": 46.71,
+    "dak": 126.28,
+    "dak#0": 46.71,
+    "dak#1": 58.1,
+    "dak#2": 8.1,
+    "kansen": 368.56,
+    "kansen#0": 95.21,
+    "kansen#1": 116.02,
+    "kansen#1@0": 9.86,
+    "kansen#1@1": 15.06,
+    "kansen#1@2": 20.25,
+    "kansen#1@3": 25.32,
+    "kansen#1@voet": 18.57,
+    "kansen#2": 143.95,
+    "kansen#2@0": 18.64,
+    "kansen#2@1": 18.64,
+    "kansen#2@2": 18.64,
+    "kansen#2@3": 18.64,
+    "kansen#2@4": 18.64,
+    "kansen#2@5": 18.64,
+    "kansen#2@6": 18.38,
+    "infrastructuur": 193.68,
+    "infrastructuur#0": 83.69,
+    "infrastructuur#0@0": 9.86,
+    "infrastructuur#0@1": 9.73,
+    "infrastructuur#0@voet": 37.14,
+    "infrastructuur#1": 56.1,
+    "infrastructuur#2": 40.51,
+    "praktijkcases": 78.82,
+    "praktijkcases#0": 65.44,
+    "vervolgstappen": 208.02,
+    "vervolgstappen#0": 72.18,
+    "vervolgstappen#1": 122.47,
+    "vervolgstappen#1@0": 33.4,
+    "vervolgstappen#1@1": 28.48,
+    "vervolgstappen#1@2": 23.56,
+    "vervolgstappen#1@3": 23.3,
+    "_contact": 64.53,
+    "_contact#0": 51.16,
+    "_reproductie": 53.89,
+    "_reproductie#0": 40.51,
+    "_bronnen": 338.49,
+    "_bronnen#0": 205.34,
+    "_bronnen#0@0": 20.25,
+    "_bronnen#0@1": 15.06,
+    "_bronnen#0@2": 9.86,
+    "_bronnen#0@3": 15.06,
+    "_bronnen#0@4": 15.06,
+    "_bronnen#0@5": 18.59,
+    "_bronnen#0@6": 27.88,
+    "_bronnen#0@7": 30.65,
+    "_bronnen#0@8": 15.06,
+    "_bronnen#0@9": 14.92,
+    "_bronnen#1": 119.78,
+    "_bronnen#1@0": 8.5,
+    "_bronnen#1@1": 13,
+    "_bronnen#1@2": 8.5,
+    "_bronnen#1@3": 13,
+    "_bronnen#1@4": 8.5,
+    "_bronnen#1@5": 8.5,
+    "_bronnen#1@6": 13,
+    "_bronnen#1@7": 8.5,
+    "_bronnen#1@8": 8.24,
+    "_bronnen#1@voet": 9.29,
+    "_grenzen": 78.87,
+    "_grenzen#0": 65.5,
+    "_grenzen#0@0": 18.64,
+    "_grenzen#0@1": 23.56,
+    "_grenzen#0@2": 23.3
+  },
+  "generatiedatum": "2026-12-05"
+}

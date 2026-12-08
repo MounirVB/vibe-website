@@ -19,7 +19,7 @@ Homepage Master v1 met kaartvlakken DOET, gemeten, en leidt daar regels uit af.
 | Aangeleverd bewijs | `home-forensics.json`, `b2-forensics.json`, `home-1774-1440-1199.txt`, `kerndelta.txt`, `forensics-homepage.md`, `shots/home/*.png` (acht sectieafdrukken bekeken) |
 
 Alle harnassen staan in
-`/private/tmp/claude-501/-Users-mounirvanbinsbergen/558a3754-0b2a-4c28-9b1b-65c98bf67823/scratchpad/v12/`.
+`<scratchpad van die sessie>/v12/`.
 
 **Elke regel hieronder is toetsbaar:** een getal, een verhouding, een telling of een waarneembaar
 ja/nee, met een meetwaarde of een `bestand:regel` erachter. Waar iets niet te meten was staat

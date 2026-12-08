@@ -1,0 +1,360 @@
+# ============================================================================
+#  BRONDATA — DE DAGELIJKSE ACTUALISATIE VAN DE EXTERNE BRONNEN
+# ----------------------------------------------------------------------------
+#  WAT HIER AL WAS, EN WAT ONTBRAK.
+#
+#  `scripts/sync/` draagt een volledige scheduler: een taakregister met per
+#  bron hoe je hem ophaalt en hoe je de uitkomst valideert, een slot zodat twee
+#  cycli elkaar niet raken, trigger-idempotentie, een storingenlijst met dode
+#  letters, en een eindoordeel dat ROOD wordt op een opgegeven bron. Gemeten op
+#  8 december 2026: `node scripts/sync/cli.mjs scheduler` biedt 16 taken aan en
+#  geeft PASS. En `node scripts/sync/cli.mjs draaiboek` zegt het zelf, in zijn
+#  eerste alinea: *"NIET GEPLAND EN NIET GESTART. (…) Er is geen cron, geen
+#  daemon en geen watcher aangemaakt."*
+#
+#  Dat is precies het verschil dat de twaalfde opdracht benoemt: *"Een
+#  geconfigureerde synctaak is niet hetzelfde als een operationele
+#  synchronisatie."* Deze werkstroom is die ontbrekende klok.
+#
+#  WAAROM GITHUB ACTIONS EN NIET RAILWAY — GEMETEN, WANT DE PLANNER VAN
+#  INTELLIGENCE LEEK DE LOGISCHE PLEK.
+#
+#  De dienst `vibe-intel-planner` draait al ieder uur (cronSchedule "0 * * * *",
+#  rootDirectory "intelligence", start "npm run planner"). Zij vult een
+#  werkwachtrij in de database die `vibe-intel-worker` leegdraait. Maar de twee
+#  synctaken leveren iets anders op: GECOMMITTE REGISTERS in deze repository
+#  (data/bedrijventerreinen/panden.json, terreingrenzen.json, en de gegenereerde
+#  uitvoer die daarop volgt). Een Railway-dienst kan en mag niet naar deze repo
+#  committen. GitHub Actions kan dat wel. Daarmee vervalt ook de kostenvraag:
+#  deze repository is publiek, dus de minuten zijn er al.
+#
+#  WAAROM ÉÉN KEER PER DAG, EN NIET VAKER OF MINDER VAAK. Niet gekozen maar
+#  AFGELEZEN uit het draaiboek: de kortste gemeten frequentie is 1 dag
+#  (capaciteitskaart, GEMETEN_IN_REGISTER), daarna 19 dagen (rvo_subsidies) en
+#  30 dagen (pdok_locatieserver, pdok_bag_wfs, drie_d_bag, projecten_eigen,
+#  koop_sru). De scheduler bepaalt zelf wat er aan de orde is; een dagelijkse
+#  klok is dus de GROFSTE die de 1-daagse bron nog haalt. Vaker draaien levert
+#  niets op, want dan is er niets houdbaarheidsgewijs verlopen.
+#
+#  ══ WAT DEZE WERKSTROOM MET OPZET NIET DOET ════════════════════════════════
+#
+#  ZIJ PUBLICEERT NIET. Zij zet het resultaat in een PULL REQUEST en raakt
+#  `main` noch `release/productie-20261207` aan. De uitrol loopt via de
+#  releaseprocedure (`scripts/release/schonebranch.mjs`), en die blijft bij de
+#  directie.
+#
+#  EN DE PR WORDT NIET AUTOMATISCH GEKEURD — DAT IS EEN GEMETEN BEPERKING EN
+#  GEEN NALATIGHEID. Een pull request die met de ingebouwde `GITHUB_TOKEN` wordt
+#  geopend, start GEEN `on: pull_request`-werkstromen; GitHub doet dat met opzet
+#  niet, om een werkstroom te beletten zichzelf eindeloos te starten. De drie
+#  vereiste checks van Kwaliteitspoort draaien dus niet van zichzelf op deze PR.
+#  Dat staat in de PR-tekst die deze werkstroom schrijft, zodat niemand een
+#  ongekeurde PR voor een gekeurde aanziet. Wie dat wél automatisch wil, heeft
+#  een fine-grained PAT nodig — dezelfde afweging als `UITGIFTE_TOKEN` in
+#  uitgifte.yml, en dus een besluit met een credential erin.
+#
+#  ZIJ VERZACHT GEEN POORT. De keten draait hier volledig (`bouw.mjs --offline`)
+#  en haar eindoordeel is de exitcode van deze stap. Faalt een poort op de
+#  nieuwe brondata, dan faalt deze werkstroom en komt er geen PR — een rode
+#  keten hoort niet in een pull request te worden gestopt alsof hij groen was.
+# ============================================================================
+name: Brondata
+
+on:
+  workflow_dispatch:
+    inputs:
+      droog:
+        description: 'Droogloop — bronnen bevragen en de keten draaien, maar geen branch, commit of PR'
+        type: boolean
+        default: true
+  # DRIE UUR NACHTS UTC, en bewust naast de twee vensters van uitgifte.yml
+  # ("40 7 * * 1-5" en "40 13 * * 1-5"), zodat twee werkstromen niet om
+  # dezelfde boom vechten.
+  #
+  # ZOLANG DIT BESTAND NIET OP DE STANDAARDBRANCH STAAT, VUURT DEZE CRON NIET.
+  # GitHub leest `schedule:` uitsluitend van de default branch (hier `main`);
+  # op een featurebranch start alleen `workflow_dispatch`. Dat is gemeten aan
+  # uitgifte.yml, dat dezelfde regel in zijn eigen kop draagt en wél vuurt
+  # sinds het op main staat — de laatste twaalf geplande runs staan in de
+  # geschiedenis. Deze werkstroom is dus pas OPERATIONEEL na een merge naar
+  # main, en niet eerder.
+  schedule:
+    - cron: '20 3 * * *'
+
+# GEEN TWEE RONDEN NAAST ELKAAR. De scheduler heeft zijn eigen slot in
+# `.sync/`, maar dat slot staat op de RUNNER en niet bij GitHub: twee runners
+# zien elkaars slot niet. Deze grendel is de enige die dat wel doet.
+concurrency:
+  group: brondata-actualisatie
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  # DE KWALITEITSPOORT ZELF STARTEN, EN WAAROM DAT RECHT HIER STAAT.
+  # Een pull request die met de ingebouwde GITHUB_TOKEN wordt geopend, start
+  # geen `on: pull_request`-werkstromen — GitHub belet zo dat een werkstroom
+  # zichzelf eindeloos start. Maar `workflow_dispatch` is volgens de
+  # documentatie juist de uitzondering op die regel, en poort.yml draagt die
+  # trigger al. Met `actions: write` kan deze werkstroom de poort dus zelf op
+  # de eigen branch starten, en dan draaien de drie VERPLICHTE checks op de
+  # commit van deze PR.
+  #
+  # OF DAT WERKELIJK ZO IS, IS HIER DE METING. De stap hieronder dispatcht en
+  # kijkt daarna of er een run is bijgekomen; hij MELDT de uitkomst en laat de
+  # werkstroom niet vallen. Werkt het, dan is `UITGIFTE_TOKEN` voor diezelfde
+  # reden niet meer nodig in uitgifte.yml — en dat is de enige reden dat die
+  # credential daar bestaat (zie de kop van uitgifte.yml).
+  actions: write
+
+jobs:
+  actualiseren:
+    name: Brondata — ophalen, keten draaien en een PR openen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      NODE_VERSION: '24'
+      DROOG: ${{ (github.event_name == 'workflow_dispatch' && inputs.droog) && 'ja' || 'nee' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: De stand vóór deze ronde
+        # EEN SCHONE BOOM IS DE VOORWAARDE. Staat er bij het begin al iets
+        # gewijzigd, dan is niet meer te zeggen wat DEZE ronde heeft veranderd
+        # en is elke diff hieronder onbruikbaar als bewijs.
+        run: |
+          set -euo pipefail
+          rest="$(git status --porcelain)"
+          if [ -n "${rest}" ]; then
+            echo "::error::de boom is bij het begin al niet schoon; dan is de diff van deze ronde geen bewijs"
+            printf '%s\n' "${rest}"
+            exit 1
+          fi
+          echo "boom schoon bij aanvang"
+
+      - name: De bronnen bevragen
+        # `--echt` zet het netwerk aan; zonder die vlag is dit een drooglopende
+        # cyclus en wordt er geen bron bevraagd. `--trigger` maakt de ronde
+        # idempotent op de DAG: draait deze werkstroom twee keer op dezelfde
+        # datum — handmatig na een geplande ronde — dan doet de tweede het werk
+        # niet opnieuw en zegt dat ook.
+        run: |
+          set -euo pipefail
+          node scripts/sync/cli.mjs scheduler --echt --trigger "brondata-$(date -u +%F)"
+
+      - name: De keten draaien over de nieuwe brondata
+        # Volledig, niet gedeeltelijk: de generatoren, de twintig poorten en de
+        # sitemap. De exitcode van deze stap IS het eindoordeel van de poort.
+        run: node scripts/seo/bouw.mjs --offline
+
+      - name: Wat er is veranderd
+        id: diff
+        run: |
+          set -euo pipefail
+          rest="$(git status --porcelain)"
+          if [ -z "${rest}" ]; then
+            echo "veranderd=nee" >> "${GITHUB_OUTPUT}"
+            {
+              echo '### Brondata — niets veranderd'
+              echo ''
+              echo 'De bronnen zijn bevraagd en de keten is volledig gedraaid; geen enkel'
+              echo 'gevolgd bestand is daarna anders. Dat is de normale uitkomst op een dag'
+              echo 'waarop geen bron iets nieuws had.'
+            } >> "${GITHUB_STEP_SUMMARY}"
+            echo "niets veranderd"
+            exit 0
+          fi
+          echo "veranderd=ja" >> "${GITHUB_OUTPUT}"
+          printf '%s\n' "${rest}" > "${RUNNER_TEMP}/gewijzigd.txt"
+          echo "aantal=$(wc -l < "${RUNNER_TEMP}/gewijzigd.txt" | tr -d ' ')" >> "${GITHUB_OUTPUT}"
+          printf '%s\n' "${rest}"
+
+      - name: De routestand erbij meten
+        if: steps.diff.outputs.veranderd == 'ja'
+        id: routes
+        # EEN AANTAL ZEGT MEER DAN EEN BESTANDSLIJST. Vooral de KRIMP: een ronde
+        # die routes van INDEX afhaalt, hoort dat in de PR-tekst te zeggen en
+        # niet te verstoppen in een diff van duizend regels.
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { execFileSync } from "node:child_process";
+            import { readFileSync, appendFileSync } from "node:fs";
+            const telling = (tekst) => {
+              const reg = JSON.parse(tekst);
+              return new Set(reg.routes.filter((r) => r.staat === "INDEX").map((r) => r.route));
+            };
+            const voor = telling(execFileSync("git", ["show", "HEAD:data/seo/routes.json"],
+              { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }));
+            const na = telling(readFileSync("data/seo/routes.json", "utf8"));
+            const weg = [...voor].filter((r) => !na.has(r));
+            const erbij = [...na].filter((r) => !voor.has(r));
+            const regels = [
+              `index_voor=${voor.size}`,
+              `index_na=${na.size}`,
+              `weg=${weg.length}`,
+              `erbij=${erbij.length}`,
+            ].join("\n");
+            appendFileSync(process.env.GITHUB_OUTPUT, `${regels}\n`);
+            appendFileSync(process.env.GITHUB_OUTPUT,
+              `weg_lijst<<EOF\n${weg.slice(0, 40).join("\n")}\nEOF\n`);
+            console.log(regels);
+          '
+
+      - name: Een branch, een commit en een pull request
+        if: steps.diff.outputs.veranderd == 'ja' && env.DROOG != 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # ELKE WAARDE VIA `env` EN GEEN ENKELE `${{ }}` IN HET RUN-BLOK.
+          # `intelligence/ops/werkstroompoort.mjs` weigert dat, en met recht:
+          # Actions vouwt een expressie uit vóór de shell hem ziet, ook in een
+          # commentaar, dus een waarde met een aanhalingsteken erin zou shell
+          # worden. Deze poort vond op 8 december 2026 zestien treffers in de
+          # eerste versie van dit bestand.
+          AANTAL: ${{ steps.diff.outputs.aantal }}
+          RUN_ID: ${{ github.run_id }}
+          INDEX_VOOR: ${{ steps.routes.outputs.index_voor }}
+          INDEX_NA: ${{ steps.routes.outputs.index_na }}
+          ERBIJ: ${{ steps.routes.outputs.erbij }}
+          WEG: ${{ steps.routes.outputs.weg }}
+          WEG_LIJST: ${{ steps.routes.outputs.weg_lijst }}
+        # DE COMMITBOODSCHAP KOMT UIT EEN BESTAND (`git commit -F`) en niet uit
+        # `-m "..."`: een bronnaam of een reden kan een aanhalingsteken of een
+        # dollar dragen, en dan zou de shell hem interpreteren.
+        run: |
+          set -euo pipefail
+          tak="brondata/$(date -u +%Y%m%d-%H%M)"
+          git config user.name  "vibe-brondata"
+          git config user.email "brondata@vibeenergy.nl"
+          git switch -c "${tak}"
+
+          {
+            echo "chore(brondata): de dagelijkse actualisatie van ${AANTAL} bestand(en)"
+            echo ""
+            echo "Automatisch gemaakt door .github/workflows/brondata.yml, run ${RUN_ID}."
+            echo ""
+            echo "De bronnen zijn bevraagd met \`scripts/sync/cli.mjs scheduler --echt\` en de"
+            echo "volledige generatorketen is daarna gedraaid; het eindoordeel van die keten was"
+            echo "PASS, anders was deze commit er niet."
+            echo ""
+            echo "INDEX-routes: ${INDEX_VOOR} -> ${INDEX_NA}"
+            echo "  erbij ${ERBIJ} · weg ${WEG}"
+            echo ""
+            echo "GEWIJZIGDE BESTANDEN:"
+            sed 's/^/  /' "${RUNNER_TEMP}/gewijzigd.txt"
+          } > "${RUNNER_TEMP}/commit.txt"
+
+          git add -A
+          git commit -F "${RUNNER_TEMP}/commit.txt"
+          git push --set-upstream origin "${tak}"
+
+          {
+            echo "De bronnen zijn bevraagd en de keten is volledig gedraaid."
+            echo ""
+            echo "| wat | waarde |"
+            echo "|---|---|"
+            echo "| INDEX-routes vóór | ${INDEX_VOOR} |"
+            echo "| INDEX-routes na | ${INDEX_NA} |"
+            echo "| erbij | ${ERBIJ} |"
+            echo "| van INDEX af | ${WEG} |"
+            echo "| gewijzigde bestanden | ${AANTAL} |"
+            echo ""
+            if [ "${WEG}" != "0" ]; then
+              echo "### Let op: er gaan routes van INDEX af"
+              echo ""
+              echo '```'
+              printf '%s\n' "${WEG_LIJST}"
+              echo '```'
+              echo ""
+              echo "Een route die van INDEX gaat, verdwijnt bij de volgende release uit de"
+              echo "sitemap. Weeg dat voordat deze PR verder gaat."
+              echo ""
+            fi
+            echo "### Deze pull request is NIET gekeurd"
+            echo ""
+            echo "Een PR die met de ingebouwde \`GITHUB_TOKEN\` wordt geopend, start geen"
+            echo "\`on: pull_request\`-werkstromen — GitHub belet zo dat een werkstroom"
+            echo "zichzelf eindeloos start. De drie vereiste checks van Kwaliteitspoort"
+            echo "draaien hier dus niet van zichzelf. Laat ze draaien (bijvoorbeeld door de"
+            echo "branch opnieuw te pushen met een eigen account) vóór een merge."
+            echo ""
+            echo "### Dit publiceert nog niets"
+            echo ""
+            echo "De uitrol loopt via \`scripts/release/schonebranch.mjs\` naar"
+            echo "\`release/productie-20261207\`. Deze PR raakt die branch niet aan."
+          } > "${RUNNER_TEMP}/pr.md"
+
+          url="$(gh pr create \
+            --base main \
+            --head "${tak}" \
+            --title "Brondata — actualisatie van $(date -u +%F)" \
+            --body-file "${RUNNER_TEMP}/pr.md")"
+          echo "PULL REQUEST: ${url}"
+
+          # ══ DE KWALITEITSPOORT ZELF STARTEN, EN METEN OF DAT LUKT ══════════
+          # Dit is de meting die bepaalt of `UITGIFTE_TOKEN` nog ergens voor
+          # nodig is. Een PR van GITHUB_TOKEN start geen pull_request-runs;
+          # `workflow_dispatch` hoort daarop de uitzondering te zijn. Hieronder
+          # wordt eerst geteld hoeveel runs van poort.yml er op deze branch
+          # zijn, dan gedispatcht, en daarna opnieuw geteld.
+          #
+          # HIJ LAAT DE WERKSTROOM NIET VALLEN. Lukt het niet, dan is de PR nog
+          # steeds geopend en staat in de samenvatting WAT er niet lukte; dat
+          # is informatie en geen reden om het werk weg te gooien.
+          voor_runs="$(gh run list --workflow=poort.yml --branch "${tak}" --json databaseId --jq 'length' 2>/dev/null || echo 0)"
+          dispatch_ok="nee"
+          if gh workflow run poort.yml --ref "${tak}" >/dev/null 2>&1; then
+            dispatch_ok="ja"
+          fi
+          sleep 20
+          na_runs="$(gh run list --workflow=poort.yml --branch "${tak}" --json databaseId --jq 'length' 2>/dev/null || echo 0)"
+          echo "KWALITEITSPOORT: dispatch=${dispatch_ok} · runs op ${tak}: ${voor_runs} -> ${na_runs}"
+
+          {
+            echo "### Brondata — pull request geopend"
+            echo ""
+            echo "${url}"
+            echo ""
+            echo "**Kwaliteitspoort gestart:** dispatch=${dispatch_ok}, runs op deze branch"
+            echo "${voor_runs} → ${na_runs}."
+            if [ "${na_runs}" -gt "${voor_runs}" ]; then
+              echo "Een \`workflow_dispatch\` met de ingebouwde GITHUB_TOKEN start dus WEL een run."
+              echo "Daarmee is er voor het starten van de checks geen eigen credential nodig."
+            else
+              echo "Er is GEEN run bijgekomen. De drie vereiste checks draaien dus niet van"
+              echo "zichzelf op deze PR; laat ze draaien vóór een merge."
+            fi
+            echo ""
+            cat "${RUNNER_TEMP}/pr.md"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Droogloop — wat er zou zijn gebeurd
+        if: steps.diff.outputs.veranderd == 'ja' && env.DROOG == 'ja'
+        env:
+          AANTAL: ${{ steps.diff.outputs.aantal }}
+          INDEX_VOOR: ${{ steps.routes.outputs.index_voor }}
+          INDEX_NA: ${{ steps.routes.outputs.index_na }}
+          ERBIJ: ${{ steps.routes.outputs.erbij }}
+          WEG: ${{ steps.routes.outputs.weg }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Brondata — DROOGLOOP, er is niets geschreven"
+            echo ""
+            echo "De bronnen zijn bevraagd en de keten is gedraaid. Er is geen branch gemaakt,"
+            echo "niets gecommit en geen pull request geopend."
+            echo ""
+            echo "| wat | waarde |"
+            echo "|---|---|"
+            echo "| INDEX-routes vóór | ${INDEX_VOOR} |"
+            echo "| INDEX-routes na | ${INDEX_NA} |"
+            echo "| erbij | ${ERBIJ} |"
+            echo "| van INDEX af | ${WEG} |"
+            echo "| gewijzigde bestanden | ${AANTAL} |"
+          } >> "${GITHUB_STEP_SUMMARY}"

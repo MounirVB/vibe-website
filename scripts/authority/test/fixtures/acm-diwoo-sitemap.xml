@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:sitemap="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:diwoo="https://standaarden.overheid.nl/diwoo/metadata/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.sitemaps.org/schemas/sitemap/0.9 https://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd https://standaarden.overheid.nl/diwoo/metadata/ https://standaarden.overheid.nl/diwoo/metadata/0.9.4/xsd/diwoo-metadata.xsd">
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/jaarplan-2025.pdf</loc>
+  <lastmod>2025-02-04T16:00:09+01:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>ACM jaarplan 2025</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_c6cd1213">jaarplannen en jaarverslagen</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2025-02-04</diwoo:creatiedatum>
+    <diwoo:documenthandelingen>
+     <diwoo:documenthandeling>
+      <diwoo:soortHandeling resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_641ecd76">vaststelling</diwoo:soortHandeling>
+     </diwoo:documenthandeling>
+    </diwoo:documenthandelingen>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/acm-jaarverslag-2025.pdf</loc>
+  <lastmod>2026-03-11T10:06:48+01:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>ACM Jaarverslag 2025</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_c6cd1213">jaarplannen en jaarverslagen</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2026-03-11</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/rapport-data-act-cloud.pdf</loc>
+  <lastmod>2026-04-20T15:41:45+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>Rapport Data act cloud</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_fdaee95e">onderzoeksrapporten</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2026-04-20</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/effectmeting-kpn-youfone.pdf</loc>
+  <lastmod>2026-06-15T14:35:35+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>Effectmeting KPN-Youfone</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_fdaee95e">onderzoeksrapporten</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2026-06-15</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/verslag-werkzaamheden-rva-2025.pdf</loc>
+  <lastmod>2026-07-01T12:03:17+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>Verslag werkzaamheden RvA 2025</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_c6cd1213">jaarplannen en jaarverslagen</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2026-07-01</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/ontwerpbesluit-toezeggingen-bol.pdf</loc>
+  <lastmod>2026-08-03T09:42:58+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>Ontwerpbesluit toezeggingen bol</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_46a81018">beschikkingen</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2026-08-03</diwoo:creatiedatum>
+    <diwoo:language resource="http://publications.europa.eu/resource/authority/language/NLD">Nederlands</diwoo:language>
+    <diwoo:format resource="http://publications.europa.eu/resource/authority/file-type/PDF">PDF</diwoo:format>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/brief-appreciatie-acm-evaluatie-2025%20.pdf</loc>
+  <lastmod>2026-09-07T08:41:39+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>https://www.acm.nl/nl/publicaties/reactie-op-externe-evaluatie-van-de-acm-2020-2025</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:classificatiecollectie>
+     <diwoo:informatiecategorieen>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_c6cd1213">jaarplannen en jaarverslagen</diwoo:informatiecategorie>
+      <diwoo:informatiecategorie resource="https://identifier.overheid.nl/tooi/def/thes/kern/c_fdaee95e">onderzoeksrapporten</diwoo:informatiecategorie>
+     </diwoo:informatiecategorieen>
+    </diwoo:classificatiecollectie>
+    <diwoo:creatiedatum>2026-09-07</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/conceptrapportage-marktonderzoek-computergestuurde-consumentenprijzen-in-de-luchtvaartsector.pdf</loc>
+  <lastmod>2026-09-25T10:30:24+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>Conceptrapportage - Marktonderzoek computergestuurde consumentenprijzen in de luchtvaartsector</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:creatiedatum>2026-09-25</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/besluit-hvv-eurofiber_0.pdf</loc>
+  <lastmod>2026-10-06T11:55:20+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>besluit-hvv-eurofiber.pdf</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:creatiedatum>2026-10-06</diwoo:creatiedatum>
+    <diwoo:language resource="http://publications.europa.eu/resource/authority/language/NLD">Nederlands</diwoo:language>
+    <diwoo:format resource="http://publications.europa.eu/resource/authority/file-type/PDF">PDF</diwoo:format>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+ <url>
+  <loc>https://www.acm.nl/system/files/documents/besluit-klacht-european-sleeper-deelII.pdf</loc>
+  <lastmod>2026-10-06T11:57:28+02:00</lastmod>
+  <diwoo:Document>
+   <diwoo:DiWoo>
+    <diwoo:publisher resource="https://identifier.overheid.nl/tooi/id/zbo/zb000217">Autoriteit Consument en Markt</diwoo:publisher>
+    <diwoo:titelcollectie>
+     <diwoo:officieleTitel>Besluit klacht European Sleeper</diwoo:officieleTitel>
+    </diwoo:titelcollectie>
+    <diwoo:creatiedatum>2026-10-06</diwoo:creatiedatum>
+   </diwoo:DiWoo>
+  </diwoo:Document>
+ </url>
+</urlset>

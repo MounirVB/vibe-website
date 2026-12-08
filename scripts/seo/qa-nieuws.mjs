@@ -20,6 +20,7 @@
    ============================================================================ */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,14 +75,60 @@ function toets(naam, voorwaarde, toelichting = '') {
   }
 }
 
-function draai(script, stil = true) {
+function draai(script, stil = true, argumenten = []) {
   try {
-    const uit = execFileSync('node', [resolve(hier, script)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const uit = execFileSync('node', [resolve(hier, script), ...argumenten], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     if (!stil) process.stdout.write(uit);
     return { ok: true, uit };
   } catch (e) {
     return { ok: false, uit: (e.stdout || '') + (e.stderr || '') };
   }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   DE CONVERSIEPAS HOORT BIJ ELKE KETEN DIE PAGINA'S HERSCHRIJFT
+   ----------------------------------------------------------------------------
+   DIT WAS HET DEFECT DAT HIER DAGEN ROOD STOND, en het is géén verschil tussen
+   macOS en Linux — dat was mijn eigen verklaring en zij was onjuist. Gemeten op
+   8 december 2026, op macOS én in CI: na de opruimketen van FASE C stonden 418
+   pagina's lokaal en ~1.800 in CI gewijzigd, elk met één regel verschil — de
+   knop viel terug op `data-cta-origineel` ("/contact", "Laat uw pieken
+   doorrekenen") in plaats van de aangesloten conversielink.
+
+   DE OORZAAK IS EEN ONVOLLEDIGE KETEN EN GEEN ONREPRODUCEERBARE GENERATOR. De
+   kop van dit bestand zegt "draait de ECHTE keten", en dat was niet waar:
+   `scripts/seo/bouw.mjs` heeft tien stappen en dit harnas draaide er vier —
+   bouw-routes, genereer, herstel-bestaand en sitemap. `genereer.mjs` schrijft
+   elke pagina opnieuw en kent de conversiepas niet, dus verdween die pas bij
+   elke draai. De reproduceerbaarheidsstap ervóór was wél groen: die draait
+   `bouw.mjs --offline` en dus alle tien. Twee stappen in dezelfde CI-job, twee
+   verschillende ketens, en alleen de kortere liet een spoor achter.
+
+   DRIE STAPPEN, EN IK HEB ZE ÉÉN VOOR ÉÉN MOETEN METEN:
+
+     1 `integreer-conversie --schrijf` alleen        → 418 werden 2
+       Over bleven kennis/klimaatinstallatie-en-koellast (`product=klimaat` werd
+       `product=ems`) en subsidies/sde-plus-plus (`product=` kwam erbij als
+       `product=zon`).
+     2 met `classificeer --stil` ervóór              → 2 werden 0
+       In bouw.mjs is `classificeer` stap 8 en `integreer-conversie` stap 9:
+       de eerste LEEST de pagina's inclusief hun knoptekst, de tweede schrijft
+       de knop uit die lezing. Zonder de eerste leest de tweede een
+       classificatie van vóór de hergeneratie.
+     3 met `classificeer --stil` erná                → het REGISTER klopt ook
+       Die derde staat in bouw.mjs met een eigen toelichting ("legt de nieuwe
+       knoppen vast in cta_actueel") en ontbrak hier een uur lang. Gevolg,
+       gemeten: scripts/qa/test/negen-ingangen.test.mjs meldde "Klimaat heeft
+       geen zelfstandige ingang … 0 met een contextspecifieke conversieknop",
+       terwijl /klimaat-en-koeling op schijf wél de aangesloten knop droeg. De
+       pagina was in orde, het register liep één pas achter.
+   ══════════════════════════════════════════════════════════════════════════ */
+function draaiConversiepas() {
+  const k1 = draai('classificeer.mjs', true, ['--stil']);
+  if (!k1.ok) return k1;
+  const i = draai('integreer-conversie.mjs', true, ['--schrijf']);
+  if (!i.ok) return i;
+  return draai('classificeer.mjs', true, ['--stil']);
 }
 
 function registerVan(route) {
@@ -99,12 +146,40 @@ function besluitNu() {
 }
 
 /** De werkboomstaat van de gegenereerde uitvoer, zodat opruimen te meten is. */
+/* ════════════════════════════════════════════════════════════════════════════
+   DE STAAT IS EEN LIJST MÉT INHOUD, EN DAT WAS DE BLINDE VLEK
+   ----------------------------------------------------------------------------
+   Hier stond alleen de porcelain-LIJST. Die noemt per bestand één letter en een
+   pad, dus kon dit harnas een INHOUDSwijziging in een bestand dat al gewijzigd
+   was niet zien — en precies dat is er op 8 december 2026 gebeurd. Mijn eigen
+   reparatie van de opruimketen was één stap te kort: `data/seo/paginaclassificatie.json`
+   stond al op " M" en bleef dat, terwijl de inhoud een pas achterliep. De poort
+   meldde PASS en een andere poort (negen-ingangen) viel er een laag verderop op.
+
+   Nu hangt er een inhoudsvingerafdruk aan elk pad: `git status` voor de LIJST,
+   en `git diff` per pad voor de INHOUD. Dat is één extra git-aanroep per
+   gewijzigd bestand; op een schone boom zijn dat er nul.
+
+   WAAROM `scripts/seo/` ERUIT BLIJFT: wie met een eigen wijziging in de
+   generatoren meet, hoort die niet als spoor van dit harnas te zien. De
+   UITVOER van die generatoren valt er wel onder, en dat is wat gemeten moet
+   worden. */
 function werkboomstaat() {
-  return execFileSync('git', ['status', '--porcelain'], { cwd: wortel, encoding: 'utf8' })
+  const regels = execFileSync('git', ['status', '--porcelain'], { cwd: wortel, encoding: 'utf8' })
     .split('\n')
     .filter((r) => r.trim() && !r.includes('scripts/seo/'))
-    .sort()
-    .join('\n');
+    .sort();
+  const uit = [];
+  for (const r of regels) {
+    const pad = r.slice(3).trim();
+    let vinger = 'geen-diff';
+    try {
+      const diff = execFileSync('git', ['diff', '--no-color', '--', pad], { cwd: wortel, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      vinger = createHash('sha256').update(diff).digest('hex').slice(0, 16);
+    } catch { vinger = 'diff-mislukt'; }
+    uit.push(`${r}  ${vinger}`);
+  }
+  return uit.join('\n');
 }
 
 /* ------------------------------------------------------------- de fixture */
@@ -403,6 +478,9 @@ try {
   const h = draai('herstel-bestaand.mjs');
   toets('herstel-bestaand draait', h.ok, h.ok ? '' : h.uit.slice(-300));
 
+  const c = draaiConversiepas();
+  toets('conversiepas draait', c.ok, c.ok ? '' : c.uit.slice(-300));
+
   const s = draai('sitemap.mjs');
   toets('sitemap draait', s.ok, s.ok ? '' : s.uit.slice(-300));
 
@@ -501,6 +579,9 @@ try {
   const g2 = draai('genereer.mjs');
   toets('genereer draait met twee berichten', g2.ok, g2.ok ? '' : g2.uit.slice(-400));
 
+  const c2 = draaiConversiepas();
+  toets('conversiepas draait met twee berichten', c2.ok, c2.ok ? '' : c2.uit.slice(-300));
+
   const hub2 = existsSync(hubPad) ? readFileSync(hubPad, 'utf8') : '';
   toets('hub licht een bericht uit', /id="uitgelicht"/.test(hub2));
   toets(
@@ -537,12 +618,18 @@ try {
   const r1 = draai('bouw-routes.mjs');
   const r2 = draai('genereer.mjs');
   const r3 = draai('herstel-bestaand.mjs');
+  /* DE CONVERSIEPAS HOORT HIER, en zonder haar liet dit harnas 418 pagina's
+     lokaal en ~1.800 in CI gewijzigd achter — zie het blok bij
+     `draaiConversiepas()`. Zij staat NA herstel-bestaand en VÓÓR sitemap,
+     dezelfde plek als in de tien stappen van bouw.mjs: zij leest de
+     classificatie en schrijft op de knoppen van pagina's die er dan al staan. */
+  const rc = draaiConversiepas();
   const r4 = draai('sitemap.mjs');
   /* Het manifest pas NU terug: de keten hierboven had het nog nodig om de
      twee fixturepagina's als wees te herkennen en te verwijderen. */
   herstelGrootboeken(manifestVoor);
-  const alleOk = r1.ok && r2.ok && r3.ok && r4.ok;
-  toets('keten draait na opruimen', alleOk, alleOk ? '' : [r1, r2, r3, r4].filter((x) => !x.ok).map((x) => x.uit.slice(-200)).join(' | '));
+  const alleOk = r1.ok && r2.ok && r3.ok && rc.ok && r4.ok;
+  toets('keten draait na opruimen', alleOk, alleOk ? '' : [r1, r2, r3, rc, r4].filter((x) => !x.ok).map((x) => x.uit.slice(-200)).join(' | '));
   toets('artikelbestand is opgeruimd', !existsSync(resolve(wortel, `${FIXTURE_ROUTE}.html`)));
   /* Sinds Release 3.3 hoort nieuws.html NA het opruimen te BESTAAN — als lege
      staat — zolang de vrijgave in publicatiebesluit.json staat. Is er geen

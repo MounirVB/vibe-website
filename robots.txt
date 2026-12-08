@@ -1,18 +1,113 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# GROEP 1 · ELKE CRAWLER
+# ─────────────────────────────────────────────────────────────────────────────
 User-agent: *
 Allow: /
 
-# Bouwinvoer, geen inhoud. Deze mappen worden door de statische host wel
-# geserveerd maar horen niet gecrawld te worden:
+# Bouwinvoer en intern materiaal, geen inhoud. Deze mappen horen niet gecrawld
+# te worden:
 #   data/         het routeregister, de geo- en bewijsdata en de inhoudsbestanden
 #   scripts/      de generator en de poorten
 #   docs/         interne ontwerp- en redactiedocumentatie
+#   api/          de brochuredienst, een eigen service
 #   intelligence/ de broncode van het intelligenceplatform
+#   beheer/       de dashboardschil, geen publieke pagina
+#   uitvoer/      gegenereerd materiaal: bulletins, voorbeeldrapporten, metingen
+#
+# DE PREMISSE ONDER DEZE LIJST IS BIJGESTELD. Er stond dat de statische host de
+# hele repowortel serveert. Dat is niet zo: railpack.json sluit api, beheer,
+# data, docs, intelligence, scripts en uitvoer alle zeven uit, met map én
+# map/**. Deze regels zijn dus de TWEEDE laag en niet de eerste — en juist
+# daarom horen beheer/ en uitvoer/ erin te staan. Die twee stonden er niet,
+# terwijl uitvoer/ de interne reviewdocumenten en 1.473 gegenereerde
+# HTML-bestanden draagt. Valt de uitsluitlijst om bij een hostingwijziging, dan
+# is dit wat er nog overblijft.
+#
+# Bij elke keten nagemeten door scripts/geo/test/robots-llms.test.mjs: van de
+# 1263 URL's in de drie sitemaps valt er NUL onder een van deze zeven regels. Er
+# wordt dus niets geblokkeerd dat gevonden moet worden. Het getal wordt door
+# scripts/seo/sitemap.mjs bijgewerkt; hier stond een vaste meetdatum, en die
+# zou bij de eerste volgende publicatie een ouder moment noemen dan het getal.
 Disallow: /data/
 Disallow: /scripts/
 Disallow: /docs/
 Disallow: /api/
 Disallow: /intelligence/
+Disallow: /beheer/
+Disallow: /uitvoer/
 
+Content-Signal: search=yes, ai-input=yes
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GROEP 2 · DE ANTWOORDMACHINES BIJ NAAM
+# ─────────────────────────────────────────────────────────────────────────────
+# WAAROM DEZE GROEP BESTAAT. Onder groep 1 mochten deze crawlers technisch al
+# binnen, dus er verandert niets aan wat zij mogen ophalen. Wat er verandert is
+# dat de host een UITSPRAAK doet. Een beheerder of crawler die het beleid van
+# deze host wil kennen, vond hier alleen een generiek "Allow: /"; bij twijfel,
+# en bij een partij die voor commerciële inhoud een expliciete toestemming
+# eist, valt de host dan weg uit de antwoordset zonder dat er ergens een fout
+# te zien is. Het project behandelt de crawlhouding van ANDERE bronnen wel als
+# een eersteklas signaal en meet per bron welke AI-crawlers zijn uitgesloten;
+# voor de eigen host stond er niets.
+#
+# ELKE REGEL VAN GROEP 1 STAAT HIER OPNIEUW, EN DAT IS GEEN VERDUBBELING DIE
+# WEG KAN. Een robots.txt-groep met een eigen user-agentnaam ERFT NIETS van de
+# `*`-groep: een crawler volgt de meest specifieke groep die zijn naam noemt en
+# negeert `*` daarna volledig. Alleen "Allow: /" hier neerzetten zou deze
+# crawlers dus juist de zeven Disallows kwijtmaken, en dan zou de uitspraak het
+# tegendeel doen van wat zij belooft. scripts/geo/test/robots-llms.test.mjs
+# vergelijkt de twee groepen regel voor regel.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: MistralAI-User
+User-agent: DuckAssistBot
+User-agent: CCBot
+Allow: /
+Disallow: /data/
+Disallow: /scripts/
+Disallow: /docs/
+Disallow: /api/
+Disallow: /intelligence/
+Disallow: /beheer/
+Disallow: /uitvoer/
+
+# WAT DIT SIGNAAL WEL EN NIET ZEGT.
+#   search=yes     deze pagina's mogen in een zoekindex. Dat herhaalt alleen
+#                  wat "Allow: /" hierboven al zegt.
+#   ai-input=yes   deze pagina's mogen worden gebruikt om een vraag van een
+#                  gebruiker te beantwoorden, met bronvermelding. Dat is
+#                  precies waarvoor de directe antwoorden, de bronregels, de
+#                  actualiteitsdatums en de structured data op deze site zijn
+#                  gemaakt; het is geen nieuw standpunt maar de uitspraak van
+#                  een bestaand besluit.
+#   ai-train       STAAT ER NIET, en die afwezigheid is bedoeld. Over het
+#                  gebruik van deze pagina's als trainingsmateriaal is geen
+#                  besluit genomen. In dit formaat betekent een ontbrekende
+#                  sleutel "geen vastgelegde voorkeur", en dat is de ware
+#                  stand. `ai-train=yes` of `ai-train=no` neerzetten zou een
+#                  besluit verzinnen dat niemand heeft genomen.
+Content-Signal: search=yes, ai-input=yes
+
+# ─────────────────────────────────────────────────────────────────────────────
+# WIJZERS
+# ─────────────────────────────────────────────────────────────────────────────
 # Sitemap op de host die zelf 200 geeft. De apex vibeenergy.nl stuurt met 301
 # door naar www; een sitemapverwijzing naar een doorverwijzing is onnodig.
 Sitemap: https://www.vibeenergy.nl/sitemap.xml
+
+# Er is naast de sitemaps een machineleesbare samenvatting van de site op
+# /llms.txt, voor een lezer die de 1263 sitemap-URL's niet wil doorlopen.
+# robots.txt kent geen directive om daarnaar te verwijzen, dus dit is een
+# toelichting en geen regel; de vindbaarheid hangt aan het vaste pad.

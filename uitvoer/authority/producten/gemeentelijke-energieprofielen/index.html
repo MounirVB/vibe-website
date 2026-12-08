@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Gemeentelijke energieprofielen — 342 gemeenten</title>
+<meta name="description" content="Panden, bouwjaren, opgesteld zonvermogen en bedrijventerrein per gemeente, elk met bron, meetdatum en dekking. 342 van de 342 gemeenten.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gemeentelijke energieprofielen — 342 gemeenten">
+<meta property="og:description" content="Panden, bouwjaren, opgesteld zonvermogen en bedrijventerrein per gemeente, elk met bron, meetdatum en dekking. 342 van de 342 gemeenten.">
+<meta property="og:locale" content="nl_NL">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "Dataset",
+ "name": "Gemeentelijke energieprofielen — 342 gemeenten",
+ "description": "Panden, bouwjaren, opgesteld zonvermogen en bedrijventerrein per gemeente, elk met bron, meetdatum en dekking. 342 van de 342 gemeenten.",
+ "inLanguage": "nl",
+ "dateModified": "2026-12-08",
+ "creator": {
+  "@type": "Organization",
+  "name": "Vibe Energy"
+ },
+ "citation": [
+  {
+   "@type": "CreativeWork",
+   "name": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "CBS, CC BY 4.0"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "IBIS Bedrijventerreinen, Interprovinciaal Overleg"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "CBS Gebiedsindelingen — CC BY 4.0",
+   "license": "https://creativecommons.org/licenses/by/4.0/deed.nl"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+  }
+ ],
+ "temporalCoverage": "2026-10-10/2026-12-08"
+}</script>
+<style>
+  :root { color-scheme: light dark; --rand: #d8d8d8; --zacht: #666; --staaf: #1d6f42; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: .2rem 0 .4rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.5rem; border-bottom: 1px solid var(--rand); padding-bottom: .3rem; }
+  h3 { font-size: 1.02rem; margin: 1.4rem 0 .3rem; }
+  p.onder { color: var(--zacht); margin: 0 0 1.2rem; }
+  nav.kruimels { font-size: .85rem; color: var(--zacht); margin-bottom: 1rem; }
+  nav.kruimels a { color: inherit; }
+  .stand { border: 2px solid currentColor; padding: .6rem .8rem; font-weight: 600; margin: 0 0 1rem; }
+  .stand.gesloten { border-style: dashed; }
+  .voorbehoud { border-left: 3px solid var(--rand); padding-left: 1rem; color: var(--zacht); }
+  .cijfers { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .cijfer { border: 1px solid var(--rand); border-radius: .5rem; padding: .7rem .8rem; }
+  .cijfer .titel { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--zacht); }
+  .cijfer .waarde { font-size: 1.35rem; font-weight: 700; }
+  .cijfer .leeg { font-size: 1rem; font-weight: 600; color: var(--zacht); }
+  .cijfer .bron { font-size: .78rem; color: var(--zacht); margin-top: .3rem; }
+  .cijfer .letop { font-size: .78rem; margin-top: .3rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; vertical-align: top; padding: .3rem .5rem; border-bottom: 1px solid var(--rand); }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--zacht); }
+  td.getal, th.getal { text-align: right; white-space: nowrap; }
+  td.leeg { color: var(--zacht); font-style: italic; }
+  .wrap { overflow-x: auto; }
+  .staafcel { width: 55%; }
+  .staaf { background: var(--staaf); height: .7rem; border-radius: .2rem; display: block; }
+  ul { padding-left: 1.2rem; } li { margin: .3rem 0; }
+  ul.kaal { list-style: none; padding-left: 0; }
+  ul.handelingen { list-style: none; padding-left: 0; }
+  ul.handelingen li { margin: .5rem 0; }
+  ul.handelingen a { font-weight: 700; }
+  a { word-break: break-word; }
+  .quote { color: var(--zacht); border-left: 2px solid var(--rand); padding-left: .7rem; margin: .4rem 0; }
+  .gaten li { color: var(--zacht); }
+  footer { margin-top: 3rem; border-top: 1px solid var(--rand); padding-top: 1rem; color: var(--zacht); font-size: .85rem; }
+  .credit { font-weight: 600; color: inherit; }
+</style>
+</head>
+<body>
+<nav class="kruimels"><a href="../index.html">Informatieproducten</a> › Gemeentelijke energieprofielen</nav>
+<p class="stand">Lokaal bestand.
+Dit product is niet gepubliceerd en niet verzonden. Stand: INTERN.</p>
+<h1>Gemeentelijke energieprofielen</h1>
+<p class="onder">Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.</p>
+<p class="onder">Peildatum 2026-12-08.</p>
+<h2>Kerncijfers</h2>
+<div class="cijfers">
+  <div class="cijfer">
+    <div class="titel">Gemeenten met een profiel</div>
+    <div class="waarde">342 gemeenten</div>
+    <div class="bron">Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-08 · over 342 van de 342 gemeenten · herkomst AFGELEID</div>
+    
+    
+  </div>
+  <div class="cijfer">
+    <div class="titel">Panden in de gemeenten met een profiel</div>
+    <div class="waarde">11.464.503 panden</div>
+    <div class="bron">Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND</div>
+    <div class="letop">Let op: De profielen dragen twee peildata (2026-12-01 en 2026-12-02 en 2026-12-03); een som loopt dus over twee dagen.</div>
+    <div class="bron credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Opgesteld zonvermogen</div>
+    <div class="waarde">23.965.175 kWp</div>
+    <div class="bron">Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten; 342 profielen dragen dit veld · herkomst BEREKEND</div>
+    <div class="letop">Let op: De CBS-post is het vermogen MINUS de installaties groot op veld (A050178); dit gaat dus over daken en niet over zonneparken.</div>
+    <div class="bron credit">CBS, CC BY 4.0</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Zonne-installaties</div>
+    <div class="waarde">3.322.718 installaties</div>
+    <div class="bron">Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND</div>
+    
+    <div class="bron credit">CBS, CC BY 4.0</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Bedrijventerreinen</div>
+    <div class="waarde">3.646 terreinen</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · over 338 van de 338 gemeenten die in IBIS een terrein hebben; peiljaren 2022 (311), 2024 (3335). Deze som loopt alleen over gemeenten met een profiel, dus over 342 van de 342 gemeenten · herkomst BEREKEND</div>
+    <div class="letop">Let op: 88 van de 3.744 features in de bron droegen geen gemeentesleutel en zijn overgeslagen; 10 vielen buiten het gemeenteregister.</div>
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Bruto oppervlakte bedrijventerrein</div>
+    <div class="waarde">104.438,8 ha</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · over 338 van de 338 gemeenten die in IBIS een terrein hebben; over 342 van de 342 gemeenten · herkomst BEREKEND</div>
+    
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+</div>
+<h2>Actualiteit</h2>
+<p>342 van de 342 gemeenten hebben een profiel. De peildatum staat per profiel; in deze ronde is dat 2026-12-01 of 2026-12-02 of 2026-12-03. De terreinenlaag draagt een eigen datum (2026-10-10) en een eigen peiljaar per terrein.</p>
+<h2>Grafieken</h2>
+<h3>Panden per bouwjaarklasse</h3>
+<div class="wrap"><table>
+  <caption class="onder">Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten</caption>
+  <tbody>
+    <tr><th scope="row">tot 1945</th>
+      <td class="staafcel"><span class="staaf" style="width:51%"></span></td>
+      <td class="getal">1.621.807 panden</td></tr>
+    <tr><th scope="row">1945–1974</th>
+      <td class="staafcel"><span class="staaf" style="width:100%"></span></td>
+      <td class="getal">3.173.876 panden</td></tr>
+    <tr><th scope="row">1975–1991</th>
+      <td class="staafcel"><span class="staaf" style="width:76%"></span></td>
+      <td class="getal">2.416.094 panden</td></tr>
+    <tr><th scope="row">1992–2005</th>
+      <td class="staafcel"><span class="staaf" style="width:50%"></span></td>
+      <td class="getal">1.595.434 panden</td></tr>
+    <tr><th scope="row">2006–2014</th>
+      <td class="staafcel"><span class="staaf" style="width:28%"></span></td>
+      <td class="getal">893.761 panden</td></tr>
+    <tr><th scope="row">2015 en later</th>
+      <td class="staafcel"><span class="staaf" style="width:55%"></span></td>
+      <td class="getal">1.756.310 panden</td></tr>
+    <tr><th scope="row">bouwjaar na 2026</th>
+      <td class="staafcel"><span class="staaf" style="width:1%"></span></td>
+      <td class="getal">0 panden</td></tr>
+    <tr><th scope="row">bouwjaar niet in de bron</th>
+      <td class="staafcel"><span class="staaf" style="width:1%"></span></td>
+      <td class="getal">7.221 panden</td></tr>
+  </tbody>
+</table></div>
+<p class="onder">Let op: De klassen zijn een indeling van Vibe Energy en geen CBS- of BAG-indeling. De twee restposten blijven staan: een verdeling zonder restpost sluit niet.</p>
+<h3>Tien gemeenten met het meeste opgestelde zonvermogen</h3>
+<div class="wrap"><table>
+  <caption class="onder">Bron: CBS (tabel 85005NED) · gemeten 2026-12-02 · 342 van de 342 gemeenten dragen dit veld</caption>
+  <tbody>
+    <tr><th scope="row">Amsterdam</th>
+      <td class="staafcel"><span class="staaf" style="width:100%"></span></td>
+      <td class="getal">332.921 kWp</td></tr>
+    <tr><th scope="row">Rotterdam</th>
+      <td class="staafcel"><span class="staaf" style="width:98%"></span></td>
+      <td class="getal">324.739 kWp</td></tr>
+    <tr><th scope="row">Tilburg</th>
+      <td class="staafcel"><span class="staaf" style="width:85%"></span></td>
+      <td class="getal">282.414 kWp</td></tr>
+    <tr><th scope="row">Venlo</th>
+      <td class="staafcel"><span class="staaf" style="width:80%"></span></td>
+      <td class="getal">267.976 kWp</td></tr>
+    <tr><th scope="row">Land van Cuijk</th>
+      <td class="staafcel"><span class="staaf" style="width:78%"></span></td>
+      <td class="getal">259.290 kWp</td></tr>
+    <tr><th scope="row">Almere</th>
+      <td class="staafcel"><span class="staaf" style="width:73%"></span></td>
+      <td class="getal">242.018 kWp</td></tr>
+    <tr><th scope="row">Utrecht</th>
+      <td class="staafcel"><span class="staaf" style="width:72%"></span></td>
+      <td class="getal">239.587 kWp</td></tr>
+    <tr><th scope="row">Eindhoven</th>
+      <td class="staafcel"><span class="staaf" style="width:72%"></span></td>
+      <td class="getal">239.055 kWp</td></tr>
+    <tr><th scope="row">Meierijstad</th>
+      <td class="staafcel"><span class="staaf" style="width:71%"></span></td>
+      <td class="getal">237.449 kWp</td></tr>
+    <tr><th scope="row">Groningen</th>
+      <td class="staafcel"><span class="staaf" style="width:63%"></span></td>
+      <td class="getal">211.333 kWp</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Tien gemeenten met de grootste gemiddelde installatie</h3>
+<div class="wrap"><table>
+  <caption class="onder">Bron: Eigen berekening van Vibe Energy op CBS (tabel 85005NED) · gemeten 2026-12-08 · 342 van de 342 gemeenten dragen dit veld</caption>
+  <tbody>
+    <tr><th scope="row">Westerwolde</th>
+      <td class="staafcel"><span class="staaf" style="width:100%"></span></td>
+      <td class="getal">26,76 kWp per installatie</td></tr>
+    <tr><th scope="row">Zeewolde</th>
+      <td class="staafcel"><span class="staaf" style="width:83%"></span></td>
+      <td class="getal">22,2 kWp per installatie</td></tr>
+    <tr><th scope="row">Druten</th>
+      <td class="staafcel"><span class="staaf" style="width:79%"></span></td>
+      <td class="getal">21,08 kWp per installatie</td></tr>
+    <tr><th scope="row">Borsele</th>
+      <td class="staafcel"><span class="staaf" style="width:75%"></span></td>
+      <td class="getal">20,1 kWp per installatie</td></tr>
+    <tr><th scope="row">Winterswijk</th>
+      <td class="staafcel"><span class="staaf" style="width:73%"></span></td>
+      <td class="getal">19,66 kWp per installatie</td></tr>
+    <tr><th scope="row">Zwijndrecht</th>
+      <td class="staafcel"><span class="staaf" style="width:61%"></span></td>
+      <td class="getal">16,21 kWp per installatie</td></tr>
+    <tr><th scope="row">Reimerswaal</th>
+      <td class="staafcel"><span class="staaf" style="width:60%"></span></td>
+      <td class="getal">16,06 kWp per installatie</td></tr>
+    <tr><th scope="row">Noordoostpolder</th>
+      <td class="staafcel"><span class="staaf" style="width:57%"></span></td>
+      <td class="getal">15,36 kWp per installatie</td></tr>
+    <tr><th scope="row">Baarle-Nassau</th>
+      <td class="staafcel"><span class="staaf" style="width:55%"></span></td>
+      <td class="getal">14,71 kWp per installatie</td></tr>
+    <tr><th scope="row">Nederweert</th>
+      <td class="staafcel"><span class="staaf" style="width:54%"></span></td>
+      <td class="getal">14,53 kWp per installatie</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Tien gemeenten met het meeste bruto bedrijventerrein</h3>
+<div class="wrap"><table>
+  <caption class="onder">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · 338 van de 342 gemeenten dragen dit veld</caption>
+  <tbody>
+    <tr><th scope="row">Rotterdam</th>
+      <td class="staafcel"><span class="staaf" style="width:100%"></span></td>
+      <td class="getal">8.232,2 ha</td></tr>
+    <tr><th scope="row">Amsterdam</th>
+      <td class="staafcel"><span class="staaf" style="width:35%"></span></td>
+      <td class="getal">2.865,5 ha</td></tr>
+    <tr><th scope="row">Moerdijk</th>
+      <td class="staafcel"><span class="staaf" style="width:26%"></span></td>
+      <td class="getal">2.154,4 ha</td></tr>
+    <tr><th scope="row">Eemsdelta</th>
+      <td class="staafcel"><span class="staaf" style="width:20%"></span></td>
+      <td class="getal">1.637,4 ha</td></tr>
+    <tr><th scope="row">Haarlemmermeer</th>
+      <td class="staafcel"><span class="staaf" style="width:19%"></span></td>
+      <td class="getal">1.555,3 ha</td></tr>
+    <tr><th scope="row">Terneuzen</th>
+      <td class="staafcel"><span class="staaf" style="width:19%"></span></td>
+      <td class="getal">1.533,9 ha</td></tr>
+    <tr><th scope="row">Sittard-Geleen</th>
+      <td class="staafcel"><span class="staaf" style="width:19%"></span></td>
+      <td class="getal">1.525,4 ha</td></tr>
+    <tr><th scope="row">Venlo</th>
+      <td class="staafcel"><span class="staaf" style="width:18%"></span></td>
+      <td class="getal">1.506,9 ha</td></tr>
+    <tr><th scope="row">Tilburg</th>
+      <td class="staafcel"><span class="staaf" style="width:18%"></span></td>
+      <td class="getal">1.443 ha</td></tr>
+    <tr><th scope="row">Lelystad</th>
+      <td class="staafcel"><span class="staaf" style="width:15%"></span></td>
+      <td class="getal">1.217,3 ha</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Kaart</h2>
+<h3>Opgesteld zonvermogen per gemeente</h3>
+<div class="wrap">
+<svg viewBox="0 0 520 620" width="520" height="620" role="img"
+     aria-label="Opgesteld zonvermogen per gemeente — 342 punten"
+     style="max-width:100%;height:auto;fill:currentColor;fill-opacity:.35;stroke:currentColor;stroke-opacity:.5">
+    <circle cx="127.1" cy="321.2" r="10.8"><title>&#39;s-Gravenhage: 180.677 kWp</title></circle>
+    <circle cx="266.8" cy="397.6" r="11.4"><title>&#39;s-Hertogenbosch: 205.840 kWp</title></circle>
+    <circle cx="448.2" cy="123.4" r="6.6"><title>Aa en Hunze: 49.136 kWp</title></circle>
+    <circle cx="188.0" cy="281.4" r="7.2"><title>Aalsmeer: 63.583 kWp</title></circle>
+    <circle cx="426.2" cy="353.5" r="6.9"><title>Aalten: 55.246 kWp</title></circle>
+    <circle cx="371.1" cy="75.4" r="6.8"><title>Achtkarspelen: 53.195 kWp</title></circle>
+    <circle cx="176.3" cy="365.8" r="5.4"><title>Alblasserdam: 27.075 kWp</title></circle>
+    <circle cx="145.9" cy="368.5" r="5.6"><title>Albrandswaard: 29.728 kWp</title></circle>
+    <circle cx="194.4" cy="207.5" r="8.7"><title>Alkmaar: 105.002 kWp</title></circle>
+    <circle cx="439.1" cy="262.0" r="8.6"><title>Almelo: 101.759 kWp</title></circle>
+    <circle cx="247.5" cy="250.3" r="12.2"><title>Almere: 242.018 kWp</title></circle>
+    <circle cx="173.0" cy="312.4" r="9.4"><title>Alphen aan den Rijn: 127.709 kWp</title></circle>
+    <circle cx="205.5" cy="443.8" r="5.3"><title>Alphen-Chaam: 25.408 kWp</title></circle>
+    <circle cx="213.2" cy="387.1" r="8.4"><title>Altena: 93.620 kWp</title></circle>
+    <circle cx="320.8" cy="29.4" r="4.3"><title>Ameland: 12.316 kWp</title></circle>
+    <circle cx="271.1" cy="299.4" r="10.3"><title>Amersfoort: 158.153 kWp</title></circle>
+    <circle cx="200.8" cy="274.6" r="7.0"><title>Amstelveen: 58.286 kWp</title></circle>
+    <circle cx="209.8" cy="258.0" r="14.0"><title>Amsterdam: 332.921 kWp</title></circle>
+    <circle cx="341.9" cy="295.9" r="11.3"><title>Apeldoorn: 200.095 kWp</title></circle>
+    <circle cx="338.1" cy="336.5" r="8.9"><title>Arnhem: 109.510 kWp</title></circle>
+    <circle cx="425.1" cy="121.6" r="8.9"><title>Assen: 110.762 kWp</title></circle>
+    <circle cx="323.1" cy="468.5" r="6.7"><title>Asten: 50.022 kWp</title></circle>
+    <circle cx="206.3" cy="457.2" r="5.1"><title>Baarle-Nassau: 21.848 kWp</title></circle>
+    <circle cx="255.2" cy="292.9" r="4.9"><title>Baarn: 19.209 kWp</title></circle>
+    <circle cx="157.8" cy="368.7" r="7.2"><title>Barendrecht: 62.140 kWp</title></circle>
+    <circle cx="305.0" cy="300.6" r="9.4"><title>Barneveld: 126.210 kWp</title></circle>
+    <circle cx="327.1" cy="566.4" r="5.5"><title>Beek (L.): 28.208 kWp</title></circle>
+    <circle cx="338.7" cy="565.1" r="6.9"><title>Beekdaelen: 55.682 kWp</title></circle>
+    <circle cx="361.3" cy="493.7" r="5.5"><title>Beesel: 27.794 kWp</title></circle>
+    <circle cx="345.6" cy="375.4" r="6.3"><title>Berg en Dal: 43.618 kWp</title></circle>
+    <circle cx="265.2" cy="484.9" r="6.5"><title>Bergeijk: 46.569 kWp</title></circle>
+    <circle cx="364.0" cy="424.4" r="5.7"><title>Bergen (L.): 32.510 kWp</title></circle>
+    <circle cx="175.7" cy="194.3" r="6.2"><title>Bergen (NH.): 40.678 kWp</title></circle>
+    <circle cx="126.5" cy="443.4" r="8.3"><title>Bergen op Zoom: 93.132 kWp</title></circle>
+    <circle cx="427.5" cy="315.0" r="8.1"><title>Berkelland: 85.061 kWp</title></circle>
+    <circle cx="289.0" cy="404.5" r="7.7"><title>Bernheze: 73.970 kWp</title></circle>
+    <circle cx="272.7" cy="441.1" r="7.1"><title>Best: 59.144 kWp</title></circle>
+    <circle cx="318.0" cy="366.2" r="6.0"><title>Beuningen: 37.419 kWp</title></circle>
+    <circle cx="174.1" cy="232.6" r="5.5"><title>Beverwijk: 28.693 kWp</title></circle>
+    <circle cx="251.8" cy="471.6" r="6.8"><title>Bladel: 52.789 kWp</title></circle>
+    <circle cx="256.5" cy="275.9" r="4.0"><title>Blaricum: 9.653 kWp</title></circle>
+    <circle cx="165.2" cy="253.8" r="4.8"><title>Bloemendaal: 17.898 kWp</title></circle>
+    <circle cx="189.5" cy="322.7" r="6.8"><title>Bodegraven-Reeuwijk: 53.278 kWp</title></circle>
+    <circle cx="311.9" cy="421.2" r="6.0"><title>Boekel: 37.712 kWp</title></circle>
+    <circle cx="467.3" cy="142.1" r="7.2"><title>Borger-Odoorn: 62.016 kWp</title></circle>
+    <circle cx="450.3" cy="269.6" r="6.6"><title>Borne: 48.477 kWp</title></circle>
+    <circle cx="65.4" cy="458.7" r="9.6"><title>Borsele: 135.138 kWp</title></circle>
+    <circle cx="263.1" cy="426.7" r="6.5"><title>Boxtel: 46.498 kWp</title></circle>
+    <circle cx="188.9" cy="425.8" r="10.7"><title>Breda: 174.804 kWp</title></circle>
+    <circle cx="392.2" cy="327.0" r="7.6"><title>Bronckhorst: 73.039 kWp</title></circle>
+    <circle cx="367.9" cy="313.3" r="8.0"><title>Brummen: 82.147 kWp</title></circle>
+    <circle cx="349.3" cy="563.8" r="5.3"><title>Brunssum: 25.734 kWp</title></circle>
+    <circle cx="249.0" cy="327.9" r="5.3"><title>Bunnik: 24.593 kWp</title></circle>
+    <circle cx="267.6" cy="284.7" r="6.3"><title>Bunschoten: 43.464 kWp</title></circle>
+    <circle cx="273.6" cy="350.0" r="7.0"><title>Buren: 57.418 kWp</title></circle>
+    <circle cx="165.0" cy="350.7" r="6.0"><title>Capelle aan den IJssel: 36.945 kWp</title></circle>
+    <circle cx="177.5" cy="217.1" r="6.2"><title>Castricum: 40.052 kWp</title></circle>
+    <circle cx="449.3" cy="177.7" r="8.6"><title>Coevorden: 100.286 kWp</title></circle>
+    <circle cx="299.0" cy="490.0" r="6.6"><title>Cranendonck: 47.901 kWp</title></circle>
+    <circle cx="248.1" cy="348.4" r="6.0"><title>Culemborg: 36.743 kWp</title></circle>
+    <circle cx="388.7" cy="226.2" r="7.6"><title>Dalfsen: 72.550 kWp</title></circle>
+    <circle cx="350.2" cy="61.8" r="5.5"><title>Dantumadiel: 27.653 kWp</title></circle>
+    <circle cx="243.3" cy="306.3" r="6.0"><title>De Bilt: 36.437 kWp</title></circle>
+    <circle cx="308.8" cy="145.1" r="8.7"><title>De Fryske Marren: 102.753 kWp</title></circle>
+    <circle cx="209.4" cy="288.1" r="6.7"><title>De Ronde Venen: 51.654 kWp</title></circle>
+    <circle cx="401.5" cy="186.0" r="6.6"><title>De Wolden: 48.421 kWp</title></circle>
+    <circle cx="136.3" cy="337.1" r="6.6"><title>Delft: 48.562 kWp</title></circle>
+    <circle cx="192.0" cy="134.8" r="6.9"><title>Den Helder: 56.132 kWp</title></circle>
+    <circle cx="329.4" cy="457.8" r="7.9"><title>Deurne: 79.265 kWp</title></circle>
+    <circle cx="383.4" cy="279.1" r="9.0"><title>Deventer: 112.289 kWp</title></circle>
+    <circle cx="219.1" cy="264.3" r="4.8"><title>Diemen: 18.468 kWp</title></circle>
+    <circle cx="196.9" cy="190.2" r="9.6"><title>Dijk en Waard: 132.482 kWp</title></circle>
+    <circle cx="472.8" cy="256.6" r="7.5"><title>Dinkelland: 69.008 kWp</title></circle>
+    <circle cx="371.6" cy="332.7" r="4.2"><title>Doesburg: 10.755 kWp</title></circle>
+    <circle cx="390.1" cy="345.1" r="8.0"><title>Doetinchem: 83.476 kWp</title></circle>
+    <circle cx="214.5" cy="414.9" r="6.1"><title>Dongen: 38.021 kWp</title></circle>
+    <circle cx="181.9" cy="383.7" r="8.6"><title>Dordrecht: 101.072 kWp</title></circle>
+    <circle cx="243.2" cy="195.6" r="6.4"><title>Drechterland: 44.328 kWp</title></circle>
+    <circle cx="188.5" cy="401.1" r="6.8"><title>Drimmelen: 53.552 kWp</title></circle>
+    <circle cx="312.1" cy="227.2" r="9.8"><title>Dronten: 140.715 kWp</title></circle>
+    <circle cx="301.1" cy="363.6" r="8.4"><title>Druten: 95.528 kWp</title></circle>
+    <circle cx="354.6" cy="348.2" r="6.4"><title>Duiven: 44.934 kWp</title></circle>
+    <circle cx="340.1" cy="533.3" r="7.4"><title>Echt-Susteren: 67.857 kWp</title></circle>
+    <circle cx="224.5" cy="219.9" r="6.1"><title>Edam-Volendam: 39.702 kWp</title></circle>
+    <circle cx="316.4" cy="320.3" r="10.8"><title>Ede: 179.454 kWp</title></circle>
+    <circle cx="257.6" cy="282.6" r="4.8"><title>Eemnes: 17.895 kWp</title></circle>
+    <circle cx="467.8" cy="50.2" r="8.3"><title>Eemsdelta: 91.361 kWp</title></circle>
+    <circle cx="261.8" cy="466.4" r="6.2"><title>Eersel: 41.666 kWp</title></circle>
+    <circle cx="322.4" cy="594.3" r="6.3"><title>Eijsden-Margraten: 42.314 kWp</title></circle>
+    <circle cx="280.8" cy="454.8" r="12.2"><title>Eindhoven: 239.055 kWp</title></circle>
+    <circle cx="332.3" cy="248.0" r="5.7"><title>Elburg: 31.071 kWp</title></circle>
+    <circle cx="479.1" cy="175.7" r="10.8"><title>Emmen: 177.448 kWp</title></circle>
+    <circle cx="260.4" cy="174.5" r="5.0"><title>Enkhuizen: 20.243 kWp</title></circle>
+    <circle cx="468.0" cy="289.3" r="10.1"><title>Enschede: 151.863 kWp</title></circle>
+    <circle cx="346.3" cy="266.8" r="6.7"><title>Epe: 50.291 kWp</title></circle>
+    <circle cx="308.2" cy="274.8" r="6.3"><title>Ermelo: 43.263 kWp</title></circle>
+    <circle cx="173.5" cy="427.3" r="7.3"><title>Etten-Leur: 65.386 kWp</title></circle>
+    <circle cx="204.7" cy="401.8" r="6.3"><title>Geertruidenberg: 42.334 kWp</title></circle>
+    <circle cx="297.8" cy="458.9" r="7.2"><title>Geldrop-Mierlo: 62.047 kWp</title></circle>
+    <circle cx="319.8" cy="435.4" r="7.7"><title>Gemert-Bakel: 74.098 kWp</title></circle>
+    <circle cx="350.5" cy="401.3" r="6.5"><title>Gennep: 46.344 kWp</title></circle>
+    <circle cx="209.6" cy="431.3" r="6.3"><title>Gilze en Rijen: 43.212 kWp</title></circle>
+    <circle cx="101.6" cy="389.9" r="8.9"><title>Goeree-Overflakkee: 110.470 kWp</title></circle>
+    <circle cx="67.9" cy="440.4" r="6.9"><title>Goes: 55.017 kWp</title></circle>
+    <circle cx="224.7" cy="441.5" r="5.8"><title>Goirle: 33.260 kWp</title></circle>
+    <circle cx="236.6" cy="268.4" r="6.3"><title>Gooise Meren: 42.153 kWp</title></circle>
+    <circle cx="217.3" cy="371.4" r="6.3"><title>Gorinchem: 42.922 kWp</title></circle>
+    <circle cx="181.6" cy="333.4" r="6.6"><title>Gouda: 48.870 kWp</title></circle>
+    <circle cx="434.1" cy="75.0" r="11.6"><title>Groningen: 211.333 kWp</title></circle>
+    <circle cx="339.1" cy="594.0" r="4.9"><title>Gulpen-Wittem: 19.623 kWp</title></circle>
+    <circle cx="451.9" cy="303.3" r="6.8"><title>Haaksbergen: 52.933 kWp</title></circle>
+    <circle cx="173.9" cy="254.4" r="7.7"><title>Haarlem: 75.355 kWp</title></circle>
+    <circle cx="179.0" cy="270.5" r="11.5"><title>Haarlemmermeer: 209.182 kWp</title></circle>
+    <circle cx="157.4" cy="424.7" r="7.9"><title>Halderberge: 81.080 kWp</title></circle>
+    <circle cx="428.0" cy="210.9" r="10.4"><title>Hardenberg: 161.215 kWp</title></circle>
+    <circle cx="305.3" cy="263.4" r="6.9"><title>Harderwijk: 54.709 kWp</title></circle>
+    <circle cx="200.9" cy="372.7" r="5.3"><title>Hardinxveld-Giessendam: 24.626 kWp</title></circle>
+    <circle cx="255.6" cy="91.2" r="5.3"><title>Harlingen: 25.357 kWp</title></circle>
+    <circle cx="359.3" cy="234.7" r="4.6"><title>Hattem: 15.100 kWp</title></circle>
+    <circle cx="172.9" cy="226.6" r="5.8"><title>Heemskerk: 33.059 kWp</title></circle>
+    <circle cx="169.6" cy="262.7" r="4.9"><title>Heemstede: 19.040 kWp</title></circle>
+    <circle cx="358.9" cy="249.5" r="5.4"><title>Heerde: 25.987 kWp</title></circle>
+    <circle cx="349.3" cy="122.8" r="8.4"><title>Heerenveen: 93.908 kWp</title></circle>
+    <circle cx="348.2" cy="574.4" r="8.8"><title>Heerlen: 107.064 kWp</title></circle>
+    <circle cx="295.2" cy="474.0" r="6.1"><title>Heeze-Leende: 38.715 kWp</title></circle>
+    <circle cx="181.9" cy="207.9" r="5.5"><title>Heiloo: 27.883 kWp</title></circle>
+    <circle cx="411.7" cy="253.7" r="7.2"><title>Hellendoorn: 61.745 kWp</title></circle>
+    <circle cx="307.0" cy="449.2" r="8.7"><title>Helmond: 104.007 kWp</title></circle>
+    <circle cx="172.7" cy="370.7" r="5.5"><title>Hendrik-Ido-Ambacht: 28.736 kWp</title></circle>
+    <circle cx="454.9" cy="282.0" r="8.7"><title>Hengelo (O.): 104.873 kWp</title></circle>
+    <circle cx="423.2" cy="29.9" r="8.7"><title>Het Hogeland: 104.800 kWp</title></circle>
+    <circle cx="328.3" cy="384.4" r="5.2"><title>Heumen: 24.128 kWp</title></circle>
+    <circle cx="241.5" cy="401.9" r="7.9"><title>Heusden: 80.194 kWp</title></circle>
+    <circle cx="164.5" cy="273.0" r="5.4"><title>Hillegom: 26.914 kWp</title></circle>
+    <circle cx="239.5" cy="448.5" r="6.3"><title>Hilvarenbeek: 43.237 kWp</title></circle>
+    <circle cx="242.5" cy="288.8" r="6.7"><title>Hilversum: 50.737 kWp</title></circle>
+    <circle cx="147.6" cy="387.3" r="9.6"><title>Hoeksche Waard: 134.980 kWp</title></circle>
+    <circle cx="430.1" cy="285.9" r="8.0"><title>Hof van Twente: 83.891 kWp</title></circle>
+    <circle cx="219.4" cy="146.5" r="10.7"><title>Hollands Kroon: 174.295 kWp</title></circle>
+    <circle cx="420.0" cy="181.4" r="7.8"><title>Hoogeveen: 77.959 kWp</title></circle>
+    <circle cx="229.8" cy="201.4" r="7.4"><title>Hoorn: 67.377 kWp</title></circle>
+    <circle cx="357.7" cy="456.0" r="10.5"><title>Horst aan de Maas: 167.483 kWp</title></circle>
+    <circle cx="244.3" cy="335.8" r="7.2"><title>Houten: 62.970 kWp</title></circle>
+    <circle cx="252.3" cy="272.6" r="5.8"><title>Huizen: 32.697 kWp</title></circle>
+    <circle cx="97.0" cy="479.9" r="6.6"><title>Hulst: 49.279 kWp</title></circle>
+    <circle cx="224.1" cy="330.8" r="5.6"><title>IJsselstein: 30.471 kWp</title></circle>
+    <circle cx="171.4" cy="295.4" r="6.2"><title>Kaag en Braassem: 40.929 kWp</title></circle>
+    <circle cx="342.1" cy="216.8" r="8.2"><title>Kampen: 89.278 kWp</title></circle>
+    <circle cx="84.6" cy="445.2" r="5.3"><title>Kapelle: 24.974 kWp</title></circle>
+    <circle cx="143.4" cy="295.4" r="7.0"><title>Katwijk: 57.324 kWp</title></circle>
+    <circle cx="359.0" cy="579.1" r="7.5"><title>Kerkrade: 68.886 kWp</title></circle>
+    <circle cx="213.6" cy="198.3" r="6.4"><title>Koggenland: 45.563 kWp</title></circle>
+    <circle cx="167.9" cy="355.0" r="5.2"><title>Krimpen aan den IJssel: 23.614 kWp</title></circle>
+    <circle cx="185.7" cy="346.9" r="7.9"><title>Krimpenerwaard: 80.029 kWp</title></circle>
+    <circle cx="301.0" cy="437.5" r="7.9"><title>Laarbeek: 79.476 kWp</title></circle>
+    <circle cx="333.7" cy="410.7" r="12.6"><title>Land van Cuijk: 259.290 kWp</title></circle>
+    <circle cx="356.6" cy="571.6" r="7.0"><title>Landgraaf: 58.056 kWp</title></circle>
+    <circle cx="210.4" cy="239.9" r="4.1"><title>Landsmeer: 10.149 kWp</title></circle>
+    <circle cx="155.2" cy="335.9" r="10.5"><title>Lansingerland: 168.800 kWp</title></circle>
+    <circle cx="249.0" cy="283.6" r="3.7"><title>Laren (NH.): 6.859 kWp</title></circle>
+    <circle cx="325.6" cy="85.4" r="9.9"><title>Leeuwarden: 143.790 kWp</title></circle>
+    <circle cx="152.4" cy="303.4" r="6.9"><title>Leiden: 55.079 kWp</title></circle>
+    <circle cx="159.9" cy="303.1" r="4.9"><title>Leiderdorp: 18.808 kWp</title></circle>
+    <circle cx="144.1" cy="317.3" r="5.9"><title>Leidschendam-Voorburg: 35.118 kWp</title></circle>
+    <circle cx="269.8" cy="220.1" r="10.1"><title>Lelystad: 151.116 kWp</title></circle>
+    <circle cx="337.1" cy="500.1" r="8.3"><title>Leudal: 92.636 kWp</title></circle>
+    <circle cx="275.3" cy="310.5" r="6.4"><title>Leusden: 44.961 kWp</title></circle>
+    <circle cx="344.6" cy="357.9" r="8.2"><title>Lingewaard: 89.282 kWp</title></circle>
+    <circle cx="160.4" cy="281.8" r="5.3"><title>Lisse: 24.628 kWp</title></circle>
+    <circle cx="398.0" cy="298.2" r="6.9"><title>Lochem: 56.592 kWp</title></circle>
+    <circle cx="226.6" cy="413.9" r="6.4"><title>Loon op Zand: 43.888 kWp</title></circle>
+    <circle cx="213.2" cy="339.9" r="5.4"><title>Lopik: 27.166 kWp</title></circle>
+    <circle cx="484.5" cy="271.7" r="7.5"><title>Losser: 69.631 kWp</title></circle>
+    <circle cx="259.5" cy="384.8" r="6.7"><title>Maasdriel: 50.306 kWp</title></circle>
+    <circle cx="336.7" cy="516.8" r="6.1"><title>Maasgouw: 38.450 kWp</title></circle>
+    <circle cx="306.8" cy="404.0" r="9.4"><title>Maashorst: 125.243 kWp</title></circle>
+    <circle cx="121.3" cy="352.8" r="5.2"><title>Maassluis: 23.910 kWp</title></circle>
+    <circle cx="312.6" cy="583.1" r="8.6"><title>Maastricht: 100.104 kWp</title></circle>
+    <circle cx="239.3" cy="171.3" r="9.6"><title>Medemblik: 133.720 kWp</title></circle>
+    <circle cx="320.1" cy="572.7" r="5.4"><title>Meerssen: 26.319 kWp</title></circle>
+    <circle cx="287.1" cy="424.3" r="12.1"><title>Meierijstad: 237.449 kWp</title></circle>
+    <circle cx="377.8" cy="182.9" r="6.3"><title>Meppel: 42.425 kWp</title></circle>
+    <circle cx="42.4" cy="443.4" r="7.4"><title>Middelburg (Z.): 66.673 kWp</title></circle>
+    <circle cx="128.8" cy="344.3" r="6.2"><title>Midden-Delfland: 41.619 kWp</title></circle>
+    <circle cx="423.8" cy="150.4" r="7.3"><title>Midden-Drenthe: 65.037 kWp</title></circle>
+    <circle cx="458.7" cy="80.0" r="8.6"><title>Midden-Groningen: 101.329 kWp</title></circle>
+    <circle cx="159.1" cy="409.2" r="9.0"><title>Moerdijk: 113.226 kWp</title></circle>
+    <circle cx="199.9" cy="361.5" r="8.2"><title>Molenlanden: 87.916 kWp</title></circle>
+    <circle cx="380.4" cy="354.6" r="7.7"><title>Montferland: 74.837 kWp</title></circle>
+    <circle cx="213.0" cy="326.5" r="5.5"><title>Montfoort: 27.586 kWp</title></circle>
+    <circle cx="339.0" cy="391.0" r="4.3"><title>Mook en Middelaar: 11.822 kWp</title></circle>
+    <circle cx="297.8" cy="354.8" r="7.6"><title>Neder-Betuwe: 72.090 kWp</title></circle>
+    <circle cx="322.3" cy="488.3" r="7.4"><title>Nederweert: 67.081 kWp</title></circle>
+    <circle cx="232.8" cy="330.1" r="7.6"><title>Nieuwegein: 73.406 kWp</title></circle>
+    <circle cx="191.3" cy="300.0" r="6.2"><title>Nieuwkoop: 40.266 kWp</title></circle>
+    <circle cx="284.2" cy="291.2" r="7.6"><title>Nijkerk: 73.486 kWp</title></circle>
+    <circle cx="330.7" cy="371.4" r="9.4"><title>Nijmegen: 128.265 kWp</title></circle>
+    <circle cx="125.7" cy="372.9" r="7.7"><title>Nissewaard: 73.935 kWp</title></circle>
+    <circle cx="352.8" cy="46.3" r="7.8"><title>Noardeast-Fryslân: 77.546 kWp</title></circle>
+    <circle cx="61.6" cy="428.4" r="5.0"><title>Noord-Beveland: 21.431 kWp</title></circle>
+    <circle cx="410.3" cy="101.4" r="6.9"><title>Noordenveld: 55.707 kWp</title></circle>
+    <circle cx="316.6" cy="182.9" r="11.0"><title>Noordoostpolder: 186.094 kWp</title></circle>
+    <circle cx="151.3" cy="278.5" r="6.9"><title>Noordwijk: 56.280 kWp</title></circle>
+    <circle cx="292.8" cy="448.7" r="6.0"><title>Nuenen, Gerwen en Nederwetten: 37.705 kWp</title></circle>
+    <circle cx="324.1" cy="263.8" r="5.9"><title>Nunspeet: 34.311 kWp</title></circle>
+    <circle cx="150.6" cy="296.9" r="5.0"><title>Oegstgeest: 21.301 kWp</title></circle>
+    <circle cx="258.6" cy="445.7" r="6.5"><title>Oirschot: 46.025 kWp</title></circle>
+    <circle cx="247.3" cy="430.7" r="6.9"><title>Oisterwijk: 54.987 kWp</title></circle>
+    <circle cx="494.0" cy="76.3" r="7.8"><title>Oldambt: 78.502 kWp</title></circle>
+    <circle cx="344.0" cy="238.6" r="6.9"><title>Oldebroek: 56.108 kWp</title></circle>
+    <circle cx="472.4" cy="270.6" r="6.6"><title>Oldenzaal: 49.630 kWp</title></circle>
+    <circle cx="372.5" cy="257.9" r="6.5"><title>Olst-Wijhe: 47.030 kWp</title></circle>
+    <circle cx="409.6" cy="225.9" r="6.3"><title>Ommen: 43.700 kWp</title></circle>
+    <circle cx="428.2" cy="334.6" r="7.3"><title>Oost Gelre: 64.308 kWp</title></circle>
+    <circle cx="202.4" cy="414.5" r="8.3"><title>Oosterhout: 92.456 kWp</title></circle>
+    <circle cx="389.6" cy="125.7" r="7.1"><title>Ooststellingwerf: 59.210 kWp</title></circle>
+    <circle cx="204.0" cy="239.6" r="4.1"><title>Oostzaan: 10.503 kWp</title></circle>
+    <circle cx="214.2" cy="183.1" r="5.1"><title>Opmeer: 22.444 kWp</title></circle>
+    <circle cx="367.1" cy="111.4" r="7.1"><title>Opsterland: 60.217 kWp</title></circle>
+    <circle cx="289.8" cy="383.6" r="10.9"><title>Oss: 183.593 kWp</title></circle>
+    <circle cx="406.3" cy="356.5" r="7.6"><title>Oude IJsselstreek: 72.751 kWp</title></circle>
+    <circle cx="208.9" cy="274.6" r="4.6"><title>Ouder-Amstel: 15.501 kWp</title></circle>
+    <circle cx="202.4" cy="330.8" r="4.7"><title>Oudewater: 16.816 kWp</title></circle>
+    <circle cx="323.0" cy="353.0" r="8.3"><title>Overbetuwe: 91.213 kWp</title></circle>
+    <circle cx="181.2" cy="372.5" r="5.2"><title>Papendrecht: 23.483 kWp</title></circle>
+    <circle cx="351.6" cy="479.3" r="10.0"><title>Peel en Maas: 148.950 kWp</title></circle>
+    <circle cx="480.6" cy="106.7" r="5.5"><title>Pekela: 28.218 kWp</title></circle>
+    <circle cx="144.1" cy="333.0" r="7.6"><title>Pijnacker-Nootdorp: 72.976 kWp</title></circle>
+    <circle cx="211.2" cy="220.0" r="7.8"><title>Purmerend: 79.086 kWp</title></circle>
+    <circle cx="297.2" cy="284.3" r="6.3"><title>Putten: 43.121 kWp</title></circle>
+    <circle cx="389.1" cy="253.4" r="8.0"><title>Raalte: 84.460 kWp</title></circle>
+    <circle cx="104.4" cy="456.7" r="8.2"><title>Reimerswaal: 89.443 kWp</title></circle>
+    <circle cx="323.9" cy="338.9" r="5.5"><title>Renkum: 28.419 kWp</title></circle>
+    <circle cx="290.8" cy="321.9" r="4.5"><title>Renswoude: 14.794 kWp</title></circle>
+    <circle cx="239.8" cy="470.3" r="6.4"><title>Reusel-De Mierden: 44.894 kWp</title></circle>
+    <circle cx="359.0" cy="329.5" r="6.4"><title>Rheden: 44.581 kWp</title></circle>
+    <circle cx="294.3" cy="340.9" r="5.4"><title>Rhenen: 26.223 kWp</title></circle>
+    <circle cx="167.1" cy="364.9" r="7.5"><title>Ridderkerk: 70.713 kWp</title></circle>
+    <circle cx="409.5" cy="274.1" r="7.2"><title>Rijssen-Holten: 63.611 kWp</title></circle>
+    <circle cx="131.5" cy="328.9" r="5.6"><title>Rijswijk (ZH.): 30.139 kWp</title></circle>
+    <circle cx="357.7" cy="520.2" r="6.7"><title>Roerdalen: 50.910 kWp</title></circle>
+    <circle cx="353.8" cy="508.3" r="7.7"><title>Roermond: 76.183 kWp</title></circle>
+    <circle cx="144.4" cy="441.3" r="8.7"><title>Roosendaal: 104.827 kWp</title></circle>
+    <circle cx="125.0" cy="351.5" r="13.9"><title>Rotterdam: 324.739 kWp</title></circle>
+    <circle cx="348.0" cy="327.6" r="3.1"><title>Rozendaal: 2.692 kWp</title></circle>
+    <circle cx="162.1" cy="439.3" r="5.8"><title>Rucphen: 34.038 kWp</title></circle>
+    <circle cx="186.3" cy="167.6" r="8.4"><title>Schagen: 95.564 kWp</title></circle>
+    <circle cx="286.4" cy="317.5" r="4.6"><title>Scherpenzeel: 15.089 kWp</title></circle>
+    <circle cx="139.3" cy="352.5" r="5.8"><title>Schiedam: 33.463 kWp</title></circle>
+    <circle cx="381.6" cy="20.0" r="3.1"><title>Schiermonnikoog: 2.993 kWp</title></circle>
+    <circle cx="73.0" cy="405.0" r="7.7"><title>Schouwen-Duiveland: 75.289 kWp</title></circle>
+    <circle cx="350.5" cy="588.3" r="4.4"><title>Simpelveld: 13.016 kWp</title></circle>
+    <circle cx="270.2" cy="410.4" r="6.6"><title>Sint-Michielsgestel: 48.754 kWp</title></circle>
+    <circle cx="329.6" cy="550.5" r="9.9"><title>Sittard-Geleen: 146.054 kWp</title></circle>
+    <circle cx="190.4" cy="373.1" r="5.4"><title>Sliedrecht: 26.997 kWp</title></circle>
+    <circle cx="25.5" cy="479.9" r="6.6"><title>Sluis: 48.030 kWp</title></circle>
+    <circle cx="357.4" cy="97.5" r="8.9"><title>Smallingerland: 110.110 kWp</title></circle>
+    <circle cx="259.4" cy="303.2" r="6.5"><title>Soest: 46.051 kWp</title></circle>
+    <circle cx="311.5" cy="470.2" r="7.6"><title>Someren: 71.420 kWp</title></circle>
+    <circle cx="284.0" cy="440.6" r="6.5"><title>Son en Breugel: 47.774 kWp</title></circle>
+    <circle cx="485.5" cy="121.5" r="6.5"><title>Stadskanaal: 47.124 kWp</title></circle>
+    <circle cx="379.6" cy="200.6" r="5.6"><title>Staphorst: 29.191 kWp</title></circle>
+    <circle cx="250.3" cy="186.3" r="5.8"><title>Stede Broec: 32.837 kWp</title></circle>
+    <circle cx="131.1" cy="422.7" r="7.3"><title>Steenbergen: 66.107 kWp</title></circle>
+    <circle cx="356.2" cy="174.4" r="9.7"><title>Steenwijkerland: 136.124 kWp</title></circle>
+    <circle cx="321.1" cy="558.2" r="5.9"><title>Stein (L.): 35.960 kWp</title></circle>
+    <circle cx="222.0" cy="298.7" r="7.2"><title>Stichtse Vecht: 62.424 kWp</title></circle>
+    <circle cx="281.2" cy="122.4" r="10.0"><title>Súdwest-Fryslân: 146.917 kWp</title></circle>
+    <circle cx="66.8" cy="486.7" r="8.1"><title>Terneuzen: 85.431 kWp</title></circle>
+    <circle cx="269.8" cy="48.9" r="4.0"><title>Terschelling: 8.914 kWp</title></circle>
+    <circle cx="203.7" cy="104.9" r="5.4"><title>Texel: 26.264 kWp</title></circle>
+    <circle cx="156.0" cy="290.8" r="6.4"><title>Teylingen: 45.467 kWp</title></circle>
+    <circle cx="102.5" cy="429.0" r="7.3"><title>Tholen: 64.809 kWp</title></circle>
+    <circle cx="274.0" cy="361.4" r="7.0"><title>Tiel: 57.164 kWp</title></circle>
+    <circle cx="230.6" cy="426.2" r="13.1"><title>Tilburg: 282.414 kWp</title></circle>
+    <circle cx="454.7" cy="248.5" r="6.8"><title>Tubbergen: 53.351 kWp</title></circle>
+    <circle cx="431.1" cy="240.5" r="7.2"><title>Twenterand: 61.972 kWp</title></circle>
+    <circle cx="432.0" cy="101.1" r="8.6"><title>Tynaarlo: 102.114 kWp</title></circle>
+    <circle cx="347.3" cy="79.0" r="7.1"><title>Tytsjerksteradiel: 60.949 kWp</title></circle>
+    <circle cx="184.6" cy="224.3" r="4.7"><title>Uitgeest: 16.494 kWp</title></circle>
+    <circle cx="192.8" cy="285.8" r="6.0"><title>Uithoorn: 36.179 kWp</title></circle>
+    <circle cx="283.9" cy="187.8" r="5.5"><title>Urk: 28.192 kWp</title></circle>
+    <circle cx="230.2" cy="317.1" r="12.2"><title>Utrecht: 239.587 kWp</title></circle>
+    <circle cx="271.6" cy="329.3" r="6.9"><title>Utrechtse Heuvelrug: 56.063 kWp</title></circle>
+    <circle cx="349.1" cy="600.0" r="3.9"><title>Vaals: 8.321 kWp</title></circle>
+    <circle cx="329.0" cy="581.4" r="5.0"><title>Valkenburg aan de Geul: 20.660 kWp</title></circle>
+    <circle cx="279.6" cy="482.0" r="6.6"><title>Valkenswaard: 48.488 kWp</title></circle>
+    <circle cx="468.3" cy="102.8" r="6.9"><title>Veendam: 55.810 kWp</title></circle>
+    <circle cx="293.6" cy="331.6" r="7.5"><title>Veenendaal: 70.436 kWp</title></circle>
+    <circle cx="33.7" cy="430.7" r="6.4"><title>Veere: 45.035 kWp</title></circle>
+    <circle cx="270.9" cy="463.1" r="7.4"><title>Veldhoven: 68.516 kWp</title></circle>
+    <circle cx="169.4" cy="239.4" r="6.8"><title>Velsen: 52.773 kWp</title></circle>
+    <circle cx="373.2" cy="467.5" r="12.8"><title>Venlo: 267.976 kWp</title></circle>
+    <circle cx="347.4" cy="440.8" r="9.6"><title>Venray: 133.190 kWp</title></circle>
+    <circle cx="227.8" cy="350.5" r="8.3"><title>Vijfheerenlanden: 92.815 kWp</title></circle>
+    <circle cx="131.7" cy="354.5" r="6.1"><title>Vlaardingen: 39.194 kWp</title></circle>
+    <circle cx="224.9" cy="74.7" r="3.2"><title>Vlieland: 3.275 kWp</title></circle>
+    <circle cx="20.0" cy="451.6" r="7.4"><title>Vlissingen: 67.887 kWp</title></circle>
+    <circle cx="341.2" cy="579.6" r="4.6"><title>Voerendaal: 16.188 kWp</title></circle>
+    <circle cx="102.4" cy="364.2" r="9.8"><title>Voorne aan Zee: 140.871 kWp</title></circle>
+    <circle cx="146.3" cy="309.9" r="4.8"><title>Voorschoten: 18.130 kWp</title></circle>
+    <circle cx="365.3" cy="288.3" r="6.5"><title>Voorst: 46.862 kWp</title></circle>
+    <circle cx="252.3" cy="411.8" r="5.9"><title>Vught: 35.497 kWp</title></circle>
+    <circle cx="301.2" cy="72.2" r="7.9"><title>Waadhoeke: 81.634 kWp</title></circle>
+    <circle cx="281.7" cy="468.3" r="5.2"><title>Waalre: 23.898 kWp</title></circle>
+    <circle cx="221.9" cy="402.8" r="8.8"><title>Waalwijk: 107.373 kWp</title></circle>
+    <circle cx="173.0" cy="327.6" r="6.8"><title>Waddinxveen: 52.514 kWp</title></circle>
+    <circle cx="307.9" cy="342.4" r="6.2"><title>Wageningen: 40.470 kWp</title></circle>
+    <circle cx="136.9" cy="306.4" r="4.8"><title>Wassenaar: 18.423 kWp</title></circle>
+    <circle cx="228.7" cy="240.3" r="4.6"><title>Waterland: 15.697 kWp</title></circle>
+    <circle cx="311.6" cy="501.3" r="8.7"><title>Weert: 104.017 kWp</title></circle>
+    <circle cx="248.0" cy="366.4" r="9.4"><title>West Betuwe: 125.116 kWp</title></circle>
+    <circle cx="285.8" cy="368.6" r="6.4"><title>West Maas en Waal: 45.416 kWp</title></circle>
+    <circle cx="396.8" cy="75.0" r="9.1"><title>Westerkwartier: 118.008 kWp</title></circle>
+    <circle cx="391.2" cy="156.7" r="5.9"><title>Westerveld: 35.569 kWp</title></circle>
+    <circle cx="348.4" cy="345.8" r="4.4"><title>Westervoort: 13.751 kWp</title></circle>
+    <circle cx="500.0" cy="118.9" r="10.2"><title>Westerwolde: 154.115 kWp</title></circle>
+    <circle cx="116.3" cy="336.6" r="10.8"><title>Westland: 180.813 kWp</title></circle>
+    <circle cx="354.6" cy="148.6" r="7.0"><title>Weststellingwerf: 57.983 kWp</title></circle>
+    <circle cx="426.2" cy="262.7" r="6.8"><title>Wierden: 54.173 kWp</title></circle>
+    <circle cx="312.9" cy="376.1" r="7.8"><title>Wijchen: 76.579 kWp</title></circle>
+    <circle cx="231.5" cy="288.1" r="5.7"><title>Wijdemeren: 31.109 kWp</title></circle>
+    <circle cx="263.2" cy="339.0" r="5.6"><title>Wijk bij Duurstede: 30.431 kWp</title></circle>
+    <circle cx="448.0" cy="343.2" r="9.4"><title>Winterswijk: 126.893 kWp</title></circle>
+    <circle cx="133.6" cy="463.8" r="7.0"><title>Woensdrecht: 58.247 kWp</title></circle>
+    <circle cx="207.0" cy="313.7" r="7.3"><title>Woerden: 66.025 kWp</title></circle>
+    <circle cx="201.2" cy="228.9" r="4.9"><title>Wormerland: 19.400 kWp</title></circle>
+    <circle cx="276.6" cy="319.3" r="5.2"><title>Woudenberg: 24.096 kWp</title></circle>
+    <circle cx="190.4" cy="237.3" r="9.4"><title>Zaanstad: 127.770 kWp</title></circle>
+    <circle cx="241.2" cy="381.3" r="7.5"><title>Zaltbommel: 69.406 kWp</title></circle>
+    <circle cx="159.1" cy="259.4" r="3.7"><title>Zandvoort: 6.680 kWp</title></circle>
+    <circle cx="280.4" cy="262.7" r="9.7"><title>Zeewolde: 137.746 kWp</title></circle>
+    <circle cx="254.0" cy="314.8" r="6.7"><title>Zeist: 51.311 kWp</title></circle>
+    <circle cx="363.5" cy="353.0" r="8.0"><title>Zevenaar: 82.623 kWp</title></circle>
+    <circle cx="153.1" cy="323.6" r="8.1"><title>Zoetermeer: 86.526 kWp</title></circle>
+    <circle cx="156.2" cy="312.1" r="4.8"><title>Zoeterwoude: 18.767 kWp</title></circle>
+    <circle cx="168.5" cy="337.0" r="7.8"><title>Zuidplas: 78.504 kWp</title></circle>
+    <circle cx="173.2" cy="448.5" r="6.7"><title>Zundert: 50.996 kWp</title></circle>
+    <circle cx="383.1" cy="307.4" r="6.8"><title>Zutphen: 52.972 kWp</title></circle>
+    <circle cx="360.7" cy="207.2" r="6.5"><title>Zwartewaterland: 47.592 kWp</title></circle>
+    <circle cx="168.4" cy="375.0" r="8.9"><title>Zwijndrecht: 109.541 kWp</title></circle>
+    <circle cx="367.9" cy="225.3" r="11.0"><title>Zwolle: 189.000 kWp</title></circle>
+</svg>
+</div>
+<p class="onder">Bron: CBS (tabel 85005NED) voor de waarde; CBS Gebiedsindelingen voor de centroïde · gemeten 2026-12-03 · 342 van de 342 gemeenten</p>
+<p class="onder">Elk punt staat op de centroïde van de gemeente en niet op haar grens: het bronbestand draagt geen polygoon. De OPPERVLAKTE van een punt is evenredig met het vermogen (de radius is de wortel ervan), zodat het verschil niet wordt overdreven.</p>
+<h2>Filters</h2>
+<h3>Op provincie</h3>
+<ul><li><a href="filter-provincie-drenthe.html">Drenthe</a> — 12</li><li><a href="filter-provincie-flevoland.html">Flevoland</a> — 6</li><li><a href="filter-provincie-fryslan.html">Fryslân</a> — 18</li><li><a href="filter-provincie-gelderland.html">Gelderland</a> — 51</li><li><a href="filter-provincie-groningen.html">Groningen</a> — 10</li><li><a href="filter-provincie-limburg.html">Limburg</a> — 31</li><li><a href="filter-provincie-noord-brabant.html">Noord-Brabant</a> — 56</li><li><a href="filter-provincie-noord-holland.html">Noord-Holland</a> — 44</li><li><a href="filter-provincie-overijssel.html">Overijssel</a> — 25</li><li><a href="filter-provincie-utrecht.html">Utrecht</a> — 26</li><li><a href="filter-provincie-zeeland.html">Zeeland</a> — 13</li><li><a href="filter-provincie-zuid-holland.html">Zuid-Holland</a> — 50</li></ul>
+<h3>Op netbeheerder</h3>
+<ul><li><a href="filter-netbeheerder-enexis.html">Enexis</a> — 130</li><li><a href="filter-netbeheerder-liander.html">Liander</a> — 130</li><li><a href="filter-netbeheerder-stedin.html">Stedin</a> — 71</li><li><a href="filter-netbeheerder-westland-infra.html">Westland Infra</a> — 1</li><li><a href="filter-netbeheerder-niet-aanwijsbaar.html">Geen netbeheerder aanwijsbaar</a> — 10 · Deze gemeenten worden door meer dan één netbeheerder bediend en geen daarvan heeft een overtuigend aandeel (zekerheid VERDEELD in data/bewijs/netbeheerders.json). Er mag er dan geen één als DE netbeheerder worden genoemd.</li></ul>
+<h2>Alle onderdelen</h2>
+<ul><li><a href="gm0518.html">&#39;s-Gravenhage</a></li><li><a href="gm0796.html">&#39;s-Hertogenbosch</a></li><li><a href="gm1680.html">Aa en Hunze</a></li><li><a href="gm0358.html">Aalsmeer</a></li><li><a href="gm0197.html">Aalten</a></li><li><a href="gm0059.html">Achtkarspelen</a></li><li><a href="gm0482.html">Alblasserdam</a></li><li><a href="gm0613.html">Albrandswaard</a></li><li><a href="gm0361.html">Alkmaar</a></li><li><a href="gm0141.html">Almelo</a></li><li><a href="gm0034.html">Almere</a></li><li><a href="gm0484.html">Alphen aan den Rijn</a></li><li><a href="gm1723.html">Alphen-Chaam</a></li><li><a href="gm1959.html">Altena</a></li><li><a href="gm0060.html">Ameland</a></li><li><a href="gm0307.html">Amersfoort</a></li><li><a href="gm0362.html">Amstelveen</a></li><li><a href="gm0363.html">Amsterdam</a></li><li><a href="gm0200.html">Apeldoorn</a></li><li><a href="gm0202.html">Arnhem</a></li><li><a href="gm0106.html">Assen</a></li><li><a href="gm0743.html">Asten</a></li><li><a href="gm0744.html">Baarle-Nassau</a></li><li><a href="gm0308.html">Baarn</a></li><li><a href="gm0489.html">Barendrecht</a></li><li><a href="gm0203.html">Barneveld</a></li><li><a href="gm0888.html">Beek (L.)</a></li><li><a href="gm1954.html">Beekdaelen</a></li><li><a href="gm0889.html">Beesel</a></li><li><a href="gm1945.html">Berg en Dal</a></li><li><a href="gm1724.html">Bergeijk</a></li><li><a href="gm0893.html">Bergen (L.)</a></li><li><a href="gm0373.html">Bergen (NH.)</a></li><li><a href="gm0748.html">Bergen op Zoom</a></li><li><a href="gm1859.html">Berkelland</a></li><li><a href="gm1721.html">Bernheze</a></li><li><a href="gm0753.html">Best</a></li><li><a href="gm0209.html">Beuningen</a></li><li><a href="gm0375.html">Beverwijk</a></li><li><a href="gm1728.html">Bladel</a></li><li><a href="gm0376.html">Blaricum</a></li><li><a href="gm0377.html">Bloemendaal</a></li><li><a href="gm1901.html">Bodegraven-Reeuwijk</a></li><li><a href="gm0755.html">Boekel</a></li><li><a href="gm1681.html">Borger-Odoorn</a></li><li><a href="gm0147.html">Borne</a></li><li><a href="gm0654.html">Borsele</a></li><li><a href="gm0757.html">Boxtel</a></li><li><a href="gm0758.html">Breda</a></li><li><a href="gm1876.html">Bronckhorst</a></li><li><a href="gm0213.html">Brummen</a></li><li><a href="gm0899.html">Brunssum</a></li><li><a href="gm0312.html">Bunnik</a></li><li><a href="gm0313.html">Bunschoten</a></li><li><a href="gm0214.html">Buren</a></li><li><a href="gm0502.html">Capelle aan den IJssel</a></li><li><a href="gm0383.html">Castricum</a></li><li><a href="gm0109.html">Coevorden</a></li><li><a href="gm1706.html">Cranendonck</a></li><li><a href="gm0216.html">Culemborg</a></li><li><a href="gm0148.html">Dalfsen</a></li><li><a href="gm1891.html">Dantumadiel</a></li><li><a href="gm0310.html">De Bilt</a></li><li><a href="gm1940.html">De Fryske Marren</a></li><li><a href="gm0736.html">De Ronde Venen</a></li><li><a href="gm1690.html">De Wolden</a></li><li><a href="gm0503.html">Delft</a></li><li><a href="gm0400.html">Den Helder</a></li><li><a href="gm0762.html">Deurne</a></li><li><a href="gm0150.html">Deventer</a></li><li><a href="gm0384.html">Diemen</a></li><li><a href="gm1980.html">Dijk en Waard</a></li><li><a href="gm1774.html">Dinkelland</a></li><li><a href="gm0221.html">Doesburg</a></li><li><a href="gm0222.html">Doetinchem</a></li><li><a href="gm0766.html">Dongen</a></li><li><a href="gm0505.html">Dordrecht</a></li><li><a href="gm0498.html">Drechterland</a></li><li><a href="gm1719.html">Drimmelen</a></li><li><a href="gm0303.html">Dronten</a></li><li><a href="gm0225.html">Druten</a></li><li><a href="gm0226.html">Duiven</a></li><li><a href="gm1711.html">Echt-Susteren</a></li><li><a href="gm0385.html">Edam-Volendam</a></li><li><a href="gm0228.html">Ede</a></li><li><a href="gm0317.html">Eemnes</a></li><li><a href="gm1979.html">Eemsdelta</a></li><li><a href="gm0770.html">Eersel</a></li><li><a href="gm1903.html">Eijsden-Margraten</a></li><li><a href="gm0772.html">Eindhoven</a></li><li><a href="gm0230.html">Elburg</a></li><li><a href="gm0114.html">Emmen</a></li><li><a href="gm0388.html">Enkhuizen</a></li><li><a href="gm0153.html">Enschede</a></li><li><a href="gm0232.html">Epe</a></li><li><a href="gm0233.html">Ermelo</a></li><li><a href="gm0777.html">Etten-Leur</a></li><li><a href="gm0779.html">Geertruidenberg</a></li><li><a href="gm1771.html">Geldrop-Mierlo</a></li><li><a href="gm1652.html">Gemert-Bakel</a></li><li><a href="gm0907.html">Gennep</a></li><li><a href="gm0784.html">Gilze en Rijen</a></li><li><a href="gm1924.html">Goeree-Overflakkee</a></li><li><a href="gm0664.html">Goes</a></li><li><a href="gm0785.html">Goirle</a></li><li><a href="gm1942.html">Gooise Meren</a></li><li><a href="gm0512.html">Gorinchem</a></li><li><a href="gm0513.html">Gouda</a></li><li><a href="gm0014.html">Groningen</a></li><li><a href="gm1729.html">Gulpen-Wittem</a></li><li><a href="gm0158.html">Haaksbergen</a></li><li><a href="gm0392.html">Haarlem</a></li><li><a href="gm0394.html">Haarlemmermeer</a></li><li><a href="gm1655.html">Halderberge</a></li><li><a href="gm0160.html">Hardenberg</a></li><li><a href="gm0243.html">Harderwijk</a></li><li><a href="gm0523.html">Hardinxveld-Giessendam</a></li><li><a href="gm0072.html">Harlingen</a></li><li><a href="gm0244.html">Hattem</a></li><li><a href="gm0396.html">Heemskerk</a></li><li><a href="gm0397.html">Heemstede</a></li><li><a href="gm0246.html">Heerde</a></li><li><a href="gm0074.html">Heerenveen</a></li><li><a href="gm0917.html">Heerlen</a></li><li><a href="gm1658.html">Heeze-Leende</a></li><li><a href="gm0399.html">Heiloo</a></li><li><a href="gm0163.html">Hellendoorn</a></li><li><a href="gm0794.html">Helmond</a></li><li><a href="gm0531.html">Hendrik-Ido-Ambacht</a></li><li><a href="gm0164.html">Hengelo (O.)</a></li><li><a href="gm1966.html">Het Hogeland</a></li><li><a href="gm0252.html">Heumen</a></li><li><a href="gm0797.html">Heusden</a></li><li><a href="gm0534.html">Hillegom</a></li><li><a href="gm0798.html">Hilvarenbeek</a></li><li><a href="gm0402.html">Hilversum</a></li><li><a href="gm1963.html">Hoeksche Waard</a></li><li><a href="gm1735.html">Hof van Twente</a></li><li><a href="gm1911.html">Hollands Kroon</a></li><li><a href="gm0118.html">Hoogeveen</a></li><li><a href="gm0405.html">Hoorn</a></li><li><a href="gm1507.html">Horst aan de Maas</a></li><li><a href="gm0321.html">Houten</a></li><li><a href="gm0406.html">Huizen</a></li><li><a href="gm0677.html">Hulst</a></li><li><a href="gm0353.html">IJsselstein</a></li><li><a href="gm1884.html">Kaag en Braassem</a></li><li><a href="gm0166.html">Kampen</a></li><li><a href="gm0678.html">Kapelle</a></li><li><a href="gm0537.html">Katwijk</a></li><li><a href="gm0928.html">Kerkrade</a></li><li><a href="gm1598.html">Koggenland</a></li><li><a href="gm0542.html">Krimpen aan den IJssel</a></li><li><a href="gm1931.html">Krimpenerwaard</a></li><li><a href="gm1659.html">Laarbeek</a></li><li><a href="gm1982.html">Land van Cuijk</a></li><li><a href="gm0882.html">Landgraaf</a></li><li><a href="gm0415.html">Landsmeer</a></li><li><a href="gm1621.html">Lansingerland</a></li><li><a href="gm0417.html">Laren (NH.)</a></li><li><a href="gm0080.html">Leeuwarden</a></li><li><a href="gm0546.html">Leiden</a></li><li><a href="gm0547.html">Leiderdorp</a></li><li><a href="gm1916.html">Leidschendam-Voorburg</a></li><li><a href="gm0995.html">Lelystad</a></li><li><a href="gm1640.html">Leudal</a></li><li><a href="gm0327.html">Leusden</a></li><li><a href="gm1705.html">Lingewaard</a></li><li><a href="gm0553.html">Lisse</a></li><li><a href="gm0262.html">Lochem</a></li><li><a href="gm0809.html">Loon op Zand</a></li><li><a href="gm0331.html">Lopik</a></li><li><a href="gm0168.html">Losser</a></li><li><a href="gm0263.html">Maasdriel</a></li><li><a href="gm1641.html">Maasgouw</a></li><li><a href="gm1991.html">Maashorst</a></li><li><a href="gm0556.html">Maassluis</a></li><li><a href="gm0935.html">Maastricht</a></li><li><a href="gm0420.html">Medemblik</a></li><li><a href="gm0938.html">Meerssen</a></li><li><a href="gm1948.html">Meierijstad</a></li><li><a href="gm0119.html">Meppel</a></li><li><a href="gm0687.html">Middelburg (Z.)</a></li><li><a href="gm1842.html">Midden-Delfland</a></li><li><a href="gm1731.html">Midden-Drenthe</a></li><li><a href="gm1952.html">Midden-Groningen</a></li><li><a href="gm1709.html">Moerdijk</a></li><li><a href="gm1978.html">Molenlanden</a></li><li><a href="gm1955.html">Montferland</a></li><li><a href="gm0335.html">Montfoort</a></li><li><a href="gm0944.html">Mook en Middelaar</a></li><li><a href="gm1740.html">Neder-Betuwe</a></li><li><a href="gm0946.html">Nederweert</a></li><li><a href="gm0356.html">Nieuwegein</a></li><li><a href="gm0569.html">Nieuwkoop</a></li><li><a href="gm0267.html">Nijkerk</a></li><li><a href="gm0268.html">Nijmegen</a></li><li><a href="gm1930.html">Nissewaard</a></li><li><a href="gm1970.html">Noardeast-Fryslân</a></li><li><a href="gm1695.html">Noord-Beveland</a></li><li><a href="gm1699.html">Noordenveld</a></li><li><a href="gm0171.html">Noordoostpolder</a></li><li><a href="gm0575.html">Noordwijk</a></li><li><a href="gm0820.html">Nuenen, Gerwen en Nederwetten</a></li><li><a href="gm0302.html">Nunspeet</a></li><li><a href="gm0579.html">Oegstgeest</a></li><li><a href="gm0823.html">Oirschot</a></li><li><a href="gm0824.html">Oisterwijk</a></li><li><a href="gm1895.html">Oldambt</a></li><li><a href="gm0269.html">Oldebroek</a></li><li><a href="gm0173.html">Oldenzaal</a></li><li><a href="gm1773.html">Olst-Wijhe</a></li><li><a href="gm0175.html">Ommen</a></li><li><a href="gm1586.html">Oost Gelre</a></li><li><a href="gm0826.html">Oosterhout</a></li><li><a href="gm0085.html">Ooststellingwerf</a></li><li><a href="gm0431.html">Oostzaan</a></li><li><a href="gm0432.html">Opmeer</a></li><li><a href="gm0086.html">Opsterland</a></li><li><a href="gm0828.html">Oss</a></li><li><a href="gm1509.html">Oude IJsselstreek</a></li><li><a href="gm0437.html">Ouder-Amstel</a></li><li><a href="gm0589.html">Oudewater</a></li><li><a href="gm1734.html">Overbetuwe</a></li><li><a href="gm0590.html">Papendrecht</a></li><li><a href="gm1894.html">Peel en Maas</a></li><li><a href="gm0765.html">Pekela</a></li><li><a href="gm1926.html">Pijnacker-Nootdorp</a></li><li><a href="gm0439.html">Purmerend</a></li><li><a href="gm0273.html">Putten</a></li><li><a href="gm0177.html">Raalte</a></li><li><a href="gm0703.html">Reimerswaal</a></li><li><a href="gm0274.html">Renkum</a></li><li><a href="gm0339.html">Renswoude</a></li><li><a href="gm1667.html">Reusel-De Mierden</a></li><li><a href="gm0275.html">Rheden</a></li><li><a href="gm0340.html">Rhenen</a></li><li><a href="gm0597.html">Ridderkerk</a></li><li><a href="gm1742.html">Rijssen-Holten</a></li><li><a href="gm0603.html">Rijswijk (ZH.)</a></li><li><a href="gm1669.html">Roerdalen</a></li><li><a href="gm0957.html">Roermond</a></li><li><a href="gm1674.html">Roosendaal</a></li><li><a href="gm0599.html">Rotterdam</a></li><li><a href="gm0277.html">Rozendaal</a></li><li><a href="gm0840.html">Rucphen</a></li><li><a href="gm0441.html">Schagen</a></li><li><a href="gm0279.html">Scherpenzeel</a></li><li><a href="gm0606.html">Schiedam</a></li><li><a href="gm0088.html">Schiermonnikoog</a></li><li><a href="gm1676.html">Schouwen-Duiveland</a></li><li><a href="gm0965.html">Simpelveld</a></li><li><a href="gm0845.html">Sint-Michielsgestel</a></li><li><a href="gm1883.html">Sittard-Geleen</a></li><li><a href="gm0610.html">Sliedrecht</a></li><li><a href="gm1714.html">Sluis</a></li><li><a href="gm0090.html">Smallingerland</a></li><li><a href="gm0342.html">Soest</a></li><li><a href="gm0847.html">Someren</a></li><li><a href="gm0848.html">Son en Breugel</a></li><li><a href="gm0037.html">Stadskanaal</a></li><li><a href="gm0180.html">Staphorst</a></li><li><a href="gm0532.html">Stede Broec</a></li><li><a href="gm0851.html">Steenbergen</a></li><li><a href="gm1708.html">Steenwijkerland</a></li><li><a href="gm0971.html">Stein (L.)</a></li><li><a href="gm1904.html">Stichtse Vecht</a></li><li><a href="gm1900.html">Súdwest-Fryslân</a></li><li><a href="gm0715.html">Terneuzen</a></li><li><a href="gm0093.html">Terschelling</a></li><li><a href="gm0448.html">Texel</a></li><li><a href="gm1525.html">Teylingen</a></li><li><a href="gm0716.html">Tholen</a></li><li><a href="gm0281.html">Tiel</a></li><li><a href="gm0855.html">Tilburg</a></li><li><a href="gm0183.html">Tubbergen</a></li><li><a href="gm1700.html">Twenterand</a></li><li><a href="gm1730.html">Tynaarlo</a></li><li><a href="gm0737.html">Tytsjerksteradiel</a></li><li><a href="gm0450.html">Uitgeest</a></li><li><a href="gm0451.html">Uithoorn</a></li><li><a href="gm0184.html">Urk</a></li><li><a href="gm0344.html">Utrecht</a></li><li><a href="gm1581.html">Utrechtse Heuvelrug</a></li><li><a href="gm0981.html">Vaals</a></li><li><a href="gm0994.html">Valkenburg aan de Geul</a></li><li><a href="gm0858.html">Valkenswaard</a></li><li><a href="gm0047.html">Veendam</a></li><li><a href="gm0345.html">Veenendaal</a></li><li><a href="gm0717.html">Veere</a></li><li><a href="gm0861.html">Veldhoven</a></li><li><a href="gm0453.html">Velsen</a></li><li><a href="gm0983.html">Venlo</a></li><li><a href="gm0984.html">Venray</a></li><li><a href="gm1961.html">Vijfheerenlanden</a></li><li><a href="gm0622.html">Vlaardingen</a></li><li><a href="gm0096.html">Vlieland</a></li><li><a href="gm0718.html">Vlissingen</a></li><li><a href="gm0986.html">Voerendaal</a></li><li><a href="gm1992.html">Voorne aan Zee</a></li><li><a href="gm0626.html">Voorschoten</a></li><li><a href="gm0285.html">Voorst</a></li><li><a href="gm0865.html">Vught</a></li><li><a href="gm1949.html">Waadhoeke</a></li><li><a href="gm0866.html">Waalre</a></li><li><a href="gm0867.html">Waalwijk</a></li><li><a href="gm0627.html">Waddinxveen</a></li><li><a href="gm0289.html">Wageningen</a></li><li><a href="gm0629.html">Wassenaar</a></li><li><a href="gm0852.html">Waterland</a></li><li><a href="gm0988.html">Weert</a></li><li><a href="gm1960.html">West Betuwe</a></li><li><a href="gm0668.html">West Maas en Waal</a></li><li><a href="gm1969.html">Westerkwartier</a></li><li><a href="gm1701.html">Westerveld</a></li><li><a href="gm0293.html">Westervoort</a></li><li><a href="gm1950.html">Westerwolde</a></li><li><a href="gm1783.html">Westland</a></li><li><a href="gm0098.html">Weststellingwerf</a></li><li><a href="gm0189.html">Wierden</a></li><li><a href="gm0296.html">Wijchen</a></li><li><a href="gm1696.html">Wijdemeren</a></li><li><a href="gm0352.html">Wijk bij Duurstede</a></li><li><a href="gm0294.html">Winterswijk</a></li><li><a href="gm0873.html">Woensdrecht</a></li><li><a href="gm0632.html">Woerden</a></li><li><a href="gm0880.html">Wormerland</a></li><li><a href="gm0351.html">Woudenberg</a></li><li><a href="gm0479.html">Zaanstad</a></li><li><a href="gm0297.html">Zaltbommel</a></li><li><a href="gm0473.html">Zandvoort</a></li><li><a href="gm0050.html">Zeewolde</a></li><li><a href="gm0355.html">Zeist</a></li><li><a href="gm0299.html">Zevenaar</a></li><li><a href="gm0637.html">Zoetermeer</a></li><li><a href="gm0638.html">Zoeterwoude</a></li><li><a href="gm1892.html">Zuidplas</a></li><li><a href="gm0879.html">Zundert</a></li><li><a href="gm0301.html">Zutphen</a></li><li><a href="gm1896.html">Zwartewaterland</a></li><li><a href="gm0642.html">Zwijndrecht</a></li><li><a href="gm0193.html">Zwolle</a></li></ul>
+<h2>Methodologie</h2>
+<ul><li>Elk getal is in dít gebied geteld en draagt erbij over hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden — geen kencijfer uit een ander gebied en geen steekproef die naar dit gebied is opgerekt.</li><li>Welke velden hier mogen staan, beslist `voorAuthority()` in scripts/rapport/gebiedsprofielen/profiel.mjs. Die projectie laat alleen velden door die in het veldenboek publiek zijn én waarvan de bron in RECHTEN op publiek: true staat, en zij levert de creditregel per veld mee.</li><li>De pandtelling is een `fes:Intersects` op `bag:pand` binnen de gemeentegrens, geteld met resultType=hits. Het is dus geen bbox maar de echte grens.</li><li>Het opgestelde zonvermogen is CBS-post E007161 minus A050178 (groot op veld) uit tabel 85005NED over periode 2025JJ00. De noemer is een INSTALLATIE en geen pand.</li><li>De bedrijventerreinen komen uit IBIS via de WarmteAtlas-WFS. Het peiljaar staat per terrein, omdat de laag 2024 en 2022 mengt; daarom draagt elk terreincijfer zijn peiljaar in de dekking.</li><li>Een gebiedstelling is nooit een uitspraak over een afzonderlijk pand.</li></ul>
+<h2>Wat hier niet in staat, en waarom</h2>
+<ul class="gaten">
+  <li><strong>grondvlak_som_m2 — ontbreekt in 342 van de 342 profielen</strong> — dit gebied heeft 167.830 panden en het budget staat op 0. Een volledige geometrie-ophaling is gemeten op 555 kB per 869 panden; voor dit gebied is dat tientallen megabytes. Een steekproef zou hier een extrapolatie worden en die geven wij niet.</li>
+  <li><strong>dakoppervlak_som_m2 — ontbreekt in 342 van de 342 profielen</strong> — de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid.</li>
+  <li><strong>dakoppervlak_plat_m2 — ontbreekt in 342 van de 342 profielen</strong> — de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid.</li>
+  <li><strong>dakoppervlak_schuin_m2 — ontbreekt in 342 van de 342 profielen</strong> — de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid.</li>
+  <li><strong>gebruiksdoel_posten — ontbreekt in 342 van de 342 profielen</strong> — de gebruiksfunctie is voor dit gebied niet geteld. Het veld `gebruiksdoel` bestaat in `bag:pand`, maar op de telroute worden de panden niet opgehaald.</li>
+  <li><strong>zonpotentieel: Theoretisch dakoppervlak — ontbreekt in 342 van de 342 profielen</strong> — de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond.</li>
+  <li><strong>zonpotentieel: Geometrisch bruikbaar dakvlak — ontbreekt in 342 van de 342 profielen</strong> — niet vastgesteld. Wat van een dak bruikbaar is, volgt uit dakranden, obstakels, lichtstraten, schaduw en de opstelling van de rijen, en dat is een meting PER DAKVLAK. Deze repo heeft die meting niet voor een gebied, en een aftrekpercentage zou hier een aanname als meting presenteren.</li>
+  <li><strong>zonpotentieel: Panden die het onderzoeken waard zijn — ontbreekt in 342 van de 342 profielen</strong> — niet geteld: hiervoor is per pand een dakoppervlak nodig én een drempel die expliciet is gekozen. Zonder drempel is &quot;te onderzoeken&quot; geen telling maar een mening.</li>
+  <li><strong>zonpotentieel: Financieel haalbaar vermogen — ontbreekt in 342 van de 342 profielen</strong> — niet berekend. Wat zich terugverdient hangt af van de opbrengst op het coördinaat, de aansluiting, het verbruikspatroon, de prijs van het moment en het contract. Dat zijn gegevens van één object en van één eigenaar; over een gebied bestaan ze niet. De financiële engine van deze repo rekent daarom per object en niet per gebied.</li>
+</ul>
+<h2>Rechten, licentie en bronvermelding</h2>
+<p>Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.</p>
+<div class="wrap"><table>
+  <thead><tr><th>Bron</th><th>Waarvoor</th><th>Openbaar</th><th>Licentie</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">pdok_bag_wfs</th><td>de pandtelling en de bouwjaarverdeling per gemeente, en sinds 8 december 2026 ook de panden BINNEN de terreingrenzen: hun aantal, hun grondvlak, hun bouwjaren en hun gebruiksmix</td>
+      <td>ja</td><td>CC0 1.0 (ows:AccessConstraints), ows:Fees = none</td></tr>
+    <tr><th scope="row">cbs</th><td>het opgestelde zonvermogen en het aantal installaties (tabel 85005NED)</td>
+      <td>ja</td><td>CC BY 4.0 (Properties.License)</td></tr>
+    <tr><th scope="row">ibis</th><td>de bedrijventerreinen per gemeente met hun oppervlakte en peiljaar uit het REGISTER, en sinds 8 december 2026 ook de INGETEKENDE grens per terrein — de oppervlakte die daaruit volgt, het verschil met de administratieve oppervlakte, en de grens waarbinnen de BAG-panden zijn geteld</td>
+      <td>ja</td><td>CC-0 1.0 volgens het registerrecord van het Interprovinciaal Overleg</td></tr>
+    <tr><th scope="row">cbs_gebiedsindelingen</th><td>de gemeentelijst en de provincie per gemeente</td>
+      <td>ja</td><td>CC BY 4.0 (licentieverwijzing op de collectiewortel van de dienst)</td></tr>
+    <tr><th scope="row">netbeheerder_register</th><td>welke netbeheerder bij de gemeente hoort</td>
+      <td>ja</td><td>eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).</td></tr>
+  </tbody>
+</table></div>
+<h3>Voorwaarden die bij deze bronnen horen</h3>
+<ul><li>altijd met de tabel-id en, waar de tabel er een draagt, de eenheid uit MeasureCodes</li><li>altijd met het peiljaar erbij; de bulkbestanden lopen achter op de dienst</li></ul>
+<h3>Bronvermelding, letterlijk zoals voorgeschreven</h3>
+<ul class="kaal"><li class="credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</li><li class="credit">CBS, CC BY 4.0</li><li class="credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</li><li class="credit">CBS Gebiedsindelingen — CC BY 4.0</li><li class="credit">Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0.</li></ul>
+<h2>Wat Vibe Energy hiermee doet</h2>
+<p>Vibe Energy meet per pand en per aansluiting wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst op het coördinaat, het verbruikspatroon en de aansluiting.</p>
+<ul class="handelingen">
+  <li><a href="/energieadvies.html">Energieadvies voor één pand</a> — wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst en de aansluiting van dit object</li>
+  <li><a href="/aanvraag/index.html">Een rapportage aanvragen</a> — de aanvraagreis van Vibe Energy; wij vragen geen jaarverbruik en geen meterstand</li>
+</ul>
+<p class="onder">Waarom deze belofte waargemaakt kan worden: Die belofte rust op de dakscan en de rekenkern van deze repository, die per object rekenen. Dit product noemt juist de vier sporten van de zonladder die over een gebied NIET bestaan.</p>
+<h2>Verder in deze reeks</h2>
+<ul>
+  <li><a href="../index.html">Alle informatieproducten</a> — de overzichtspagina</li>
+  <li><a href="../transportvormen/index.html">Monitor alternatieve transportmogelijkheden</a> — Wat een onderneming kan aanvragen wanneer er geen gewone transportcapaciteit is — per vorm, per netbeheerder, met de voorwaarde die de netbeheerder zelf publiceert.</li>
+  <li><a href="../subsidie-en-wetgevingsmonitor/index.html">Subsidie- en wetgevingsmonitor</a> — Wat een regeling eist, met het artikel en de toestandsdatum erbij — en welke subsidiebedragen er op de meetdatum gepubliceerd stonden.</li>
+  <li><a href="../wetgevingsmonitor/index.html">Wetgevingsmonitor</a> — Wat een wettelijke verplichting eist, met de regeling, het artikel en de toestandsdatum van de versie die wij hebben gelezen. Zonder subsidiebedragen, en daarom met een andere rechtspositie dan de gecombineerde monitor.</li>
+  <li><a href="../collectieve-energieprojecten/index.html">Monitor collectieve energieprojecten</a> — Openbaar bekendgemaakte energy hubs, warmteprogramma&#39;s en regionale programma&#39;s van ANDERE organisaties, afgeleid uit officiële bekendmakingen. Een steekproef met de noemer erbij, geen landelijk register.</li>
+  <li><a href="../netcongestiemonitor/index.html">Netcongestiemonitor (technisch voorbereid, niet gevuld)</a> — De vorm, de velden, de kanalen en de poort — zonder één waarde uit de bron. Dit product bestaat om te laten zien wat er klaarstaat en waarom het dicht blijft.</li>
+</ul>
+<footer><div class="voorbehoud"><p>Dit product gaat over GEBIEDEN. Het zegt niets over een afzonderlijk pand, een afzonderlijke aansluiting of een afzonderlijke eigenaar.</p><p>Een landelijke som in dit product loopt over de gemeenten met een profiel en niet over Nederland: over 342 van de 342 gemeenten.</p><p>Waar een getal ontbreekt, staat de reden. Er staat nergens een nul die &quot;niets gemeten&quot; betekent.</p></div>
+    <p class="credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</p><p class="credit">CBS, CC BY 4.0</p><p class="credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</p><p class="credit">CBS Gebiedsindelingen — CC BY 4.0</p><p class="credit">Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0.</p></footer>
+</body>
+</html>

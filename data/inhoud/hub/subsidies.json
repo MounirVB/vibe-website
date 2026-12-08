@@ -10,18 +10,23 @@
   "kruimels": [],
   "kruimel_label": "Subsidies",
   "gewijzigd": "2026-10-10",
-
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Laat uw investering doorrekenen" },
-    { "soort": "ghost", "anker": "#per-regeling", "label": "Direct naar de regelingen" }
+    {
+      "soort": "primair",
+      "route": "contact",
+      "label": "Laat uw investering doorrekenen"
+    },
+    {
+      "soort": "ghost",
+      "anker": "#per-regeling",
+      "label": "Direct naar de regelingen"
+    }
   ],
-
   "direct_antwoord": {
     "vraag": "Is er subsidie voor batterijopslag bij een bedrijf?",
     "antwoord": "Er bestaat geen zelfstandige nationale investeringssubsidie uitsluitend voor batterijopslag achter de meter bij bedrijven. De RVO-overzichtspagina over investeren in een batterij somt regelingen op waarin een batterij onderdeel kan zijn van iets anders: de Energie-investeringsaftrek (EIA) als het bedrijfsmiddel op de Energielijst staat, de subsidie voor flexibel elektriciteitsverbruik (Flex-e) bij een grootverbruikaansluiting, en SPRILA als de batterij bij laadinfrastructuur op dezelfde laadlocatie hoort. Elke route heeft dus een voorwaarde die vóór de batterij komt. Gecontroleerd op 10 oktober 2026; RVO is de enige geldende bron voor de actuele stand.",
     "voorbehoud": "Dit antwoord gaat over landelijke regelingen voor gewone commerciële ondernemingen. Regelingen van provincies en gemeenten zijn hier niet onderzocht, en bedragen, staffels en budgetten staan hier bewust niet in. Loketdata en voorwaarden wijzigen tussentijds."
   },
-
   "secties": [
     {
       "soort": "tekst",
@@ -35,19 +40,41 @@
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/onderwerpen/netcongestie/investeren-batterij\" rel=\"nofollow noopener\" target=\"_blank\">RVO — Energieopslag: investeren in een batterij voor uw bedrijf</a></p>"
       ],
       "bronnen": [
-        { "naam": "RVO — Energieopslag: investeren in een batterij voor uw bedrijf", "url": "https://www.rvo.nl/onderwerpen/netcongestie/investeren-batterij", "datum": "2026-10-10" }
+        {
+          "naam": "RVO — Energieopslag: investeren in een batterij voor uw bedrijf",
+          "url": "https://www.rvo.nl/onderwerpen/netcongestie/investeren-batterij",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
       "soort": "specs",
       "kop": "Per regeling: de voorwaarde die vooraf beslist",
       "rijen": [
-        ["EIA — Energie-investeringsaftrek", "Open, zonder sluitingsdatum van de regeling. Voorwaarde: het bedrijfsmiddel moet op de Energielijst staan. Het is een extra aftrek van de fiscale winst, geen uitkering. Gecontroleerd op 10 oktober 2026."],
-        ["Flex-e — subsidie voor flexibel elektriciteitsverbruik", "Voorwaarde: een grootverbruikaansluiting groter dan 3 × 80 ampère. Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026."],
-        ["SPRILA — private laadinfrastructuur bij bedrijven", "Loket open tot 18 december 2026 om 12:00. Voorwaarde: dit is een laadinfrastructuursubsidie. Een batterij komt alleen in aanmerking in combinatie met laadinfrastructuur op de laadlocatie, maximaal 1.000 kWh per laadlocatie. Gecontroleerd op 10 oktober 2026."],
-        ["SDE++", "Gesloten; opent 27 oktober 2026 en sluit 26 november 2026 om 17:00. Voorwaarde die hier beslist: de SDE++ subsidieert geen energieopslag. Gecontroleerd op 10 oktober 2026."],
-        ["DUMAVA — duurzaam maatschappelijk vastgoed 2025", "Loket open tot 16 oktober 2026 om 17:00, en bijlage 3 bevat de maatregel H.3 Energieopslag. Voorwaarde: de regeling is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Gecontroleerd op 10 oktober 2026."],
-        ["SCE — Coöperatieve Energieopwekking", "Ronde 2026 gesloten op 1 oktober 2026; RVO schrijft dat de regeling waarschijnlijk begin 2027 weer opent. Voorwaarde: dit is een exploitatiesubsidie voor energiecoöperaties en VvE's voor nieuwe zonne- of windinstallaties, geen investeringssubsidie en geen batterijsubsidie. Gecontroleerd op 10 oktober 2026."]
+        [
+          "EIA — Energie-investeringsaftrek",
+          "Open, zonder sluitingsdatum van de regeling. Voorwaarde: het bedrijfsmiddel moet op de Energielijst staan. Het is een extra aftrek van de fiscale winst, geen uitkering. Gecontroleerd op 10 oktober 2026."
+        ],
+        [
+          "Flex-e — subsidie voor flexibel elektriciteitsverbruik",
+          "Voorwaarde: een grootverbruikaansluiting groter dan 3 × 80 ampère. Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026."
+        ],
+        [
+          "SPRILA — private laadinfrastructuur bij bedrijven",
+          "Loket open tot 18 december 2026 om 12:00. Voorwaarde: dit is een laadinfrastructuursubsidie. Een batterij komt alleen in aanmerking in combinatie met laadinfrastructuur op de laadlocatie, maximaal 1.000 kWh per laadlocatie. Gecontroleerd op 10 oktober 2026."
+        ],
+        [
+          "SDE++",
+          "Gesloten; opende 27 oktober 2026 en sloot 26 november 2026 om 17:00. Voorwaarde die hier beslist: de SDE++ subsidieert geen energieopslag. Gecontroleerd op 10 oktober 2026."
+        ],
+        [
+          "DUMAVA — duurzaam maatschappelijk vastgoed 2025",
+          "Loket gesloten sinds 16 oktober 2026 om 17:00, en bijlage 3 bevat de maatregel H.3 Energieopslag. Voorwaarde: de regeling is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Gecontroleerd op 10 oktober 2026."
+        ],
+        [
+          "SCE — Coöperatieve Energieopwekking",
+          "Ronde 2026 gesloten op 1 oktober 2026; RVO schrijft dat de regeling waarschijnlijk begin 2027 weer opent. Voorwaarde: dit is een exploitatiesubsidie voor energiecoöperaties en VvE's voor nieuwe zonne- of windinstallaties, geen investeringssubsidie en geen batterijsubsidie. Gecontroleerd op 10 oktober 2026."
+        ]
       ],
       "noot": "Deze tabel is een momentopname, gecontroleerd op 10 oktober 2026. Loketdata en voorwaarden wijzigen tussentijds; de RVO-pagina van de regeling zelf is de enige geldende bron."
     },
@@ -67,7 +94,11 @@
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/eia/ondernemers\" rel=\"nofollow noopener\" target=\"_blank\">RVO — Energie-investeringsaftrek voor ondernemers</a></p>"
       ],
       "bronnen": [
-        { "naam": "RVO — Energie-investeringsaftrek (EIA) voor ondernemers", "url": "https://www.rvo.nl/subsidies-financiering/eia/ondernemers", "datum": "2026-10-10" }
+        {
+          "naam": "RVO — Energie-investeringsaftrek (EIA) voor ondernemers",
+          "url": "https://www.rvo.nl/subsidies-financiering/eia/ondernemers",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
@@ -76,12 +107,16 @@
       "lead": "En precies daar is het budget al overtekend.",
       "alineas": [
         "De subsidie voor flexibel elektriciteitsverbruik, Flex-e, is juridisch een subsidiemodule in titel 4.12 van de Regeling nationale EZ-subsidies. Van de regelingen op deze pagina is dit de enige waarin een batterij het hoofddoel van de investering mág zijn in plaats van een bijkomend onderdeel. Gecontroleerd op 10 oktober 2026.",
-        "Twee dingen horen daar in één adem bij. De voorwaarde: u heeft een grootverbruikaansluiting groter dan 3 × 80 ampère. En de stand: het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit op 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026.",
+        "Twee dingen horen daar in één adem bij. De voorwaarde: u heeft een grootverbruikaansluiting groter dan 3 × 80 ampère. En de stand: het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026.",
         "Overtekend betekent dat er meer is aangevraagd dan er budget is. Een aanvraag die daarna binnenkomt staat achteraan in een rij die het budget al heeft opgebruikt, ook al staat het loket formeel nog open. Of er in 2027 een nieuwe openstelling komt, is onbekend. Behandel deze regeling daarom niet als een financieringsbron waarop u een project kunt plannen.",
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen\" rel=\"nofollow noopener\" target=\"_blank\">RVO — Flex-e, subsidie voor flexibiliteitsmaatregelen</a></p>"
       ],
       "bronnen": [
-        { "naam": "RVO — Flex-e, subsidie voor flexibiliteitsmaatregelen", "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen", "datum": "2026-10-10" }
+        {
+          "naam": "RVO — Flex-e, subsidie voor flexibiliteitsmaatregelen",
+          "url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
@@ -95,7 +130,11 @@
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf\" rel=\"nofollow noopener\" target=\"_blank\">RVO — SPRILA, aanschaf private laadinfrastructuur</a></p>"
       ],
       "bronnen": [
-        { "naam": "RVO — SPRILA, aanschaf private laadinfrastructuur bij bedrijven", "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf", "datum": "2026-10-10" }
+        {
+          "naam": "RVO — SPRILA, aanschaf private laadinfrastructuur bij bedrijven",
+          "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
@@ -104,17 +143,29 @@
       "lead": "Niet omdat ze niet bestaan, maar omdat hun voorwaarde elders ligt.",
       "alineas": [
         "<h3>SDE++</h3>",
-        "De SDE++ komt vrijwel altijd ter sprake zodra het over een energie-investering gaat. Voor opslag is dat een doodlopend spoor: de SDE++ subsidieert geen energieopslag. Op 10 oktober 2026 is het loket gesloten; het opent 27 oktober 2026 en sluit 26 november 2026 om 17:00. Gecontroleerd op 10 oktober 2026. Die data zijn dus relevant voor andere plannen, niet voor een batterij.",
+        "De SDE++ komt vrijwel altijd ter sprake zodra het over een energie-investering gaat. Voor opslag is dat een doodlopend spoor: de SDE++ subsidieert geen energieopslag. Op 10 oktober 2026 is het loket gesloten; het opende 27 oktober 2026 en sloot 26 november 2026 om 17:00. Gecontroleerd op 10 oktober 2026. Die data zijn dus relevant voor andere plannen, niet voor een batterij.",
         "<h3>DUMAVA</h3>",
-        "DUMAVA, de Subsidieregeling duurzaam maatschappelijk vastgoed 2025, komt het dichtst bij een echte opslagsubsidie: bijlage 3 bevat de maatregel H.3 Energieopslag. De voorwaarde maakt hem voor de meeste bedrijven onbruikbaar. DUMAVA is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Een gewone commerciële onderneming valt er dus buiten, ongeacht het gebouw of de maatregel. Het loket is open tot 16 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026.",
+        "DUMAVA, de Subsidieregeling duurzaam maatschappelijk vastgoed 2025, komt het dichtst bij een echte opslagsubsidie: bijlage 3 bevat de maatregel H.3 Energieopslag. De voorwaarde maakt hem voor de meeste bedrijven onbruikbaar. DUMAVA is voor maatschappelijk vastgoed en sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit. Een gewone commerciële onderneming valt er dus buiten, ongeacht het gebouw of de maatregel. Het loket is sinds 16 oktober 2026 om 17:00 gesloten. Gecontroleerd op 10 oktober 2026.",
         "<h3>SCE</h3>",
         "De Subsidieregeling Coöperatieve Energieopwekking is een exploitatiesubsidie voor energiecoöperaties en VvE's voor nieuwe zonne- of windinstallaties. Het is geen investeringssubsidie en geen batterijsubsidie. De ronde 2026 is gesloten op 1 oktober 2026; RVO schrijft dat de regeling waarschijnlijk begin 2027 weer opent. Gecontroleerd op 10 oktober 2026.",
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/sde/aanvragen\" rel=\"nofollow noopener\" target=\"_blank\">RVO — SDE++ aanvragen</a> · <a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/dumava\" rel=\"nofollow noopener\" target=\"_blank\">RVO — DUMAVA</a> · <a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/sce\" rel=\"nofollow noopener\" target=\"_blank\">RVO — SCE</a></p>"
       ],
       "bronnen": [
-        { "naam": "RVO — SDE++ aanvragen", "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen", "datum": "2026-10-10" },
-        { "naam": "RVO — DUMAVA, subsidieregeling duurzaam maatschappelijk vastgoed", "url": "https://www.rvo.nl/subsidies-financiering/dumava", "datum": "2026-10-10" },
-        { "naam": "RVO — SCE, Subsidieregeling Coöperatieve Energieopwekking", "url": "https://www.rvo.nl/subsidies-financiering/sce", "datum": "2026-10-10" }
+        {
+          "naam": "RVO — SDE++ aanvragen",
+          "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+          "datum": "2026-10-10"
+        },
+        {
+          "naam": "RVO — DUMAVA, subsidieregeling duurzaam maatschappelijk vastgoed",
+          "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+          "datum": "2026-10-10"
+        },
+        {
+          "naam": "RVO — SCE, Subsidieregeling Coöperatieve Energieopwekking",
+          "url": "https://www.rvo.nl/subsidies-financiering/sce",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
@@ -161,14 +212,33 @@
       "kop": "Wat aan een aanvraag voorafgaat",
       "lead": "Eerst het ontwerp en de businesscase, dan de regeling.",
       "kaarten": [
-        { "kop": "Hoe regelingen in elkaar zitten", "tekst": "Aftrek, exploitatiesubsidie, investeringssubsidie en tenderprincipe: welk mechanisme welke opbrengst geeft.", "route": "kennis/subsidiemechanismen", "label": "Subsidiemechanismen" },
-        { "kop": "Het probleem waar het meestal om gaat", "tekst": "Geen extra transportvermogen beschikbaar, terwijl de plannen doorlopen. Wat er achter de meter kan.", "route": "netcongestie", "label": "Netcongestie" },
-        { "kop": "Het systeem zelf", "tekst": "Wat batterijopslag op een bedrijfslocatie doet, hoe hij wordt gedimensioneerd en waar de grens ligt.", "route": "systeem-energieopslag", "label": "Energieopslag" },
-        { "kop": "De rekenkant", "tekst": "Van kwartiersprofiel naar terugverdientijd, en waar een regeling in dat rijtje terechtkomt: achteraan.", "route": "kennis/businesscase-batterij", "label": "Businesscase batterij" }
+        {
+          "kop": "Hoe regelingen in elkaar zitten",
+          "tekst": "Aftrek, exploitatiesubsidie, investeringssubsidie en tenderprincipe: welk mechanisme welke opbrengst geeft.",
+          "route": "kennis/subsidiemechanismen",
+          "label": "Subsidiemechanismen"
+        },
+        {
+          "kop": "Het probleem waar het meestal om gaat",
+          "tekst": "Geen extra transportvermogen beschikbaar, terwijl de plannen doorlopen. Wat er achter de meter kan.",
+          "route": "netcongestie",
+          "label": "Netcongestie"
+        },
+        {
+          "kop": "Het systeem zelf",
+          "tekst": "Wat batterijopslag op een bedrijfslocatie doet, hoe hij wordt gedimensioneerd en waar de grens ligt.",
+          "route": "systeem-energieopslag",
+          "label": "Energieopslag"
+        },
+        {
+          "kop": "De rekenkant",
+          "tekst": "Van kwartiersprofiel naar terugverdientijd, en waar een regeling in dat rijtje terechtkomt: achteraan.",
+          "route": "kennis/businesscase-batterij",
+          "label": "Businesscase batterij"
+        }
       ]
     }
   ],
-
   "faq_kop": "Vragen over subsidies en regelingen",
   "faq": [
     {
@@ -181,15 +251,15 @@
     },
     {
       "vraag": "Kan ik Flex-e nog aanvragen?",
-      "antwoord": "Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit 15 oktober 2026 om 17:00. Een aanvraag komt daarmee in een rij te staan waarin het budget al is verdeeld. Of er in 2027 een nieuwe openstelling komt, is onbekend. Gecontroleerd op 10 oktober 2026."
+      "antwoord": "Het onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00. Een aanvraag komt daarmee in een rij te staan waarin het budget al is verdeeld. Of er in 2027 een nieuwe openstelling komt, is onbekend. Gecontroleerd op 10 oktober 2026."
     },
     {
       "vraag": "Subsidieert de SDE++ energieopslag?",
-      "antwoord": "Nee. De SDE++ subsidieert geen energieopslag. Het loket is op 10 oktober 2026 gesloten, opent 27 oktober 2026 en sluit 26 november 2026 om 17:00; die data gelden voor andere plannen, niet voor een batterij. Gecontroleerd op 10 oktober 2026."
+      "antwoord": "Nee. De SDE++ subsidieert geen energieopslag. Het loket is op 10 oktober 2026 gesloten, opende 27 oktober 2026 en sloot 26 november 2026 om 17:00; die data gelden voor andere plannen, niet voor een batterij. Gecontroleerd op 10 oktober 2026."
     },
     {
       "vraag": "Komt mijn bedrijf in aanmerking voor DUMAVA?",
-      "antwoord": "Alleen als het om maatschappelijk vastgoed gaat. DUMAVA sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit, dus een gewone commerciële onderneming valt erbuiten — ook al staat de maatregel H.3 Energieopslag in bijlage 3. Het loket is open tot 16 oktober 2026 om 17:00. Gecontroleerd op 10 oktober 2026."
+      "antwoord": "Alleen als het om maatschappelijk vastgoed gaat. DUMAVA sluit inkomstenbelasting- en vennootschapsbelastingplichtigen uit, dus een gewone commerciële onderneming valt erbuiten — ook al staat de maatregel H.3 Energieopslag in bijlage 3. Het loket is sinds 16 oktober 2026 om 17:00 gesloten. Gecontroleerd op 10 oktober 2026."
     },
     {
       "vraag": "Helpt subsidie tegen netcongestie?",
@@ -200,55 +270,141 @@
       "antwoord": "Het kwartiersprofiel van de aansluiting, de aansluitwaarde en het gecontracteerde transportvermogen, plus wat er aan opwek en laadpunten staat of gepland is. Daaruit volgt het ontwerp. Pas als dat vaststaat, is te zeggen of de investering binnen de omschrijving van een regeling past."
     }
   ],
-
   "verwant": [
+    {
+      "kop": "Regelingen met een eigen pagina",
+      "items": [
+        {
+          "route": "subsidies/sprila",
+          "naam": "SPRILA"
+        },
+        {
+          "route": "subsidies/flex-e",
+          "naam": "Flex-e — flexibiliteitsmaatregelen"
+        },
+        {
+          "route": "subsidies/eia",
+          "naam": "EIA — energie-investeringsaftrek"
+        },
+        {
+          "route": "subsidies/svve",
+          "naam": "SVVE — verduurzaming VvE"
+        },
+        {
+          "route": "subsidies/dumava",
+          "naam": "DUMAVA — maatschappelijk vastgoed"
+        },
+        {
+          "route": "subsidies/sde-plus-plus",
+          "naam": "SDE++ — exploitatiesubsidie"
+        }
+      ]
+    },
     {
       "kop": "Hoe regelingen werken",
       "items": [
-        { "route": "kennis/subsidiemechanismen", "naam": "Subsidiemechanismen" },
-        { "route": "kennis/businesscase-batterij", "naam": "Businesscase batterij" },
-        { "route": "kennis/energiehandel-en-flexibiliteit", "naam": "Energiehandel en flexibiliteit" },
-        { "route": "kennis/energieprestatie-meten", "naam": "Energieprestatie meten" },
-        { "route": "energieadvies", "naam": "Energieadvies" }
+        {
+          "route": "kennis/subsidiemechanismen",
+          "naam": "Subsidiemechanismen"
+        },
+        {
+          "route": "kennis/businesscase-batterij",
+          "naam": "Businesscase batterij"
+        },
+        {
+          "route": "kennis/energiehandel-en-flexibiliteit",
+          "naam": "Energiehandel en flexibiliteit"
+        },
+        {
+          "route": "kennis/energieprestatie-meten",
+          "naam": "Energieprestatie meten"
+        },
+        {
+          "route": "energieadvies",
+          "naam": "Energieadvies"
+        }
       ]
     },
     {
       "kop": "De systemen",
       "items": [
-        { "route": "systeem-energieopslag", "naam": "Energieopslag" },
-        { "route": "systeem-zonnepanelen", "naam": "Zonne-energie" },
-        { "route": "systeem-laadpalen", "naam": "Laadinfrastructuur" },
-        { "route": "vibe-control", "naam": "VIBE.CONTROL" },
-        { "route": "laadplein", "naam": "Laadplein" }
+        {
+          "route": "systeem-energieopslag",
+          "naam": "Energieopslag"
+        },
+        {
+          "route": "systeem-zonnepanelen",
+          "naam": "Zonne-energie"
+        },
+        {
+          "route": "systeem-laadpalen",
+          "naam": "Laadinfrastructuur"
+        },
+        {
+          "route": "vibe-control",
+          "naam": "VIBE.CONTROL"
+        },
+        {
+          "route": "laadplein",
+          "naam": "Laadplein"
+        }
       ]
     },
     {
       "kop": "Waar de investering meestal over gaat",
       "items": [
-        { "route": "netcongestie", "naam": "Netcongestie" },
-        { "route": "toepassingen/batterij-slim-inzetten", "naam": "Batterij slim inzetten" },
-        { "route": "toepassingen/terugleverbeperking", "naam": "Terugleverbeperking" },
-        { "route": "toepassingen/pieken-in-verbruik", "naam": "Pieken in verbruik" },
-        { "route": "verduurzaming-bedrijfspanden", "naam": "Verduurzaming bedrijfspanden" }
+        {
+          "route": "netcongestie",
+          "naam": "Netcongestie"
+        },
+        {
+          "route": "toepassingen/batterij-slim-inzetten",
+          "naam": "Batterij slim inzetten"
+        },
+        {
+          "route": "toepassingen/terugleverbeperking",
+          "naam": "Terugleverbeperking"
+        },
+        {
+          "route": "toepassingen/pieken-in-verbruik",
+          "naam": "Pieken in verbruik"
+        },
+        {
+          "route": "verduurzaming-bedrijfspanden",
+          "naam": "Verduurzaming bedrijfspanden"
+        }
       ]
     },
     {
       "kop": "Bewijs",
       "items": [
-        { "route": "projecten", "naam": "Projecten" },
-        { "route": "project-ratio-16", "naam": "Ratio 16, Duiven" },
-        { "route": "project-hazenweg-61", "naam": "Hazenweg 61, Hengelo" }
+        {
+          "route": "projecten",
+          "naam": "Projecten"
+        },
+        {
+          "route": "project-ratio-16",
+          "naam": "Ratio 16, Duiven"
+        },
+        {
+          "route": "project-hazenweg-61",
+          "naam": "Hazenweg 61, Hengelo"
+        }
       ]
     }
   ],
-
   "conversie": {
     "kop": "Reken eerst het systeem door, de regeling daarna",
     "tekst": "Stuur ons het kwartiersprofiel van uw aansluiting en uw aansluitgegevens. Wij bepalen welk vermogen en welke capaciteit de locatie nodig heeft, en benoemen daarna welke regeling er volgens de stand van dat moment bij past — of dat er geen is.",
-    "primair": { "route": "contact", "label": "Laat uw investering doorrekenen" },
-    "secundair": { "route": "kennis/subsidiemechanismen", "label": "Lees hoe regelingen werken" }
+    "primair": {
+      "route": "contact",
+      "label": "Laat uw investering doorrekenen"
+    },
+    "secundair": {
+      "route": "kennis/subsidiemechanismen",
+      "label": "Lees hoe regelingen werken"
+    }
   },
-
   "claims": [
     {
       "tekst": "Er bestaat geen zelfstandige nationale investeringssubsidie uitsluitend voor batterijopslag achter de meter bij bedrijven; de RVO-overzichtspagina somt regelingen op waarin een batterij onderdeel van iets anders kan zijn.",
@@ -293,7 +449,7 @@
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "Het Flex-e-onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sluit 15 oktober 2026 om 17:00.",
+      "tekst": "Het Flex-e-onderdeel flexibiliteitsmaatregelen is per 4 oktober 2026 overtekend en het loket sloot op 15 oktober 2026 om 17:00.",
       "bron": "RVO — Flex-e, subsidie voor flexibiliteitsmaatregelen",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
       "bron_datum": "2026-10-10"
@@ -317,13 +473,13 @@
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "Het SDE++-loket is op 10 oktober 2026 gesloten; het opent 27 oktober 2026 en sluit 26 november 2026 om 17:00.",
+      "tekst": "Het SDE++-loket is op 10 oktober 2026 gesloten; het opende 27 oktober 2026 en sloot 26 november 2026 om 17:00.",
       "bron": "RVO — SDE++ aanvragen",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "Het DUMAVA-loket is open tot 16 oktober 2026 om 17:00 en bijlage 3 van de regeling bevat de maatregel H.3 Energieopslag.",
+      "tekst": "Het DUMAVA-loket is sinds 16 oktober 2026 om 17:00 gesloten en bijlage 3 van de regeling bevat de maatregel H.3 Energieopslag.",
       "bron": "RVO — DUMAVA, subsidieregeling duurzaam maatschappelijk vastgoed",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
       "bron_datum": "2026-10-10"

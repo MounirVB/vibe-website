@@ -1,0 +1,7 @@
+# Typecheck intelligence — npm run typecheck (tsc --noEmit)
+# gedraaid op 2026-12-03T08:58:28Z
+
+
+> vibe-intelligence@0.1.0 typecheck
+> tsc --noEmit
+

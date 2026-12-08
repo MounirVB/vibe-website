@@ -118,8 +118,13 @@ async function main(): Promise<number> {
         (t === null
           ? `    NIET GEMETEN — de verhouding detailmetingen/propertytotaal is dus onbekend,\n` +
             `    en dit detailtotaal mag niet als sitetotaal gelden.\n`
-          : `    kliks ${t.kliks}   impressies ${t.impressies}   ` +
-            `ctr ${(t.ctr * 100).toFixed(2)} %   positie ${t.positie.toFixed(2)}\n`) +
+          : /* EEN VELD DAT GOOGLE WEGLAAT IS NIET GEMETEN en wordt hier ook
+               zo getoond. `0,00 %` of `positie 0,00` zou een waarneming
+               suggereren die er niet is — en positie 0 leest als beter dan
+               plek 1. */
+            `    kliks ${t.kliks}   impressies ${t.impressies}   ` +
+            `ctr ${t.ctr === null ? "NIET GEMETEN" : `${(t.ctr * 100).toFixed(2)} %`}   ` +
+            `positie ${t.positie === null ? "NIET GEMETEN" : t.positie.toFixed(2)}\n`) +
         `  DETAILTOTAAL (wat per zoekvraag is opgeslagen)\n` +
         `    kliks ${uit.detailKliks}   impressies ${uit.detailImpressies}\n` +
         (t === null || t.kliks === 0 || t.impressies === 0

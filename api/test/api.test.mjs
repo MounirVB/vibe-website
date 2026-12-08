@@ -3,8 +3,47 @@
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const PORT = 8971;
+/* EEN VASTE POORT IS EEN BOTSING DIE WACHT. Hier stond 8971.
+
+   GEMETEN: deze suite slaagt alleen (62/62) en valt om zodra zij samen met
+   de acht andere suites draait — node --test voert bestanden parallel uit en
+   dan bindt een andere run dezelfde poort. Op deze machine draaien bovendien
+   tientallen werkbomen naast elkaar; een vaste poort maakt de uitslag
+   afhankelijk van wat er toevallig nog meer luistert.
+
+   De poort wordt nu door het besturingssysteem toegekend: luister op 0, lees
+   terug welke poort dat werd, en geef hem door. Tussen vrijgeven en opnieuw
+   binden zit een kort venster, maar dat is onvergelijkbaar veel kleiner dan
+   de kans op een vaste poort. */
+import { createServer } from "node:net";
+import { readFileSync } from "node:fs";
+
+const PORT = await new Promise((klaar, mis) => {
+  const s = createServer();
+  s.on("error", mis);
+  s.listen(0, "127.0.0.1", () => {
+    const { port } = s.address();
+    s.close(() => klaar(port));
+  });
+});
 const BASE = `http://127.0.0.1:${PORT}`;
+
+/* ══════════ DE TWEE ADRESSEN WORDEN GELEZEN EN NIET OVERGETYPT ═════════════
+   Deze bundel pinde `sales@vibeenergy.nl` drie keer als letterlijke tekst. Op
+   7 december 2026 bleek dat adres in geen enkel mailkanaal van entiteit VIBE
+   voor te komen — het actieve interne kanaal heet `advies@vibeenergy.nl` — en
+   toen ging deze bundel rood op precies de correctie die zij hoorde af te
+   dekken. Zie de meting in api/server.js bij FROM.
+
+   DE INVARIANT DIE HIER WORDT GETOETST is niet WELK adres het is, maar dat het
+   VAST is: dat de salesmail naar de interne bestemming gaat en dat een client
+   die een eigen ontvanger meestuurt genegeerd wordt. Die eigenschap blijft
+   waar bij elk adres, dus komt het adres uit de bron. De server draait hier in
+   een kindproces en is niet te importeren; daarom met een patroon uit het
+   bestand, zoals deze repository het elders ook doet. */
+const SERVERBRON = readFileSync(new URL("../server.js", import.meta.url), "utf8");
+const SALES = (/const SALES = "([^"]+)"/.exec(SERVERBRON) || [])[1];
+if (!SALES) throw new Error("const SALES staat niet meer in api/server.js; deze bundel meet dan niets");
 const ORIGIN_OK = "https://www.vibeenergy.nl";
 
 let passed = 0, failed = 0;
@@ -52,11 +91,11 @@ let r = await post(VALID);
 check("geldige aanvraag -> 200 ok", r.status === 200 && r.json?.ok === true && String(r.json.id).startsWith("stub-"), JSON.stringify(r.json));
 let s = await sent();
 check("2 mails verstuurd (sales + bezoeker)", s.length === 2, `count=${s.length}`);
-check("salesmail naar sales@vibeenergy.nl", s[0]?.to?.[0] === "sales@vibeenergy.nl", JSON.stringify(s[0]?.to));
+check(`salesmail naar de interne bestemming (${SALES})`, s[0]?.to?.[0] === SALES, JSON.stringify(s[0]?.to));
 check("salesmail reply-to = bezoeker", s[0]?.reply_to === VALID.email);
 check("salesmail bevat naam/tel/brochure/bron/tijd", ["Test Persoon", "0612345678", "Netcongestie oplossen", "/oplossing-netcongestie", "Tijdstip"].every((x) => s[0]?.html?.includes(x)));
 check("subject correct", s[0]?.subject === "Nieuwe brochureaanvraag — Netcongestie oplossen", s[0]?.subject);
-check("bezoekersmail naar bezoeker, reply-to sales", s[1]?.to?.[0] === VALID.email && s[1]?.reply_to === "sales@vibeenergy.nl");
+check("bezoekersmail naar bezoeker, reply-to sales", s[1]?.to?.[0] === VALID.email && s[1]?.reply_to === SALES);
 check("bezoekersmail linkt naar whitelisted brochure-URL", s[1]?.html?.includes("https://www.vibeenergy.nl/netcongestie-oplossen.html"));
 
 // 2. duplicate submit -> dedupe, geen extra mail
@@ -81,7 +120,7 @@ check("onbekende brochure -> 422", r.status === 422 && r.json?.error === "brochu
 r = await post({ ...VALID, email: "t4@example.com", brochure: "laadplein", to: "aanvaller@evil.com", recipient: "aanvaller@evil.com", sales: "aanvaller@evil.com" });
 s = await sent();
 const last = s[s.length - 2];
-check("client-recipient genegeerd; sales blijft vast", r.status === 200 && last?.to?.[0] === "sales@vibeenergy.nl", JSON.stringify(last?.to));
+check("client-recipient genegeerd; sales blijft vast", r.status === 200 && last?.to?.[0] === SALES, JSON.stringify(last?.to));
 
 // 7. arbitrary URL uit frontend komt niet in de mail
 r = await post({ ...VALID, email: "t5@example.com", brochure: "energielabel", url: "https://evil.com/phish.pdf" });

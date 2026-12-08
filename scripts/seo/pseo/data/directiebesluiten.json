@@ -1,0 +1,79 @@
+{
+  "_wat": "Expliciete directiebesluiten die het ADVIES van een rij in entiteitregister.json overrulen. De MEtING in dat register blijft ongemoeid.",
+  "_waarom_een_eigen_bestand": "entiteitregister.json is een KOPIE van een meting uit een andere werkboom, en twee toetsen in test/entiteitregister.test.mjs leggen elke rij naast de bron-CSV: 'elke rij in het register staat met hetzelfde advies in de bron-CSV' en 'het register op schijf is geldige JSON met precies de vijf overgenomen velden'. Een advies daar wijzigen zou de kopie laten liegen over haar bron, en §1 van de negende opdracht vraagt juist het tegendeel: 'Behoud deze resultaten als historische nulmeting.' Het besluit en de meting zijn twee verschillende dingen en staan daarom in twee verschillende bestanden.",
+  "_hoe_gelezen": "scripts/seo/pseo/entiteiten.mjs, adviesVoor(registerrij). Die functie geeft het besluit terug als `advies` en de oorspronkelijke meting als `rij`, plus `besluit` met de herkomst. Niets gaat verloren; een lezer ziet beide.",
+  "_regel": "Een besluit hier mag een advies ALLEEN wijzigen met: de opdracht die het geeft, de datum, het oorspronkelijke advies, en de reden waarom de meting die eronder lag haar rol als afwijzingsgrond verliest. Zonder die vier velden weigert adviesVoor() het besluit. Een besluit zonder herkomst is niet narekenbaar en is dan erger dan geen besluit.",
+  "besluiten": [
+    {
+      "registerrij": "Bedrijventerrein (IBIS)",
+      "advies_was": "AFWIJZEN",
+      "advies_wordt": "BOUWEN",
+      "opdracht": "docs/strategisch-dossier/12-opdracht-strategische-correctie.md",
+      "opdrachtregel": "§1: \"Bedrijventerreinen: ACTIEF ONTWIKKELEN.\"",
+      "datum": "2026-12-07",
+      "waarom": "De meting onder de afwijzing was `zoekvraag_oordeel: AANGETOOND_STERK` met `commercieel: LAAG`. De zoekvraag was dus nooit het bezwaar; de commerciële waardering was dat. §1 van de negende opdracht herwaardeert die kant expliciet en noemt geografische energie-intelligence en programmatic SEO strategische kernactiviteiten. De zoekvraagmeting blijft staan en blijft STERK.",
+      "waarom_bouwen_en_niet_proef": "ADVIES.BOUWEN betekent volgens `_adviesbetekenis` in het register: 'zoekvraag aangetoond, zakelijke intentie, en informatie die per entiteit echt verschilt'. Alle drie zijn voor deze soort gemeten: de zoekvraag staat als AANGETOOND_STERK in het register zelf, de intentie is zakelijk (een bedrijventerrein is per definitie geen woonadres), en data/bedrijventerreinen/ibis-kenmerken.json draagt 37 attributen per terrein over 3.646 terreinen — hectares bruto, netto, uitgegeven en uitgeefbaar, milieucategorie, parkmanagement, verouderingsstand, revitaliseringshectares en drie ontsluitingsklassen. Dat is informatie die per entiteit werkelijk verschilt en niet een plaatsnaam in een vaste tekst. PROEF ('bouw er precies een en meet') zou de schaal uitsluiten die §3 juist vraagt.",
+      "wat_dit_besluit_NIET_doet": "Het zet geen kwaliteitspoort uit. P2 tot P8 van besluit.mjs blijven onverkort gelden, inclusief P6_UNICITEIT en P4_BRONRECHTEN. §5 van de opdracht zegt met zoveel woorden: 'Behoud de kwaliteitscriteria, maar verwijder categorische uitsluitingen die uitsluitend op historische prestaties van de oude website zijn gebaseerd.' Dit besluit verwijdert precies die ene categorische uitsluiting en niets anders."
+    },
+    {
+      "registerrij": "Gemeente",
+      "advies_was": "UITSTELLEN",
+      "advies_wordt": "BOUWEN",
+      "opdracht": "docs/strategisch-dossier/12-opdracht-strategische-correctie.md",
+      "opdrachtregel": "§1: \"Gemeenten: ACTIEF VERRIJKEN.\"",
+      "datum": "2026-12-07",
+      "waarom": "De meting was `zoekvraag_oordeel: AANGETOOND_ZWAK` met `commercieel: MIDDEL`, en `UITSTELLEN` betekent volgens het register 'niet nu; de voorwaarde die ontbreekt staat in de bron'. §1 herwaardeert dit expliciet. De zwakke zoekvraagmeting blijft staan.",
+      "let_op_dit_is_VERRIJKEN_en_geen_nieuwe_route": "§2 van de opdracht zegt: 'Behoud bestaande URL's waar mogelijk' en 'Het doel is niet dat de oude gemeentelijke pagina's simpelweg blijven bestaan, maar dat zij worden omgevormd tot inhoudelijk waardevolle datagedreven landingspagina's.' De 337 gemeentepagina's BESTAAN al, op regios/<provincie>/<gemeente>, gegenereerd door scripts/seo/genereer.mjs. De pSEO-engine zou voor dezelfde gemeenten NIEUWE routes voorstellen, en P3_KANNIBALISATIE weigert die dan terecht met URL_BESTAAT. Dit besluit maakt de familie dus niet tot een publicatieweg voor nieuwe gemeentepagina's; de verrijking gebeurt in de bestaande generator. Dat P3 die kandidaten blijft weigeren is GEEN defect maar het bewijs dat de bestaande URL's behouden blijven.",
+      "wat_dit_besluit_NIET_doet": "Het zet geen kwaliteitspoort uit en het maakt geen tweede gemeentepagina naast een bestaande."
+    }
+  ],
+  "_niet_overruled_en_waarom": [
+    {
+      "registerrij": "Nieuwe of uitbreidende bedrijventerreinen (per terrein)",
+      "advies": "AFWIJZEN",
+      "waarom_blijft_staan": "Deze rij is een ANDERE rij dan 'Bedrijventerrein (IBIS)' en haar meting is zwakker: `zoekvraag_oordeel: AANGETOOND_ZWAK`, `commercieel: LAAG`. Geen enkele familie in FAMILIES leest haar — FAMILIES.bedrijventerrein hangt aan 'Bedrijventerrein (IBIS)' — dus haar overrulen zou geen enkel effect hebben en alleen een besluit voorwenden dat niets doet. §1 noemt 'Bedrijventerreinen' als categorie en niet deze specifieke, smallere intentie. Wat §6 van de opdracht over 'Uitbreiding van bedrijven' vraagt, is in de IBIS-rij zelf te dekken: `ha_uitgeefbaar` per terrein meet precies die uitbreidingsruimte en komt op de terreinpagina te staan."
+    }
+  ],
+  "_historische_nulmeting": {
+    "wat": "349 regiopagina's leverden 29 kliks op.",
+    "rol_was": "categorische afwijzingsgrond voor de geografische as, aangehaald in scripts/seo/pseo/pilot.mjs en in de register-CSV.",
+    "rol_wordt": "historische nulmeting. §1: \"De historische resultaten van de 349 oude regionale pagina's worden niet langer gebruikt als categorische afwijzingsgrond voor de nieuwe datagedreven strategie. Behoud deze resultaten als historische nulmeting.\"",
+    "waar_bewaard": "docs/strategisch-dossier/13-nulmeting-geografische-as.md, en in de prozatekst van scripts/seo/pseo/pilot.mjs die niet is verwijderd maar van rol is veranderd.",
+    "waarom_dit_onderscheid_telt": "Een nulmeting en een afwijzingsgrond zijn niet hetzelfde ding. Als nulmeting is 29 kliks waardevol: zij is het getal waartegen de nieuwe datagedreven pagina's zich moeten bewijzen, en §10 van de opdracht vraagt precies dat. Als afwijzingsgrond sloot zij 3.646 pagina's uit die zij nooit heeft gemeten — de 349 oude pagina's waren geen bedrijventerreinpagina's."
+  },
+  "_overkoepelend": {
+    "van_kracht": true,
+    "advies_wordt": "BOUWEN",
+    "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+    "opdrachtregel": "§1: \"Alle relevante entiteitstypen en paginafamilies vallen vanaf nu onder ACTIEF ONTWIKKELEN, VERRIJKEN EN BEOORDELEN VOOR PUBLICATIE.\" En: \"Dit besluit vervangt alle eerdere categorische strategische uitsluitingen.\"",
+    "datum": "2026-12-08",
+    "wat_het_doet": "Elke registerrij die het entiteitregister draagt, en ook een registerrij die er NIET in staat, levert voortaan ADVIES.BOUWEN op bij P1_VRAAGBEWIJS. §1 zegt met zoveel woorden: \"Een ontbrekende registerrij is geen reden om een relevante categorie niet te onderzoeken of ontwikkelen.\" Daarmee is zoekvraag geen BLOKKERENDE eis meer maar een prioriteringsgegeven.",
+    "wat_het_NIET_doet": "Het zet geen enkele andere poort uit. §1 sluit af met: \"Dit besluit geeft geen toestemming om inhoudelijke kwaliteitscriteria, bronrechten of technische veiligheidsvoorwaarden te omzeilen.\" P2_EIGEN_INHOUD, P3_KANNIBALISATIE, P4_RAPPORTAGEDEKKING, P5_CONVERSIEWEG, P6_UNICITEIT, P7_BRONRECHTEN en P8_ACTUALITEIT blijven onverkort gelden, net als de twintig sitepoorten van scripts/seo/audit.mjs, de linkondergrens van 6 en de licentieplichten per bron. Gemeten op 7 december 2026 weerden die poorten 727 + 359 + 324 + 30 kandidaten; dat blijft zo.",
+    "de_meting_blijft_leesbaar": "adviesVoor() geeft nog steeds `rij` terug met het oorspronkelijke advies, zoekvraag_oordeel en commercieel. §1: \"Behoud de historische metingen en adviezen intact als onderzoeksbewijs.\" P1 rapporteert bij een besluit de METING en het BESLUIT apart; zie besluit.mjs.",
+    "vervangt_de_rij_besluiten_niet": "De twee rijbesluiten hieronder — Bedrijventerrein (IBIS) en Gemeente, van 7 december 2026 — blijven staan. Zij zijn het bewijs van de volgorde waarin de directie tot dit overkoepelende besluit is gekomen, en een rijbesluit is specifieker dan het overkoepelende: wie wil weten waarom juist die twee als eerste open gingen, vindt dat daar.",
+    "categorieen_uit_de_opdracht": [
+      "bedrijventerreinen",
+      "gemeenten",
+      "steden",
+      "dorpen",
+      "woonplaatsen",
+      "wijken en buurten",
+      "provincies",
+      "netbeheerders",
+      "netbeheerder x gemeente",
+      "energie-initiatieven",
+      "energy hubs",
+      "collectieve energieprojecten",
+      "vastgoedtypen",
+      "sectoren",
+      "zakelijke toepassingen",
+      "technische oplossingen",
+      "producten",
+      "subsidies",
+      "wet- en regelgeving",
+      "authority-producten",
+      "GEO-content",
+      "overige bestaande en toekomstige relevante paginafamilies"
+    ]
+  }
+}

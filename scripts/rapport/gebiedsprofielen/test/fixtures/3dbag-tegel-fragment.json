@@ -1,0 +1,295 @@
+{
+ "type": "CityJSON",
+ "version": "2.0",
+ "transform": {
+  "scale": [
+   0.001,
+   0.001,
+   0.001
+  ],
+  "translate": [
+   204147.546875,
+   325340.625,
+   62.32050323486328
+  ]
+ },
+ "metadata": {
+  "referenceSystem": "https://www.opengis.net/def/crs/EPSG/0/7415"
+ },
+ "CityObjects": {
+  "NL.IMBAG.Pand.0882100000000006": {
+   "type": "Building",
+   "attributes": {
+    "b3_bag_bag_overlap": 0,
+    "b3_bouwlagen": 3,
+    "b3_dak_type": "slanted",
+    "b3_extrusie": "standard",
+    "b3_h_dak_50p": 95.54399871826172,
+    "b3_h_dak_70p": 96.3280029296875,
+    "b3_h_dak_max": 97.36199951171875,
+    "b3_h_dak_min": 91.63200378417969,
+    "b3_h_maaiveld": 88.21700286865234,
+    "b3_h_nok": 97.47280883789062,
+    "b3_is_glas_dak": false,
+    "b3_kas_warenhuis": false,
+    "b3_kwaliteitsindicator": true,
+    "b3_mutatie_ahn3_ahn4": false,
+    "b3_mutatie_ahn4_ahn5": false,
+    "b3_n_nok": 1,
+    "b3_n_vlakken": 3,
+    "b3_nodata_fractie_ahn3": 0,
+    "b3_nodata_fractie_ahn4": 0.0034129691775888205,
+    "b3_nodata_fractie_ahn5": 0,
+    "b3_nodata_radius_ahn3": 0,
+    "b3_nodata_radius_ahn4": 0,
+    "b3_nodata_radius_ahn5": 0,
+    "b3_opp_buitenmuur": 86.85,
+    "b3_opp_dak_plat": 15.55,
+    "b3_opp_dak_schuin": 65.88,
+    "b3_opp_grond": 72.5,
+    "b3_opp_scheidingsmuur": 164.34,
+    "b3_puntdichtheid_ahn3": 17.201364517211914,
+    "b3_puntdichtheid_ahn4": 16.876712799072266,
+    "b3_puntdichtheid_ahn5": 49.39249038696289,
+    "b3_pw_bron": "ahn5",
+    "b3_pw_datum": 2024,
+    "b3_pw_onvoldoende": false,
+    "b3_pw_selectie_reden": "PREFERRED_AND_LATEST",
+    "b3_rmse_lod12": 2.29542875289917,
+    "b3_rmse_lod13": 1.0225530862808228,
+    "b3_rmse_lod22": 0.2410903424024582,
+    "b3_t_run": 32,
+    "b3_val3dity_lod12": "[]",
+    "b3_val3dity_lod13": "[]",
+    "b3_val3dity_lod22": "[]",
+    "b3_volume_lod12": 583.4060668945312,
+    "b3_volume_lod13": 526.6329956054688,
+    "b3_volume_lod22": 491.7181091308594,
+    "begingeldigheid": "2020-06-29",
+    "documentdatum": "2020-06-29",
+    "documentnummer": "PVB.0882.20.0053",
+    "eindgeldigheid": null,
+    "eindregistratie": null,
+    "fid": 17621789,
+    "geconstateerd": false,
+    "identificatie": "NL.IMBAG.Pand.0882100000000006",
+    "oorspronkelijkbouwjaar": 1974,
+    "status": "Pand in gebruik",
+    "tijdstipeindregistratielv": null,
+    "tijdstipinactief": null,
+    "tijdstipinactieflv": null,
+    "tijdstipnietbaglv": null,
+    "tijdstipregistratie": "2020-06-29T10:59:32Z",
+    "tijdstipregistratielv": "2020-06-29T10:59:49Z",
+    "voorkomenidentificatie": 2
+   },
+   "geographicalExtent": [
+    204271.34200561524,
+    325613.9680258789,
+    88.21700286865234,
+    204283.82799804688,
+    325628.1920249023,
+    97.47281646728516
+   ]
+  },
+  "NL.IMBAG.Pand.0882100000000006-0": {
+   "type": "BuildingPart",
+   "parents": [
+    "NL.IMBAG.Pand.0882100000000006"
+   ],
+   "geometry": []
+  },
+  "NL.IMBAG.Pand.0882100000000007": {
+   "type": "Building",
+   "attributes": {
+    "b3_bag_bag_overlap": null,
+    "b3_bouwlagen": null,
+    "b3_dak_type": "horizontal",
+    "b3_extrusie": "standard",
+    "b3_h_dak_50p": 90.37000274658203,
+    "b3_h_dak_70p": 90.38300323486328,
+    "b3_h_dak_max": 90.45500183105469,
+    "b3_h_dak_min": 90.302001953125,
+    "b3_h_maaiveld": 87.82599639892578,
+    "b3_h_nok": null,
+    "b3_is_glas_dak": false,
+    "b3_kas_warenhuis": false,
+    "b3_kwaliteitsindicator": true,
+    "b3_mutatie_ahn3_ahn4": false,
+    "b3_mutatie_ahn4_ahn5": false,
+    "b3_n_nok": 0,
+    "b3_n_vlakken": 1,
+    "b3_nodata_fractie_ahn3": 0,
+    "b3_nodata_fractie_ahn4": 0,
+    "b3_nodata_fractie_ahn5": 0,
+    "b3_nodata_radius_ahn3": 0,
+    "b3_nodata_radius_ahn4": 0,
+    "b3_nodata_radius_ahn5": 0,
+    "b3_opp_buitenmuur": 27.98,
+    "b3_opp_dak_plat": 7.35,
+    "b3_opp_dak_schuin": 0,
+    "b3_opp_grond": 7.35,
+    "b3_opp_scheidingsmuur": 0,
+    "b3_puntdichtheid_ahn3": 16.13793182373047,
+    "b3_puntdichtheid_ahn4": 16,
+    "b3_puntdichtheid_ahn5": 48.68965530395508,
+    "b3_pw_bron": "ahn5",
+    "b3_pw_datum": 2024,
+    "b3_pw_onvoldoende": false,
+    "b3_pw_selectie_reden": "PREFERRED_AND_LATEST",
+    "b3_rmse_lod12": 0.03442109003663063,
+    "b3_rmse_lod13": 0.03442109003663063,
+    "b3_rmse_lod22": 0.0341879241168499,
+    "b3_t_run": 8,
+    "b3_val3dity_lod12": "[]",
+    "b3_val3dity_lod13": "[]",
+    "b3_val3dity_lod22": "[]",
+    "b3_volume_lod12": 18.72560691833496,
+    "b3_volume_lod13": 18.72560691833496,
+    "b3_volume_lod22": 18.690195083618164,
+    "begingeldigheid": "2020-06-29",
+    "documentdatum": "2020-06-29",
+    "documentnummer": "PVB.0882.20.0053",
+    "eindgeldigheid": null,
+    "eindregistratie": null,
+    "fid": 17621856,
+    "geconstateerd": false,
+    "identificatie": "NL.IMBAG.Pand.0882100000000007",
+    "oorspronkelijkbouwjaar": 1980,
+    "status": "Pand in gebruik",
+    "tijdstipeindregistratielv": null,
+    "tijdstipinactief": null,
+    "tijdstipinactieflv": null,
+    "tijdstipnietbaglv": null,
+    "tijdstipregistratie": "2020-06-29T10:59:33Z",
+    "tijdstipregistratielv": "2020-06-29T10:59:49Z",
+    "voorkomenidentificatie": 2
+   },
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "0",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "NL.IMBAG.Pand.0882100000000007-0": {
+   "type": "BuildingPart",
+   "parents": [
+    "NL.IMBAG.Pand.0882100000000007"
+   ],
+   "geometry": []
+  },
+  "NL.IMBAG.Pand.0882100000000013": {
+   "type": "Building",
+   "attributes": {
+    "b3_bag_bag_overlap": 0,
+    "b3_bouwlagen": null,
+    "b3_dak_type": "horizontal",
+    "b3_extrusie": "standard",
+    "b3_h_dak_50p": 91.25599670410156,
+    "b3_h_dak_70p": 91.26300048828125,
+    "b3_h_dak_max": 91.33000183105469,
+    "b3_h_dak_min": 91.21600341796875,
+    "b3_h_maaiveld": 88.74199676513672,
+    "b3_h_nok": null,
+    "b3_is_glas_dak": false,
+    "b3_kas_warenhuis": false,
+    "b3_kwaliteitsindicator": true,
+    "b3_mutatie_ahn3_ahn4": false,
+    "b3_mutatie_ahn4_ahn5": false,
+    "b3_n_nok": 0,
+    "b3_n_vlakken": 1,
+    "b3_nodata_fractie_ahn3": 0,
+    "b3_nodata_fractie_ahn4": 0,
+    "b3_nodata_fractie_ahn5": 0,
+    "b3_nodata_radius_ahn3": 0,
+    "b3_nodata_radius_ahn4": 0,
+    "b3_nodata_radius_ahn5": 0,
+    "b3_opp_buitenmuur": 13.32,
+    "b3_opp_grond": 11.12,
+    "b3_opp_scheidingsmuur": 21.21,
+    "b3_puntdichtheid_ahn3": 15.545454978942871,
+    "b3_puntdichtheid_ahn4": 16.363636016845703,
+    "b3_puntdichtheid_ahn5": 47.818180084228516,
+    "b3_pw_bron": "ahn5",
+    "b3_pw_datum": 2024,
+    "b3_pw_onvoldoende": false,
+    "b3_pw_selectie_reden": "PREFERRED_AND_LATEST",
+    "b3_rmse_lod12": 0.02126322127878666,
+    "b3_rmse_lod13": 0.02126322127878666,
+    "b3_rmse_lod22": 0.020309073850512505,
+    "b3_t_run": 7,
+    "b3_val3dity_lod12": "[]",
+    "b3_val3dity_lod13": "[]",
+    "b3_val3dity_lod22": "[]",
+    "b3_volume_lod12": 28.018463134765625,
+    "b3_volume_lod13": 28.018463134765625,
+    "b3_volume_lod22": 27.974472045898438,
+    "begingeldigheid": "2020-06-29",
+    "documentdatum": "2020-06-29",
+    "documentnummer": "PVB.0882.20.0053",
+    "eindgeldigheid": null,
+    "eindregistratie": null,
+    "fid": 17622193,
+    "geconstateerd": false,
+    "identificatie": "NL.IMBAG.Pand.0882100000000013",
+    "oorspronkelijkbouwjaar": 1994,
+    "status": "Pand in gebruik",
+    "tijdstipeindregistratielv": null,
+    "tijdstipinactief": null,
+    "tijdstipinactieflv": null,
+    "tijdstipnietbaglv": null,
+    "tijdstipregistratie": "2020-06-29T10:59:36Z",
+    "tijdstipregistratielv": "2020-06-29T10:59:50Z",
+    "voorkomenidentificatie": 2
+   },
+   "geographicalExtent": [
+    204263.1069897461,
+    325623.9680258789,
+    88.74199676513672,
+    204267.7260083008,
+    325628.9569785156,
+    91.26632690429688
+   ]
+  },
+  "NL.IMBAG.Pand.0882100000000013-0": {
+   "type": "BuildingPart",
+   "parents": [
+    "NL.IMBAG.Pand.0882100000000013"
+   ],
+   "geometry": []
+  }
+ },
+ "vertices": [
+  [
+   151222,
+   285534,
+   -62320
+  ],
+  [
+   149241,
+   288065,
+   -62320
+  ],
+  [
+   147442,
+   286644,
+   -62320
+  ],
+  [
+   149421,
+   284125,
+   -62320
+  ]
+ ]
+}

@@ -13,7 +13,7 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { url, href } from './lib/paden.mjs';
-import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic,
+import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, aanvraagformulier, esc, bronregel, ic,
          mediaBlok, projectband, statement, beeldband, canvasband,
          railsectie, kaartrij12, specblok, feitenstrook, artikelrij, uitspraakband, noot, artikelkop } from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor, projectFiltersVoor } from './lib/beeld.mjs';
@@ -471,6 +471,9 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
             kruimelLabel: j.kruimel_label || j.og_titel || j.h1,
             h1: j.h1,
             lead: normaliseerHrefs(j.lead, motor),
+            /* Zie de kop van artikelkop() in lib/sjabloon.mjs: dit is de
+               kennis-helft van het afbouwpad dat poort 10 zelf noemt. */
+            bronnen: j.lead_bronnen || null,
             feiten: [
               j.gepubliceerd ? { label: 'Gepubliceerd', waarde: datumNl(j.gepubliceerd) } : null,
               j.gewijzigd && j.gewijzigd !== j.gepubliceerd ? { label: 'Bijgewerkt', waarde: datumNl(j.gewijzigd) } : null,
@@ -493,20 +496,55 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         kruimelLabel: j.kruimel_label || j.og_titel || j.h1,
         h1: j.h1,
         lead: normaliseerHrefs(j.lead, motor),
-        naLead: heroBeeld,
-        acties: (j.acties || []).map((a) =>
-          a.soort === 'primair'
-            ? `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(a.route)}">${esc(a.label)}${ic('pijl')}</a>`
-            : a.anker
-            ? `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${a.anker}">${esc(a.label)}</a>`
-            : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${href(a.route)}">${esc(a.label)}</a>`
-        ),
+        /* DE BRONREGEL ONDER DE LEAD — HET AFBOUWPAD VAN DE RATEL IN POORT 10.
+           Die poort telt nationale pagina's met een sectie die een cijfer
+           draagt zonder zichtbare bronregel, en noemt in zijn eigen
+           faalboodschap het afbouwpad: "een bronveld voor de opening, het
+           directe antwoord en de FAQ — een renderwijziging, niet een
+           inhoudelijke". Dit is de opening-helft daarvan.
+
+           Het mechanisme is niet nieuw: `genereer.mjs` zet op de
+           gemeentepagina's al een `bronregel()` in `naLead`, in precies deze
+           vorm. Wat ontbrak, was dat een inhoudsbestand hem kon meegeven.
+
+           GEMETEN AANLEIDING: de lead van een datagestuurde pagina draagt
+           juist de cijfers die de lezer zoekt — loketdata, budget,
+           percentages — en zonder dit veld kon de pagina haar bron bij die
+           cijfers niet laten zien. Drie nieuwe subsidiepagina's brachten de
+           teller daardoor van 54 naar 57 tegen een ratel van 55. De keuze was
+           de ratel voor de derde keer op één dag verhogen, of de pagina's hun
+           bron laten tonen. Zonder `lead_bronnen` blijft de uitvoer
+           byte-identiek aan die van vóór deze wijziging. */
+        naLead: [heroBeeld, j.lead_bronnen ? bronregel(j.lead_bronnen) : '']
+          .filter(Boolean)
+          .join('\n      ') || null,
+        /* `anker` geldt voor ELKE actiesoort. Het gold eerst alleen voor de
+           ghost-variant, dus een primaire actie met een anker en zonder route
+           rendeerde `href(undefined)` en daarmee een dode link naar
+           '/undefined'. Poort 7 betrapte dat. Een hero-CTA naar een anker op
+           dezelfde pagina is een legitiem patroon: op /energieadvies springt
+           hij naar het formulier, dat anders 22 schermen lager staat. */
+        acties: (j.acties || []).map((a) => {
+          const doel = a.anker || href(a.route);
+          return a.soort === 'primair'
+            ? `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${doel}">${esc(a.label)}${ic('pijl')}</a>`
+            : `<a class="ve-btn ve-btn--ghost ve-btn--lg" href="${doel}">${esc(a.label)}</a>`;
+        }),
       }),
       j.direct_antwoord
         ? directAntwoord({
             vraag: j.direct_antwoord.vraag,
             antwoord: normaliseerHrefs(j.direct_antwoord.antwoord, motor),
             voorbehoud: j.direct_antwoord.voorbehoud ? normaliseerHrefs(j.direct_antwoord.voorbehoud, motor) : j.direct_antwoord.voorbehoud,
+            /* `directAntwoord()` KON DIT AL, en de generator gaf het nooit
+               door. De sjabloonfunctie draagt sinds haar eerste versie een
+               `bronnen`-parameter met het commentaar erboven: "Het directe
+               antwoord is de alinea die een antwoordmachine letterlijk
+               overneemt. Staat er een cijfer in, dan moet de bron MEE — anders
+               reist het getal los van zijn herkomst de wereld in." Precies
+               dat gebeurde: de renderer kon de bron tonen, de aanroep liet hem
+               vallen. Dit is één regel en geen nieuw vermogen. */
+            bronnen: j.direct_antwoord.bronnen,
           })
         : '',
       /* De canvasband: het enige moment op een gegenereerde pagina dat niet
@@ -529,6 +567,12 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
           }),
           kop: j.og_titel || j.h1,
           tekst: esc(j.beschrijving || ''),
+          /* De canvasband draagt de `beschrijving`, en op een datagestuurde
+             pagina draagt die beschrijving juist de cijfers waarvoor de lezer
+             komt. Dezelfde bron als de lead, want het is dezelfde bewering in
+             kortere vorm. Zonder dit was de canvasband op alle drie de nieuwe
+             subsidiepagina's een treffer van poort 10. */
+          bronnen: j.lead_bronnen,
         }),
       }),
       bandProjecten.length
@@ -544,17 +588,33 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         ? faqSectie({
             kop: j.faq_kop || 'Veelgestelde vragen',
             vragen: j.faq.map((v) => ({ vraag: v.vraag, antwoord: normaliseerHrefs(v.antwoord, motor) })),
+            /* De derde plek van het afbouwpad van poort 10. Een FAQ-antwoord
+               draagt vaak precies het getal dat de lezer zocht, en een
+               antwoordmachine neemt zo'n antwoord los van de pagina over. */
+            bronnen: j.faq_bronnen,
           })
         : '',
       verwant(verwantGroepen),
-      j.conversie
-        ? conversie({
-            kop: j.conversie.kop,
-            tekst: j.conversie.tekst,
-            primair: j.conversie.primair && motor.isIndex(j.conversie.primair.route) ? j.conversie.primair : { route: 'contact', label: 'Plan een adviesgesprek' },
-            secundair: j.conversie.secundair && motor.isIndex(j.conversie.secundair.route) ? j.conversie.secundair : null,
-          })
-        : '',
+      /* Een pagina die zelf de conversiebestemming IS, krijgt het formulier in
+         plaats van een knop naar elders. Twee call-to-actions onder elkaar met
+         dezelfde bedoeling is geen keuze maar ruis, en een knop die naar de
+         eigen pagina wijst is een doodlopend pad. Zie `aanvraagformulier` in
+         data/inhoud/SCHEMA.md. */
+      j.aanvraagformulier
+        ? aanvraagformulier(typeof j.aanvraagformulier === 'object' ? j.aanvraagformulier : {})
+        : j.conversie
+          ? conversie({
+              /* `id` alleen wanneer de inhoud hem noemt: een pagina zonder dit
+                 veld rendert exact wat zij eerder rendeerde. Hij is er voor de
+                 hero-CTA die met een anker naar dit blok wijst in plaats van
+                 een tweede conversiepad te openen. */
+              id: j.conversie.id || null,
+              kop: j.conversie.kop,
+              tekst: j.conversie.tekst,
+              primair: j.conversie.primair && motor.isIndex(j.conversie.primair.route) ? j.conversie.primair : { route: 'contact', label: 'Plan een adviesgesprek' },
+              secundair: j.conversie.secundair && motor.isIndex(j.conversie.secundair.route) ? j.conversie.secundair : null,
+            })
+          : '',
     ].filter(Boolean);
 
     const extra = [];

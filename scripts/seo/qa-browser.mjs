@@ -18,18 +18,26 @@
 
    Draaien:
      QA_BASIS=http://127.0.0.1:18751 \
-     PW=/Users/mounirvanbinsbergen/projects/vibehome/node_modules/playwright-core \
+     PW=/pad/naar/node_modules/playwright-core \
      node scripts/seo/qa-browser.mjs
    ============================================================================ */
 import { readFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wortel = resolve(hier, '..', '..');
 const BASIS = (process.env.QA_BASIS || 'http://127.0.0.1:18751').replace(/\/$/, '');
-const PW = process.env.PW || '/Users/mounirvanbinsbergen/projects/vibehome/node_modules/playwright-core';
-const UIT = process.env.QA_UIT || '/private/tmp/claude-501/-Users-mounirvanbinsbergen/a3e2e4e2-cf52-46a5-843a-66b2c85630a9/scratchpad/qa-schermen';
+/* GEEN MACHINEGEBONDEN STANDAARDWAARDE MEER. Hier stond een absoluut pad naar
+   een playwright-core in een ANDERE werkboom op deze machine, met de
+   gebruikersnaam erin. Dat maakte dit script onreproduceerbaar en zette een
+   gebruikersnaam in een gecommit bestand — §58, controle 7.
+
+   `PW` blijft de ingang; zonder waarde wordt de gewone moduleresolutie
+   geprobeerd en zegt de fout wat er moet gebeuren. */
+const PW = process.env.PW || 'playwright-core';
+const UIT = process.env.QA_UIT || join(tmpdir(), 'vibe-qa-schermen');
 
 /* playwright-core exporteert geen named ESM-binding vanuit index.js; de
    module-namespace komt op default te staan. Beide vormen afvangen. */

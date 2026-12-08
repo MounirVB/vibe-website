@@ -7,6 +7,8 @@
     ".gitignore",
     "api",
     "api/**",
+    "beheer",
+    "beheer/**",
     "data",
     "data/**",
     "docs",
@@ -17,6 +19,8 @@
     "package.json",
     "railpack.json",
     "scripts",
-    "scripts/**"
+    "scripts/**",
+    "uitvoer",
+    "uitvoer/**"
   ]
 }

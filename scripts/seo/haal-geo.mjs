@@ -24,6 +24,8 @@ const hier = dirname(fileURLToPath(import.meta.url));
 const wortel = resolve(hier, '..', '..');
 const uit = resolve(wortel, 'data', 'geo');
 
+import { beoordeelTreffer, UITKOMST } from './lib/adresmatch.mjs';
+
 const BASIS = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
 const BRON_NAAM = 'PDOK Locatieserver v3_1 (bron: BZK Bestuurlijke Grenzen)';
 const PAGINA = 100; // harde bovengrens van de API; meer geeft HTTP 400
@@ -85,6 +87,18 @@ function exacteNaam(weergavenaam, plaats) {
   return slugify(eerste) === slugify(plaats);
 }
 
+/* De hint is een vrije adresreeks zoals "Hazenweg 61". Splits hem zodat de
+   beoordeling de straat en het huisnummer afzonderlijk kan toetsen; zonder die
+   splitsing levert een vraag om huisnummer 61 een treffer op huisnummer 3 op. */
+function straatUit(hint) {
+  const m = String(hint || '').match(/^(.*?)(?=\s\d)/);
+  return m ? m[1].trim() : String(hint || '').trim();
+}
+function nummerUit(hint) {
+  const m = String(hint || '').match(/\s(\d{1,5})\b/);
+  return m ? m[1] : null;
+}
+
 async function resolveerPlaats(plaats, hint) {
   const vraag = hint ? `${hint} ${plaats}` : plaats;
   const fq = hint ? 'type:adres' : 'type:woonplaats';
@@ -95,24 +109,72 @@ async function resolveerPlaats(plaats, hint) {
   let docs = d.response.docs.filter((x) => x.gemeentecode);
   if (!hint) docs = docs.filter((x) => exacteNaam(x.weergavenaam, plaats));
 
-  if (docs.length === 0) return { plaats, hint: hint || null, status: 'NIET_GEVONDEN', bron: BRON_NAAM, bron_url: bronUrl };
+  /* De beoordeling staat in lib/adresmatch.mjs, met een eigen testset.
 
-  const codes = [...new Set(docs.map((x) => x.gemeentecode))];
-  if (codes.length > 1) {
+     Wat hier eerst stond beschermde TOEVALLIG: het telde unieke
+     gemeentecodes en gaf AMBIGU bij meer dan één. Daardoor viel
+     "Hazenweg 61 Amsterdam" goed uit — drie gemeenten — maar dat leunde erop
+     dat fuzzy-treffers over gemeenten spreiden. Komen tien fuzzy-treffers uit
+     één gemeente, dan was de uitkomst OPGELOST en stond er een adres dat
+     niemand had gevraagd. Niets controleerde of de treffer bij de vraag hóórt.
+
+     En bij een hint werd de naamcontrole op regel hierboven overgeslagen, dus
+     juist in het adrespad — waar het om een pand gaat — was er geen enkele
+     verificatie. Gemeten 29-11-2026: een onzinadres gaf
+     "Vergeet mij niet 9, Wijk en Aalburg" met HTTP 200. */
+  const beoordeling = beoordeelTreffer(
+    { plaats, straat: hint ? straatUit(hint) : null, huisnummer: hint ? nummerUit(hint) : null },
+    docs,
+    { numFound: d.response.numFound }
+  );
+
+  if (beoordeling.uitkomst === UITKOMST.GEEN) {
     return {
       plaats,
       hint: hint || null,
-      status: 'AMBIGU',
-      kandidaten: codes.map((c) => {
-        const d0 = docs.find((x) => x.gemeentecode === c);
-        return { gemeentecode: c, gemeentenaam: d0.gemeentenaam, provincienaam: d0.provincienaam };
-      }),
+      status: 'NIET_GEVONDEN',
+      waarom: beoordeling.waarom,
+      afgewezen: beoordeling.afgewezen || [],
       bron: BRON_NAAM,
       bron_url: bronUrl,
     };
   }
 
-  const t = docs[0];
+  /* ONVOLDOENDE_ZEKER betekent: één gemeente, maar meerdere ADRESSEN. Voor de
+     vraag die dit script stelt — in welke gemeente ligt deze plaats — is dat
+     geen dubbelzinnigheid, want de gemeente staat vast. Voor een pandrapport
+     zou het dat wél zijn, en daarom draagt de module het onderscheid.
+
+     Gemeten toen de aanroeper dit onderscheid NIET maakte: Duiven en Heelsum
+     sloegen om van OPGELOST naar AMBIGU met drie respectievelijk vijf
+     kandidaten die allemaal dezelfde gemeentecode droegen. Een regressie op
+     twee van de twaalf plaatsresoluties. */
+  if (beoordeling.uitkomst === UITKOMST.ONVOLDOENDE_ZEKER) {
+    const codes = [...new Set((beoordeling.kandidaten || []).map((k) => k.gemeentecode))];
+    if (codes.length > 1) {
+      throw new Error(
+        `adresmatch gaf ONVOLDOENDE_ZEKER met ${codes.length} gemeentecodes voor '${plaats}'; dat hoort AMBIGU te zijn`
+      );
+    }
+  }
+
+  if (beoordeling.uitkomst === UITKOMST.AMBIGU) {
+    return {
+      plaats,
+      hint: hint || null,
+      status: 'AMBIGU',
+      waarom: beoordeling.waarom,
+      kandidaten: (beoordeling.kandidaten || []).map((k) => ({
+        gemeentecode: k.gemeentecode,
+        gemeentenaam: k.gemeentenaam,
+        provincienaam: (docs.find((x) => x.gemeentecode === k.gemeentecode) || {}).provincienaam,
+      })),
+      bron: BRON_NAAM,
+      bron_url: bronUrl,
+    };
+  }
+
+  const t = beoordeling.treffer;
   return {
     plaats,
     hint: hint || null,

@@ -110,12 +110,43 @@ jobs:
         # hoort `git status` leeg te zijn. Is hij dat niet, dan wijkt de
         # gecommitte uitvoer af van wat de generator maakt en zou een
         # deploy iets anders opleveren dan de review liet zien.
+        # DE DIAGNOSE WAS ONBRUIKBAAR, EN DAT IS OP 8 DECEMBER 2026 GEMETEN.
+        # De stap echode `git status --porcelain` integraal. Bij 1.814
+        # gewijzigde bestanden is dat 1.814 regels, GitHub kapt het logboek af
+        # halverwege een bestandsnaam, en de `git diff --stat` die er daarna
+        # hoorde te staan haalt de uitvoer niet meer. Gevolg: een rode poort
+        # die precies niets zegt over WAT er anders is — en het verschil was
+        # juist het hele punt, want dezelfde commit is op deze machine
+        # byte-identiek reproduceerbaar en in CI niet.
+        #
+        # Wat er nu staat: een telling per map (dat is de VORM van het
+        # probleem), en de werkelijke INHOUD van het verschil voor ten hoogste
+        # twee bestanden, elk op dertig regels afgekapt. Dat past in een
+        # logboek en zegt in één oogopslag of het om een datum, een ordening of
+        # een getal gaat.
         run: |
+          set -uo pipefail
           gewijzigd="$(git status --porcelain -- . ':(exclude)intelligence')"
           if [ -n "$gewijzigd" ]; then
             echo "::error::De generatorketen wijzigde bestanden. De gecommitte uitvoer loopt uit de pas."
-            echo "$gewijzigd"
-            git diff --stat -- . ':(exclude)intelligence'
+            aantal="$(printf '%s\n' "${gewijzigd}" | wc -l | tr -d ' ')"
+            echo "GEWIJZIGD: ${aantal} bestand(en)"
+            echo ""
+            echo "PER MAP:"
+            printf '%s\n' "${gewijzigd}" | awk '{print $2}' | awk -F/ '{print $1}' \
+              | sort | uniq -c | sort -rn | head -20
+            echo ""
+            echo "DE EERSTE TWINTIG BESTANDEN:"
+            printf '%s\n' "${gewijzigd}" | head -20
+            echo ""
+            echo "HET WERKELIJKE VERSCHIL, ten hoogste twee bestanden van elk dertig regels:"
+            for pad in $(printf '%s\n' "${gewijzigd}" | awk '{print $2}' | head -2); do
+              echo "───── ${pad}"
+              git diff --unified=1 -- "${pad}" | head -30
+              echo ""
+            done
+            echo "DE SAMENVATTING VAN GIT:"
+            git diff --shortstat -- . ':(exclude)intelligence'
             exit 1
           fi
           echo "git status is leeg: de gecommitte uitvoer klopt met de generator."
@@ -163,6 +194,176 @@ jobs:
         # bekende, verantwoorde bevindingen in vibe/chrome.js. Deze
         # wrapper laat precies die twee door en blokkeert op een derde.
         run: node intelligence/ops/assetpoort.mjs
+
+  # ----------------------------------------------------------------
+  #  1b. De centrale wortelsuite en de ketenpoorten
+  # ----------------------------------------------------------------
+  #  WAAROM DEZE JOB BESTAAT, GEMETEN OP 2 DECEMBER 2026. De centrale suite
+  #  `scripts/toets.mjs` draaide 2.783 toetsen in 436 suites, en GEEN ENKELE
+  #  CI-job riep hem aan: release1 draait de SEO- en generatorpoorten,
+  #  release2 draait de suite van `intelligence/` (met een eigen
+  #  working-directory en een eigen package.json), en `beveiliging` doet de
+  #  geheimenscan. De rapportketen, de rekenkern, de licentiepoorten, de
+  #  gebiedsprofielen, de capaciteitslaag en de Authority Engine stonden
+  #  daarmee volledig buiten de poort. Lokaal groen is geen poort.
+  #
+  #  DEZE JOB HEEFT GEEN `npm ci` NODIG en dat is met opzet: de wortel heeft
+  #  nul dependencies — `package.json` draagt geen `dependencies` en geen
+  #  `devDependencies`. Alles hieronder draait op kale Node.
+  #
+  #  GEEN ENKELE STAP HIERONDER DOET EEN EXTERN VERZOEK. Gemeten: de tien
+  #  toetsbestanden die `fetch` noemen, gebruiken alle een stub of
+  #  127.0.0.1; `maak-bulletin.mjs` staat standaard op `--offline` en leest
+  #  fixtures; `--migreer --droog` en `classificeer --controle` lezen alleen
+  #  de boom.
+  wortelsuite:
+    name: Release 1b — de centrale suite en de ketenpoorten
+    runs-on: ubuntu-latest
+
+    # DRIE VOORWAARDEN DIE DEZE SUITE ECHT NODIG HEEFT, en zij staan hier omdat
+    # ze op 8 december 2026 in het logboek van deze job zijn GETELD en niet
+    # bedacht. Van de 56 rode toetsen in die run kwamen er achttien uit de
+    # omgeving en niet uit de code:
+    #
+    #   10×  `spawnSync pdftoppm ENOENT`      — poppler-utils staat niet op de
+    #        runner; de PDF-vergelijkingslaag rendert bladen met pdftoppm
+    #    6×  BLOB_WEG, `ambiguous argument 'HEAD~2'`, "de kloon draagt 1
+    #        commits" — `actions/checkout@v4` haalt standaard DIEPTE 1, en de
+    #        herkomst- en rollbacktoetsen lezen echte historie
+    #    1×  `Author identity unknown`        — een runner heeft geen
+    #        git-identiteit, en de back-upproef maakt zelf commits
+    #    1×  "ontbreekt PostgreSQL op deze machine" — de herstelproef van §60
+    #
+    # DIE TOETSEN WEIGEREN TERECHT. Zij melden NIET GEDRAAID en rekenen dat als
+    # een fout, precies zoals de staande regel wil: een stap die niet heeft
+    # gedraaid is geen PASS. Dan hoort de omgeving te worden gegeven, niet de
+    # toets verzacht.
+    #
+    # GEEN `services: postgres`, EN DAT IS GEEN BEZUINIGING. `vindPgMap()` in
+    # scripts/release/herstelproef.mjs zoekt een MAP met initdb, pg_ctl, psql,
+    # pg_dump en pg_restore, en start daarmee een eigen wegwerpcluster op een
+    # unix-socket in een tijdelijke map (`-h ''`, dus geen TCP). Zij heeft dus
+    # het GEREEDSCHAP nodig en geen draaiende server; een servicecontainer zou
+    # een poort openzetten die dit script niet eens gebruikt.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # VOLLEDIGE HISTORIE. Met de standaarddiepte 1 bestaat `HEAD~2` niet
+          # en kan `git cat-file` geen enkele oudere blob vinden; zes toetsen
+          # melden dat dan als een herschreven historie, wat het niet is.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: poppler-utils en het PostgreSQL-gereedschap
+        # `postgresql` levert initdb, pg_ctl, psql, pg_dump en pg_restore in
+        # /usr/lib/postgresql/<major>/bin — precies de vijf die `vindPgMap()`
+        # eist. PG_BIN wordt daarna GEMETEN en niet aangenomen: de major
+        # verschilt per runner-image, en een vast pad zou hier stil breken.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils postgresql
+          map=""
+          for kandidaat in /usr/lib/postgresql/*/bin; do
+            volledig=1
+            for programma in initdb pg_ctl psql pg_dump pg_restore; do
+              [ -x "${kandidaat}/${programma}" ] || volledig=0
+            done
+            [ "${volledig}" = "1" ] && map="${kandidaat}"
+          done
+          if [ -z "${map}" ]; then
+            echo "::error::geen map met alle vijf PostgreSQL-programma's gevonden onder /usr/lib/postgresql"
+            ls -la /usr/lib/postgresql || true
+            exit 1
+          fi
+          echo "PG_BIN=${map}" >> "${GITHUB_ENV}"
+          echo "PG_BIN = ${map}"
+          "${map}/initdb" --version
+          pdftoppm -v
+
+      - name: Een git-identiteit voor de proefcommits
+        # De back-up- en rollbackproeven maken in een WEGWERPKLOON eigen
+        # commits. Zonder identiteit faalt `git commit-tree` met "Author
+        # identity unknown" en meldt de proef NIET GEDRAAID.
+        run: |
+          git config --global user.name  "vibe-poort"
+          git config --global user.email "poort@vibeenergy.nl"
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      # DE API-AFHANKELIJKHEDEN, EN WAAROM ZE HIER STAAN.
+      # `scripts/toets.mjs` ontdekt ALLE .test.mjs in de boom, en `api/test/`
+      # hoort daarbij: 41 toetsbestanden die `express` importeren. Die
+      # dependency staat in `api/package.json` en niet in de wortel, dus zonder
+      # deze stap faalt de suite in CI op
+      # `ERR_MODULE_NOT_FOUND: Cannot find package 'express'` — gemeten op
+      # 8 december 2026, 41 rode bestanden terwijl dezelfde suite lokaal groen
+      # is omdat daar `api/node_modules` staat.
+      #
+      # `npm ci` en niet `npm install`: ci respecteert de lockfile en faalt als
+      # package.json en de lockfile uit elkaar lopen.
+      - name: De api-afhankelijkheden uit de lockfile
+        working-directory: api
+        run: npm ci
+
+      - name: De centrale suite
+        # Ontdekt zijn eigen bestanden; een nieuwe laag met toetsen komt er
+        # automatisch bij. Faalt ook als hij GEEN bestanden vindt.
+        #
+        # `--serieel`, EN DAT IS GEEN VERZACHTING MAAR EEN STRENGERE EIS.
+        # `scripts/toets.mjs` zegt het zelf in de kop van zijn vlaggenblok:
+        # "toetsen die een poort binden of een gedeelde map gebruiken, kunnen
+        # elkaar parallel in de weg zitten". Op 8 december 2026 is dat in CI
+        # gebeurd: `scripts/test/publiek-artefact.test.mjs` meldde
+        # "'index.html' zit niet in de publieke set", terwijl diezelfde toets
+        # in de werkboom groen is, in de volle suite groen is, en in een VERSE
+        # kloon van dezelfde commit 1.698 publieke bestanden teruggeeft met
+        # index.html op regel 1205 en EINDOORDEEL PASS. De poort leest de
+        # gevolgde boom met een kindproces; draait er tegelijk een toets die
+        # aan die boom raakt, dan meet zij een tussenstand.
+        #
+        # Serieel draaien is dus deterministisch waar parallel dat niet is, en
+        # een flakkerende poort is erger dan een langzame: hij leert niemand
+        # iets en wordt na twee keer genegeerd. WAT HIER NIET IS OPGELOST: WELKE
+        # toets aan de boom raakt, is niet gelokaliseerd — dat staat als
+        # openstaand in data/uitvoering/uitvoeringslijst.json.
+        run: node scripts/toets.mjs --serieel
+
+      - name: Gebiedsprofielen — één vorm op schijf
+        # Een droogloop: schrijft niets en doet geen verzoek. Faalt zodra er
+        # een profiel in een oudere vorm ligt dat niet zonder hermeten is bij
+        # te werken — dan is een echte herbouw nodig en moet iemand dat zien.
+        run: node scripts/rapport/gebiedsprofielen/cli.mjs --migreer --droog
+
+      - name: CTA-classificatie — de controlestand
+        # Vergelijkt de geclassificeerde stand met wat er in de pagina's
+        # staat. Gemeten val: één generatorrun wiste 393 van de 395
+        # aangesloten knoppen met exitcode 0 en zonder melding.
+        run: node scripts/seo/classificeer.mjs --controle
+
+      - name: Conversiedekking — de acht velden van §5 over alle indexeerbare routes
+        # §5 van de dertiende opdracht vraagt ALLE indexeerbare routes te
+        # controleren op acht velden, en noemt ze bij naam. Die acht zaten over
+        # vijf lagen verdeeld — classificatie, conversie, integratie, de
+        # aanvraagpagina en de CRM-adapter — en juist DAARTUSSEN zat het gat:
+        # een parameter die de pagina meestuurt en die aan de andere kant door
+        # niemand wordt gelezen, is in geen van die lagen een bevinding.
+        #
+        # Deze poort faalt óók op een route die in GEEN van de vijf uitkomsten
+        # van data/seo/conversie-integratie.json staat. Dat is de regel waar §5
+        # om vraagt: "Voorkom dat nieuwe pagina's buiten de conversielaag
+        # worden gepubliceerd" — een nieuwe pagina staat er per definitie niet
+        # in en valt dus op.
+        run: node scripts/seo/conversiedekking.mjs
+
+      - name: Authority Engine — de keten draait offline
+        # Oogst → filter → vertaal → toets → schrijf, uit de fixtures. Nul
+        # netwerkverzoeken. Deze laag had negen modules, 142 toetsen en geen
+        # enkele aanroep buiten zijn eigen map.
+        run: node scripts/authority/maak-bulletin.mjs --offline
 
   # ----------------------------------------------------------------
   #  2. Release 2 — het intelligenceplatform
@@ -310,10 +511,35 @@ jobs:
           # de poort te blokkeren, lagere worden gerapporteerd.
           npm audit --audit-level=high
 
+      - name: De uitgerolde branch erbij halen
+        # ZONDER DEZE STAP MELDT ÉÉN STAP VAN HET PUBLICATIECONTRACT
+        # OVERGESLAGEN. `actions/checkout` haalt de PR-refs en de default
+        # branch; de branch die WERKELIJK op www.vibeenergy.nl staat zit daar
+        # niet bij. Welke dat is, staat gemeten in
+        # data/seo/productiebranch.json, en de poort vergelijkt de INDEX-set
+        # ertegen — want main is de uitgerolde branch niet, en §10 vraagt
+        # bescherming van bestaande rankings.
+        #
+        # `|| true`: een branch die (nog) niet bestaat mag deze job niet laten
+        # omvallen. De poort meldt dan zelf OVERGESLAGEN met de reden erbij,
+        # en dat is de bedoelde uitkomst — nooit stil PASS.
+        run: |
+          set -euo pipefail
+          tak="$(node -e 'process.stdout.write(require("./data/seo/productiebranch.json").branch || "")')"
+          if [ -z "${tak}" ]; then
+            echo "::warning::data/seo/productiebranch.json draagt geen branch; de poort meldt dat zelf"
+            exit 0
+          fi
+          echo "productiebranch volgens het register: ${tak}"
+          git fetch --depth=1 origin "refs/heads/${tak}:refs/remotes/origin/${tak}" || true
+          git rev-parse --verify "origin/${tak}^{commit}" >/dev/null 2>&1 \
+            && echo "opgehaald: origin/${tak}" \
+            || echo "::warning::origin/${tak} is hier niet op te halen; de poort meldt OVERGESLAGEN"
+
       - name: Publicatiecontract
         # Het nieuwskanaal mag geen artikel op INDEX hebben zonder
-        # menselijke goedkeuring, en de sitemap moet met het
-        # routeregister kloppen.
+        # menselijke goedkeuring, de sitemap moet met het routeregister
+        # kloppen, en geen enkele LIVE route mag zonder reden verdwijnen.
         run: node intelligence/ops/publicatiecontract.mjs
 
       - name: Werkstroompoort — een werkstroom die GitHub niet kan parsen

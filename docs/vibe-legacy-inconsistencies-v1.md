@@ -16,7 +16,7 @@ als `DECISION REQUIRED` staan. **Ook in deze ronde is geen productiecode gewijzi
 CSS, JS, asset, `sitemap.xml` of `robots.txt`. Er zijn twee items toegevoegd (`L-43`, `L-44`) die in
 deze sessie op regelniveau zijn gemeten.
 
-- **Bron**: `/Users/mounirvanbinsbergen/projects/vibe-website`
+- **Bron**: `<werkbomen>/vibe-website`
 - **Referentie (Master v1)**: `index.html` + `home.css` + `home-{hero,solutions,project,process,proof,control,infra,final,footer,mobile}.css`
 - **Peilmoment**: HEAD = `aae26bf`, werkboom schoon voor de gemeten bestanden
 - **Omvang site**: 48 `*.html` in de webroot (waarvan `_header.html` een fragment is, geen pagina)
@@ -502,7 +502,7 @@ Risicomotivering: `Hoog`, gelijk aan `L-01` t/m `L-03`, omdat deze claims — an
 
 | Veld | Inhoud |
 |---|---|
-| **LOCATION** | Webroot `/Users/mounirvanbinsbergen/projects/vibe-website/` — 12 `.mp4` (39,94 MB), 11 `.jpg` (4,09 MB), 20 `.woff2` met GUID-namen (0,22 MB), 3 `.js` met GUID-namen (0,12 MB), `ec.css` (8 KB) |
+| **LOCATION** | Webroot `<werkbomen>/vibe-website/` — 12 `.mp4` (39,94 MB), 11 `.jpg` (4,09 MB), 20 `.woff2` met GUID-namen (0,22 MB), 3 `.js` met GUID-namen (0,12 MB), `ec.css` (8 KB) |
 | **CURRENT STATE** | Geen enkel `*.html`, `*.js`, `*.css`, `*.xml` of `*.json` in de webroot of in `assets/`, `img/`, `api/`, `scripts/` of `review/` noemt deze 47 bestandsnamen (zelfreferentie in het bestand zelf uitgesloten — `ec.css:1` noemt alleen zijn eigen naam in een commentaar). Grootste posten: `roi-bg.mp4` 7,81 MB, `section5-bg.mp4` 5,82 MB, `ems-room1-hvac.mp4` 4,06 MB, `ems-room3-meeting.mp4` 3,04 MB, `ems-room2-lighting.mp4` 3,02 MB, `ems-exterior-battery.mp4` 2,86 MB, `0205-2026_Vibe-drone_small.mp4` 2,76 MB, `ems-exterior-battery-v2.mp4` 2,74 MB, `fb4bd3f3-d9b5-40ba-9904-a08dc7da3b34.mp4` 2,74 MB, `section2-scroll.mp4` 2,74 MB, `DJI_0643.mp4` en `DJI_0643_small.mp4` elk 1,18 MB. **Aangescherpt t.o.v. het bewijsbestand**: `ems-exterior-battery-v2.mp4`, `fb4bd3f3-d9b5-40ba-9904-a08dc7da3b34.mp4` en `section2-scroll.mp4` zijn nu met een hashvergelijking **bewezen identiek** — alle drie md5 `320cda8940e45cd925624d1b1c7ae0ee` (het bewijsbestand noemde dit nog een vermoeden). `DJI_0643.mp4` en `DJI_0643_small.mp4` zijn ondanks vrijwel gelijke grootte **niet** identiek (md5 `2be2dd34…` vs `9c5f195b…`). |
 | **MASTER V1 RULE** | Master v1 levert beeld uit de gestructureerde map `assets/home/` met expliciete `srcset` en breedtes (`index.html:84-88, 344, 361, 379, 437, 467, 539, 839, 857, 915, 957, 1019`). Losse, ongerefereerde media in de webroot horen daar niet bij. |
 | **MIGRATION ACTION** | Verifieer per bestand of het buiten deze repository wordt gebruikt en ruim daarna op. De drie identieke `.mp4`'s (5,48 MB aan pure duplicatie) kunnen sowieso tot één bestand worden teruggebracht. |

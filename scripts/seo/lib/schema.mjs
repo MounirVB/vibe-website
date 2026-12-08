@@ -31,8 +31,45 @@ export const BEDRIJF = {
   logo: `${HOST}/assets/vibe-energy-logo-dark.svg`,
 };
 
-export function organisatie() {
-  return {
+/* ============================================================================
+   DE EXTERNE PROFIELEN VAN DE EIGEN ENTITEIT
+   ----------------------------------------------------------------------------
+   `sameAs` hoort UITSLUITEND adressen te dragen die aantoonbaar van deze
+   onderneming zijn. Gemeten op 3 december 2026: in deze repository staat geen
+   enkel extern profieladres van Vibe Energy — nul treffers op de bekende
+   netwerkdomeinen in de HTML, de chrome en de sjablonen — en de kennislaag
+   draagt er evenmin een. Een adres hier invullen zou het verzinnen zijn, en
+   een onjuist `sameAs` koppelt de entiteit aan een pagina van iemand anders:
+   schadelijker dan geen koppeling.
+
+   DE LIJST IS DAAROM LEEG EN DE DOORGANG BESTAAT. Zodra een geverifieerd
+   adres bekend is, komt het hier en reist het mee in elke graaf. Tot die tijd
+   emitteert `organisatie()` de sleutel die WEL meetbaar is: het
+   KvK-nummer.
+   ========================================================================== */
+export const PROFIELEN = [];
+
+/* De identiteitssleutels van de onderneming als `PropertyValue`, zodat een
+   lezer het nummer aan zijn register kan koppelen in plaats van een kale
+   string te moeten raden. Het KvK-nummer stond sinds de eerste versie in
+   `BEDRIJF` en werd door geen enkele knoop uitgegeven; het staat zichtbaar in
+   de voet van elke pagina, dus dit maakt niets openbaar wat dat niet al was.
+   `vatID` blijft staan waar het stond: dat is de eigenschap die schema.org
+   voor een btw-nummer heeft, en hem verplaatsen zou een werkende verwijzing
+   verwijderen. */
+function identiteitssleutels() {
+  return [
+    {
+      '@type': 'PropertyValue',
+      propertyID: 'KVK',
+      name: 'Kamer van Koophandel, handelsregisternummer',
+      value: BEDRIJF.kvk,
+    },
+  ];
+}
+
+export function organisatie({ profielen = PROFIELEN } = {}) {
+  const knoop = {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: BEDRIJF.naam,
@@ -42,6 +79,7 @@ export function organisatie() {
     email: BEDRIJF.mail,
     telephone: BEDRIJF.tel,
     vatID: BEDRIJF.btw,
+    identifier: identiteitssleutels(),
     address: {
       '@type': 'PostalAddress',
       streetAddress: BEDRIJF.straat,
@@ -51,6 +89,11 @@ export function organisatie() {
     },
     areaServed: { '@type': 'Country', name: 'Nederland' },
   };
+  /* Een LEEG `sameAs` is geen neutrale waarde: `"sameAs": []` leest als "deze
+     entiteit heeft nergens anders een profiel", en dat is een bewering die
+     niemand heeft gedaan. Afwezig is het enige eerlijke. */
+  if (profielen && profielen.length) knoop.sameAs = [...profielen];
+  return knoop;
 }
 
 export function website() {
@@ -93,17 +136,78 @@ export function kruimelpad(paginaUrl, kruimels) {
   };
 }
 
-/** vragen: [{vraag, antwoord}] — alleen aanroepen als de vragen ook zichtbaar
-    op de pagina staan. Verborgen FAQ-markup is een richtlijnovertreding. */
+/* ============================================================================
+   ÉÉN BRONKNOOP VOOR DE HELE GRAAF
+   ----------------------------------------------------------------------------
+   `nieuwsartikel()` bouwde deze knoop inline en legde er de reden bij vast:
+   een antwoordmachine die de JSON-LD leest en de HTML overslaat, moet nog
+   steeds zien waar het feit vandaan komt. `faq()` had die vorm niet, en een
+   tweede bronvorm ernaast zou de zwakste van de twee worden — dat is in deze
+   repository drie keer gebeurd. Er is er dus één, en beide knopen gebruiken
+   hem.
+
+   DE SLEUTELORDE IS name, url, dateAccessed en dat is geen smaak: zo stond
+   het in `nieuwsartikel()`, en de uitvoer van de 23 nieuwsartikelen moet
+   byte-voor-byte gelijk blijven aan wat er nu op schijf staat.
+
+   `b.url` ONTBREEKT soms. Dan hoort de sleutel WEG te blijven en niet als
+   `url: undefined` mee te reizen: JSON.stringify laat undefined vallen, maar
+   een latere lezer die de knoop zonder stringify gebruikt, krijgt een sleutel
+   die bestaat en niets betekent.
+   ========================================================================== */
+export function bronknoop(b) {
+  return {
+    '@type': 'CreativeWork',
+    name: b.naam,
+    ...(b.url ? { url: b.url } : {}),
+    ...(b.datum ? { dateAccessed: b.datum } : {}),
+  };
+}
+
+/* De bronnen van één item, uit beide vormen die de inhoudsbestanden kennen:
+   `bronnen: [{naam,url,datum}]` zoals de sjabloonlaag ze doorgeeft, en de
+   losse `bron`/`bron_url`/`bron_datum` zoals het claimregister in
+   data/inhoud/**.json ze per bewering vastlegt. Twee vormen lezen is hier
+   goedkoper dan één vorm afdwingen in 40 inhoudsbestanden van een andere
+   werkstroom. */
+function bronnenVan(v) {
+  if (Array.isArray(v.bronnen) && v.bronnen.length) return v.bronnen.filter(Boolean);
+  if (v.bron) return [{ naam: v.bron, url: v.bron_url, datum: v.bron_datum }];
+  return [];
+}
+
+/** vragen: [{vraag, antwoord, bronnen?, bron?, bron_url?, bron_datum?,
+    gewijzigd?}] — alleen aanroepen als de vragen ook zichtbaar op de pagina
+    staan. Verborgen FAQ-markup is een richtlijnovertreding.
+
+    WAAROM DE BRON OP HET ANTWOORD STAAT EN NIET OP DE VRAAG. Een `FAQPage` is
+    de knoop die een antwoordmachine het liefst letterlijk overneemt, en wat
+    zij overneemt is `acceptedAnswer.text`. Gemeten op 3 december 2026: 265
+    FAQ-antwoorden over 46 FAQPage-knopen, waarvan 14 een getal dragen en 6
+    daarvan zonder jaartal én zonder bronwoord — waaronder wettelijke
+    drempels. `citation` kwam op nul van de 431 pagina's voor. `directAntwoord()`
+    in lib/sjabloon.mjs eist voor exact hetzelfde soort alinea al een eigen
+    bronregel; die regel gold alleen niet in de machinelaag.
+
+    `dateModified` op het antwoord, niet `datePublished`: de datum die telt is
+    wanneer de UITSPRAAK voor het laatst is nagekeken. Een wettelijke drempel
+    van 2023 die in 2026 is herbevestigd, is actueel; de publicatiedatum van de
+    pagina zegt daarover niets. */
 export function faq(paginaUrl, vragen) {
   return {
     '@type': 'FAQPage',
     '@id': `${paginaUrl}#faq`,
-    mainEntity: vragen.map((v) => ({
-      '@type': 'Question',
-      name: v.vraag,
-      acceptedAnswer: { '@type': 'Answer', text: v.antwoord },
-    })),
+    mainEntity: vragen.map((v) => {
+      const antwoord = { '@type': 'Answer', text: v.antwoord };
+      const bronnen = bronnenVan(v);
+      if (bronnen.length) antwoord.citation = bronnen.map(bronknoop);
+      if (v.gewijzigd) antwoord.dateModified = v.gewijzigd;
+      return {
+        '@type': 'Question',
+        name: v.vraag,
+        acceptedAnswer: antwoord,
+      };
+    }),
   };
 }
 
@@ -165,14 +269,9 @@ export function nieuwsartikel(paginaUrl, { titel, beschrijving, gepubliceerd, ge
     inLanguage: 'nl-NL',
     isPartOf: { '@id': SITE_ID },
   };
-  if (bronnen && bronnen.length) {
-    k.citation = bronnen.map((b) => ({
-      '@type': 'CreativeWork',
-      name: b.naam,
-      url: b.url,
-      ...(b.datum ? { dateAccessed: b.datum } : {}),
-    }));
-  }
+  /* Dezelfde `bronknoop()` als `faq()`. Zie de toelichting daar: één vorm,
+     zodat een verbetering aan de bronknoop beide knopen bereikt. */
+  if (bronnen && bronnen.length) k.citation = bronnen.map(bronknoop);
   if (eigenaarUrl) k.isBasedOn = eigenaarUrl;
   return k;
 }

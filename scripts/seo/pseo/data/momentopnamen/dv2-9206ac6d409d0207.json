@@ -1,0 +1,80 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "corporatiebezit",
+      "gemeente": "Nijmegen",
+      "rol": "corporatie",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "gemeente": {
+      "gemeentecode": "0268",
+      "naam": "Nijmegen",
+      "naam_officieel": "Nijmegen",
+      "slug": "nijmegen",
+      "slug_afwijkt_reden": null,
+      "aliassen": [],
+      "provinciecode": "PV25",
+      "provincie": "Gelderland",
+      "provincie_slug": "gelderland",
+      "centroide": {
+        "lon": 5.83679287,
+        "lat": 51.83850928
+      }
+    },
+    "gemeenteNaamGelicentieerd": true,
+    "geoBron": {
+      "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+      "endpoint": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+      "ophaaldatum": "2026-11-29",
+      "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0"
+    },
+    "_blokkade": "een rapportage over corporatiebezit vraagt een objectlijst, en die is er niet. Zonder lijst zou dit document over de gemeente gaan en niet over uw bezit",
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "corporatiebezit",
+      "entiteit": "portefeuille",
+      "collectief": true,
+      "rol": "corporatie",
+      "panden": [],
+      "dak": {
+        "magToerekenen": false,
+        "aan": "portefeuille",
+        "panden": [],
+        "dubbel_overgeslagen": 0,
+        "aantal_verblijfsobjecten": null,
+        "genegeerd": null,
+        "waarom": "er is geen pand aangedragen. Een lege verzameling levert geen dak; wij leiden er ook geen uit af."
+      },
+      "oppervlak": {
+        "magToerekenen": false,
+        "aan": "portefeuille",
+        "waarom": "er zijn geen verblijfsobjecten aangedragen, en het oppervlak van deze verzameling is niet uit de panden af te leiden: de BAG geeft per pand een band per eenheid en geen pandtotaal.",
+        "basis": null,
+        "m2": null,
+        "m2_min": null,
+        "m2_max": null,
+        "volledig": false
+      },
+      "potentieel": {
+        "magToerekenen": false,
+        "aan": "portefeuille",
+        "waarom": "er is geen pand in deze verzameling waarvan het dak aan deze entiteit toehoort; het potentieel van de gedeelde daken staat apart, met een besluit per gebouw.",
+        "panden": [],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": null
+      }
+    },
+    "_generatiedatum": "2026-12-03"
+  },
+  "aanvraag": {
+    "vastgoedtype": "corporatiebezit",
+    "gemeente": "Nijmegen",
+    "rol": "corporatie",
+    "synthetisch": true
+  },
+  "gemeten": null,
+  "generatiedatum": "2026-12-03"
+}

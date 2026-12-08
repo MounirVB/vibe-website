@@ -57,14 +57,70 @@ const WORTEL = resolve(hier, '..');
 
 /** Mappen die in hun geheel publiek zijn. */
 export const PUBLIEKE_MAPPEN = [
+  'aanvraag',     // de rapportaanvraag: index.html, aanvraag.css, aanvraag.js
   'assets',       // afbeeldingen, webp-derivaten, fonts
   'img',          // oudere afbeeldingen
   'kennis',       // 17 kennispagina's
   'regios',       // 15 regiopagina's
   'sectoren',     // 11 sectorpagina's
   'toepassingen', // 10 toepassingspagina's
+  /* `subsidies` DRAAGT ÉÉN HTML IN DE WORTEL EN NU OOK EEN MAP. De hub
+     /subsidies is altijd subsidies.html in de wortel geweest en viel daarmee
+     onder de extensieregel; op 7 december 2026 kwamen er drie pagina's per
+     regeling bij — subsidies/sprila, subsidies/flex-e en subsidies/eia — en
+     dan is er een MAP, en een map vraagt hier een besluit.
+     Het besluit is PUBLIEK, en om dezelfde reden als `kennis` en
+     `toepassingen`: het zijn gegenereerde publieke pagina's met een canonical,
+     een INDEX-regel in data/seo/routes.json en een plek in
+     sitemap-nationaal.xml. Zij dragen uitsluitend wat RVO publiceert, met
+     bron-URL en brondatum erbij; de bedragen per eenheid uit de interne
+     prijsconfiguratie staan er met zoveel woorden NIET in.
+     De poort noemde dit zelf: "ONGEDEKT subsidies/ <- voeg toe aan
+     INTERNE_WORTELPADEN". Dat de poort de interne lijst voorstelt en niet de
+     publieke is de veilige standaard — hij kan niet weten wat een nieuwe map
+     is — en daarom hoort het besluit hier met zijn grond te staan. */
+  'subsidies',    // de pagina's per subsidieregeling
+  /* `bedrijventerreinen` kwam er op 7 december 2026 bij met de terreinpagina's
+     uit §3 van de negende opdracht. Zelfde grond als `subsidies` hierboven:
+     gegenereerde publieke pagina's met canonical, INDEX-regel en
+     sitemapvermelding, die uitsluitend IBIS-gegevens dragen — CC-0, met de
+     credit en het peiljaar erbij. De selectie staat in
+     data/seo/terreinselectie.json en dat bestand valt onder `data`, dus
+     INTERN. */
+  'bedrijventerreinen', // de pagina's per bedrijventerrein
+  /* De drie pSEO-families van 8 december 2026, uit §1 van de tiende opdracht.
+     Zelfde grond als de twee mappen hierboven: gegenereerde publieke pagina's
+     met canonical, INDEX-regel en sitemapvermelding. Zij dragen uitsluitend
+     wat de bron publiceert — een netbeheerderspagina de gemeten
+     transportvormen met hun status, een verplichtingenpagina de criteria uit de
+     regeling zelf met artikel en toestand erbij. De poort wees deze drie bij
+     naam aan als ONGEDEKT; het besluit staat daarom hier en niet in een lijst
+     die de poort zelf voorstelt. */
+  'netbeheerders',      // de pagina's per netbeheerder
+  'transportvormen',    // de pagina's per transportvorm of flexibiliteitsregeling
+  'verplichtingen',     // de pagina's per wettelijke verplichting
   'vibe',         // vibe.css en chrome.js: de huisstijllaag
 ];
+
+/* WAAROM `aanvraag` HIER STAAT EN `beheer` NIET — twee mappen van drie
+   bestanden, en de keuze verschilt.
+                                                                     ·
+   `aanvraag/` IS DE BESTEMMING VAN ELKE CTA OP DE SITE. 367 pagina's wijzen
+   erheen; zonder deze map is elke knop een 404. Dat is ook gemeten
+   releasevoorwaarde V1: de map staat nog niet op `origin/main`, dus vandaag
+   geeft `/aanvraag` in productie een 404. Hem publiek maken is geen nieuw
+   besluit maar het wegnemen van dat gat.
+                                                                     ·
+   `beheer/` IS HET DASHBOARD en blijft INTERN. De gegevens erachter zitten
+   achter de beveiligde API, maar de schil zelf verraadt de inrichting en zou
+   op een voorspelbaar adres staan. Of dat mag, is een directiebesluit en geen
+   technische afweging; tot dat besluit valt, wordt de map niet geserveerd.
+   Het gevolg staat als releasevoorwaarde in docs/RELEASE-VOORWAARDEN.md: het
+   dashboard is in productie niet bereikbaar zolang het daar staat.
+                                                                     ·
+   `uitvoer/` IS GEGENEREERD MATERIAAL — bulletins, voorbeeldrapporten met hun
+   momentopnamen, meetuitkomsten van browserreizen. Daar staan interne
+   metingen in en mogelijk prijzen; het hoort nooit geserveerd te worden. */
 
 /**
  * Extensies die een bestand IN DE WORTEL publiek maken.
@@ -91,6 +147,8 @@ export const INTERNE_WORTELPADEN = [
   'docs',         // interne ontwerp- en redactiedocumentatie
   'scripts',      // de generator en de poorten
   'api',          // de Express-brochuredienst (eigen Railway-service)
+  'beheer',       // de dashboardschil — zie de toelichting bij PUBLIEKE_MAPPEN
+  'uitvoer',      // gegenereerd materiaal: bulletins, voorbeelden, metingen
   '.github',      // werkstromen
   'package.json',
   'package-lock.json',

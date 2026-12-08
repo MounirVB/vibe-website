@@ -1,0 +1,46 @@
+=== ronde 1 — 312 profielen op schijf
+GRENZEN   342 gemeenten, 1 verzoek(en)
+ZONBULK   4068 rijen
+DOEL      30 gemeente(n)
+     1/30  GM0599 Rotterdam                  panden       —  velden 2/9  240010 ms  NIET bewaard: geen pandtelling (de telling mislukte: de bron gaf timeout)
+     2/30  GM1900 Súdwest-Fryslân            panden   69426  velden 4/9  298579 ms  bewaard
+     3/30  GM1911 Hollands Kroon             panden   46213  velden 4/9  136480 ms  bewaard
+     4/30  GM1916 Leidschendam-Voorburg      panden   34257  velden 4/9   39635 ms  bewaard
+     5/30  GM1924 Goeree-Overflakkee         panden   56457  velden 4/9  390186 ms  bewaard
+     6/30  GM1926 Pijnacker-Nootdorp         panden   36287  velden 4/9   32933 ms  bewaard
+     7/30  GM1930 Nissewaard                 panden   57668  velden 4/9   56618 ms  bewaard
+     8/30  GM1931 Krimpenerwaard             panden   40337  velden 4/9  105135 ms  bewaard
+     9/30  GM1940 De Fryske Marren           panden   41531  velden 4/9  150726 ms  bewaard
+    10/30  GM1942 Gooise Meren               panden   38610  velden 4/9  141122 ms  bewaard
+    11/30  GM1945 Berg en Dal                panden   29441  velden 4/9   33259 ms  bewaard
+    12/30  GM1948 Meierijstad                panden   67627  velden 4/9  104481 ms  bewaard
+    13/30  GM1949 Waadhoeke                  panden   40017  velden 4/9   70457 ms  bewaard
+    14/30  GM1950 Westerwolde                panden   22330  velden 4/9   30811 ms  bewaard
+    15/30  GM1952 Midden-Groningen           panden   55964  velden 4/9  106647 ms  bewaard
+    16/30  GM1954 Beekdaelen                 panden   30262  velden 4/9  129592 ms  bewaard
+    17/30  GM1955 Montferland                panden   26051  velden 4/9   53320 ms  bewaard
+    18/30  GM1959 Altena                     panden   47875  velden 4/9   77854 ms  bewaard
+    19/30  GM1960 West Betuwe                panden   40801  velden 4/9   88472 ms  bewaard
+    20/30  GM1961 Vijfheerenlanden           panden   49687  velden 4/9   47916 ms  bewaard
+    21/30  GM1963 Hoeksche Waard             panden   72581  velden 4/9  113847 ms  bewaard
+    22/30  GM1966 Het Hogeland               panden   43412  velden 4/9  339351 ms  bewaard
+    23/30  GM1969 Westerkwartier             panden   49944  velden 4/9   97416 ms  bewaard
+    24/30  GM1970 Noardeast-Fryslân          panden   39278  velden 4/9  166507 ms  bewaard
+    25/30  GM1978 Molenlanden                panden   36827  velden 4/9  111716 ms  bewaard
+    26/30  GM1979 Eemsdelta                  panden   43201  velden 4/9  104653 ms  bewaard
+    27/30  GM1980 Dijk en Waard              panden   62236  velden 4/9   69940 ms  bewaard
+    28/30  GM1982 Land van Cuijk             panden   74855  velden 4/9   94514 ms  bewaard
+    29/30  GM1991 Maashorst                  panden   46096  velden 4/9   44033 ms  bewaard
+    30/30  GM1992 Voorne aan Zee             panden   57675  velden 4/9   70140 ms  bewaard
+INDEX     /Users/mounirvanbinsbergen/projects/vibe-wt-fase0/data/gebiedsprofielen/index.json
+
+GEBOUWD   29 van 30 MET pandtelling
+VERZOEKEN bouwlaag 1 (grenzen 1 apart geteld)
+TIJD      3546.4 s aan tellingen
+NIET GEBOUWD (1):
+  GM0599 — de telling mislukte: de bron gaf timeout
+--- exit 0
+=== ronde 2 — 341 profielen op schijf
+GRENZEN   342 gemeenten, 1 verzoek(en)
+ZONBULK   4068 rijen
+DOEL      30 gemeente(n)

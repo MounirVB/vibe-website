@@ -1,0 +1,97 @@
+MUTATIEPROEF — 46 mutaties
+
+een wegwerpkopie maken … /var/folders/s6/m5yjf1fs5k5_jr3dhxkhms0r0000gn/T/vibe-mutatie-iHQG4O
+vooraf: de toetsen zonder mutatie … groen
+
+  dood  K01  de engine volgt de toerekening niet: het dak van een complex gaat naar een appartement
+  dood  K01b  een ontbrekende toerekening wordt gelezen als toestemming
+  dood  K02  een onbekende rol telt als iemand die over het dak beschikt
+  dood  K03  de aanvraagroute accepteert jaarverbruik, kwartierdata en EAN
+  dood  K04  een aanvraag mag een willekeurig bestand van de server laten lezen
+  dood  K05  de engine leest alsnog een bestand op aanwijzing van een aanvraag
+  dood  K06  een geknoeide handtekening wordt geaccepteerd
+  dood  K07  een verlopen verwijzing blijft werken
+  dood  K08  een bot die het verborgen veld invult, krijgt een echte rapportage
+  dood  K09  een onleesbare tempogrens in de omgeving zet de begrenzer uit
+  dood  K10  twee rapportages met verschillende inhoud krijgen dezelfde dataversie
+  dood  K11  een onbekend vastgoedtype wordt stil een bedrijfspand
+  dood  K12  een rapportage zonder minimumset wordt toch uitgebracht
+  dood  K13  een bron zonder vastgelegd gebruiksrecht komt in een klantdocument
+  dood  K14  een bron op klantrapport:false komt alsnog in een klantdocument
+  dood  K15  een verplichte creditregel mag uit het document verdwijnen
+  dood  K16  een prijs buiten zijn geldigheidsvenster wordt toch gebruikt
+  dood  K22  een post die GOEDGEKEURD heet zonder goedkeurder gaat toch live
+  dood  K17  het beheerscherm staat open zonder sleutel
+  dood  K18  een te korte beheersleutel wordt geaccepteerd
+  dood  K19  sleutels worden in niet-constante tijd vergeleken
+  dood  K20  een rapportage-identificatie kan een pad worden
+  dood  K21  contactgegevens blijven in de opslag staan
+  dood  B02  de wachtrij accepteert onbeperkt werk
+  dood  B03  de wachtrij draait onbeperkt veel taken tegelijk
+  dood  B04  een HTTP 200 zonder leadId telt als een vastgelegde lead
+  dood  B05  een antwoord met ok:false telt als geslaagd
+  dood  B06  de server kiest zelf een adres bij meerdere treffers
+  dood  B07  een blad loopt over en de PDF krijgt een pagina zonder voetregel
+  dood  B08  een lijstblok wordt nooit gesplitst en loopt dus over
+  dood  B09  een bron zonder adapter en zonder bestand heet toch actief
+  dood  B10  een totaal over een kwart van de panden leest als een totaal over het geheel
+  dood  Q01  elke treffer wordt vrijgewaard; alle vier de taalpoorten laten een verboden gevolgtrekking door
+  dood  Q03  de vrijwaring staat uit; de taalpoort keurt de eigen voorbehoudtekst af en wordt onbruikbaar streng
+  dood  Q02  de lekpoort volgt het prijsregister niet meer; een interne post met een onschuldige naam komt in een publiek artefact
+  dood  M63-01  afname en teruglevering worden tot ÉÉN stand samengevoegd — §13 verbiedt dat
+  dood  M63-02  de twee netvlakken worden onder één sleutel geplat — §13 verbiedt dat
+  dood  M63-09  een niet-gemeten gebiedsstand (GRIJS of leeg) leest weer als "ruimte" in plaats van als niet vastgesteld
+  dood  M63-03  de niveaupoort van de businesscase gaat uit: een dossier op niveau 1 krijgt bedragen
+  dood  M63-04  de VOORWAARDE bij een overgang wordt niet getoetst: een dossier springt naar de offerte zonder businesscase en zonder de twee reviews
+  dood  M63-05  de telling laat vier van de zes assen vallen; de lead kan ze dan niet dragen
+  dood  M63-06  de niveauroutes worden ZONDER sleutelgrendel gemount; het pad lijkt beveiligd en staat open
+  dood  M63-07  herkomst_url en campagne worden uit de bewaarde aanvraag geschrapt: geen attributie meer
+  dood  M63-08  de detectieproef slaagt altijd: de secretaudit meldt GOED zonder iets te hebben gevonden
+  dood  M63-10  de onveranderlijkheid van de CTA-nulmeting valt weg: een bestaand record dat verandert wordt niet meer als GEWIJZIGD gemeld, en de CLI weigert dus niet
+  dood  M63-11  een terugdraai zonder --schrijf meldt geen DROOGLOOP meer: een volledige uitslag zonder één geschreven bestand leest als een geslaagde terugdraai
+
+UITSLAG
+  kritiek      36/36  100 %
+  belangrijk   10/10  100 %
+  TOTAAL       46/46  100 %
+
+  2 mutatie(s) overgeslagen:
+    K23 — een INTERNE prijs komt in een publieke uitkomst terecht
+    B01 — een verboden gevolgtrekking komt in een klantdocument
+
+DE ACHTTIEN KLASSEN VAN §63 — 13 gedekt, 5 nog niet
+  11 mutatie(s) uit mutatie-klassen-63.mjs draaiden mee in deze ronde.
+
+  NIET GEDEKT  Zoekintentie
+     zelfde grond: de zoekintentie zit in de SEO-classificatie
+     (`scripts/seo/classificeer.mjs`, `data/seo/paginaclassificatie.json`).
+
+  NIET GEDEKT  Geografische koppelingen
+     de koppeling gemeente → netbeheerder zit in `netbeheerderVoor()`. Een mutatie daarop
+     is te maken, maar de bundel die hem zou vangen is nog niet vastgesteld: de laag heeft
+     meerdere afnemers en een mutatie zonder nagemeten bundel levert een overlever op die
+     als gat leest.
+
+  NIET GEDEKT  Scheduler
+     de scheduler draagt zijn EIGEN mutatiecontrole in
+     `scripts/sync/scheduler/test/storingen.test.mjs`: drie mutanten zijn daar geplaatst en
+     teruggedraaid (actueel.json vóór de bevestiging, hashvergelijking uit, gooiende
+     berekening). Die dekking bestaat dus, maar buiten deze centrale set; samenvoegen
+     vraagt dat het harnas een tweede werkmapvorm leert.
+
+  NIET GEDEKT  Dependency Graph
+     de ketenproef (`scripts/sync/scheduler/ketenproef.mjs`) meet de keten over tien
+     schakels en rapporteert 9 PASS, 1 NAAD, 0 GAT. Een MUTATIE op de graaf zou een andere
+     vraag stellen — vangen de toetsen een verbroken schakel — en dat vraagt eerst een
+     bundel die de hele keten draait. Die bestaat nog niet.
+
+  NIET GEDEKT  Publicatiepoorten
+     `scripts/publiek-artefact.mjs` is zelf een poort met acht controles en hij staat op
+     PASS met 865 publieke en 1.220 interne bestanden. Een mutatie erop is zinvol, maar hij
+     leest `railpack.json` en de gevolgde boom; in een wegwerpkopie zonder git-index meet
+     hij iets anders dan in de echte boom. Dat vraagt een aanpassing van de kopieerstap van
+     het harnas.
+
+EIS: de groep 'kritiek' staat op 100 % — PASS
+EIS: de achttien klassen van §63 — 13/18 gedekt (dit blokkeert NIET; een ongedekte klasse is een openstaande taak en geen falende toets)
+EINDOORDEEL = PASS

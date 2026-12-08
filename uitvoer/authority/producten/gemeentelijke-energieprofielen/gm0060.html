@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Ameland — Gemeentelijke energieprofielen</title>
+<meta name="description" content="Ameland: Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ameland — Gemeentelijke energieprofielen">
+<meta property="og:description" content="Ameland: Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.">
+<meta property="og:locale" content="nl_NL">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "Dataset",
+ "name": "Ameland — Gemeentelijke energieprofielen",
+ "description": "Ameland: Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.",
+ "inLanguage": "nl",
+ "dateModified": "2026-12-08",
+ "creator": {
+  "@type": "Organization",
+  "name": "Vibe Energy"
+ },
+ "citation": [
+  {
+   "@type": "CreativeWork",
+   "name": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "CBS, CC BY 4.0"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "IBIS Bedrijventerreinen, Interprovinciaal Overleg"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "CBS Gebiedsindelingen — CC BY 4.0",
+   "license": "https://creativecommons.org/licenses/by/4.0/deed.nl"
+  },
+  {
+   "@type": "CreativeWork",
+   "name": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+  }
+ ],
+ "temporalCoverage": "2026-10-10/2026-12-08"
+}</script>
+<style>
+  :root { color-scheme: light dark; --rand: #d8d8d8; --zacht: #666; --staaf: #1d6f42; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 62rem; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: .2rem 0 .4rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.5rem; border-bottom: 1px solid var(--rand); padding-bottom: .3rem; }
+  h3 { font-size: 1.02rem; margin: 1.4rem 0 .3rem; }
+  p.onder { color: var(--zacht); margin: 0 0 1.2rem; }
+  nav.kruimels { font-size: .85rem; color: var(--zacht); margin-bottom: 1rem; }
+  nav.kruimels a { color: inherit; }
+  .stand { border: 2px solid currentColor; padding: .6rem .8rem; font-weight: 600; margin: 0 0 1rem; }
+  .stand.gesloten { border-style: dashed; }
+  .voorbehoud { border-left: 3px solid var(--rand); padding-left: 1rem; color: var(--zacht); }
+  .cijfers { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .cijfer { border: 1px solid var(--rand); border-radius: .5rem; padding: .7rem .8rem; }
+  .cijfer .titel { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--zacht); }
+  .cijfer .waarde { font-size: 1.35rem; font-weight: 700; }
+  .cijfer .leeg { font-size: 1rem; font-weight: 600; color: var(--zacht); }
+  .cijfer .bron { font-size: .78rem; color: var(--zacht); margin-top: .3rem; }
+  .cijfer .letop { font-size: .78rem; margin-top: .3rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; vertical-align: top; padding: .3rem .5rem; border-bottom: 1px solid var(--rand); }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--zacht); }
+  td.getal, th.getal { text-align: right; white-space: nowrap; }
+  td.leeg { color: var(--zacht); font-style: italic; }
+  .wrap { overflow-x: auto; }
+  .staafcel { width: 55%; }
+  .staaf { background: var(--staaf); height: .7rem; border-radius: .2rem; display: block; }
+  ul { padding-left: 1.2rem; } li { margin: .3rem 0; }
+  ul.kaal { list-style: none; padding-left: 0; }
+  ul.handelingen { list-style: none; padding-left: 0; }
+  ul.handelingen li { margin: .5rem 0; }
+  ul.handelingen a { font-weight: 700; }
+  a { word-break: break-word; }
+  .quote { color: var(--zacht); border-left: 2px solid var(--rand); padding-left: .7rem; margin: .4rem 0; }
+  .gaten li { color: var(--zacht); }
+  footer { margin-top: 3rem; border-top: 1px solid var(--rand); padding-top: 1rem; color: var(--zacht); font-size: .85rem; }
+  .credit { font-weight: 600; color: inherit; }
+</style>
+</head>
+<body>
+<nav class="kruimels"><a href="../index.html">Informatieproducten</a> › <a href="index.html">Gemeentelijke energieprofielen</a> › Ameland</nav>
+<p class="stand">Lokaal bestand.
+Dit product is niet gepubliceerd en niet verzonden. Stand: INTERN.</p>
+<h1>Ameland</h1>
+<div class="cijfers">
+  <div class="cijfer">
+    <div class="titel">Panden in dit gebied</div>
+    <div class="waarde">6.957 panden</div>
+    <div class="bron">Bron: PDOK BAG WFS (bag:pand) · gemeten 2026-12-01 · over 6.957 van de 6.957 panden (100 %)</div>
+    
+    <div class="bron credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Panden per bouwjaarklasse</div>
+    <div class="waarde">6.937 panden</div>
+    <div class="bron">Bron: PDOK BAG WFS (bag:pand) · gemeten 2026-12-01 · over 6.937 van de 6.957 panden (99,7 %) · herkomst BEREKEND</div>
+    
+    <div class="bron credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Opgesteld zonvermogen</div>
+    <div class="waarde">12.316 kWp</div>
+    <div class="bron">Bron: CBS (tabel 85005NED) · gemeten 2026-12-01 · over 1.068 van de 1.068 installaties (100 %)</div>
+    <div class="letop">Let op: LET OP: hier zit vermogen op VELDEN in. Gemeten voor Arnhem 2025: 12.898 van de 122.408 kWp stond op een veld en niet op een dak.</div>
+    <div class="bron credit">CBS, CC BY 4.0</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Zonne-installaties</div>
+    <div class="waarde">1.068 installaties</div>
+    <div class="bron">Bron: CBS (tabel 85005NED) · gemeten 2026-12-01 · over 1.068 van de 1.068 installaties (100 %)</div>
+    
+    <div class="bron credit">CBS, CC BY 4.0</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Gemiddelde installatiegrootte</div>
+    <div class="waarde">11,53 kWp per installatie</div>
+    <div class="bron">Bron: Eigen berekening van Vibe Energy op CBS (tabel 85005NED) · gemeten 2026-12-08 · over 1.068 van de 1.068 installaties (100 %) · herkomst BEREKEND</div>
+    <div class="letop">Let op: Dit is vermogen gedeeld door installaties — beide met dezelfde noemer (INSTALLATIE). Het is GEEN aandeel &quot;panden met zon&quot;: één pand kan meer installaties dragen en één installatie kan over meer panden liggen.</div>
+    <div class="bron credit">CBS, CC BY 4.0</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Bedrijventerreinen</div>
+    <div class="waarde">2 terreinen</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · over 2 terreinen, peiljaar 2024</div>
+    <div class="letop">Let op: Het peiljaar staat per terrein in de bron; deze gemeente draagt 2024.</div>
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Bruto oppervlakte bedrijventerrein</div>
+    <div class="waarde">6,9 ha</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · over 2 terreinen, peiljaar 2024 · herkomst BEREKEND</div>
+    
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Netto oppervlakte bedrijventerrein</div>
+    <div class="waarde">6,9 ha</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · over 2 terreinen, peiljaar 2024 · herkomst BEREKEND</div>
+    
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Nog uitgeefbaar</div>
+    <div class="waarde">0 ha</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen via WFS op warmteatlas.nl (GeoServer, aanbieder RVO) · gemeten 2026-10-10 · over 2 terreinen, peiljaar 2024 · herkomst BEREKEND</div>
+    <div class="letop">Let op: Uitgeefbaar in het peiljaar van de bron. Of een kavel vandaag nog vrij is, staat hier niet.</div>
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Oppervlakte volgens de ingetekende grens</div>
+    <div class="waarde">7,8 ha</div>
+    <div class="bron">Bron: IBIS Bedrijventerreinen, Interprovinciaal Overleg · gemeten 2026-12-08 · over 2 van de 2 terreinen in deze gemeente, peiljaar 2024 · herkomst BEREKEND</div>
+    <div class="letop">Let op: Dit is de oppervlakte van de INGETEKENDE grens en niet de administratieve oppervlakte uit het register. De twee horen niet gelijk te zijn, en zij lopen naar BEIDE kanten uiteen: landelijk gemeten op 8 december 2026 is de kaart 106.368,9 ha tegenover 104.292,8 ha in het register — 2,0 % meer — maar per terrein is de kaart in 1.791 gevallen groter en in 1.267 gevallen KLEINER. Een grotere kaart komt doorgaans doordat de grens ook interne wegen en groen omsluit; een kleinere doordat het register een planoppervlak draagt dat nog niet is ingetekend. Gebruik dit getal dus naast het register en niet in plaats ervan.</div>
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Verschil tussen kaart en register</div>
+    <div class="waarde">0,9 ha</div>
+    <div class="bron">Bron: Eigen vergelijking van Vibe Energy tussen IBIS Bedrijventerreinen, Interprovinciaal Overleg (kaart) en hetzelfde register (administratie) · gemeten 2026-12-08 · over 2 terreinen waarvan beide waarden bekend zijn · herkomst AFGELEID</div>
+    <div class="letop">Let op: Een verschil is geen fout van een van de twee bronnen. Een POSITIEF getal betekent dat de kaart groter is dan de administratie; dat is de normale uitkomst, want de administratie rekent in kavels. Gebruik dit getal om te zien hoe ver de twee uiteenlopen, niet om er een van te corrigeren.</div>
+    <div class="bron credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Panden binnen de terreingrenzen</div>
+    <div class="waarde">57 panden</div>
+    <div class="bron">Bron: Basisregistratie Adressen en Gebouwen (BAG) via PDOK · gemeten 2026-12-08 · over 2 van de 2 terreinen in deze gemeente</div>
+    <div class="letop">Let op: Elk pand hoort bij het terrein waarin zijn ZWAARTEPUNT ligt. Een pand dat de grens kruist, valt dus aan één kant en wordt niet gedeeld. Dit is een pandtelling en geen bedrijventelling: één pand kan meer vestigingen dragen en één bedrijf kan over meer panden liggen.</div>
+    <div class="bron credit">Kadaster/PDOK (BAG) en IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Grondvlak van die panden</div>
+    <div class="waarde">21.075 m²</div>
+    <div class="bron">Bron: Basisregistratie Adressen en Gebouwen (BAG) via PDOK · gemeten 2026-12-08 · over 2 van de 2 terreinen in deze gemeente · herkomst BEREKEND</div>
+    <div class="letop">Let op: De VOETAFDRUK van de panden, niet hun dakoppervlak. Een schuin dak is groter dan zijn voetafdruk; wat er aan dakvlak op past, staat hier met opzet niet.</div>
+    <div class="bron credit">Kadaster/PDOK (BAG) en IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Panden van vóór 1992</div>
+    <div class="waarde">8 panden</div>
+    <div class="bron">Bron: Basisregistratie Adressen en Gebouwen (BAG) via PDOK · gemeten 2026-12-08 · over 2 van de 2 terreinen in deze gemeente</div>
+    <div class="letop">Let op: 14 % van de 57 getelde panden. 1992 is het jaar waarin de eerste landelijke isolatie-eisen in het Bouwbesluit gingen gelden; een pand van vóór dat jaar is niet per definitie slecht geïsoleerd, maar is wel zonder die eis gebouwd.</div>
+    <div class="bron credit">Kadaster/PDOK (BAG) en IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+  <div class="cijfer">
+    <div class="titel">Meest voorkomende gebouwfunctie</div>
+    <div class="waarde">industriefunctie (51 %)</div>
+    <div class="bron">Bron: Basisregistratie Adressen en Gebouwen (BAG) via PDOK · gemeten 2026-12-08 · over 2 van de 2 terreinen in deze gemeente</div>
+    <div class="letop">Let op: Van 73 functievermeldingen over 7 verschillende functies. De BAG kent per pand één of meer gebruiksdoelen; een pand met twee doelen telt dus in twee rijen mee en de som is daarom groter dan het aantal panden. &quot;onbekend&quot; is in de BAG een echte waarde en wordt hier niet weggelaten.</div>
+    <div class="bron credit">Kadaster/PDOK (BAG) en IBIS Bedrijventerreinen, Interprovinciaal Overleg</div>
+  </div>
+</div>
+<h3>Panden per bouwjaarklasse</h3>
+<div class="wrap"><table>
+  <caption class="onder">Bron: PDOK BAG WFS (bag:pand) · gemeten 2026-12-01 · één telling per klasse bij de bron</caption>
+  <tbody>
+    <tr><th scope="row">tot 1945</th>
+      <td class="staafcel"><span class="staaf" style="width:28%"></span></td>
+      <td class="getal">468 panden</td></tr>
+    <tr><th scope="row">1945–1974</th>
+      <td class="staafcel"><span class="staaf" style="width:75%"></span></td>
+      <td class="getal">1.253 panden</td></tr>
+    <tr><th scope="row">1975–1991</th>
+      <td class="staafcel"><span class="staaf" style="width:57%"></span></td>
+      <td class="getal">953 panden</td></tr>
+    <tr><th scope="row">1992–2005</th>
+      <td class="staafcel"><span class="staaf" style="width:65%"></span></td>
+      <td class="getal">1.090 panden</td></tr>
+    <tr><th scope="row">2006–2014</th>
+      <td class="staafcel"><span class="staaf" style="width:89%"></span></td>
+      <td class="getal">1.496 panden</td></tr>
+    <tr><th scope="row">2015 en later</th>
+      <td class="staafcel"><span class="staaf" style="width:100%"></span></td>
+      <td class="getal">1.677 panden</td></tr>
+    <tr><th scope="row">bouwjaar na 2026</th>
+      <td class="staafcel"><span class="staaf" style="width:1%"></span></td>
+      <td class="getal">0 panden</td></tr>
+    <tr><th scope="row">bouwjaar niet in de bron</th>
+      <td class="staafcel"><span class="staaf" style="width:1%"></span></td>
+      <td class="getal">20 panden</td></tr>
+  </tbody>
+</table></div>
+
+<h3>De vijf sporten van het zonpotentieel</h3>
+<div class="wrap"><table>
+  <thead><tr><th>Sport</th><th>Waarde</th><th>Leesbaarheid</th><th>Waarom niet</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Theoretisch dakoppervlak</th>
+      <td><span class="leeg">niet gemeten</span></td>
+      <td>GEEN</td><td class="onder">de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond.</td></tr>
+    <tr><th scope="row">Geometrisch bruikbaar dakvlak</th>
+      <td><span class="leeg">niet gemeten</span></td>
+      <td>GEEN</td><td class="onder">niet vastgesteld. Wat van een dak bruikbaar is, volgt uit dakranden, obstakels, lichtstraten, schaduw en de opstelling van de rijen, en dat is een meting PER DAKVLAK. Deze repo heeft die meting niet voor een gebied, en een aftrekpercentage zou hier een aanname als meting presenteren.</td></tr>
+    <tr><th scope="row">Panden die het onderzoeken waard zijn</th>
+      <td><span class="leeg">niet gemeten</span></td>
+      <td>GEEN</td><td class="onder">niet geteld: hiervoor is per pand een dakoppervlak nodig én een drempel die expliciet is gekozen. Zonder drempel is &quot;te onderzoeken&quot; geen telling maar een mening.</td></tr>
+    <tr><th scope="row">Opgesteld zonvermogen (inclusief veldopstellingen)</th>
+      <td>12.316 kWp</td>
+      <td>MEETWAARDE</td><td class="onder">LET OP: hier zit vermogen op VELDEN in. Gemeten voor Arnhem 2025: 12.898 van de 122.408 kWp stond op een veld. Zet dit getal dus niet tegen een dakpotentieel af.</td></tr>
+    <tr><th scope="row">Financieel haalbaar vermogen</th>
+      <td><span class="leeg">niet gemeten</span></td>
+      <td>GEEN</td><td class="onder">niet berekend. Wat zich terugverdient hangt af van de opbrengst op het coördinaat, de aansluiting, het verbruikspatroon, de prijs van het moment en het contract. Dat zijn gegevens van één object en van één eigenaar; over een gebied bestaan ze niet. De financiële engine van deze repo rekent daarom per object en niet per gebied.</td></tr>
+  </tbody>
+</table></div>
+<p class="onder">Een gebied heeft geen zonpotentieel maar vijf verschillende getallen. Het theoretische dakoppervlak is een meetkundige bovengrens: het telt elke noordzijde, elke dakrand en elke lichtkoepel mee. Het is nooit realiseerbaar vermogen, en wij presenteren het ook niet zo. Wat werkelijk kan, blijkt uit een meting per dak en per aansluiting.</p>
+<p class="onder">Aanname: 5 m² paneelvlak per kWp (aanname van Vibe Energy)</p>
+<h3>Netbeheerder</h3><p>Liander (zekerheid EENDUIDIG)</p>
+<h2>Wat hier niet in staat, en waarom</h2>
+<ul class="gaten">
+  <li><strong>grondvlak_som_m2</strong> — dit gebied heeft 6.957 panden en het budget staat op 0. Een volledige geometrie-ophaling is gemeten op 555 kB per 869 panden; voor dit gebied is dat tientallen megabytes. Een steekproef zou hier een extrapolatie worden en die geven wij niet.</li>
+  <li><strong>dakoppervlak_som_m2</strong> — de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid.</li>
+  <li><strong>dakoppervlak_plat_m2</strong> — de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid.</li>
+  <li><strong>dakoppervlak_schuin_m2</strong> — de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid.</li>
+  <li><strong>gebruiksdoel_posten</strong> — de gebruiksfunctie is voor dit gebied niet geteld. Het veld `gebruiksdoel` bestaat in `bag:pand`, maar op de telroute worden de panden niet opgehaald.</li>
+  <li><strong>zonpotentieel: Theoretisch dakoppervlak</strong> — de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond.</li>
+  <li><strong>zonpotentieel: Geometrisch bruikbaar dakvlak</strong> — niet vastgesteld. Wat van een dak bruikbaar is, volgt uit dakranden, obstakels, lichtstraten, schaduw en de opstelling van de rijen, en dat is een meting PER DAKVLAK. Deze repo heeft die meting niet voor een gebied, en een aftrekpercentage zou hier een aanname als meting presenteren.</li>
+  <li><strong>zonpotentieel: Panden die het onderzoeken waard zijn</strong> — niet geteld: hiervoor is per pand een dakoppervlak nodig én een drempel die expliciet is gekozen. Zonder drempel is &quot;te onderzoeken&quot; geen telling maar een mening.</li>
+  <li><strong>zonpotentieel: Financieel haalbaar vermogen</strong> — niet berekend. Wat zich terugverdient hangt af van de opbrengst op het coördinaat, de aansluiting, het verbruikspatroon, de prijs van het moment en het contract. Dat zijn gegevens van één object en van één eigenaar; over een gebied bestaan ze niet. De financiële engine van deze repo rekent daarom per object en niet per gebied.</li>
+</ul>
+<div class="voorbehoud"><p>Elk getal in dit profiel is in dít gebied geteld en draagt erbij over hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden — geen kencijfer uit een ander gebied en geen steekproef die naar dit gebied is opgerekt. Een gebiedstelling is nooit een uitspraak over een afzonderlijk pand.</p></div>
+<ul class="kaal"><li class="credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</li><li class="credit">CBS, CC BY 4.0</li></ul>
+<h2>Wat Vibe Energy hiermee doet</h2>
+<p>Vibe Energy meet per pand en per aansluiting wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst op het coördinaat, het verbruikspatroon en de aansluiting.</p>
+<ul class="handelingen">
+  <li><a href="/energieadvies.html">Energieadvies voor één pand</a> — wat een gebiedstelling niet kan zeggen: het dakvlak, de opbrengst en de aansluiting van dit object</li>
+  <li><a href="/aanvraag/index.html">Een rapportage aanvragen</a> — de aanvraagreis van Vibe Energy; wij vragen geen jaarverbruik en geen meterstand</li>
+</ul>
+<p class="onder">Deze stap gaat hier over Ameland.</p>
+<p class="onder">Waarom deze belofte waargemaakt kan worden: Die belofte rust op de dakscan en de rekenkern van deze repository, die per object rekenen. Dit product noemt juist de vier sporten van de zonladder die over een gebied NIET bestaan.</p>
+<h2>Verder</h2>
+<ul>
+  <li><a href="index.html">Gemeentelijke energieprofielen</a> — terug naar het product</li>
+  <li><a href="../transportvormen/filter-netbeheerder-liander.html">Transportvormen bij Liander</a> — wat deze netbeheerder aanbiedt wanneer er geen gewone transportcapaciteit is</li>
+</ul>
+<footer><p class="credit">Basisregistratie Adressen en Gebouwen (BAG), Kadaster</p><p class="credit">CBS, CC BY 4.0</p><p class="credit">IBIS Bedrijventerreinen, Interprovinciaal Overleg</p><p class="credit">CBS Gebiedsindelingen — CC BY 4.0</p><p class="credit">Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0.</p></footer>
+</body>
+</html>

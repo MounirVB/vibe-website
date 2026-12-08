@@ -1,0 +1,175 @@
+{
+  "route": "klimaat-en-koeling",
+  "type": "oplossing",
+  "titel": "Klimaat en koeling binnen uw aansluiting | Vibe Energy",
+  "beschrijving": "Koeling, ventilatie en verwarming bepalen samen de bodem onder uw piek. Wat daaraan te doen is binnen uw aansluiting, en wat eerst gemeten moet worden.",
+  "og_titel": "Klimaat en koeling binnen uw bestaande aansluiting",
+  "h1": "Koeling staat nooit stil. Uw aansluiting merkt dat als eerste.",
+  "lead": "Een klimaatinstallatie vraagt vermogen op uren dat er niemand is. Daardoor is zij zelden de scherpste piek in een bedrijfspand, maar vaak wel de hoogste bodem — en op die bodem komt al het andere er nog bovenop. Of daar iets aan te doen is, hangt af van wat er hangt, hoe strak de temperatuurband is en wie aan de regeling mag komen.",
+  "data_pagina": "klimaat-en-koeling",
+  "kruimels": [],
+  "kruimel_label": "Klimaat en koeling",
+  "gewijzigd": "2026-12-05",
+  "dienst_naam": "Klimaat- en koellast binnen de bestaande aansluiting",
+
+  "acties": [
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de EMS-verkenning aan" },
+    { "soort": "ghost", "anker": "#wat-wij-doen", "label": "Wat wij in zo'n traject doen" }
+  ],
+
+  "direct_antwoord": {
+    "vraag": "Wat kunt u doen aan de belasting die koeling en klimaat op uw aansluiting leggen?",
+    "antwoord": "Koeling, ventilatie en verwarming lopen door als het pand leeg staat. Ze maken daarmee de bodem onder het verbruiksprofiel, en elke andere verbruiker stapelt daarop. Er zijn drie wegen die in de praktijk iets veranderen: de installatie binnen haar eigen temperatuurband in de tijd verschuiven, zodat de gelijktijdigheid met andere verbruikers afneemt; een regelsysteem de aansluiting als grens laten gebruiken in plaats van elke installatie los te laten regelen; en de piek die daarna overblijft met opslag afvlakken. Welke van de drie bij u iets oplevert, volgt uit het verbruiksprofiel van de aansluiting en uit de vraag welk deel daarvan van de klimaatinstallatie komt.",
+    "voorbehoud": "Dit antwoord zegt niets over uw energierekening en niets over de staat van uw installatie. Verschuiven in de tijd verlaagt de piek en niet het aantal kilowattuur, en of uw installatie te verschuiven is, hangt af van de temperatuurband van het product of de ruimte erachter — niet van de techniek in de regelkast."
+  },
+
+  "secties": [
+    {
+      "soort": "tekst",
+      "id": "wat-wij-doen",
+      "kop": "Een klimaatvraag begint bij de verdeling van het profiel",
+      "lead": "Niet bij de installatie, en niet bij een vervangingsadvies.",
+      "alineas": [
+        "De eerste vraag in een klimaattraject is hoeveel van de belasting op uw aansluiting werkelijk van de klimaatinstallatie komt. Dat is zelden bekend. De meeste bedrijfspanden hebben één hoofdmeting en geen submetering per installatiedeel, en de factuur van de leverancier telt alles bij elkaar op. Zonder die verdeling is elk advies over klimaat een advies over een onbekende: u weet dat er iets koelt, niet wat het op uw grens doet.",
+        "Wij beginnen daarom bij het verbruiksprofiel van de aansluiting en leggen daarnaast wat er over het gebouw bekend is. Daaruit volgt de hoogte van de bodem, de afstand tussen die bodem en de hoogste piek, en of die piek op klimaaturen valt of juist op de uren dat er geproduceerd of geladen wordt. Pas met die verdeling is te zeggen welke ingreep iets doet en welke alleen geld kost.",
+        "Dat onderscheid bepaalt ook de volgorde. Zit uw probleem in de bodem, dan helpt verschuiven in de tijd nauwelijks en gaat het gesprek over het rendement van de installatie zelf. Zit het in de gelijktijdigheid met andere verbruikers, dan is sturing de goedkoopste ingreep die er is — en vaak de enige die zonder bouwkundig werk kan."
+      ]
+    },
+    {
+      "soort": "specs",
+      "kop": "Wat wij in de regeling wel en niet aanraken",
+      "rijen": [
+        ["De temperatuurband", "De marge waarbinnen een ruimte of een product mag bewegen. Die band is van uw proces, uw huurder of uw productspecificatie en wordt door ons niet verruimd. Hij bepaalt wel hoeveel speelruimte er is."],
+        ["De inzetvolgorde", "Welke machine als eerste bijschakelt en welke wacht. Hier zit meestal de winst: twee installaties die onafhankelijk van elkaar opstarten, maken samen een piek die geen van beide nodig heeft."],
+        ["De grens van de aansluiting", "Een regelsysteem kan de aansluiting als harde bovengrens nemen en verbruikers binnen die grens verdelen. Zonder die grens regelt elke installatie op haar eigen setpoint en weet niemand wat het totaal doet."],
+        ["De veiligheidsketen", "Vorstbeveiliging, drukbeveiliging, brandmeld- en ontrookingsinstallaties. Daar komt geen sturing aan; die blijven doen wat ze doen, ongeacht wat de aansluiting op dat moment aan ruimte heeft."],
+        ["Het onderhoudscontract", "Sturing verandert het inzetpatroon van een machine. Dat hoort besproken te worden met de partij die het onderhoud doet, voordat er iets wordt ingeregeld."]
+      ],
+      "noot": "Wat hier niet staat, is de installatie vervangen. Dat kan een goed besluit zijn, maar het is een ander besluit: het vraagt een investering en een vervangingsmoment, en het hoort pas aan de orde te komen als bekend is wat de huidige installatie op uw grens doet."
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat de eerste rapportage u oplevert, en wat er niet in staat",
+      "variant": "ve-sec--paper ve-sec--line-y",
+      "alineas": [
+        "De eerste rapportage is een EMS-verkenning op uw adres. Zij zet op een rij wat er over het pand en de locatie bekend is, welke netbeheerder op dat adres zit en wat daar gepubliceerd staat over ruimte voor afname en teruglevering, welke kansen er bij dit soort gebruik horen en wat de vervolgstap is. Dat document is er binnen de aanvraag zelf; er zit geen gesprek tussen.",
+        "Wat er niet in staat, is uw klimaatinstallatie. Geen van de registers die wij mogen gebruiken zegt wat er bij u hangt, uit welk jaar het is of hoe het wordt geregeld. Het bouwjaar van het pand staat wel in de Basisregistratie, maar van een bouwjaar naar de staat van een installatie is een gevolgtrekking en geen meting: een pand uit de jaren zeventig kan vorig jaar een nieuwe machine hebben gekregen. Het landelijke labelregister, dat er met zijn maatregelenlijst wel iets over zou zeggen, is voor dit gebruik niet gelicentieerd.",
+        "De rapportage laat die oplossing daarom open en noemt wat er nodig is om haar te kunnen beoordelen. Dat is geen formaliteit: een rapport dat uit een bouwjaar een installatieadvies afleidt, leest als een meting en is het niet."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat wij in de stap daarna van u vragen",
+      "lead": "Vier gegevens, en geen daarvan staat in een openbaar register.",
+      "alineas": [
+        "<p><strong>Het kwartiersprofiel van de aansluiting.</strong> Het verbruik per kwartier over een vol jaar, op te vragen bij uw meetbedrijf of leverancier. Hieruit volgt de hoogte van de bodem, de duur van de pieken en de gelijktijdigheid. Zonder dit bestand is een klimaatadvies een schatting.</p>",
+        "<p><strong>Wat er aan klimaatinstallaties staat.</strong> Per installatiedeel het soort, het bouwjaar en het vermogen. Dit is het gegeven dat bepaalt of elektrificatie van warmte bij u een vervanging is of een extra investering — en dat verschil is groter dan welke besparing dan ook.</p>",
+        "<p><strong>De temperatuurband per ruimte of product.</strong> Hoeveel mag de temperatuur bewegen, en hoe lang. Dit bepaalt of verschuiven in de tijd überhaupt mag.</p>",
+        "<p><strong>Submetingen, als u ze heeft.</strong> Een aparte meting op de koelmachines of de luchtbehandeling maakt de verdeling van het profiel een meting in plaats van een aanname. Heeft u ze niet, dan zeggen wij wat er zonder die metingen wel en niet hard te maken is.</p>",
+        "Deze gegevens vragen wij ná de eerste rapportage, via een beveiligde verwijzing bij uw aanvraag. Vóór de eerste klik hoeft u ze niet te hebben."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat dit niet oplost",
+      "variant": "ve-sec--sunken ve-sec--line-y",
+      "alineas": [
+        "Sturing maakt een koelvraag niet kleiner. Een slecht geïsoleerde ruimte, een deur die open blijft staan of een condensor die vervuild is, blijven precies evenveel vermogen vragen. Verschuiven in de tijd verlaagt de piek die het net ziet; het verlaagt niet het aantal kilowattuur dat u afneemt.",
+        "Ook verandert er niets aan uw gecontracteerd transportvermogen. Dat blijft wat het is tot u het zelf wijzigt. Het verschil is dat u er minder vaak tegenaan loopt, en soms dat u het kunt verlagen omdat de piek is afgevlakt — een besparing op de netbeheerderskosten en geen uitbreiding van uw ruimte.",
+        "En er is een grens aan wat een temperatuurband toestaat. Bij een productieproces met een nauwe band, een laboratorium of een datavloer is de speelruimte klein tot nul. Dan is dat de uitkomst, en zoeken wij de ruimte elders in het profiel."
+      ]
+    },
+    {
+      "soort": "kaarten",
+      "kop": "Waar een klimaatvraag meestal op uitkomt",
+      "lead": "De situaties waarin koeling of klimaat het knelpunt op de aansluiting bepaalt.",
+      "kaarten": [
+        { "kop": "De techniek achter de koellast", "tekst": "Welke vier lasten 'klimaat' heten, waarom ze zich anders gedragen en waarom submetering nodig is om er iets over te zeggen.", "route": "kennis/klimaatinstallatie-en-koellast", "label": "Koellast uitgelegd" },
+        { "kop": "De piek zit in de gelijktijdigheid", "tekst": "Een paar minuten waarin alles tegelijk aan staat, bepaalt het vermogen waarvoor u het hele jaar betaalt.", "route": "toepassingen/pieken-in-verbruik", "label": "Pieken in verbruik" },
+        { "kop": "Verwarmen gaat van gas naar stroom", "tekst": "Een warmtepomp verplaatst de winterpiek naar de elektrische aansluiting. Dat is een andere vraag dan koeling in de zomer.", "route": "kennis/warmtepomp-en-piekvermogen", "label": "Warmtepomp en piekvermogen" },
+        { "kop": "Processen sturen in plaats van verzwaren", "tekst": "Wat een regellaag doet wanneer meerdere installaties om dezelfde capaciteit vragen.", "route": "toepassingen/processen-sturen-met-ems", "label": "Processen sturen met een EMS" }
+      ]
+    }
+  ],
+
+  "faq_kop": "Vragen over klimaat en koeling op de aansluiting",
+  "faq": [
+    {
+      "vraag": "Moet ik mijn klimaatinstallatie vervangen om hier iets mee te kunnen?",
+      "antwoord": "Nee. De eerste winst zit meestal in de inzetvolgorde en in de grens die het regelsysteem aanhoudt, en daar komt geen nieuwe machine aan te pas. Of vervangen verstandig is, is een apart besluit dat pas te nemen is als bekend is wat de huidige installatie op uw aansluiting doet."
+    },
+    {
+      "vraag": "Wordt het in mijn pand warmer of kouder als jullie gaan sturen?",
+      "antwoord": "Nee, niet buiten de band die u zelf opgeeft. De temperatuurband van een ruimte of een product is uitgangspunt en geen regelknop; wij gebruiken alleen de marge die er binnen die band al is. Is die marge nul, dan is sturen op dat deel geen optie en zeggen wij dat."
+    },
+    {
+      "vraag": "Waarom heet de rapportage een EMS-verkenning en niet een klimaatrapportage?",
+      "antwoord": "Omdat dat is wat er geleverd wordt. Het document gaat over de vraag wat energiemanagement op dit adres kan doen: welke verbruikers om dezelfde capaciteit vragen en wat sturing daaraan verandert. Klimaat is in bijna elk bedrijfspand de grootste van die verbruikers, en daarom is het de ingang — maar wij geven het document niet een naam die meer belooft dan de inhoud."
+    },
+    {
+      "vraag": "Kan de netbeheerder meebetalen aan planbaar koelen?",
+      "antwoord": "Dat verschilt per netbeheerder en per gebied, en het is geen recht. Er bestaan congestieproducten waarbij flexibel koelvermogen een vergoeding krijgt, met voorwaarden over de omvang van het flexibele vermogen, de duur van voor- of nakoelen en het congestiegebied. Of u daarvoor in aanmerking komt, hangt af van uw gebied en uw contract; wij zoeken dat op bij uw netbeheerder en verzinnen er geen bedrag bij."
+    },
+    {
+      "vraag": "Wat als ik geen kwartierdata heb?",
+      "antwoord": "Dan vragen wij die op bij uw meetbedrijf, met uw machtiging, of wij plaatsen tijdelijk een meting. Tot die er is, blijft de uitspraak over uw bodem en uw pieken een schatting, en dat staat dan ook zo in het document."
+    }
+  ],
+
+  "verwant": [
+    {
+      "kop": "De systemen die hierbij horen",
+      "items": [
+        { "route": "vibe-control", "naam": "VIBE.CONTROL" },
+        { "route": "systeem-energieopslag", "naam": "Energieopslag" },
+        { "route": "systeem-zonnepanelen", "naam": "Zonne-energie" },
+        { "route": "microgrids", "naam": "Microgrids" }
+      ]
+    },
+    {
+      "kop": "De techniek uitgelegd",
+      "items": [
+        { "route": "kennis/klimaatinstallatie-en-koellast", "naam": "Koellast en klimaatinstallatie" },
+        { "route": "kennis/warmtepomp-en-piekvermogen", "naam": "Warmtepomp en piekvermogen" },
+        { "route": "kennis/peak-shaving", "naam": "Peak shaving" },
+        { "route": "kennis/ems-energiemanagementsysteem", "naam": "Wat een EMS doet" },
+        { "route": "kennis/energieprestatie-meten", "naam": "Energieprestatie meten" }
+      ]
+    },
+    {
+      "kop": "Voor wie dit meestal speelt",
+      "items": [
+        { "route": "sectoren/opslag-en-distributie", "naam": "Opslag en distributie" },
+        { "route": "sectoren/retail", "naam": "Retail" },
+        { "route": "sectoren/horeca", "naam": "Horeca" },
+        { "route": "sectoren/zorgvastgoed", "naam": "Zorgvastgoed" },
+        { "route": "sectoren/productie-en-industrie", "naam": "Productie en industrie" }
+      ]
+    },
+    {
+      "kop": "Bewijs en vervolg",
+      "items": [
+        { "route": "projecten", "naam": "Projecten" },
+        { "route": "netcongestie", "naam": "Netcongestie" },
+        { "route": "subsidies", "naam": "Subsidies en regelingen" }
+      ]
+    }
+  ],
+
+  "conversie": {
+    "id": "aanvragen",
+    "kop": "Begin bij de verdeling van uw profiel",
+    "tekst": "De aanvraag vraagt uw adres, uw rol en wat u wilt bereiken — meer niet. Daarmee leveren wij een EMS-verkenning op dit adres: wat er over het pand en de locatie bekend is, welke netbeheerder er zit en wat daar gepubliceerd staat voor afname en teruglevering, en welke kansen er bij dit gebruik horen. Over uw klimaatinstallatie staat er niets in, want geen register dat wij mogen gebruiken zegt wat er bij u hangt. Het kwartiersprofiel, de installatielijst met soort, bouwjaar en vermogen, en de temperatuurband per ruimte vragen wij in de stap daarna, via een beveiligde verwijzing bij uw aanvraag. Blijkt dat er binnen uw temperatuurband niets te schuiven valt, dan zeggen we dat.",
+    "primair": { "route": "contact", "label": "Vraag de EMS-verkenning aan" },
+    "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
+  },
+
+  "claims": [
+    {
+      "tekst": "Er bestaan congestieproducten waarbij een netbeheerder flexibel koelvermogen vergoedt, met voorwaarden over de omvang van het flexibele vermogen, het voor- of nakoelen, het congestiegebied en een capaciteitssturingscontract, en zonder wijziging van het gecontracteerde transportvermogen.",
+      "bron": "Gepland koelen, Liander",
+      "bron_url": "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/gepland-koelen",
+      "bron_datum": "2026-11-30"
+    }
+  ]
+}

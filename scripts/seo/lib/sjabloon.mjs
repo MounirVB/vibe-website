@@ -387,7 +387,16 @@ ${fasen
     Dit is het enige sectietype dat een pagina een visuele gebeurtenis geeft
     die niet de slotband is — KP-04 vraagt om minstens twee moduswissels en
     een gegenereerde pagina had er nul. */
-export function canvasband({ id, img, kop, tekst, voet = '', verhouding = '21x9', variant = 've-sec--lg ve-sec--dark' }) {
+/* `bronnen` IS EEN EIGEN PARAMETER EN GEEN TEKST IN `voet`, en dat is geen
+   smaak: `voet` gaat door `esc()`, dus de `<a>` van een bronregel zou daar als
+   letterlijke tekens op de pagina belanden. De canvasband draagt de
+   `beschrijving` van het inhoudsbestand, en die beschrijving draagt op een
+   datagestuurde pagina juist de cijfers — loketdata, budget, percentages.
+   Zonder deze parameter is dat een sectie met een cijfer zonder zichtbare
+   bronregel, en dat is precies wat poort 10 van audit.mjs telt. Gemeten op
+   7 december 2026: de canvasband was op alle drie de nieuwe subsidiepagina's
+   een treffer van die poort. */
+export function canvasband({ id, img, kop, tekst, voet = '', bronnen = null, verhouding = '21x9', variant = 've-sec--lg ve-sec--dark' }) {
   if (!img) return '';
   /* Zonder kop en tekst is dit een kale beeldbreuk: alleen het beeld in de
      canvaslijst, met het onderschrift eronder. Dat is de vorm voor pagina's
@@ -420,7 +429,11 @@ export function canvasband({ id, img, kop, tekst, voet = '', verhouding = '21x9'
           <div class="ve-media ve-media--${verhouding}" style="border-radius:0;box-shadow:none">
           ${img}${overlay}
           </div>
-        </div>${voet ? `\n        <p class="ve-canvas__voet">${esc(voet)}</p>` : ''}
+        </div>${voet ? `\n        <p class="ve-canvas__voet">${esc(voet)}</p>` : ''}${
+    bronnen && bronnen.length
+      ? `\n        <div class="ve-canvas__voet">${bronregel(bronnen)}</div>`
+      : ''
+  }
       </div>
     </div>
   </section>`;
@@ -518,7 +531,23 @@ ${projecten
     oude sjabloon stond de datum als een grijze regel van 13px onder de lead.
     .ve-feiten is de vorm die de projectpagina's daar al voor gebruiken.
     feiten: [{label, waarde, accent?}] */
-export function artikelkop({ kruimels, kruimelLabel, h1, lead, meta, feiten, img, bijschrift, breedte = '52rem' }) {
+/* `bronnen` IS HET AFBOUWPAD VAN DE RATEL IN POORT 10, en het ontbrak hier.
+   Die poort telt nationale pagina's met een sectie die een cijfer draagt zonder
+   zichtbare bronregel, en noemt in zijn eigen faalboodschap het afbouwpad: "een
+   bronveld voor de opening, het directe antwoord en de FAQ — een
+   renderwijziging, niet een inhoudelijke". `opening()` kreeg dat veld al via
+   `naLead`; `artikelkop()` niet, en dat is juist de kop die ELKE kennispagina
+   gebruikt. Een lead met een cijfer kon daar dus zijn bron niet tonen.
+
+   GEMETEN AANLEIDING: de landelijke dakanalyse draagt in haar lead 292.307
+   panden en 26.415 hectare, en poort 10 bracht de teller daarmee van 54 naar 55
+   tegen een ratel van 54. Zonder `bronnen` blijft de uitvoer byte-identiek aan
+   die van vóór deze wijziging — de bestaande kennispagina's geven het veld niet
+   mee. */
+export function artikelkop({
+  kruimels, kruimelLabel, h1, lead, meta, feiten, img, bijschrift, bronnen = null,
+  breedte = '52rem',
+}) {
   const feitenHtml =
     feiten && feiten.length
       ? `
@@ -548,8 +577,8 @@ ${feiten
     ${kruimelsHtml(kruimels || [], kruimelLabel)}
       <h1 class="ve-display" style="max-width:${breedte};margin-top:var(--ve-s-lg)">${esc(h1)}</h1>
       <p class="ve-lead ve-measure-wide" style="margin-top:var(--ve-s-lg)">${lead}</p>${
-    meta ? `\n      ${meta}` : ''
-  }${feitenHtml}${beeld}
+    bronnen && bronnen.length ? `\n      ${bronregel(bronnen)}` : ''
+  }${meta ? `\n      ${meta}` : ''}${feitenHtml}${beeld}
     </div>
   </section>`;
 }
@@ -799,15 +828,81 @@ export function directAntwoord({ vraag, antwoord, voorbehoud, bronnen }) {
   </section>`;
 }
 
+/* ============================================================================
+   HOE DIT IS GEMETEN — DE METHODOLOGIE VAN ÉÉN PAGINA
+   ----------------------------------------------------------------------------
+   FC §25 noemt "Transparante methodologie" als een van de tien dingen die
+   gerealiseerd moeten worden. Gemeten op 4 december 2026 stond daar in deze
+   laag niets: nul pagina's met een blok dat zegt hoe een getal tot stand is
+   gekomen, tegen acht in de authority-productlaag die het wél doet. De
+   rekenregels stonden wel in de prosa, maar verspreid en alleen daar waar ze
+   toevallig nodig waren — "geteld naar het aantal gemeenten waarvan het
+   grootste deel onder hen valt" op 12 pagina's, "per gemeente bepaald en per
+   gemeente afgerond" op 8.
+
+   WAT DIT BLOK WEL IS. Per getal op de pagina: uit welk register het komt,
+   welke bewerking erop is gedaan, en wat het getal NIET zegt. Die derde regel
+   is de belangrijkste en tegelijk de regel die het eerst sneuvelt, want zij
+   maakt de pagina zwakker in plaats van sterker — en precies daarom hoort zij
+   erin. Een antwoordmachine die dit blok leest, kan het voorbehoud meenemen;
+   een die alleen het getal leest, kan dat niet.
+
+   WAT HET NIET IS. Geen tweede bronregel. `bronregel()` zegt WAAR een getal
+   vandaan komt en staat onder het getal zelf; dit blok zegt WAT ER MEE IS
+   GEDAAN en staat één keer per pagina. Het draagt wél een bronregel, want
+   zonder die zou een sectie met een cijfer door poort 10 worden afgekeurd —
+   en dat hoort ook zo.
+
+   DE WAARDEN KOMEN PER PAGINA MEE. Een blok met voor elke pagina dezelfde
+   tekst zou de overlap tussen 337 zusterpagina's verhogen, en poort 11 viel
+   eerder op precies dat patroon om. De aanroeper geeft daarom de eigen
+   aantallen, de eigen gebiedsnaam en de eigen peildatums mee.
+   ========================================================================== */
+/**
+ * stappen: [{ wat, hoe, nietGezegd? }] — per grootheid één rij.
+ * bronnen: [{naam, url, datum}] — gaat door bronregel(), dus met `data-bron`.
+ */
+export function methodologie({ id = 'methodologie', kop = 'Hoe dit is gemeten', lead, stappen, bronnen, slot }) {
+  const rijen = (stappen || []).filter(Boolean);
+  if (!rijen.length) return '';
+  return `  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="${id}">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">${kop}</h2>${lead ? `\n        <p class="ve-lead">${lead}</p>` : ''}
+      </div>
+      <div class="ve-spec ve-measure-wide" data-methodologie>
+        <dl>
+${rijen
+  .map(
+    (r) => `          <dt class="ve-small">${r.wat}</dt>\n          <dd class="ve-body">${r.hoe}${
+      r.nietGezegd ? ` <em>Wat dit niet zegt:</em> ${r.nietGezegd}` : ''
+    }</dd>`
+  )
+  .join('\n')}
+        </dl>${slot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${slot}</p>` : ''}
+        ${bronregel(bronnen)}
+      </div>
+    </div>
+  </section>`;
+}
+
 /** Een tekstsectie met kop. `prose` is al opgemaakte HTML. */
-export function tekstsectie({ id, kop, lead, prose, variant = '' }) {
+/* `bronnen` IS DE VIJFDE BOUWSTEEN DIE HEM KRIJGT, en daarmee is de rij
+   compleet: directAntwoord(), faqSectie(), canvasband(), specs() en nu
+   tekstsectie(). Poort 10 van audit.mjs zoekt een `data-bron`-alinea BINNEN de
+   `<section>` die een cijfer draagt, en een tekstsectie is de plek waar een
+   gegenereerde pagina haar cijfers in lopende tekst zet. Zonder deze parameter
+   moest elke aanroeper `bronregel()` zelf aan zijn prose plakken — vijf keer
+   dezelfde handeling op vijf plekken, en één vergeten plek is een blokkerende
+   bevinding per pagina. */
+export function tekstsectie({ id, kop, lead, prose, variant = '', bronnen = null }) {
   return `  <section class="ve-sec ve-sec--lg ${variant}"${id ? ` id="${id}"` : ''}>
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">${kop}</h2>${lead ? `\n        <p class="ve-lead">${lead}</p>` : ''}
       </div>
       <div class="ve-prose">
-${prose}
+${prose}${bronnen && bronnen.length ? `\n        ${bronregel(bronnen)}` : ''}
       </div>
     </div>
   </section>`;
@@ -849,21 +944,37 @@ ${cellen}
 }
 
 /** Definitielijst met harde specificaties. rijen: [[term, waarde]] */
-export function specs({ kop, rijen, noot }) {
+/* `bronnen` HOORT HIER OM DEZELFDE REDEN ALS BIJ directAntwoord() EN faqSectie().
+   Een specificatieblok is per definitie een blok CIJFERS, en poort 10 van
+   audit.mjs zoekt een `data-bron`-alinea binnen de `<section>` die een cijfer
+   draagt. `noot` rendert gewone tekst en telt daar niet mee. Gemeten op
+   7 december 2026: zonder deze parameter leverde elke terreinpagina met een
+   cijfertabel één blokkerende bevinding op — 863 in één ketenrun. */
+export function specs({ kop, rijen, noot, bronnen = null }) {
   return `  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop">${ic('meter')}<h2 class="ve-h4">${kop}</h2></div>
         <dl>
 ${rijen.map(([t, w]) => `          <dt class="ve-small">${t}</dt>\n          <dd class="ve-body">${w}</dd>`).join('\n')}
-        </dl>${noot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${noot}</p>` : ''}
+        </dl>${noot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${noot}</p>` : ''}${
+    bronnen && bronnen.length
+      ? `\n        <div style="margin-top:var(--ve-s-md)">${bronregel(bronnen)}</div>`
+      : ''
+  }
       </div>
     </div>
   </section>`;
 }
 
 /** Zichtbare FAQ. De JSON-LD mag alleen deze vragen bevatten. */
-export function faqSectie({ kop, vragen }) {
+/* `bronnen` HOORT HIER OM DE DERDE PLEK VAN HET AFBOUWPAD TE DEKKEN.
+   Poort 10 van audit.mjs noemt in zijn eigen faalboodschap waar de bronregel
+   ontbreekt: "een bronveld voor de opening, het directe antwoord en de FAQ".
+   Een FAQ-antwoord draagt vaak precies het getal dat de lezer zocht — een
+   loketdatum, een percentage, een maximum — en een antwoordmachine neemt zo'n
+   antwoord los van de pagina over. Dan hoort de bron mee. */
+export function faqSectie({ kop, vragen, bronnen = null }) {
   return `  <section class="ve-sec ve-sec--lg" id="vragen">
     <div class="ve-wrap">
       <div class="ve-head">
@@ -878,7 +989,11 @@ ${vragen
         </details>`
   )
   .join('\n')}
-      </div>
+      </div>${
+    bronnen && bronnen.length
+      ? `\n      <div style="margin-top:var(--ve-s-lg)">${bronregel(bronnen)}</div>`
+      : ''
+  }
     </div>
   </section>`;
 }
@@ -954,16 +1069,32 @@ ${kolommen}
 }
 
 /** Afsluitende conversie. Gebruikt de bestaande, werkende paden. */
-export function conversie({ kop, tekst, primair, secundair }) {
+/** Een querystring uit een object, leeg wanneer er niets is. */
+function queryreeks(q) {
+  if (!q) return '';
+  const paren = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== '');
+  if (!paren.length) return '';
+  return '?' + paren.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&amp;');
+}
+
+/* `id` is OPTIONEEL en standaard afwezig, zodat de uitvoer van elke pagina die
+   hem niet meegeeft byte-identiek blijft. Hij bestaat voor één doel: een
+   hero-CTA die een product bij naam belooft, moet de bezoeker naar het blok
+   kunnen brengen waar die belofte staat uitgeschreven én waar de knop staat
+   die de context meeneemt. Zonder anker zou zo'n hero-knop een tweede
+   bestemming nodig hebben, en dan heeft de pagina twee conversiepaden die
+   elkaar beconcurreren — precies wat de regel bij `aanvraagformulier` in
+   data/inhoud/SCHEMA.md verbiedt. */
+export function conversie({ kop, tekst, primair, secundair, id = null }) {
   const p = primair || { route: 'contact', label: 'Plan een adviesgesprek' };
-  return `  <section class="ve-sec ve-sec--xl">
+  return `  <section class="ve-sec ve-sec--xl"${id ? ` id="${id}"` : ''}>
     <div class="ve-wrap">
       <div class="ve-slot ve-slot--dark">
         <div class="ve-slot__inhoud">
           <h2 class="ve-h2">${kop}</h2>
           <p class="ve-lead" style="margin-top:var(--ve-s-md)">${tekst}</p>
           <div class="ve-row" style="margin-top:var(--ve-s-xl)">
-            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(p.route)}">${p.label}${ic('pijl')}</a>${
+            <a class="ve-btn ve-btn--primair ve-btn--lg" href="${href(p.route)}${queryreeks(p.query)}${p.anker || ''}">${p.label}${ic('pijl')}</a>${
     secundair
       ? `
             <a class="ve-btn ve-btn--ghost-dark ve-btn--lg" href="${href(secundair.route)}">${secundair.label}</a>`
@@ -974,6 +1105,239 @@ export function conversie({ kop, tekst, primair, secundair }) {
       </div>
     </div>
   </section>`;
+}
+
+/* ============================================================================
+   AANVRAAGFORMULIER — de enige echte conversiebestemming naast /contact
+   ----------------------------------------------------------------------------
+   Gemeten op 2026-11-29: 698 knoppen met het label "Vraag een energiescan aan"
+   op 349 regiopagina's, alle naar /contact — een generiek contactformulier.
+   /energieadvies, dat de scan- en analyse-intentie bezit, had zelf geen enkel
+   <form> en wees met hetzelfde label dóór naar /contact. Er bestond dus geen
+   energiescan: niet als product, niet als formulier.
+
+   Dit blok maakt van die bestemming een werkende conversie, met hetzelfde
+   contract dat sinds 1db91b0 (16 sep 2026) in productie staat: POST JSON naar
+   /api/public/site/lead met lead_type, site, page_url, referrer en metadata.
+   Tenancy komt server-authoritatief uit de Origin.
+
+   DRIE DINGEN DIE HIER MET OPZET ANDERS ZIJN DAN OP contact.html:
+
+   1 · De drempel. Twee verplichte velden, naam en e-mail. Het oude blok vroeg
+       om het kwartiersprofiel, de aansluitwaarde EN het gecontracteerde
+       transportvermogen voordat er iets kon gebeuren. Dat zijn precies de
+       gegevens die tot de commerciële verdieping horen, niet tot de eerste
+       drempel. Ze worden gevraagd als er iets te rekenen valt.
+
+   2 · De herkomst. ?van= draagt de route van de pagina waar de bezoeker op
+       klikte, ?p= de propositie. Beide gaan mee als metadata, zodat de lead
+       vooraf verrijkt is en niemand hoeft te herhalen wat wij al weten.
+
+   3 · De rol. Een particulier of appartementseigenaar hoeft geen organisatie
+       te verstrekken; dat veld verdwijnt dan in plaats van optioneel te
+       blijven staan.
+
+   De belofte is een MENSELIJK opgevolgde aanvraag met een genoemde termijn, en
+   dat staat er letterlijk. Zodra de Report Engine landt wordt dit een
+   automatisch rapport — tot die tijd mag het niet zo worden gepresenteerd.
+   ========================================================================== */
+export function aanvraagformulier({ kop, belofte, termijn = 'binnen twee werkdagen' } = {}) {
+  /* De .ct-*-regels stonden UITSLUITEND in de inline <style> van contact.html
+     en niet in vibe/vibe.css. Gemeten: 0 treffers op 'ct-honing' in vibe.css,
+     0 <style>-blokken in de gegenereerde pagina. Daardoor stond de honeypot
+     als zichtbaar tekstveld met het label 'Laat dit veld leeg' boven de
+     verzendknop, en was het hele formulier ongestyled. Een honeypot die de
+     bezoeker ziet, vult de bezoeker in — en dan wordt elke echte aanvraag als
+     bot behandeld. */
+  return `  <style>
+    #aanvraag .ct-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ve-s-md)}
+    #aanvraag .ct-veld{display:flex;flex-direction:column;gap:.375rem}
+    #aanvraag .ct-veld--breed{grid-column:1/-1}
+    #aanvraag .ct-veld label{font-size:.875rem;font-weight:600;opacity:.9}
+    #aanvraag .ct-veld input,#aanvraag .ct-veld select,#aanvraag .ct-veld textarea{
+      width:100%;padding:.75rem .875rem;border:1px solid rgba(255,255,255,.28);border-radius:.5rem;
+      background:rgba(255,255,255,.06);color:inherit;font:inherit;min-height:2.75rem}
+    #aanvraag .ct-veld textarea{min-height:6rem;resize:vertical}
+    #aanvraag .ct-veld input:focus-visible,#aanvraag .ct-veld select:focus-visible,#aanvraag .ct-veld textarea:focus-visible{
+      outline:2px solid currentColor;outline-offset:2px}
+    /* De honeypot hoort voor een mens onvindbaar te zijn en voor een
+       schermlezer niet bestaand. clip-path en niet display:none, want een deel
+       van de bots slaat velden met display:none over. */
+    #aanvraag .ct-honing{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    #aanvraag .ct-status{grid-column:1/-1;margin:0;min-height:1.5rem}
+    #aanvraag .ct-status--goed{color:#8ef0b8}
+    #aanvraag .ct-status--fout{color:#ffb4a8}
+    @media (max-width:40rem){#aanvraag .ct-form{grid-template-columns:1fr}}
+  </style>
+  <section class="ve-sec ve-sec--xl" id="aanvraag">
+    <div class="ve-wrap">
+      <div class="ve-slot ve-slot--dark">
+        <div class="ve-slot__inhoud">
+          <h2 class="ve-h2" id="ea-kop">${esc(kop || 'Vraag een energieadvies aan')}</h2>
+          <p class="ve-lead" style="margin-top:var(--ve-s-md)" id="ea-belofte">${esc(
+            belofte ||
+              'Laat weten waar het om gaat. Wij kijken naar uw locatie, uw netbeheerder en uw situatie en komen bij u terug met wat er mogelijk is — en waar de grens ligt.'
+          )} U hoort <strong>${esc(termijn)}</strong> van ons.</p>
+          <p class="ve-body" style="margin-top:var(--ve-s-sm);opacity:.85">U hoeft nu geen kwartierdata, aansluitwaarde of jaarverbruik te hebben. Die vragen wij pas als er iets te rekenen valt.</p>
+
+          <form id="ea-formulier" class="ct-form" style="margin-top:var(--ve-s-xl)" novalidate>
+            <div class="ct-veld">
+              <label for="ea-naam">Uw naam <span aria-hidden="true">*</span></label>
+              <input type="text" id="ea-naam" name="naam" autocomplete="name" required>
+            </div>
+            <div class="ct-veld">
+              <label for="ea-email">E-mailadres <span aria-hidden="true">*</span></label>
+              <input type="email" id="ea-email" name="email" autocomplete="email" required>
+            </div>
+            <div class="ct-veld">
+              <label for="ea-rol">U vraagt dit aan als</label>
+              <select id="ea-rol" name="rol">
+                <option value="">Maakt niet uit of weet ik niet</option>
+                <option value="zakelijk">Ondernemer of bedrijf</option>
+                <option value="vastgoedeigenaar">Vastgoedeigenaar of belegger</option>
+                <option value="vastgoedbeheerder">Vastgoedbeheerder</option>
+                <option value="vve">VvE-bestuurder of -beheerder</option>
+                <option value="corporatie">Woningcorporatie</option>
+                <option value="particulier">Particulier of appartementseigenaar</option>
+              </select>
+            </div>
+            <div class="ct-veld" id="ea-bedrijf-veld">
+              <label for="ea-bedrijf">Organisatie</label>
+              <input type="text" id="ea-bedrijf" name="bedrijf" autocomplete="organization">
+            </div>
+            <div class="ct-veld">
+              <label for="ea-locatie">Adres of gebied</label>
+              <input type="text" id="ea-locatie" name="locatie" autocomplete="street-address" placeholder="Een adres, of alleen de gemeente">
+            </div>
+            <div class="ct-veld">
+              <label for="ea-tel">Telefoonnummer</label>
+              <input type="tel" id="ea-tel" name="tel" autocomplete="tel">
+            </div>
+            <div class="ct-veld ct-veld--breed">
+              <label for="ea-bericht">Waar gaat het om?</label>
+              <textarea id="ea-bericht" name="bericht" rows="4" placeholder="Bijvoorbeeld: wij willen laadpunten bijplaatsen maar onze aansluiting zit vol."></textarea>
+            </div>
+            <div class="ct-honing" aria-hidden="true">
+              <label for="ea-company">Laat dit veld leeg</label>
+              <input type="text" id="ea-company" name="company" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="ct-veld ct-veld--breed">
+              <button class="ve-btn ve-btn--primair ve-btn--lg" type="submit" id="ea-verstuur">Vraag het advies aan${ic('pijl')}</button>
+              <p class="ct-status" id="ea-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+(function () {
+  var EINDPUNT = (window.VIBE_LEAD && window.VIBE_LEAD.endpoint) || 'https://dashboard.vibeenergy.nl/api/public/site/lead';
+  var START = Date.now();
+  var form = document.getElementById('ea-formulier');
+  var status = document.getElementById('ea-status');
+  var knop = document.getElementById('ea-verstuur');
+  if (!form) return;
+
+  /* Spiegelt scripts/seo/lib/conversiepropositie.mjs. Een onbekende of
+     ontbrekende propositie valt terug op de algemene tekst die al in de HTML
+     staat — nooit op een foutmelding, want de bezoeker kan er niets aan doen. */
+  var PROPOSITIES = {
+    gebiedsadvies: { kop: 'Vraag een energieadvies voor dit gebied aan', lead_type: 'contact', belofte: 'Wij kijken naar deze regio: welke netbeheerder er zit, waar de knelpunten liggen en welke ingrepen hier aantoonbaar werken.' },
+    pandadvies: { kop: 'Vraag een energieadvies voor uw pand aan', lead_type: 'contact', belofte: 'Wij kijken naar uw pand en uw gemeente, en komen terug met wat er binnen de bestaande aansluiting mogelijk is.' },
+    netcongestie: { kop: 'Vraag een netcongestie-analyse aan', lead_type: 'netcongestie', belofte: 'Wij zoeken op welke netbeheerder u heeft, wat daar de status is voor afname en teruglevering, en welke contractvormen er voor uw situatie bestaan.' },
+    oplossingadvies: { kop: 'Vraag een energieadvies aan', lead_type: 'contact', belofte: 'Wij kijken of deze oplossing bij uw situatie past, en wat ervoor nodig is.' }
+  };
+
+  var params = new URLSearchParams(location.search);
+  var van = params.get('van') || '';
+  var propKey = params.get('p') || '';
+  var prop = PROPOSITIES[propKey] || null;
+
+  if (prop) {
+    var kopEl = document.getElementById('ea-kop');
+    var belofteEl = document.getElementById('ea-belofte');
+    if (kopEl) kopEl.textContent = prop.kop;
+    if (belofteEl) belofteEl.textContent = prop.belofte + ' U hoort binnen twee werkdagen van ons.';
+  }
+
+  var rol = document.getElementById('ea-rol');
+  var bedrijfVeld = document.getElementById('ea-bedrijf-veld');
+  function rolToegepast() {
+    if (!rol || !bedrijfVeld) return;
+    var particulier = rol.value === 'particulier';
+    bedrijfVeld.hidden = particulier;
+    if (particulier) document.getElementById('ea-bedrijf').value = '';
+  }
+  if (rol) rol.addEventListener('change', rolToegepast);
+  rolToegepast();
+
+  function meld(tekst, soort) {
+    status.textContent = tekst;
+    status.className = 'ct-status' + (soort ? ' ct-status--' + soort : '');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    if (knop.dataset.bezig === '1') return;
+    knop.dataset.bezig = '1';
+    knop.disabled = true;
+    var oorspronkelijk = knop.innerHTML;
+    knop.textContent = 'Versturen\\u2026';
+    meld('', '');
+
+    var data = Object.fromEntries(new FormData(form).entries());
+    var honing = data.company || '';
+    delete data.company;
+
+    data.lead_type = (prop && prop.lead_type) || 'contact';
+    data.site = 'vibe';
+    data.page_url = location.href;
+    data.referrer = document.referrer || '';
+    data.metadata = {
+      form_id: 'energieadvies',
+      propositie: propKey || 'onbepaald',
+      herkomst_route: van,
+      elapsed_ms: Date.now() - START,
+      company: honing
+    };
+
+    fetch(EINDPUNT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
+      })
+      .then(function (res) {
+        /* SUCCES IS NIET HTTP 200. Alleen een door het platform duurzaam
+           opgeslagen lead telt: ok === true EN een leadId. contact.html doet
+           dit sinds 1db91b0 en zegt er letterlijk bij dat het bewust
+           ongewijzigd is — en ik liep daar langs. Zonder deze controle leest de
+           bezoeker 'Dank u wel' bij 200 + {ok:false} en is de aanvraag weg.
+           De eigen brochure-API bewijst in haar eigen tests dat 200 hier niet
+           'opgeslagen' betekent: 'honeypot -> 200 zonder mail' is een groene
+           test. */
+        if (!res.r.ok || !res.j || res.j.ok !== true || !res.j.leadId) throw new Error('niet bevestigd');
+        /* reset() en niet hidden: bij een latere fout kan de bezoeker opnieuw
+           versturen zonder alles opnieuw te typen. */
+        form.reset();
+        meld('Dank u wel. Uw aanvraag is ontvangen; u hoort binnen twee werkdagen van ons.', 'goed');
+        if (window.dataLayer) {
+          window.dataLayer.push({ event: 'vibe_lead', lead_type: data.lead_type, propositie: data.metadata.propositie, herkomst_route: van });
+        }
+      })
+      .catch(function () {
+        knop.dataset.bezig = '';
+        knop.disabled = false;
+        knop.innerHTML = oorspronkelijk;
+        meld('Het versturen is niet gelukt. Mail uw vraag naar info@vibeenergy.nl of bel +31 85 060 0489.', 'fout');
+      });
+  });
+})();
+  </script>`;
 }
 
 /** Bronregel onder een feit. Verplicht zodra er een cijfer of status staat. */

@@ -337,6 +337,55 @@ const NIET_SCANNEN = new Set(["node_modules", ".git", "backups", "review", "new-
  */
 const EIGEN_BESTAND = "intelligence/test/eenheid/indexatiemonitor.test.ts";
 
+/**
+ * Bestanden die het verbod ZELF vastleggen, en daarmee de verboden vorm
+ * noemen zonder hem te gebruiken.
+ *
+ * WAAROM DEZE LIJST ER IS, en wat er gemeten is. `scripts/seo/analytics/
+ * oauth-contract.mjs` draagt per scope een veld `niet` met de scope die
+ * NIET mag worden gevraagd, en zijn toets legt die waarde vast met een
+ * assertie. Beide bestanden noemen dus `auth/webmasters` — precies de
+ * SCHRIJFscope die deze poort verbiedt — om vast te leggen dat zij
+ * verboden is. Gemeten op 8 december 2026: twee treffers, beide op zo'n
+ * regel.
+ *
+ * Dat is dezelfde categorie als `EIGEN_BESTAND`: een grendel die zijn
+ * eigen uitleg verbiedt, dwingt af dat de uitleg verdwijnt. En de uitleg
+ * is hier juist het punt — zonder dat `niet`-veld kan niemand nalezen
+ * welke scope de code weigert te vragen.
+ *
+ * DE UITZONDERING IS SCHERPER DAN OVERSLAAN. Voor een bestand op deze
+ * lijst geldt de verboden vorm nog steeds, maar PER REGEL: een regel die
+ * hem noemt moet ook uitspreken dat hij niet mag (`niet`, `verbod`,
+ * `mag niet`, `nooit`). Een regel die de scope zonder dat woord gebruikt
+ * — een echte aanroep dus — is nog steeds een treffer. De lijst bevat
+ * twee vaste paden en geen patroon, zodat de uitzondering niet per
+ * ongeluk breder wordt.
+ */
+const CONTRACTBESTANDEN: readonly string[] = [
+  "scripts/seo/analytics/oauth-contract.mjs",
+  "scripts/seo/analytics/test/oauth-contract.test.mjs",
+];
+
+/** Spreekt deze regel het verbod uit, of gebruikt zij de vorm? */
+const REGEL_SPREEKT_VERBOD_UIT = /\bniet\b|\bverbod|mag niet|\bnooit\b|\bverboden\b/i;
+
+/**
+ * De treffers van één patroon in één bestand.
+ *
+ * Voor een contractbestand kijkt deze functie per regel en laat zij de
+ * regels door die het verbod uitspreken; voor elk ander bestand is één
+ * treffer in het hele bestand genoeg.
+ */
+function trefferVan(rel: string, inhoud: string, patroon: RegExp): boolean {
+  if (!patroon.test(inhoud)) return false;
+  if (!CONTRACTBESTANDEN.includes(rel)) return true;
+  return inhoud
+    .split("\n")
+    .filter((regel) => patroon.test(regel))
+    .some((regel) => !REGEL_SPREEKT_VERBOD_UIT.test(regel));
+}
+
 async function codeBestanden(wortel: string, prefix = ""): Promise<string[]> {
   const uit: string[] = [];
   const items = await readdir(join(wortel, prefix), { withFileTypes: true });
@@ -391,7 +440,7 @@ describe("POORT: de repo dient geen sitemap in en roept geen Indexing API aan", 
       const inhoud = await readFile(resolve(REPO_WORTEL, rel), "utf8");
       if (inhoud.includes(controle)) controleTreffers += 1;
       for (const { patroon, waarom } of VERBODEN) {
-        if (patroon.test(inhoud)) treffers.push(`${rel}: ${waarom} (${patroon})`);
+        if (trefferVan(rel, inhoud, patroon)) treffers.push(`${rel}: ${waarom} (${patroon})`);
       }
     }
 

@@ -1,0 +1,12 @@
+{
+  "schil": "beheer",
+  "variant": "intern-houden",
+  "vastgelegd_op": "2026-12-04",
+  "grond": "De voorzichtige stand van V6, nu als configuratie vastgelegd in plaats van als stand van twee lijsten. Zolang dit veld 'intern-houden' zegt, hoort de schil buiten het statische artefact te blijven en hoort geen enkele publieke pagina ernaar te verwijzen. Een WIJZIGING van dit veld is het besluit, en scripts/release/beheerpoort.mjs meet meteen of de configuratie bij de nieuwe keuze klopt.",
+  "bouwcontract": "docs/strategisch-dossier/beheerdienst-bouwcontract.md",
+  "niet_gemeten": [
+    "de HTTP-status van de schil op de draaiende host — dat is een meting buiten deze repository",
+    "de instellingen van een beschermde dienst bij de hostingpartij: root, startcommando en de grendel aan de rand",
+    "of een beschermde dienst werkelijk is aangemaakt; het bouwcontract legt alleen vast wat zij nodig heeft"
+  ]
+}

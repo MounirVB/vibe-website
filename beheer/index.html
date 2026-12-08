@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beheer — Vibe Acquisition Engine</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/vibe/tokens.css">
+<link rel="stylesheet" href="/vibe/vibe.css">
+<link rel="stylesheet" href="/beheer/beheer.css">
+</head>
+<body>
+
+<header class="bh-kop">
+  <div class="bh-merk">Vibe <span>Energy</span> — beheer</div>
+  <div class="bh-kopknoppen">
+    <span class="bh-gemeten" id="gemeten"></span>
+    <!-- DE INGANG NAAR DE AUTHORITY-PRODUCTEN — §16, G-384d9d78.
+         Hij staat BUITEN de sleutelpoort en dat is geen vergetelheid: de
+         pagina erachter is een statisch overzicht van de bundel in uitvoer/ en
+         draagt geen enkele waarde uit de beveiligde API. railpack.json sluit
+         `beheer` en `beheer/**` uit van het gepubliceerde artefact, dus deze
+         link bestaat alleen op de lokale website — dat is precies wat §16
+         vraagt, en publicatie is een directiebesluit. Poort I5 in
+         scripts/authority/ingang.mjs MEET dat deze verwijzing hier staat; haal
+         hem weg en die poort wordt rood. -->
+    <a class="ve-btn" href="/beheer/informatieproducten.html">Informatieproducten</a>
+    <button type="button" class="ve-btn" id="ververs">Ververs</button>
+  </div>
+</header>
+
+<main class="bh">
+
+  <!-- de sleutel. Zonder sleutel is er geen scherm. -->
+  <section class="bh-poort" id="poort">
+    <h1>Beheersleutel</h1>
+    <p class="bh-lead">Dit scherm toont bedrijfsvoering: aanvragen, mislukkingen en de staat van de
+    databronnen. Het staat dicht zonder sleutel — ook op deze machine.</p>
+    <div class="bh-veld">
+      <label for="sleutel">Sleutel</label>
+      <input id="sleutel" type="password" autocomplete="off" spellcheck="false">
+      <p class="bh-hint">De sleutel staat in <code>RAPPORT_BEHEER_SLEUTEL</code> op de server. Hij
+      wordt in deze sessie bewaard en nergens heen gestuurd behalve naar deze server.</p>
+    </div>
+    <div class="bh-melding" id="poort-melding" role="status" aria-live="polite"></div>
+    <button type="button" class="ve-btn ve-btn--primair" id="open">Openen</button>
+  </section>
+
+  <div id="scherm" class="is-verborgen">
+
+    <!-- kerncijfers -->
+    <section>
+      <h2>De keten nu</h2>
+      <div class="bh-kpi" id="kpi"></div>
+    </section>
+
+    <!-- wachtrij -->
+    <section>
+      <h2>Wachtrij</h2>
+      <div class="bh-paneel" id="wachtrij"></div>
+    </section>
+
+    <!-- de uitzonderingenrij, met de enige actie die haar leegmaakt -->
+    <section>
+      <h2>Uitzonderingen <span class="bh-telling" id="uitzonderingen-telling"></span></h2>
+      <p class="bh-lead">Wat na alle pogingen niet lukte. <strong>Opnieuw aanbieden</strong> zet de
+      oorspronkelijke taak terug in de rij — dat is iets anders dan <em>Herkans</em> bij een
+      rapportage, want dat bouwt een nieuwe rapportage uit wat er op schijf staat. Een rapportage die
+      omviel vóórdat er iets was weggeschreven, is alleen hier nog te redden. De rij staat in het
+      geheugen van dit proces en is na een herstart leeg.</p>
+      <div class="bh-paneel" id="uitzonderingen"></div>
+    </section>
+
+    <!-- netcongestie over de aangevraagde rapportages -->
+    <section>
+      <h2>Netcongestie over de aanvragen</h2>
+      <div class="bh-paneel" id="congestie"></div>
+    </section>
+
+    <!-- bronnen die aandacht vragen -->
+    <section>
+      <h2>Bronnen die aandacht vragen <span class="bh-telling" id="aandacht-telling"></span></h2>
+      <p class="bh-lead">Een bron met gevolg <strong>RAPPORT_VALT_OM</strong> legt de hele keten stil;
+      <strong>MODULE_LEEG</strong> kost één blad en <strong>DEGRADEERT</strong> alleen diepgang.</p>
+      <div class="bh-paneel" id="aandacht"></div>
+    </section>
+
+    <!-- rapportages -->
+    <section>
+      <h2>Rapportages <span class="bh-telling" id="rapport-telling"></span></h2>
+      <div class="bh-filters" role="group" aria-label="Filter op status">
+        <button type="button" class="bh-filter is-aan" data-status="">Alles</button>
+        <button type="button" class="bh-filter" data-status="GEREED">Gereed</button>
+        <button type="button" class="bh-filter" data-status="BEZIG">Bezig</button>
+        <button type="button" class="bh-filter" data-status="MISLUKT">Mislukt</button>
+        <button type="button" class="bh-filter" data-status="ONVOLDOENDE_DATA">Onvoldoende data</button>
+      </div>
+      <div class="bh-paneel" id="rapportages"></div>
+    </section>
+
+    <!-- de commerciële keten na de rapportage -->
+    <section>
+      <h2>De commerciële keten <span class="bh-telling" id="keten-telling"></span></h2>
+      <p class="bh-lead">Per verstrekte rapportage: in welke gesprekstoestand het dossier staat, welk
+      niveau daarmee haalbaar is, en hoeveel gegevens er zijn aangeleverd. Een dossier wordt pas
+      <em>vastgelegd</em> zodra er een gegeven binnenkomt of een toestand wordt verzet; tot dat
+      moment is de verstrekte rapportage het hele dossier.</p>
+      <div class="bh-kpi" id="keten-kpi"></div>
+      <div class="bh-paneel" id="keten"></div>
+    </section>
+
+    <!-- één dossier, met de stand en de acties die daarop mogen -->
+    <section>
+      <h2>Het geopende dossier <span class="bh-telling" id="dossier-telling"></span></h2>
+      <p class="bh-lead">Kies in de tabel hierboven een rapportage om haar dossier te openen. Hier
+      staat wat er nog nodig is voor het volgende niveau, welke overgang nu mag en waarom een
+      overgang die niet mag, niet mag. De acties schrijven in het dossier van deze server.</p>
+      <div class="bh-paneel" id="dossier"></div>
+      <div class="bh-paneel" id="dossier-acties"></div>
+      <div class="bh-melding" id="dossier-melding" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- de overgangen, zodat zichtbaar is wat er kan en wat niet -->
+    <section>
+      <h2>Toestanden en overgangen</h2>
+      <p class="bh-lead">Welke overgang vanaf welke toestand mag, met de voorwaarde. Een knop die
+      grijs blijft, hoort te zeggen waarom; deze tabel is die uitleg.</p>
+      <div class="bh-paneel" id="overgangen"></div>
+    </section>
+
+    <!-- commerciële kansen over de hele portefeuille -->
+    <section>
+      <h2>Commerciële kansen <span class="bh-telling" id="kansen-telling"></span></h2>
+      <p class="bh-lead">Een telling over kansKLASSEN en niet over panden. <strong>Concreet</strong>
+      betekent dat een gemeten gegeven de oplossing aanwijst; <strong>afhankelijk</strong> dat wij
+      wéten welk gegeven de doorslag geeft en het niet hebben. De collectieve as staat apart, want
+      daar ligt het besluit niet bij één eigenaar.</p>
+      <div class="bh-paneel" id="kansen"></div>
+    </section>
+
+    <!-- transportvormen per netbeheerder -->
+    <section>
+      <h2>Netbeheerder Intelligence <span class="bh-telling" id="netbeheerders-telling"></span></h2>
+      <p class="bh-lead">De transportvormen die de netbeheerders aanbieden, met hun stand. Een vorm
+      die <strong>BESCHIKBAAR</strong> heet, is beschikbaar bij de netbeheerder die hem aanbiedt —
+      niet op elk adres.</p>
+      <div class="bh-paneel" id="netbeheerders"></div>
+    </section>
+
+    <!-- de twaalf onafhankelijk activeerbare onderdelen van §57 -->
+    <section>
+      <h2>Feature flags <span class="bh-telling" id="vlaggen-telling"></span></h2>
+      <p class="bh-lead">De twaalf onderdelen die onafhankelijk van elkaar aan of uit kunnen. De kolom
+      <strong>herkomst</strong> zegt waar de stand vandaan komt: <em>omgeving</em> bij een leesbare
+      waarde, <em>standaard</em> bij afwezigheid, en <em>onleesbaar</em> wanneer er iets in de
+      variabele stond dat geen <code>aan</code> en geen <code>uit</code> is — dat laatste is een
+      typefout in de inrichting en geen besluit. Een vlag die <strong>publiek</strong> werkt, staat
+      standaard uit; staat hij aan, dan is dat een keuze en wordt hij hier gemerkt.</p>
+      <div class="bh-paneel" id="vlaggen"></div>
+    </section>
+
+    <!-- §9 'Monitoring': de bewakingen van de alarmwacht, met hun grenzen -->
+    <section>
+      <h2>Monitoring <span class="bh-telling" id="alarm-telling"></span></h2>
+      <p class="bh-lead">Wat de alarmwacht bewaakt: loopt de wachtrij vast, en valt er een bron uit
+      met gevolg <strong>RAPPORT_VALT_OM</strong>. De grens staat erbij, want een alarm dat niet
+      afgaat is pas te beoordelen als je weet waar het wél afgaat. <em>Niet gemeten</em> is geen
+      stilte: een proces zonder wachtrij meldt niet dat de rij in orde is. Dit scherm meet; het
+      versturen doet de wacht, met demping per aanleiding.</p>
+      <div class="bh-paneel" id="alarm"></div>
+    </section>
+
+    <!-- §42 'Beveiligingsstatus': de posten die bepalen of er werkelijk iets
+         bij een klant aankomt, elk uit een bestaande meting -->
+    <section>
+      <h2>Beveiligingsstatus <span class="bh-telling" id="beveiliging-telling"></span></h2>
+      <p class="bh-lead">Per post de <strong>gemeten</strong> stand, niet een aanname. Er staat geen
+      sleutelwaarde op dit scherm — alleen of een variabele gezet is en hoe zij heet. <em>Niet
+      gemeten</em> is geen storing: een server zonder CRM-adapter kan daarover niets zeggen. De
+      post <strong>Ondertekening van de rapportagelink</strong> is de enige die de uitgifte
+      werkelijk blokkeert: zonder die sleutel komt er geen rapportage bij een aanvrager.</p>
+      <div class="bh-paneel" id="beveiliging"></div>
+    </section>
+
+    <!-- de synchronisatielaag: wat de scheduler per cyclus heeft vastgelegd -->
+    <section>
+      <h2>Synchronisaties <span class="bh-telling" id="synchronisaties-telling"></span></h2>
+      <p class="bh-lead">De momentopname die de scheduler per cyclus wegschrijft. Staat er
+      <em>niet gemeten</em>, dan is er in deze opstelling nog geen cyclus geschreven of staat de
+      werkmap elders — <code>.sync/</code> valt buiten versiebeheer, dus een verse werkboom heeft er
+      geen. Dat is iets anders dan nul cycli.</p>
+      <div class="bh-paneel" id="synchronisaties"></div>
+    </section>
+
+    <!-- de overige onderdelen van §40 en §41 uit de lokale registers -->
+    <section>
+      <h2>Registers en configuratie <span class="bh-telling" id="onderdelen-telling"></span></h2>
+      <p class="bh-lead">Wat er per onderdeel in deze opstelling te meten is. Staat er
+      <em>niet gemeten</em>, dan is het onderdeel niet afwezig: er is in deze werkboom geen register
+      om uit te lezen, en de reden staat erbij.</p>
+      <div class="bh-paneel" id="onderdelen"></div>
+    </section>
+
+    <!-- alle bronnen -->
+    <section>
+      <h2>Alle databronnen</h2>
+      <p class="bh-lead">Per bron de GEMETEN stand: wanneer zij voor het laatst geslaagd is,
+      of het secret aanwezig is, en onder welke licentie haar gegevens mogen worden gebruikt. De
+      kolom <em>beleid</em> is de afgesproken frequentie en geen meting.</p>
+      <div class="bh-paneel" id="bronnen"></div>
+    </section>
+
+    <!-- de verzendwegen: staat er werkelijk iets uit? -->
+    <section>
+      <h2>Verzendwegen</h2>
+      <p class="bh-lead">Een adapter in een andere modus dan <code>live</code> stuurt niets naar
+      buiten. Dan meldt dit scherm een afgehandelde keten terwijl er niets de deur uit is.</p>
+      <div class="bh-paneel" id="adapters"></div>
+    </section>
+
+    <section class="bh-acties">
+      <h2>Onderhoud</h2>
+      <p class="bh-lead">Verlopen rapportages worden bij elke aanvraag al opgeruimd. Deze knop doet
+      dat nu, bijvoorbeeld vlak voor een back-up.</p>
+      <button type="button" class="ve-btn" id="ruim">Verlopen rapportages opruimen</button>
+      <span class="bh-melding" id="ruim-melding" role="status" aria-live="polite"></span>
+    </section>
+
+  </div>
+</main>
+
+<script src="/beheer/beheer.js"></script>
+</body>
+</html>

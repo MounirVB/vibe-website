@@ -1,0 +1,66 @@
+{
+  "_toelichting": "Elke uitspraak op de site die een DATUM in de tegenwoordige of toekomende tijd noemt — een loket dat sluit, een regeling die opent, iets dat geldig is tot. §22 van de opdracht vraagt actualiteit, en zonder register is er niets dat verlopen inhoud rood kan maken: een zin als 'het loket sluit 15 oktober 2026' blijft staan en leest in december nog als een openstaande mogelijkheid.",
+  "_gelezen_door": "poort 20 in scripts/seo/audit.mjs",
+  "_de_datum_staat_in_de_ZIN_en_niet_hier": "Dit register noemt met opzet GEEN vervaldatum. De poort leest de datum uit de uitspraak op de pagina zelf. Twee plekken met dezelfde datum lopen op een dag uit elkaar, en dan bewaakt de poort een datum die niet op de site staat.",
+  "_wat_de_poort_afdwingt": [
+    "Elke gedetecteerde uitspraak MOET hier staan. Een niet-aangemelde uitspraak is blokkerend: wie een datum op de site zet, meldt hem aan.",
+    "Elke aangemelde uitspraak MOET op haar pagina voorkomen. Staat zij er niet meer, dan bewaakt dit register een zin die niet bestaat, en dat is blokkerend.",
+    "Een VERLOPEN uitspraak is blokkerend, TENZIJ zij hier als erkend_verlopen staat met een reden en een herstel_voor-datum. Na die datum vervalt de erkenning en wordt de bevinding alsnog blokkerend; een erkenning is geen parkeerplaats."
+  ],
+  "_gemeten_op": "2026-12-05",
+  "_meting": "2 treffers op 1 van de 448 bestaande pagina's, nagemeten over data/seo/routes.json met de detector van poort 20. Eén uitspraak, en die is nog geldig.",
+  "_de_vijf_erkenningen_zijn_vervallen_omdat_de_inhoud_is_HERSTELD": "Tot 5 december 2026 stonden hier vijf uitspraken als erkend_verlopen, met de grond dat subsidies.html buiten het eigendom lag van het pakket waarin poort 20 is gebouwd. Dat gold voor scripts/seo/** en data/seo/**; het pakket seo-data draagt ook data/subsidies/**, en dáár stond de gemeten stand al. De vijf zinnen zijn daarom niet opnieuw erkend maar HERSTELD: Flex-e, SDE++ en DUMAVA staan nu in de verleden tijd, met de loketstand uit data/subsidies/regelingen.json (gelezen 5 december 2026). Een erkenning die vervalt omdat het gebrek weg is, hoort niet te blijven staan — anders bewaakt dit register vijf zinnen die niet bestaan, en dat is bevinding B2.",
+  "_waarom_hier_geen_erkenning_meer_staat": "Er is op 5 december 2026 geen verlopen uitspraak op de site. Een leeg erkenningenblok is daarmee de juiste stand en geen vergetelheid. Komt er een nieuwe verlopen uitspraak, dan blokkeert poort 20 hem; dat is de bedoeling.",
+  "_de_eerstvolgende_die_omvalt": "SPRILA verloopt 18 december 2026. Dat is de enige tijdgebonden uitspraak die nog op de site staat, en poort 20 waarschuwt er vanaf 30 dagen vooraf op. Na die datum MOET de inhoud mee, of de uitspraak wordt hier als verlopen erkend; blijft beide uit, dan blokkeert de poort. De bron staat hieronder.",
+  "uitspraken": [
+    {
+      "route": "subsidies",
+      "uitspraak": "open tot 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-05",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila",
+        "wat": "loket OPEN, open_van 2026-01-20, open_tot 2026-12-18. De uitspraak op de pagina is op de leesdatum juist."
+      }
+    },
+    {
+      "route": "subsidies/sprila",
+      "uitspraak": "open tot 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-07",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila, via scripts/seo/pseo/entiteiten.mjs",
+        "wat": "loket OPEN, open_van 2026-01-20 09:00, open_tot 2026-12-18 12:00. De drie uitspraken op de nieuwe pagina /subsidies/sprila zeggen hetzelfde als de hubpagina /subsidies en zijn op de leesdatum juist. Zij vervallen op 2026-12-18 en de poort blokkeert daarna, tenzij de uitspraak als verlopen wordt erkend of de inhoud is bijgewerkt met de ronde die RVO eind januari 2027 verwacht."
+      }
+    },
+    {
+      "route": "subsidies/sprila",
+      "uitspraak": "sluit op 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-07",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila, via scripts/seo/pseo/entiteiten.mjs",
+        "wat": "loket OPEN, open_van 2026-01-20 09:00, open_tot 2026-12-18 12:00. De drie uitspraken op de nieuwe pagina /subsidies/sprila zeggen hetzelfde als de hubpagina /subsidies en zijn op de leesdatum juist. Zij vervallen op 2026-12-18 en de poort blokkeert daarna, tenzij de uitspraak als verlopen wordt erkend of de inhoud is bijgewerkt met de ronde die RVO eind januari 2027 verwacht."
+      }
+    },
+    {
+      "route": "subsidies/sprila",
+      "uitspraak": "aanvragen kan tot 18 december 2026",
+      "aard": "SLUITING",
+      "onderwerp": "SPRILA — private laadinfrastructuur bij bedrijven",
+      "bron": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "stand_nagemeten": {
+        "op": "2026-12-07",
+        "waar": "data/subsidies/regelingen.json, sleutel sprila, via scripts/seo/pseo/entiteiten.mjs",
+        "wat": "loket OPEN, open_van 2026-01-20 09:00, open_tot 2026-12-18 12:00. De drie uitspraken op de nieuwe pagina /subsidies/sprila zeggen hetzelfde als de hubpagina /subsidies en zijn op de leesdatum juist. Zij vervallen op 2026-12-18 en de poort blokkeert daarna, tenzij de uitspraak als verlopen wordt erkend of de inhoud is bijgewerkt met de ronde die RVO eind januari 2027 verwacht."
+      }
+    }
+  ],
+  "_de_drie_erbij_op_7_december_2026": "De pagina /subsidies/sprila is op 7 december 2026 gepubliceerd uit de PSEO-laag. Zij draagt drie uitspraken met dezelfde datum als de hubpagina /subsidies, en poort 20 eist dat elke uitspraak in de tegenwoordige of toekomende tijd hier staat met haar nagemeten stand. Dat is geen formaliteit: zonder deze regels zou een datum die voorbijgaat stil op de pagina blijven staan."
+}

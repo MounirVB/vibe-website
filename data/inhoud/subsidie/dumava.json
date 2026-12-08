@@ -1,0 +1,202 @@
+{
+  "route": "subsidies/dumava",
+  "type": "subsidie",
+  "titel": "DUMAVA: subsidie maatschappelijk vastgoed | Vibe Energy",
+  "beschrijving": "DUMAVA 2026: loket gesloten sinds 16 oktober, 20 procent voor losse maatregelen en 30 procent integraal, maximaal 1,5 miljoen euro per aanvraag.",
+  "og_titel": "DUMAVA — subsidie voor duurzaam maatschappelijk vastgoed",
+  "h1": "DUMAVA — waarom een integraal project twee keer zo veel subsidie krijgt als een losse maatregel",
+  "lead": "DUMAVA is de rijksregeling voor verduurzaming van bestaand maatschappelijk vastgoed: scholen, zorggebouwen, gemeentelijke panden, sportverenigingen, culturele en religieuze instellingen. Het loket van de openstelling 2026 sloot op 16 oktober 2026 om 17:00 uur. De regeling gaf 20 procent voor losse maatregelen en 30 procent voor een integraal project, met een maximum van 1.500.000 euro per aanvraag.",
+  "lead_bronnen": [
+    {
+      "naam": "RVO — DUMAVA",
+      "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "datum": "2026-12-05"
+    }
+  ],
+  "data_pagina": "subsidies",
+  "kruimels": [
+    {
+      "naam": "Subsidies",
+      "route": "subsidies"
+    }
+  ],
+  "kruimel_label": "DUMAVA",
+  "gepubliceerd": "2026-12-08",
+  "gewijzigd": "2026-12-08",
+  "direct_antwoord": {
+    "vraag": "Wat gaf DUMAVA, en kan ik nog aanvragen?",
+    "antwoord": "DUMAVA is de Subsidieregeling duurzaam maatschappelijk vastgoed, voor eigenaren van bestaand maatschappelijk vastgoed: gebouwen van decentrale overheden, onderwijsinstellingen, zorginstellingen, culturele instellingen, amateursportverenigingen en religieuze instellingen. De openstelling 2026 was open van 1 juni 2026 09:00 tot 16 oktober 2026 17:00 uur en stond op 5 december 2026 op tijdelijk gesloten. De regeling gaf 20 procent van de kosten voor losse maatregelen en 30 procent voor een integraal project, oplopend tot 40 procent bij een hoge energieprestatie, met een maximum van 1.500.000 euro per aanvraag. Het budget van de openstelling was 405.000.000 euro.",
+    "voorbehoud": "Dit antwoord zegt niet of er in 2027 opnieuw kan worden aangevraagd: de bron zegt letterlijk dat zij dat meldt zodra het bekend is. Het zegt ook niet welke energieprestatie het percentage van 30 naar 40 procent brengt, en niet hoeveel van de 405 miljoen euro is verleend.",
+    "bronnen": [
+      {
+        "naam": "RVO — DUMAVA",
+        "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+        "datum": "2026-12-05"
+      }
+    ]
+  },
+  "secties": [
+    {
+      "soort": "tekst",
+      "kop": "DUMAVA 2026 in cijfers",
+      "alineas": [
+        "<table><tbody><tr><th scope=\"row\">Bestuurslaag</th><td>Rijk. DUMAVA wordt uitgevoerd door RVO.</td></tr><tr><th scope=\"row\">Loketstand</th><td>Tijdelijk gesloten voor aanvragen. Stand per 5 december 2026.</td></tr><tr><th scope=\"row\">Open geweest</th><td>1 juni 2026 09:00 tot 16 oktober 2026 17:00.</td></tr><tr><th scope=\"row\">Losse maatregelen</th><td>20 procent van de kosten.</td></tr><tr><th scope=\"row\">Integraal project</th><td>30 procent, oplopend tot 40 procent bij een hoge energieprestatie.</td></tr><tr><th scope=\"row\">Maximum per aanvraag</th><td>1.500.000 euro.</td></tr><tr><th scope=\"row\">Budget openstelling 2026</th><td>405.000.000 euro.</td></tr><tr><th scope=\"row\">Volgende ronde</th><td>Niet bekend. De bron meldt het zodra het bekend is.</td></tr></tbody></table>"
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — DUMAVA",
+          "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Het verschil tussen 20 en 30 procent is een ontwerpkeuze, niet een formaliteit",
+      "alineas": [
+        "DUMAVA geeft 20 procent voor losse maatregelen en 30 procent voor een integraal project, oplopend tot 40 procent bij een hoge energieprestatie. Dat verschil is bij een gebouw van een miljoen euro investering een half tot dubbel ton, en het is te sturen: het hangt af van hoe het plan is opgezet en niet van wat er wordt geïnstalleerd.",
+        "Een integraal project betekent dat de maatregelen samenhangen — isolatie, installatie, opwek en sturing als één ingreep in plaats van vier losse. Dat is technisch ook de betere weg: een warmtepomp in een slecht geïsoleerd gebouw vraagt een zwaardere aansluiting dan dezelfde pomp na isolatie, en wie de opwek vóór de sturing plaatst, betaalt twee keer aan de meterkast.",
+        "Welke energieprestatie het percentage van 30 naar 40 procent brengt, staat niet op de pagina die wij hebben gelezen. Dat is dus een vraag voor de regelingstekst en niet voor deze pagina."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — DUMAVA",
+          "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Maatschappelijk vastgoed loopt tegen een eigen grens aan",
+      "alineas": [
+        "Een school, een zorggebouw of een sporthal heeft een verbruiksprofiel dat niet op een kantoor lijkt: hoge pieken op vaste momenten, lange periodes met bijna niets, en een gebruiker die op het verkeerde moment niet kan uitwijken. Een gymzaal die om half negen opengaat, verwarmt niet tussendoor.",
+        "Dat profiel maakt twee dingen aantrekkelijk en één lastig. Aantrekkelijk zijn <a href=\"/kennis/peak-shaving\">peak shaving</a> en een <a href=\"/systeem-energieopslag\">batterij</a>: de pieken zijn voorspelbaar en dus af te vlakken. Lastig is de aansluiting, want de piek bepaalt wat u contracteert — zie <a href=\"/kennis/transportvermogen-versus-aansluitwaarde\">de drie grenzen op één aansluiting</a>.",
+        "En vaak staat er een groot plat dak boven. Dat is de meest voorspelbare opbrengst die dit type gebouw heeft; wat er past, hangt af van de constructie en de aansluiting en niet van het oppervlak alleen."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat hier niet staat",
+      "alineas": [
+        "Of er in 2027 opnieuw kan worden aangevraagd. De bron zegt letterlijk dat zij dat meldt zodra het bekend is; wij vullen dat niet in.",
+        "Welke energieprestatie het percentage van 30 naar 40 procent brengt.",
+        "Hoeveel van het budget van 405.000.000 euro is verleend. Dat staat niet op de gelezen pagina."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — DUMAVA",
+          "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+          "datum": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "faq_kop": "Vragen over DUMAVA",
+  "faq_bronnen": [
+    {
+      "naam": "RVO — DUMAVA",
+      "url": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "datum": "2026-12-05"
+    }
+  ],
+  "faq": [
+    {
+      "vraag": "Is DUMAVA nu open?",
+      "antwoord": "Nee. De openstelling 2026 was open van 1 juni tot 16 oktober 2026 17:00 uur en stond op 5 december 2026 op tijdelijk gesloten."
+    },
+    {
+      "vraag": "Hoeveel subsidie gaf DUMAVA?",
+      "antwoord": "20 procent van de kosten voor losse maatregelen en 30 procent voor een integraal project, oplopend tot 40 procent bij een hoge energieprestatie. Maximaal 1.500.000 euro per aanvraag."
+    },
+    {
+      "vraag": "Welk vastgoed komt in aanmerking?",
+      "antwoord": "Bestaand maatschappelijk vastgoed: gebouwen van decentrale overheden, onderwijsinstellingen, zorginstellingen, culturele instellingen, amateursportverenigingen en religieuze instellingen."
+    },
+    {
+      "vraag": "Komt er een ronde in 2027?",
+      "antwoord": "Dat staat niet in de bron die wij op 5 december 2026 hebben gelezen. Die zegt alleen dat zij het meldt zodra het bekend is."
+    }
+  ],
+  "verwant": [
+    {
+      "kop": "Verder over subsidies en financiering",
+      "items": [
+        {
+          "route": "subsidies",
+          "naam": "Alle regelingen"
+        },
+        {
+          "route": "kennis/subsidiemechanismen",
+          "naam": "Hoe een subsidieregeling werkt"
+        },
+        {
+          "route": "subsidies/eia",
+          "naam": "EIA — energie-investeringsaftrek"
+        }
+      ]
+    },
+    {
+      "kop": "Wat bij dit vastgoed werkt",
+      "items": [
+        {
+          "route": "verduurzaming-bedrijfspanden",
+          "naam": "Verduurzaming van bedrijfspanden"
+        },
+        {
+          "route": "kennis/peak-shaving",
+          "naam": "Peak shaving"
+        },
+        {
+          "route": "systeem-energieopslag",
+          "naam": "Batterij en energieopslag"
+        }
+      ]
+    }
+  ],
+  "conversie": {
+    "kop": "Wat kan er bij uw gebouw?",
+    "tekst": "Wij rekenen door wat uw aansluiting aankan, wat uw piek bepaalt en wat er op het dak past — en of een integrale aanpak bij u meer oplevert dan losse maatregelen.",
+    "primair": {
+      "route": "energieadvies",
+      "label": "Vraag een energieadvies aan",
+      "query": {
+        "van": "subsidies/dumava",
+        "rapportagetype": "vastgoedenergieanalyse",
+        "p": "subsidie",
+        "intentie": "DUMAVA maatschappelijk vastgoed",
+        "paginatype": "subsidie"
+      }
+    },
+    "secundair": {
+      "route": "subsidies",
+      "label": "Alle regelingen"
+    }
+  },
+  "claims": [
+    {
+      "tekst": "De DUMAVA-openstelling 2026 was open van 1 juni 2026 09:00 tot 16 oktober 2026 17:00 en stond op 5 december 2026 op tijdelijk gesloten voor aanvragen.",
+      "bron": "RVO — DUMAVA",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "DUMAVA gaf 20 procent van de kosten voor losse maatregelen en 30 procent voor een integraal project, oplopend tot 40 procent bij een hoge energieprestatie.",
+      "bron": "RVO — DUMAVA",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Het maximale subsidiebedrag per DUMAVA-aanvraag is 1.500.000 euro.",
+      "bron": "RVO — DUMAVA",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Het budget van de DUMAVA-openstelling 2026 is 405.000.000 euro.",
+      "bron": "RVO — DUMAVA",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+      "bron_datum": "2026-12-05"
+    }
+  ]
+}

@@ -115,6 +115,133 @@
      scripts/seo/audit.mjs toetst daarom op de hele site, niet op één bestand. */
   var BOEKING = '/contact';
 
+  /* ====================================================================
+     DE HERKOMST OP EEN AFSPRAAKKNOP — §14
+     --------------------------------------------------------------------
+     WAT ER GEMETEN LAG op 5 december 2026. De dertig pagina's met een
+     afspraakknop IN DE HTML dragen hun herkomst sinds deze ronde; die komt
+     van `scripts/seo/integreer-conversie.mjs`. Deze header-knop staat
+     ergens anders: hij wordt door dit bestand GERENDERD, op elke pagina
+     die chrome.js laadt. Gemeten:
+
+       grep -rl 'vibe/chrome.js' --include='*.html' . | wc -l   ->  434
+
+     Vierhonderdvierendertig pagina's, twee knoppen per pagina (header en
+     mobiel menu), en geen van beide droeg een herkomstparameter. Dat is
+     een ruimere opening dan de veertig statische knoppen, en zij staat in
+     §14 niet benoemd.
+
+     WAT DEZE LAAG WEET EN WAT NIET. Zij draait in de browser en heeft geen
+     paginaclassificatie: het rapportagetype en de zoekintentie van de
+     pagina zijn hier niet beschikbaar. Wat zij WEL weet is het pad waarop
+     de bezoeker staat — en dat is de bronpagina, het veld waar §14 over
+     gaat. Er wordt niets bijbedacht wat zij niet kan weten.
+
+     EN ZIJ BEWAART DE INKOMENDE CAMPAGNE, wat de statische pas niet kan.
+     Een bezoeker die via een advertentie met `?utm_campaign=...` binnenkomt
+     en daarna een afspraak boekt, nam die campagne tot deze ronde niet mee
+     naar de boeking. §14 vraagt uitdrukkelijk de campagneparameters door de
+     VOLLEDIGE keten te behouden; dit is de enige plek waar die
+     oorspronkelijke campagne bekend is.
+
+     DE VIJF NAMEN ZIJN DIE VAN `Invitee.tracking` uit Calendly's eigen
+     OpenAPI-schema, en ze staan hier opnieuw omdat een browserscript geen
+     ES-module kan importeren. Dat is een tweede plek met dezelfde waarden,
+     en dat is hier het risico: scripts/seo/test/boekingsherkomst.test.mjs
+     LEEST deze constanten uit dit bestand en vergelijkt ze met
+     scripts/seo/lib/boekingsherkomst.mjs, zodat de twee niet uiteen kunnen
+     lopen zonder dat een toets rood wordt.
+     ==================================================================== */
+  var UTM_SOURCE = 'vibeenergy.nl';
+  var UTM_MEDIUM = 'website';
+  var CALENDLY_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+  /* De bronpagina in dezelfde spelling als `van=` en als `utm_content` van de
+     statische pas: 'energy-hubs', en de homepage heet 'index' en niet een lege
+     tekst. Een lege parameter valt uit de querystring weg, en dan is juist de
+     herkomst van de drukstbezochte pagina onvindbaar. */
+  function routeVanPad(pad) {
+    var r = String(pad || '/').replace(/[?#].*$/, '').replace(/\.html$/, '');
+    r = r.replace(/^\/+/, '').replace(/\/+$/, '');
+    return (r === '' || r === 'index') ? 'index' : r;
+  }
+
+  /* De utm-parameters waarmee de bezoeker BINNENKWAM. Zij gaan vóór onze
+     eigen waarden: een advertentiecampagne is de oorspronkelijke
+     acquisitiebron en deze site is alleen de plek waar hij landde. */
+  function inkomendeUtm() {
+    var uit = {};
+    try {
+      var q = new URL(location.href).searchParams;
+      for (var i = 0; i < CALENDLY_UTM.length; i++) {
+        var v = q.get(CALENDLY_UTM[i]);
+        if (v) uit[CALENDLY_UTM[i]] = v;
+      }
+    } catch (e) { /* geen URL-ondersteuning: dan geen inkomende herkomst */ }
+    return uit;
+  }
+
+  /**
+   * De herkomst op een boekings-URL zetten.
+   *
+   * TOEVOEGEN EN TER PLEKKE VERVANGEN, NOOIT HERORDENEN. `boekingslink()`
+   * hieronder herkent een afspraakknop met een PREFIXvergelijking op BOEKING;
+   * een URL die niet meer met BOEKING begint, opent de popup niet en
+   * navigeert van de site af. Daarom blijft `hide_gdpr_banner=1` vooraan en
+   * wordt een bestaande parameter op zijn eigen plaats overschreven.
+   *
+   * @param {string} href  de bestaande bestemming. Op de dertig statische
+   *        pagina's draagt die al utm_content, utm_campaign en utm_term van de
+   *        pas; die blijven staan tenzij de bezoeker met een eigen campagne
+   *        binnenkwam.
+   * @param {boolean} vulBronpagina  of utm_content gezet mag worden wanneer
+   *        hij ontbreekt. Waar voor de knoppen die dit bestand zelf rendert.
+   */
+  function metHerkomst(href, vulBronpagina) {
+    var inkomend = inkomendeUtm();
+    var zet = {};
+    if (inkomend.utm_source) zet.utm_source = inkomend.utm_source;
+    if (inkomend.utm_medium) zet.utm_medium = inkomend.utm_medium;
+    /* DE PREFIX `campagne:` IS DEZELFDE AFSPRAAK als in
+       scripts/seo/lib/boekingsherkomst.mjs: drie soorten kunnen in
+       utm_campaign staan en zonder prefix is een campagnenaam niet van een
+       rapportagetype te onderscheiden. */
+    if (inkomend.utm_campaign) zet.utm_campaign = 'campagne:' + inkomend.utm_campaign;
+    if (inkomend.utm_term) zet.utm_term = inkomend.utm_term;
+
+    var heeft = {};
+    var q = href.indexOf('?');
+    if (q !== -1) {
+      var paren = href.slice(q + 1).split('&');
+      for (var i = 0; i < paren.length; i++) {
+        heeft[decodeURIComponent(paren[i].split('=')[0] || '')] = true;
+      }
+    }
+    if (!heeft.utm_source) zet.utm_source = zet.utm_source || UTM_SOURCE;
+    if (!heeft.utm_medium) zet.utm_medium = zet.utm_medium || UTM_MEDIUM;
+    if (vulBronpagina && !heeft.utm_content) zet.utm_content = routeVanPad(location.pathname);
+
+    var uit = href;
+    for (var k = 0; k < CALENDLY_UTM.length; k++) {
+      var naam = CALENDLY_UTM[k];
+      if (!(naam in zet)) continue;
+      var paar = naam + '=' + encodeURIComponent(zet[naam]);
+      if (heeft[naam]) {
+        uit = uit.replace(new RegExp('([?&])' + naam + '=[^&#]*'), '$1' + paar);
+      } else {
+        uit += (uit.indexOf('?') === -1 ? '?' : '&') + paar;
+      }
+    }
+    return uit;
+  }
+
+  /* De bestemming van de knoppen die DIT bestand rendert. Een functie en geen
+     constante: zij leest `location`, en op moduleniveau staat die er bij een
+     vroeg geladen script nog niet in zijn definitieve vorm. */
+  function boekingsbestemming() {
+    return metHerkomst(BOEKING, true);
+  }
+
   var JURIDISCH = [
     ['privacy',              'Privacyverklaring'],
     ['algemene-voorwaarden', 'Algemene voorwaarden'],
@@ -219,7 +346,7 @@
                het nummer komt uit BEDRIJFSGEGEVENS, dezelfde bron als de footer. */
             '<a class="ve-btn ve-btn--ghost ve-telbtn" href="tel:' + BEDRIJFSGEGEVENS.telHref + '"' +
               ' aria-label="Bel Vibe Energy" title="Bel direct">' + ic('telefoon') + '</a>' +
-            '<a class="ve-btn ve-btn--primair ve-btn--sm" href="' + BOEKING + '">Plan een gesprek</a>' +
+            '<a class="ve-btn ve-btn--primair ve-btn--sm" href="' + esc(boekingsbestemming()) + '">Plan een gesprek</a>' +
             '<button class="ve-menubtn" type="button" aria-expanded="false" aria-controls="ve-mobiel" aria-label="Menu openen">' +
               ic('menu') + '</button>' +
           '</div>' +
@@ -241,7 +368,7 @@
       groep('Doelgroepen', DOELGROEPEN, true) +
       groep('Vibe Energy', BEDRIJF, false) +
       '<div class="ve-mobiel__cta">' +
-        '<a class="ve-btn ve-btn--primair ve-btn--blok" href="' + BOEKING + '">Plan een gesprek</a>' +
+        '<a class="ve-btn ve-btn--primair ve-btn--blok" href="' + esc(boekingsbestemming()) + '">Plan een gesprek</a>' +
       '</div></div>';
   }
 
@@ -446,4 +573,141 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
+})();
+
+/* ============================================================================
+   CONVERSIEMETING — de drie events die ontbraken, plus attributie
+   ----------------------------------------------------------------------------
+   Waarom dit blok bestaat.
+
+   Gemeten op 29 november 2026: van de eenentwintig stappen tussen vertoning en
+   brutowinst waren er zes meetbaar en dertien onbestaand. Alles tussen de klik
+   en het ingezonden formulier was onzichtbaar, en daarmee was geen enkele
+   commerciële doelstelling verifieerbaar. Er bestonden precies twee
+   dataLayer-events op de hele site: `gtm.js` en `vibe_lead`.
+
+   Drie conversies waren volledig onzichtbaar terwijl ze op honderden pagina's
+   stonden: de Calendly-boeking (30 pagina's), `tel:` (8) en `mailto:` (4).
+   Dat zijn in B2B-energie de dominante kanalen.
+
+   WAT HIER MET OPZET NIET GEBEURT.
+
+   Geen persoonsgegevens, nooit. Geen veldwaarden, geen e-mailadres, geen
+   telefoonnummer, geen volledig adres. Bij `mailto:` en `tel:` gaat alléén
+   mee DAT er geklikt is, niet waarop. Consent Mode v2 staat al in _consent.js
+   en GTM filtert zelf op `analytics_storage` — maar daar vertrouwen we niet
+   blind op: wat er niet in zit, kan ook niet lekken bij een verkeerd
+   geconfigureerde tag.
+
+   Geen dubbeltellingen. Elk event vuurt één keer per pagina-instantie; een
+   bezoeker die drie keer op hetzelfde telefoonnummer klikt levert één
+   conversie op.
+
+   ATTRIBUTIE. De landingspagina en de referrer worden bij het eerste bezoek in
+   sessionStorage vastgelegd en reizen mee met élk later event. Zonder die
+   capture is een conversie niet aan een landingspagina of cluster toe te
+   wijzen, en dan zijn de events waardeloos — dat was de gemeten reden dat
+   losse events niet volstaan.
+   ========================================================================== */
+(function () {
+  if (typeof window === 'undefined') return;
+  window.dataLayer = window.dataLayer || [];
+
+  var SLEUTEL = 'vibe_attributie_v1';
+
+  /* Alleen het PAD, niet de volledige URL met querystring: daar kan een
+     adres of een naam in staan die iemand uit een mail heeft geplakt. De
+     bekende, eigen parameters laten we wel staan want die zijn van ons. */
+  function veiligPad(u) {
+    try {
+      var x = new URL(u, location.href);
+      var toegestaan = ['van', 'p', 'utm_source', 'utm_medium', 'utm_campaign'];
+      var q = [];
+      x.searchParams.forEach(function (v, k) {
+        if (toegestaan.indexOf(k) >= 0) q.push(k + '=' + v);
+      });
+      return x.pathname + (q.length ? '?' + q.join('&') : '');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function attributie() {
+    try {
+      var raw = sessionStorage.getItem(SLEUTEL);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    var a = {
+      landingspagina: veiligPad(location.href),
+      /* Alleen de HOST van de referrer. Een volledige externe URL kan een
+         zoekopdracht bevatten en die is van de bezoeker, niet van ons. */
+      referrer_host: (function () {
+        try {
+          return document.referrer ? new URL(document.referrer).host : '';
+        } catch (e) {
+          return '';
+        }
+      })(),
+    };
+    try {
+      sessionStorage.setItem(SLEUTEL, JSON.stringify(a));
+    } catch (e) {}
+    return a;
+  }
+
+  var gezien = {};
+  function duw(naam, extra) {
+    var sleutel = naam + '|' + JSON.stringify(extra || {});
+    if (gezien[sleutel]) return;
+    gezien[sleutel] = true;
+    var a = attributie();
+    var payload = {
+      event: naam,
+      pagina: veiligPad(location.href),
+      paginasoort: document.body ? document.body.getAttribute('data-pagina') || '' : '',
+      landingspagina: a.landingspagina,
+      referrer_host: a.referrer_host,
+    };
+    for (var k in extra || {}) payload[k] = extra[k];
+    window.dataLayer.push(payload);
+  }
+
+  /* Eén gedelegeerde listener in plaats van een listener per link: de
+     regiopagina's dragen vier knoppen elk en een listener per knop is 1.400
+     listeners voor niets. */
+  document.addEventListener(
+    'click',
+    function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a,button') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+
+      if (/^tel:/i.test(href)) return duw('vibe_telefoon');
+      if (/^mailto:/i.test(href)) return duw('vibe_mail');
+      if (/calendly\.com/i.test(href)) return duw('vibe_boeking', { bestemming: 'calendly' });
+
+      /* Een CTA is een knop in de huisstijl. De bestemming gaat mee als pad,
+         zodat per cluster te zien is welke propositie wordt aangeklikt. */
+      if (a.classList && a.classList.contains('ve-btn')) {
+        duw('vibe_cta_klik', {
+          bestemming: href.charAt(0) === '#' ? href : veiligPad(href),
+          label: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+        });
+      }
+    },
+    true
+  );
+
+  /* Formulierstart: de eerste aanraking van een veld, niet de eerste
+     toetsaanslag — anders vuurt het bij elke letter. De VELDWAARDE gaat
+     nooit mee. */
+  document.addEventListener(
+    'focusin',
+    function (e) {
+      var f = e.target && e.target.closest ? e.target.closest('form') : null;
+      if (!f) return;
+      duw('vibe_formulier_start', { formulier: f.getAttribute('id') || 'onbenoemd' });
+    },
+    true
+  );
 })();

@@ -10,7 +10,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node test/api.test.mjs"
+    "test": "node test/api.test.mjs",
+    "bouwpoort": "node ../scripts/release/apibouwpoort.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"

@@ -1,0 +1,41 @@
+{
+  "_wat": "Welke git-branch werkelijk op www.vibeenergy.nl staat. Dit is GEEN keuze maar een meting, en zij staat hier omdat de repository het antwoord zelf niet kan weten: de koppeling tussen een branch en een draaiende dienst staat in de Railway-configuratie en niet in deze boom.",
+  "_waarom_dit_bestand_er_is": "Op 8 december 2026 stond ik op het punt PR #91 naar main te mergen en dat 'publiceren' te noemen. Main is niet de uitgerolde branch, en een merge daarheen zou nul pagina's hebben gepubliceerd. Het verschil was aan de cijfers te zien en ik had het bijna weggeredeneerd: de live sitemap droeg 856 URL's terwijl main er 431 heeft. Erger nog: de krimpgrendel van intelligence/ops/publicatiecontract.mjs vergeleek met origin/main en kende dus 425 live URL's niet eens. Dat het die dag goed ging — nul verdwenen routes — was geluk en geen poort.",
+  "branch": "release/productie-20261207",
+  "repository": "MounirVB/vibe-website",
+  "gemeten_op": "2026-12-08",
+  "hoe_gemeten": "GraphQL op backboard.railway.com/graphql/v2: project(id: 7c8d796e-bf0a-4ee5-88c8-6bcfa1b5c10a) { services { edges { node { name repoTriggers { edges { node { branch repository } } } } } } }. Alle vijf diensten met een repotrigger gaven dezelfde branch.",
+  "diensten_met_deze_trigger": [
+    "vibe-website",
+    "vibe-website-api",
+    "vibe-intel-api",
+    "vibe-intel-planner",
+    "vibe-intel-worker"
+  ],
+  "bevestiging_aan_de_buitenkant": "De sitemap op die branch droeg 100 + 756 = 856 loc-regels en www.vibeenergy.nl gaf exact diezelfde 856; na de uitrol van 8f704ca7 beide 1.261. Twee onafhankelijke metingen van dezelfde stand.",
+  "hoe_je_dit_bijwerkt": "Zet een andere branch op de Railway-diensten, dan hoort deze rij DEZELFDE dag mee te veranderen, met een nieuwe gemeten_op. Een verouderde waarde hier is erger dan geen waarde: de poort zou dan een branch beschermen die niemand meer serveert. Daarom weigert de poort hem ook na de houdbaarheid hieronder.",
+  "houdbaar_dagen": 60,
+  "houdbaar_waarom": "Zestig dagen is geen natuurwet maar een bewuste bovengrens: lang genoeg om niet bij elke release te hoeven hermeten, kort genoeg dat een vergeten branchwissel binnen twee maanden opvalt. Verloopt zij, dan meldt de poort OVERGESLAGEN met deze reden erbij — nooit stil PASS.",
+  "bescherming": {
+    "_wat": "§6 van docs/strategisch-dossier/20-opdracht-blokkades-oplossen.md: \"bescherm die tak tegen ongecontroleerde publicatie\". Dit is de GEMETEN stand van de branchbescherming op GitHub, gezet en teruggelezen op 8 december 2026.",
+    "gemeten_op": "2026-12-08",
+    "stand_ervoor": "GEEN. `GET /repos/MounirVB/vibe-website/branches/release%2Fproductie-20261207/protection` gaf 404 \"Branch not protected\" — de branch die vijf productiediensten voedt had geen enkele grendel.",
+    "nu": {
+      "allow_force_pushes": false,
+      "allow_deletions": false,
+      "enforce_admins": true,
+      "required_linear_history": true,
+      "required_status_checks": null,
+      "required_pull_request_reviews": null
+    },
+    "waarom_GEEN_vereiste_checks": "Een vereiste statuscheck op deze tak zou publiceren ONMOGELIJK maken, en dat is gemeten gedrag en geen vrees: `scripts/release/schonebranch.mjs` bouwt een NIEUWE commit die nergens eerder heeft bestaan, dus draagt die commit geen enkele geslaagde check op het moment van de push. GitHub weigert zo'n push met \"Required status check is expected\". De poorten horen op `main` te staan — daar staan zij ook, met drie vereiste checks — en de schone boom wordt daaruit gebouwd.",
+    "waarom_GEEN_vereiste_pull_request": "De releaseprocedure pusht rechtstreeks naar deze tak (fast-forward, zie `--vervolg`). Een PR-eis zou die procedure breken in plaats van haar te beveiligen.",
+    "waarom_linear_history": "De tak mag alleen vooruitspoelen. Een merge erin zou een ontwikkelcommit in de publieke historie brengen, en precies dat is wat de schone-boomprocedure voorkomt.",
+    "wat_dit_NIET_tegenhoudt": "Een gewone, vooruitspoelende push door iemand met schrijfrecht. Dat is wat een PUSH-ALLOWLIST zou tegenhouden, en die bestaat hier niet: gemeten op 8 december 2026 antwoordt GitHub op `restrictions: {users:[\"MounirVB\"]}` met HTTP 422 \"Only organization repositories can have users and team restrictions\". Deze repository is persoonlijk eigendom en geen organisatie, dus is die hendel afwezig — niet vergeten. De bestaande grendel tegen een ongewilde publicatie blijft daarmee de PROCEDURE (schonebranch + de poorten op main) en niet de tak zelf."
+  },
+  "wat_deze_rij_NIET_zegt": [
+    "Niet of de deploy geslaagd is. Dat staat in Railway en wordt hier niet nagemaakt.",
+    "Niet welke commit live staat. Die verschuift bij elke release; alleen de BRANCH is hier stabiel genoeg om vast te leggen.",
+    "Niet dat main onbelangrijk is. Main is de integratiebranch waar de poorten op draaien; de releaseprocedure (scripts/release/schonebranch.mjs) bouwt daaruit de schone boom die naar deze branch gaat."
+  ]
+}

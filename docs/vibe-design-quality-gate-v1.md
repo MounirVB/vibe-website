@@ -591,7 +591,7 @@ Gebruik: `node poorten.mjs index.html home 1774,1440`
 /* Poortenharnas — telt de Vibe Design Quality Gate per sectie en per pagina.
    Afgeleid van forensics.mjs. Vereist een draaiende statische server op 8033
    en de playwright-installatie uit ~/.npm/_npx. NIET in de repo zetten. */
-import { chromium } from '/Users/mounirvanbinsbergen/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs';
+import { chromium } from '<npm-cache>/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 
 const BASE = 'http://127.0.0.1:8033/';

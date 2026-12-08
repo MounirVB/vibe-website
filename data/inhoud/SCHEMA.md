@@ -17,13 +17,15 @@ zodat er nooit twee mensen of processen in dezelfde pagina zitten.
 | `og_titel` | ja | zonder merkstaart, max 60 tekens |
 | `h1` | ja | één H1, mag afwijken van de titel, geen merknaam |
 | `lead` | ja | 1–3 zinnen, 180–400 tekens |
+| `lead_bronnen` | nee | `[{naam, url, datum}]`. Rendert als zichtbare bronregel direct onder de lead. **Zet dit zodra de lead een cijfer draagt**: poort 10 van `scripts/seo/audit.mjs` telt een sectie met een cijfer zonder zichtbare bronregel, en de lead valt daaronder |
 | `kruimels` | ja | `[{naam, route}]` zonder Home en zonder de pagina zelf |
 | `kruimel_label` | ja | korte naam van deze pagina in het kruimelpad |
-| `direct_antwoord` | ja | `{vraag, antwoord, voorbehoud}` — zie hieronder |
+| `direct_antwoord` | ja | `{vraag, antwoord, voorbehoud, bronnen?}` — zie hieronder. `bronnen` heeft dezelfde vorm als `lead_bronnen` en hoort erin zodra het antwoord een cijfer noemt: dit is de alinea die een antwoordmachine letterlijk overneemt, dus het getal mag niet los van zijn herkomst reizen |
 | `secties` | ja | minstens 3 |
 | `faq` | nee | `[{vraag, antwoord}]`, alleen als de vragen ook zichtbaar op de pagina staan |
 | `verwant` | ja | `[{kop, items:[{route, naam}]}]` |
 | `conversie` | ja | `{kop, tekst, primair:{route,label}, secundair?}` |
+| `aanvraagformulier` | nee | `true` of `{kop, belofte, termijn}`. **Vervangt** `conversie` in de uitvoer — zie hieronder |
 | `claims` | ja als er een cijfer in de tekst staat | `[{tekst, bron, bron_url, bron_datum}]` |
 | `gewijzigd` | ja | ISO-datum van de laatste inhoudelijke wijziging |
 
@@ -32,6 +34,33 @@ zodat er nooit twee mensen of processen in dezelfde pagina zitten.
 Eén alinea die **los van de pagina te citeren is**. Een antwoordmachine moet hem kunnen overnemen
 zonder de rest gelezen te hebben. Dus: geen "zoals hierboven beschreven", geen "wij", wel het
 onderwerp voluit. 300–700 tekens. `voorbehoud` benoemt wat dit antwoord **niet** zegt.
+
+### `aanvraagformulier` — alleen op een pagina die zelf de bestemming is
+
+Een pagina waar conversieknoppen van elders naartoe wijzen, moet zelf
+converteren. Zet dan `aanvraagformulier` en laat `conversie` staan als
+terugval; de generator kiest het formulier en negeert de knop.
+
+Waarom het de knop **vervangt** en niet aanvult: twee call-to-actions onder
+elkaar met dezelfde bedoeling is geen keuze maar ruis, en een knop die naar de
+eigen pagina wijst is een doodlopend pad. Gemeten op 2026-11-29 stond dat er
+precies zo: `/energieadvies` bezat de scan- en analyse-intentie, had geen
+enkel `<form>`, en wees met het label *"Vraag een energiescan aan"* dóór naar
+`/contact` — een generiek contactformulier. Op de 349 regiopagina's stonden
+698 knoppen met datzelfde label voor een product dat niet bestond.
+
+Drie regels bij dit veld:
+
+- **De eerste drempel blijft laag.** Twee verplichte velden, naam en e-mail.
+  Kwartierdata, aansluitwaarde, gecontracteerd transportvermogen en
+  jaarverbruik horen tot de commerciële verdieping en mogen hier niet worden
+  gevraagd. De oude tekst vroeg alle drie vóór de eerste klik.
+- **De belofte noemt een termijn en geen rapport.** Zolang de Report Engine er
+  niet is, is dit een handmatig opgevolgde aanvraag. Poort 13 faalt wanneer een
+  propositie een rapport belooft terwijl `automatisch` op false staat.
+- **De bestemming moet in `scripts/seo/lib/conversiepropositie.mjs` staan.**
+  Poort 13 leest die tabel en eist van elke bestemming een `<form>` én het
+  lead-endpoint. Een bestemming toevoegen zonder werkende conversie faalt.
 
 ### Sectiesoorten
 

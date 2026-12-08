@@ -20,11 +20,12 @@
    dezelfde afspraak als in scripts/seo/qa-browser.mjs.
 
    Draaien:
-     PW=/Users/mounirvanbinsbergen/projects/vibehome/node_modules/playwright-core \
+     PW=/pad/naar/node_modules/playwright-core \
      node scripts/seo/qa-boeking.mjs
    ============================================================================ */
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { join, extname, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -33,8 +34,35 @@ const hier = dirname(fileURLToPath(import.meta.url))
    dit script staat in scripts/seo/. */
 const WORTEL = process.argv[2] || resolve(hier, '..', '..')
 
-const PW = process.env.PW
-  || '/Users/mounirvanbinsbergen/projects/vibehome/node_modules/playwright-core'
+/* ══ GEEN MACHINEGEBONDEN STANDAARDWAARDE ═════════════════════════════════════
+   Hier stond een absoluut pad naar een playwright-core in een ANDERE werkboom
+   op deze machine, met de gebruikersnaam erin. Dat lekt wie de code schreef en
+   het werkt op geen enkele andere machine — §58, controle 7 van
+   scripts/release/releasebranch.mjs meldde dit bestand daarom als enige
+   bevinding, en controle 6 van scripts/release/schonebranch.mjs ook.
+
+   DE STANDAARDWAARDE WORDT NU AFGELEID UIT `import.meta.url`, dezelfde weg als
+   de WORTEL-constante hierboven en die in scripts/release/paragraaf20.mjs: van
+   de map van dit bestand omhoog, en bij elke voorouder de vraag of daar een
+   `node_modules/playwright-core` staat. Dat vindt de kopie van de eigen boom
+   (ook via `api/node_modules`) zonder dat er één naam of thuismap in dit
+   bestand komt te staan.
+
+   WORDT ER NIETS GEVONDEN, dan blijft de bare specifier over. Dan doet Node de
+   gewone moduleresolutie, en zegt de fout hieronder wat er moet gebeuren —
+   dezelfde terugval als in scripts/seo/qa-browser.mjs. `PW` blijft de ingang
+   voor wie de kopie van een naburig project wil gebruiken. */
+function playwrightUitEigenBoom(start) {
+  for (let map = start; ; map = dirname(map)) {
+    for (const tak of ['node_modules', join('api', 'node_modules')]) {
+      const kandidaat = join(map, tak, 'playwright-core')
+      if (existsSync(kandidaat)) return kandidaat
+    }
+    if (dirname(map) === map) return null
+  }
+}
+
+const PW = process.env.PW || playwrightUitEigenBoom(hier) || 'playwright-core'
 /* playwright-core exporteert geen named ESM-binding vanuit index.js; de
    module-namespace komt op default te staan. Beide vormen afvangen. */
 const pw = await import(`${PW}/index.mjs`).catch(() => import(`${PW}/index.js`))

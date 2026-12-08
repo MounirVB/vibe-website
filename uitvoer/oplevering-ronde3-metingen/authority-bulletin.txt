@@ -1,0 +1,12 @@
+AUTHORITY BULLETIN — 2026-09-01 t/m 2026-11-30
+STAND        = OFFLINE (fixtures, 0 netwerkverzoeken)
+OOGST        = GEMETEN
+VERTALINGEN  = 3
+POORT        = GROEN (A1–A4, W1–W6, B1–B5, P1–P4)
+ITEMS        = 3
+  GELDT_NU      stcrt-2026-37487  2026-10-23
+  ONTWERP       stcrt-2026-35262  2028-01-01
+  ONTWERP       stcrt-2026-31135  geen ingangsdatum
+GESCHREVEN   = NEE (geef --schrijf mee)
+GEPUBLICEERD = NEE    VERZONDEN = NEE
+EINDOORDEEL  = PASS

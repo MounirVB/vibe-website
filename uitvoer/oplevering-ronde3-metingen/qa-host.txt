@@ -1,0 +1,54 @@
+HOSTCANONICALISATIE — apex, www en de user-agentmatrix
+================================================================================================
+apex: vibeenergy.nl   www: www.vibeenergy.nl
+
+1 · De apex per client (verwacht: 301 naar www, voor ELKE client)
+------------------------------------------------------------------------------------------------
+  Chrome 131 (echt)    403   
+  Chrome 120 (echt)    403   
+  Firefox 124          400   
+  Firefox 130          400   
+  Firefox 135          301   https://www.vibeenergy.nl/
+  Safari 17            301   https://www.vibeenergy.nl/
+  iOS Safari 17        301   https://www.vibeenergy.nl/
+  Android Chrome       301   https://www.vibeenergy.nl/
+  Googlebot            301   https://www.vibeenergy.nl/
+  Bingbot              301   https://www.vibeenergy.nl/
+
+2 · Pad- en queryparameterbehoud op de apex (Googlebot, die er wel door komt)
+------------------------------------------------------------------------------------------------
+  /                                                    301   https://www.vibeenergy.nl/
+  /netcongestie                                        301   https://www.vibeenergy.nl/netcongestie
+  /regios/gelderland/arnhem                            301   https://www.vibeenergy.nl/regios/gelderland/arnhem
+  /energieadvies?van=regios%2Fgelderland&p=gebiedsadvies 301   https://www.vibeenergy.nl/energieadvies?van=regios%2Fgelderland&p=gebiedsadvies
+
+3 · De www-host per client (verwacht: 200, voor ELKE client)
+------------------------------------------------------------------------------------------------
+  Chrome 131 (echt)    200   
+  Chrome 120 (echt)    200   
+  Firefox 124          200   
+  Firefox 130          200   
+  Firefox 135          200   
+  Safari 17            200   
+  iOS Safari 17        200   
+  Android Chrome       200   
+  Googlebot            200   
+  Bingbot              200   
+
+4 · Redirectketen vanaf http op de apex (verwacht: maximaal 2 hops)
+------------------------------------------------------------------------------------------------
+  http://vibeenergy.nl/
+    -> https://vibeenergy.nl/
+    -> https://www.vibeenergy.nl/
+
+!! DE SCHERPSTE BEVINDING
+   De zoekmachines komen er WEL door (Googlebot, Bingbot: 301) en 4 van de 8 echte clients NIET (Chrome 131 (echt): 403, Chrome 120 (echt): 403, Firefox 124: 400, Firefox 130: 400).
+   Daarom ziet geen enkel SEO-instrument dit, en verdwijnt het verkeer stil.
+
+================================================================================================
+  · apex geeft 403 aan 'Chrome 131 (echt)' in plaats van een 301 naar https://www.vibeenergy.nl/ — legitiem verkeer wordt geweigerd
+  · apex geeft 403 aan 'Chrome 120 (echt)' in plaats van een 301 naar https://www.vibeenergy.nl/ — legitiem verkeer wordt geweigerd
+  · apex geeft 400 aan 'Firefox 124' in plaats van een 301 naar https://www.vibeenergy.nl/ — legitiem verkeer wordt geweigerd
+  · apex geeft 400 aan 'Firefox 130' in plaats van een 301 naar https://www.vibeenergy.nl/ — legitiem verkeer wordt geweigerd
+
+EINDOORDEEL HOST = FAIL (4 bevindingen)

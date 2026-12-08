@@ -367,9 +367,17 @@ describe("de Search Console-koppeling", () => {
       "nul_gebaseerd",
       "één positie onder 1 sluit de 1-gebaseerde conventie uit",
     );
-    /* EN EEN POSITIE VAN EXACT 0 TELT NIET MEE: GSC laat het veld weg bij
-       een rij zonder positie, en onze parser maakt daar 0 van. Dat is
-       geen meting van een conventie maar een ontbrekende waarde. */
+    /* EN EEN POSITIE VAN EXACT 0 TELT NIET MEE als conventiemeting: 0 is in
+       een 1-gebaseerde telling geen plek.
+
+       DE REDEN DIE HIER STOND, GOLD TOT 4 DECEMBER 2026: "GSC laat het veld
+       weg bij een rij zonder positie, en onze parser maakt daar 0 van." Dat
+       maakte de parser niet meer; `haalZoekvragen()` zet een ontbrekende
+       `position` nu op `null` — nul is in een rangorde beter dan plek 1 en
+       trok het impressiegewogen gemiddelde naar beneden. Beide waarden
+       vallen hier af, en de regel eronder legt dat voor `null` vast. Zie
+       `test/eenheid/gsc-ontbrekende-positie.test.ts`. */
     assert.equal(meetConventie([{ positie: 0 } as never]), "onbekend");
+    assert.equal(meetConventie([{ positie: null } as never]), "onbekend");
   });
 });

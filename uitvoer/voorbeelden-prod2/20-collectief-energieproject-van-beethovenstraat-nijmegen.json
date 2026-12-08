@@ -1,0 +1,2422 @@
+{
+  "status": "GEREED",
+  "vastgoedtype": "complex",
+  "typelabel": "Appartementencomplex",
+  "titel": "van Beethovenstraat 4A-20",
+  "ondertitel": "Appartementencomplex · 6521EN Nijmegen",
+  "gemeente": {
+    "gemeentecode": "0268",
+    "naam": "Nijmegen",
+    "provincie": "Gelderland"
+  },
+  "adres": {
+    "adresregel": "van Beethovenstraat 4A-20, 6521EN Nijmegen",
+    "postcode": "6521EN",
+    "woonplaats": "Nijmegen",
+    "vbo_id": "0268010000100170"
+  },
+  "pand_id": "0268100000093498",
+  "matchkwaliteit": "B",
+  "modules": [
+    {
+      "naam": "In het kort",
+      "sleutel": "samenvatting",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "kpi",
+          "kpis": [
+            {
+              "label": "Dakoppervlak",
+              "waarde": "759 m²",
+              "herkomst": "3DBAG, landelijk hoogtebestand"
+            },
+            {
+              "label": "Indicatief vermogen",
+              "waarde": "95,6 kWp",
+              "herkomst": "60 % bruikbaar, 0,21 kWp/m² — aanname, ondergrens"
+            },
+            {
+              "label": "Indicatieve opbrengst",
+              "waarde": "90,1 MWh/jaar",
+              "herkomst": "PVGIS-SARAH3, meetjaren 2005–2023"
+            },
+            {
+              "label": "Transportcapaciteit",
+              "waarde": "afname beperkt, terug beperkt",
+              "herkomst": "gebiedsstand 2026-10-19"
+            }
+          ]
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Wat deze rapportage zegt",
+          "tekst": "Op dit dak van 759 m² past naar schatting 95,6 kWp aan zonnestroom, goed voor ongeveer 90,1 MWh per jaar. Dat is een indicatie uit openbare gegevens en geen aanbieding: obstakels, de dakconstructie en de capaciteit van uw aansluiting zijn op afstand niet vast te stellen. In dit gebied knellen afname en teruglevering beide: wat u zelf verbruikt of opslaat, hoeft niet door het net. Dat is de stand van het gebied en geen uitspraak over uw aansluiting."
+        },
+        {
+          "soort": "tabel",
+          "kop": "Wat hier commercieel te halen valt",
+          "kolommen": [
+            "Wat de vraag is",
+            "Wat wij ervan weten"
+          ],
+          "rijen": [
+            [
+              "Kansen hier (8)",
+              "Zonnepanelen, Laadinfrastructuur, Batterijopslag en 5 andere"
+            ],
+            [
+              "Bekende technische beperking",
+              "in dit gebied knelt afname en teruglevering op het net"
+            ],
+            [
+              "Nog nodig van u",
+              "kwartierdata over een vol jaar — het verbruiksverloop in de tijd — ontsluit 2 oplossingen (en nog 9 gegevens)"
+            ],
+            [
+              "Aanbevolen vervolgstap",
+              "Omdat dit een gezamenlijk object is, is de eerste stap niet technisch maar bestuurlijk: een besluit van de eigenaren over wie hierover gaat."
+            ]
+          ],
+          "voet": "Onze beoordeling van Vibe Energy; de volledige beoordeling per oplossing staat in de technische bijlage."
+        },
+        {
+          "soort": "kenmerken",
+          "kop": "Waar deze rapportage over gaat",
+          "regels": [
+            {
+              "label": "Adres",
+              "waarde": "van Beethovenstraat 4A-20, 6521EN Nijmegen",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "Basisregistratie Adressen en Gebouwen (BAG), bag:verblijfsobject",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268010000100170%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07"
+            },
+            {
+              "label": "Gemeente",
+              "waarde": "Nijmegen, Gelderland",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+              "bron_url": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items"
+            }
+          ]
+        }
+      ],
+      "bronnen": [
+        "3DBAG",
+        "PVGIS (JRC, European Commission)",
+        "aanname van Vibe Energy",
+        "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+        "eigen beoordeling van Vibe Energy"
+      ],
+      "zon": {
+        "berekeningsversie": "zon-1.0.0",
+        "status": "GEREED",
+        "waarom": null,
+        "mag_toerekenen": true,
+        "invoervorm": "PLAT_EN_SCHUIN",
+        "plat_m2": 758.58,
+        "schuin_m2": 0,
+        "totaal_m2": 758.58,
+        "bruikbaar_m2": 455.148,
+        "bruikbaar_onder_m2": 455.148,
+        "kwp_onder": 95.58108,
+        "kwp_boven": 95.58108,
+        "kwp_getoond": 95.58108,
+        "kwh_onder": 90132.95844,
+        "kwh_boven": 90132.95844,
+        "kwh_getoond": 90132.95844,
+        "kwh_per_kwp_per_jaar": 943,
+        "bandbreedte": false,
+        "getoonde_grens": "ONDERGRENS",
+        "aannames": {
+          "bruikbaarDeel": {
+            "waarde": 0.6,
+            "waarom": "het deel van het dak dat na obstakels, dakranden en onderhoudspaden resteert"
+          },
+          "kwpPerM2": {
+            "waarde": 0.21,
+            "waarom": "moduledichtheid van een gangbaar paneel van circa 430 Wp in een vlakke opstelling"
+          },
+          "oostWestFactor": {
+            "waarde": 0.8,
+            "waarom": "het tweede dakschild ligt per definitie niet op het zuiden. Gemeten met PVGIS op een Nederlands adres bij 35 graden: zuid 1.083, oost 833, west 864, noord 554 kWh per kWp. Een oost-westopstelling levert dus ruwweg 80 % van zuid"
+          },
+          "noemenswaardDakdeelM2": {
+            "waarde": 1,
+            "waarom": "een dakdeel onder een vierkante meter is modelruis en geen dakdeel. Gemeten geval: een pand met 758,58 m² plat en 0,06 m² schuin. Dat schuine deel meerekenen maakt de uitkomst niet nauwkeuriger maar wel onnavolgbaar"
+          }
+        },
+        "potentieel": {
+          "theoretisch": {
+            "trap": "THEORETISCH_DAKOPPERVLAK",
+            "titel": "Theoretisch dakoppervlak",
+            "waarde": 758.58,
+            "eenheid": "m²",
+            "leesbaarheid": "BOVENGRENS",
+            "let_op": "dit is het HELE dakvlak, inclusief noordzijden, dakranden, schoorstenen, lichtkoepels en installaties. Er staat geen paneel op een dakrand."
+          },
+          "indicatief": {
+            "trap": "GEOMETRISCH_BRUIKBAAR",
+            "titel": "Indicatief bruikbaar vermogen",
+            "waarde": 95.58108,
+            "eenheid": "kWp",
+            "bovengrens": 95.58108,
+            "bruikbaar_m2": 455.148,
+            "leesbaarheid": "BOVENGRENS",
+            "let_op": "het bruikbare deel is een AANNAME en geen meting aan dit dak; de 3DBAG levert geen obstakels, geen schaduw en geen oriëntatie per dakvlak."
+          },
+          "technisch": {
+            "trap": "TECHNISCH_TE_ONDERZOEKEN",
+            "titel": "Technisch realiseerbaar vermogen",
+            "waarde": null,
+            "eenheid": "kWp",
+            "leesbaarheid": "GEEN",
+            "waarom": "dit vraagt een opname op locatie: de draagkracht van de dakconstructie, de werkelijke obstakels en schaduw, de restlevensduur van de dakbedekking en de teruglevercapaciteit van de aansluiting. Geen van die vier is in deze keten gemeten, en een getal invullen zou het indicatieve potentieel als realiseerbaar laten lezen."
+          }
+        }
+      },
+      "bijlage": {
+        "blokken": [
+          {
+            "soort": "grafiek",
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"178mm\" height=\"33.704mm\" viewBox=\"0 0 178 33.704\" role=\"img\" aria-label=\"Waaruit dit dak bestaat — Plat: 759 m²; Schuin: 0,1 m²\" font-family=\"'Space Grotesk','Helvetica Neue',Arial,sans-serif\" style=\"display:block;max-width:100%;height:auto\"><title>Waaruit dit dak bestaat — Plat: 759 m²; Schuin: 0,1 m²</title><text x=\"0\" y=\"3.334\" font-size=\"3.175\" fill=\"#0b1c30\" font-weight=\"700\">Waaruit dit dak bestaat</text><text x=\"178\" y=\"9.314\" font-size=\"2.823\" fill=\"#0b1c30\" font-weight=\"600\" text-anchor=\"end\">dakoppervlak: 759 m²</text><rect x=\"0\" y=\"11.149\" width=\"177.977\" height=\"8.5\" fill=\"#0052ff\"/><rect x=\"177.977\" y=\"11.149\" width=\"0.023\" height=\"8.5\" fill=\"#0b1c30\"/><rect x=\"0\" y=\"23.963\" width=\"2.4\" height=\"2.4\" rx=\"0.4\" fill=\"#0052ff\"/><text x=\"3.4\" y=\"26.115\" font-size=\"2.646\" fill=\"#434656\">Plat</text><text x=\"176.5\" y=\"26.115\" font-size=\"2.646\" fill=\"#0b1c30\" font-weight=\"600\" text-anchor=\"end\">759 m² · 100%</text><rect x=\"0\" y=\"28.99\" width=\"2.4\" height=\"2.4\" rx=\"0.4\" fill=\"#0b1c30\"/><text x=\"3.4\" y=\"31.143\" font-size=\"2.646\" fill=\"#434656\">Schuin</text><text x=\"176.5\" y=\"31.143\" font-size=\"2.646\" fill=\"#0b1c30\" font-weight=\"600\" text-anchor=\"end\">0,1 m² · 0,0%</text></svg>",
+            "hoogteMm": 33.704,
+            "voet": "De verhouding bepaalt de hellingshoek waarmee wij rekenen: op een plat dak liggen panelen in opgestelde rijen van ongeveer twaalf graden, op een schuin dak volgen zij het dakvlak. Dat verschil werkt door in de opbrengst."
+          }
+        ]
+      },
+      "kern": true
+    },
+    {
+      "naam": "Locatieprofiel",
+      "sleutel": "locatieprofiel",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "kenmerken",
+          "kop": "Locatie",
+          "regels": [
+            {
+              "label": "Adres",
+              "waarde": "van Beethovenstraat 4A-20, 6521EN Nijmegen",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268010000100170%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Gemeente",
+              "waarde": "Nijmegen",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+              "bron_url": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+              "opgehaald": "2026-11-29",
+              "zekerheid": null
+            },
+            {
+              "label": "Provincie",
+              "waarde": "Gelderland",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+              "bron_url": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+              "opgehaald": "2026-11-29",
+              "zekerheid": null
+            },
+            {
+              "label": "BAG-verblijfsobject",
+              "waarde": "0268010000100170",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268010000100170%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "BAG-pand",
+              "waarde": "0268100000093498",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:verblijfsobject)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&srsName=EPSG:4326&count=2&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268010000100170%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            }
+          ]
+        }
+      ],
+      "bronnen": [
+        "PDOK BAG WFS (bag:verblijfsobject)",
+        "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied"
+      ],
+      "kern": false
+    },
+    {
+      "naam": "Gebouwkenmerken",
+      "sleutel": "gebouwkenmerken",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "kenmerken",
+          "kop": "Het gebouw",
+          "regels": [
+            {
+              "label": "Bouwjaar",
+              "waarde": 2022,
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:pand)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Gebruiksdoel volgens de BAG",
+              "waarde": "woonfunctie",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:pand)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Status in de BAG",
+              "waarde": "Pand in gebruik",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:pand)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Oppervlakte per woning",
+              "waarde": "38 tot 68 m²",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:pand)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Verblijfsobjecten in dit pand",
+              "waarde": "30",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "PDOK BAG WFS (bag:pand)",
+              "bron_url": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:pand&outputFormat=application/json&srsName=EPSG:4326&count=5&filter=%3Cfes%3AFilter%20xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3Eidentificatie%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0268100000093498%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AFilter%3E",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Hoogte boven maaiveld",
+              "waarde": "6,0 m",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "3DBAG",
+              "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0268100000093498",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Grondvlak",
+              "waarde": "757,3 m²",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "3DBAG",
+              "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0268100000093498",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            }
+          ]
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Energielabel",
+          "tekst": "Het energielabel van dit gebouw is in deze rapportage niet opgenomen. Wij hebben nog geen toegang tot het landelijke labelregister (EP-Online) voor geautomatiseerde opvraging. Dat het label hier ontbreekt, zegt niets over de hoogte ervan: een ontbrekend label is geen slecht label. U kunt het label van dit adres zelf kosteloos opzoeken.",
+          "verwijzing": {
+            "naam": "EP-Online — zoek een energielabel",
+            "url": "https://www.ep-online.nl/"
+          }
+        }
+      ],
+      "bronnen": [
+        "PDOK BAG WFS (bag:pand)",
+        "3DBAG"
+      ],
+      "kern": false
+    },
+    {
+      "naam": "Dak en opbrengstindicatie",
+      "sleutel": "dak",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "kenmerken",
+          "kop": "Het dak van het complex",
+          "regels": [
+            {
+              "label": "Plat dakdeel",
+              "waarde": "758,6 m²",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "3DBAG",
+              "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0268100000093498",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            },
+            {
+              "label": "Daktype",
+              "waarde": "plat",
+              "eenheid": null,
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "3DBAG",
+              "bron_url": "https://api.3dbag.nl/collections/pand/items/NL.IMBAG.Pand.0268100000093498",
+              "opgehaald": "2026-12-07",
+              "zekerheid": null
+            }
+          ]
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Wat een dakoppervlak niet zegt",
+          "tekst": "Een dakoppervlak betekent niet dat het dak geschikt is voor zonnepanelen. De dakconstructie moet het gewicht dragen, obstakels en schaduw verkleinen het bruikbare vlak, de dakbedekking heeft een restlevensduur, en de aansluiting moet de teruglevering aankunnen. Die vier punten zijn in deze rapportage NIET onderzocht; een opname op locatie stelt ze vast.\n\nDe stap-voor-stap herleiding van deze indicatie — dakoppervlak, bruikbaar deel, vermogen en jaaropbrengst, elk met zijn bron en zijn aanname — staat in de technische bijlage bij deze rapportage, onder \"Wat dit dak zou kunnen opwekken\"."
+        },
+        {
+          "soort": "credit",
+          "tekst": "© 3DBAG door tudelft3d en 3DGI — 3dbag.nl. Gegevens bewerkt door Vibe Energy."
+        }
+      ],
+      "bronnen": [
+        "3DBAG",
+        "PVGIS (JRC, Europese Commissie)"
+      ],
+      "bijlage": {
+        "blokken": [
+          {
+            "soort": "rekenstap",
+            "kop": "Wat dit dak zou kunnen opwekken",
+            "stappen": [
+              {
+                "wat": "Dakoppervlak uit het 3D-model",
+                "getal": "758,6 m²",
+                "bron": "3DBAG"
+              },
+              {
+                "wat": "Bruikbaar deel na obstakels en randen (aanname 60 %)",
+                "getal": "455,1 m²",
+                "bron": "aanname van Vibe Energy"
+              },
+              {
+                "wat": "Vermogen bij 0,21 kWp per m²",
+                "getal": "95,6 kWp",
+                "bron": "aanname van Vibe Energy"
+              },
+              {
+                "wat": "Opbrengst bij 12° helling, 0° azimut (zuid), 14 % systeemverlies — stralingsmodel PVGIS-SARAH3, meetjaren 2005–2023",
+                "getal": "943 kWh per kWp per jaar",
+                "bron": "PVGIS (JRC, Europese Commissie)"
+              },
+              {
+                "wat": "Indicatieve jaaropbrengst",
+                "getal": "90.133 kWh per jaar",
+                "bron": "berekend uit de stappen hierboven",
+                "nadruk": true
+              }
+            ],
+            "voet": "Dit is een indicatie en geen ontwerp. De aannames zijn van Vibe Energy; de bronstappen komen uit een landelijk 3D-model en een Europees stralingsmodel, niet uit een opmeting van dit dak."
+          }
+        ]
+      },
+      "zon": {
+        "berekeningsversie": "zon-1.0.0",
+        "status": "GEREED",
+        "waarom": null,
+        "mag_toerekenen": true,
+        "invoervorm": "PLAT_EN_SCHUIN",
+        "plat_m2": 758.58,
+        "schuin_m2": 0,
+        "totaal_m2": 758.58,
+        "bruikbaar_m2": 455.148,
+        "bruikbaar_onder_m2": 455.148,
+        "kwp_onder": 95.58108,
+        "kwp_boven": 95.58108,
+        "kwp_getoond": 95.58108,
+        "kwh_onder": 90132.95844,
+        "kwh_boven": 90132.95844,
+        "kwh_getoond": 90132.95844,
+        "kwh_per_kwp_per_jaar": 943,
+        "bandbreedte": false,
+        "getoonde_grens": "ONDERGRENS",
+        "aannames": {
+          "bruikbaarDeel": {
+            "waarde": 0.6,
+            "waarom": "het deel van het dak dat na obstakels, dakranden en onderhoudspaden resteert"
+          },
+          "kwpPerM2": {
+            "waarde": 0.21,
+            "waarom": "moduledichtheid van een gangbaar paneel van circa 430 Wp in een vlakke opstelling"
+          },
+          "oostWestFactor": {
+            "waarde": 0.8,
+            "waarom": "het tweede dakschild ligt per definitie niet op het zuiden. Gemeten met PVGIS op een Nederlands adres bij 35 graden: zuid 1.083, oost 833, west 864, noord 554 kWh per kWp. Een oost-westopstelling levert dus ruwweg 80 % van zuid"
+          },
+          "noemenswaardDakdeelM2": {
+            "waarde": 1,
+            "waarom": "een dakdeel onder een vierkante meter is modelruis en geen dakdeel. Gemeten geval: een pand met 758,58 m² plat en 0,06 m² schuin. Dat schuine deel meerekenen maakt de uitkomst niet nauwkeuriger maar wel onnavolgbaar"
+          }
+        },
+        "potentieel": {
+          "theoretisch": {
+            "trap": "THEORETISCH_DAKOPPERVLAK",
+            "titel": "Theoretisch dakoppervlak",
+            "waarde": 758.58,
+            "eenheid": "m²",
+            "leesbaarheid": "BOVENGRENS",
+            "let_op": "dit is het HELE dakvlak, inclusief noordzijden, dakranden, schoorstenen, lichtkoepels en installaties. Er staat geen paneel op een dakrand."
+          },
+          "indicatief": {
+            "trap": "GEOMETRISCH_BRUIKBAAR",
+            "titel": "Indicatief bruikbaar vermogen",
+            "waarde": 95.58108,
+            "eenheid": "kWp",
+            "bovengrens": 95.58108,
+            "bruikbaar_m2": 455.148,
+            "leesbaarheid": "BOVENGRENS",
+            "let_op": "het bruikbare deel is een AANNAME en geen meting aan dit dak; de 3DBAG levert geen obstakels, geen schaduw en geen oriëntatie per dakvlak."
+          },
+          "technisch": {
+            "trap": "TECHNISCH_TE_ONDERZOEKEN",
+            "titel": "Technisch realiseerbaar vermogen",
+            "waarde": null,
+            "eenheid": "kWp",
+            "leesbaarheid": "GEEN",
+            "waarom": "dit vraagt een opname op locatie: de draagkracht van de dakconstructie, de werkelijke obstakels en schaduw, de restlevensduur van de dakbedekking en de teruglevercapaciteit van de aansluiting. Geen van die vier is in deze keten gemeten, en een getal invullen zou het indicatieve potentieel als realiseerbaar laten lezen."
+          }
+        }
+      },
+      "kern": true
+    },
+    {
+      "naam": "Waar hier energiekansen liggen",
+      "sleutel": "kansen",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "voorbehoud",
+          "kop": "U kwam voor een collectieve verkenning — en dat speelt hier",
+          "tekst": "Hieronder staat als eerste: collectieve energiesystemen — met de beoordeling erbij. De rest van dit blad gaat over wat er in hetzelfde gesprek thuishoort: niet omdat wij er iets bij willen verkopen, maar omdat deze oplossingen elkaar in de praktijk nodig hebben."
+        },
+        {
+          "soort": "grafiek",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"178mm\" height=\"74.962mm\" viewBox=\"0 0 178 74.962\" role=\"img\" aria-label=\"Waar deze kansen staan — Zonnepanelen: impact hoog, haalbaarheid midden; Laadinfrastructuur: impact hoog, haalbaarheid laag; Batterijopslag: impact midden, haalbaarheid laag; Flexibiliteit en energiehandel: impact midden, haalbaarheid laag; Optimalisatie van de bestaande aansluiting: impact midden, haalbaarheid laag; Energiemanagement (Vibe.Control): impact midden, haalbaarheid laag; Peak shaving: impact midden, haalbaarheid laag; Collectieve energiesystemen: impact midden, haalbaarheid laag\" font-family=\"'Space Grotesk','Helvetica Neue',Arial,sans-serif\" style=\"display:block;max-width:100%;height:auto\"><title>Waar deze kansen staan — Zonnepanelen: impact hoog, haalbaarheid midden; Laadinfrastructuur: impact hoog, haalbaarheid laag; Batterijopslag: impact midden, haalbaarheid laag; Flexibiliteit en energiehandel: impact midden, haalbaarheid laag; Optimalisatie van de bestaande aansluiting: impact midden, haalbaarheid laag; Energiemanagement (Vibe.Control): impact midden, haalbaarheid laag; Peak shaving: impact midden, haalbaarheid laag; Collectieve energiesystemen: impact midden, haalbaarheid laag</title><text x=\"0\" y=\"3.334\" font-size=\"3.175\" fill=\"#0b1c30\" font-weight=\"700\">Waar deze kansen staan</text><text x=\"13.5\" y=\"13.803\" font-size=\"2.646\" fill=\"#737688\" text-anchor=\"end\">hoog</text><rect x=\"16\" y=\"6.85\" width=\"53.167\" height=\"12\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><text x=\"17.7\" y=\"9.75\" font-size=\"2.646\" fill=\"#434656\">• Laadinfrastructuur</text><rect x=\"70.167\" y=\"6.85\" width=\"53.167\" height=\"12\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><text x=\"71.867\" y=\"9.75\" font-size=\"2.646\" fill=\"#434656\">• Zonnepanelen</text><rect x=\"124.333\" y=\"6.85\" width=\"53.167\" height=\"12\" rx=\"1.2\" fill=\"#eff4ff\" stroke=\"#b7c4ff\" stroke-width=\"0.25\"/><text x=\"13.5\" y=\"36.708\" font-size=\"2.646\" fill=\"#737688\" text-anchor=\"end\">midden</text><rect x=\"16\" y=\"19.85\" width=\"53.167\" height=\"31.812\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><text x=\"17.7\" y=\"22.75\" font-size=\"2.646\" fill=\"#434656\">• Batterijopslag</text><text x=\"17.7\" y=\"26.401\" font-size=\"2.646\" fill=\"#434656\">• Flexibiliteit en energiehandel</text><text x=\"17.7\" y=\"30.053\" font-size=\"2.646\" fill=\"#434656\">• Optimalisatie van de bestaande</text><text x=\"19.6\" y=\"33.704\" font-size=\"2.646\" fill=\"#434656\">aansluiting</text><text x=\"17.7\" y=\"37.356\" font-size=\"2.646\" fill=\"#434656\">• Energiemanagement</text><text x=\"19.6\" y=\"41.007\" font-size=\"2.646\" fill=\"#434656\">(Vibe.Control)</text><text x=\"17.7\" y=\"44.659\" font-size=\"2.646\" fill=\"#434656\">• Peak shaving</text><text x=\"17.7\" y=\"48.31\" font-size=\"2.646\" fill=\"#434656\">• Collectieve energiesystemen</text><rect x=\"70.167\" y=\"19.85\" width=\"53.167\" height=\"31.812\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><rect x=\"124.333\" y=\"19.85\" width=\"53.167\" height=\"31.812\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><text x=\"13.5\" y=\"59.614\" font-size=\"2.646\" fill=\"#737688\" text-anchor=\"end\">laag</text><rect x=\"16\" y=\"52.662\" width=\"53.167\" height=\"12\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><rect x=\"70.167\" y=\"52.662\" width=\"53.167\" height=\"12\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><rect x=\"124.333\" y=\"52.662\" width=\"53.167\" height=\"12\" rx=\"1.2\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"0.25\"/><text x=\"42.583\" y=\"68.734\" font-size=\"2.646\" fill=\"#737688\" text-anchor=\"middle\">laag</text><text x=\"96.75\" y=\"68.734\" font-size=\"2.646\" fill=\"#737688\" text-anchor=\"middle\">midden</text><text x=\"150.917\" y=\"68.734\" font-size=\"2.646\" fill=\"#737688\" text-anchor=\"middle\">hoog</text><text x=\"96.75\" y=\"72.835\" font-size=\"2.646\" fill=\"#0b1c30\" font-weight=\"600\" text-anchor=\"middle\">Haalbaar hier</text><text transform=\"rotate(-90 3 35.756)\" x=\"3\" y=\"35.756\" font-size=\"2.646\" fill=\"#0b1c30\" font-weight=\"600\" text-anchor=\"middle\">Commerciële aanleiding</text></svg>",
+          "hoogteMm": 74.962,
+          "voet": "De verticale as is de commerciële aanleiding en de horizontale de technische haalbaarheid; het zijn twee afzonderlijke beoordelingen en geen samengesteld cijfer. Rechtsboven staat wat nu kan. Een oplossing waarvan wij de techniek niet hebben vastgesteld, staat links — dat is geen afwijzing maar een open vraag. 4 oplossingen staan niet in deze figuur, omdat wij ze aantoonbaar kunnen uitsluiten of er geen enkel gegeven over hebben; zij staan met naam en reden in de blokken hieronder."
+        },
+        {
+          "soort": "tabel",
+          "kop": "Wat hier te onderzoeken valt",
+          "kolommen": [
+            "Oplossing",
+            "Beoordeling",
+            "Waarop dit rust"
+          ],
+          "rijen": [
+            [
+              "Zonnepanelen",
+              "Concrete kans",
+              "Er is 759 m² dak gemeten dat aan dit object toebehoort."
+            ],
+            [
+              "Laadinfrastructuur",
+              "Concrete kans",
+              "De netbeheerder meldt een beperking op afname in dit gebied; laden zonder sturing verhoogt juist de piek, dus laadpunten horen hier met vermogensbeheer te worden uitgevoerd."
+            ],
+            [
+              "Batterijopslag",
+              "Kansrijk om te onderzoeken",
+              "De netbeheerder meldt een beperking op afname in dit gebied; een batterij maakt vermogen vrij binnen de aansluiting die er al ligt, zonder op een verzwaring te wachten; de netbeheerder meldt een beperking op teruglevering in dit gebied; opslag houdt opwek op de locatie in plaats van hem het net op te duwen."
+            ],
+            [
+              "Flexibiliteit en energiehandel",
+              "Kansrijk om te onderzoeken",
+              "De netbeheerder meldt hier een beperking op afname; in congestiegebieden koopt de netbeheerder vaker flexibiliteit in, en dat is een inkomstenkant in plaats van een kostenpost; de netbeheerder meldt hier een beperking op teruglevering; stuurbaar vermogen dat opwek kan verschuiven, is dan precies wat er gevraagd wordt."
+            ],
+            [
+              "Optimalisatie van de bestaande aansluiting",
+              "Kansrijk om te onderzoeken",
+              "De netbeheerder meldt een beperking op afname in dit gebied; verzwaren is hier geen korte route, dus de bestaande aansluiting beter benutten is het eerste om naar te kijken."
+            ],
+            [
+              "Energiemanagement (Vibe.Control)",
+              "Kansrijk om te onderzoeken",
+              "Zodra er zowel opwek als afname is, bepaalt de sturing ertussen hoeveel u werkelijk bespaart; de netbeheerder meldt een beperking op afname in dit gebied; sturing houdt uw vraag binnen wat er beschikbaar is zonder dat er apparatuur bij komt; in dit gebied is zowel afname als teruglevering beperkt; dan is het verschuiven van verbruik naar de eigen opwek de enige ingreep die aan beide kanten helpt."
+            ],
+            [
+              "Peak shaving",
+              "Kansrijk om te onderzoeken",
+              "De netbeheerder meldt een beperking op afname in dit gebied; de piek afvlakken is dan geen besparing maar een voorwaarde om binnen het beschikbare vermogen te blijven."
+            ],
+            [
+              "Collectieve energiesystemen",
+              "Collectief te onderzoeken",
+              "Dit pand telt 30 verblijfsobjecten; een gezamenlijke voorziening is dan vaak goedkoper per deelnemer; in dit gebied is zowel afname als teruglevering beperkt; wanneer het net aan beide kanten knelt, is onderling uitwisselen met buren vaak de enige route die nog ruimte maakt; waar bedrijven dicht bij elkaar zitten, kan één aansluiting of één batterij meerdere partijen bedienen."
+            ]
+          ],
+          "voet": "Een CONCRETE KANS rust op een gegeven dat wij in een openbaar register hebben gemeten of dat u zelf heeft opgegeven. KANSRIJK betekent dat er een uitlegbare reden is maar geen gemeten gegeven; die reden staat erbij, zodat u zelf kunt beoordelen of zij voor uw situatie opgaat. COLLECTIEF betekent dat de kans bestaat maar dat het besluit niet bij u alleen ligt."
+        },
+        {
+          "soort": "stappen",
+          "kop": "4 oplossingen wachten op 4 gegevens",
+          "stappen": [
+            {
+              "wat": "Welke installaties er nu staan en hoe oud ze zijn",
+              "waarom": "Hiermee kunnen wij klimaatinstallaties beoordelen."
+            },
+            {
+              "wat": "Welke processen niet uit mogen vallen, en wat uitval kost",
+              "waarom": "Hiermee kunnen wij noodstroom beoordelen."
+            },
+            {
+              "wat": "De oppervlakte van het parkeerterrein en of het uw eigendom is",
+              "waarom": "Hiermee kunnen wij solar carports beoordelen."
+            },
+            {
+              "wat": "Het energielabel van het pand",
+              "waarom": "Hiermee kunnen wij warmtepompen beoordelen."
+            }
+          ]
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Waarom dit niet kan wachten",
+          "tekst": "De netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering; uitbreiden en terugleveren vragen hier beide een andere route. De netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het net is hier niet zonder meer beschikbaar. De netbeheerder meldt in dit gebied een beperking op teruglevering; opwek kan hier niet zonder meer het net op. Dat raakt zonnepanelen, laadinfrastructuur, batterijopslag, flexibiliteit en energiehandel, optimalisatie van de bestaande aansluiting, energiemanagement (vibe.control), peak shaving, collectieve energiesystemen, klimaatinstallaties, solar carports, warmtepompen."
+        }
+      ],
+      "bronnen": [
+        "3DBAG",
+        "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+        "Basisregistratie Adressen en Gebouwen (BAG)",
+        "CBS"
+      ],
+      "bijlage": {
+        "blokken": [
+          {
+            "soort": "tabel",
+            "kop": "De volledige beoordeling per oplossing",
+            "kolommen": [
+              "Oplossing",
+              "Commercieel",
+              "Technisch",
+              "Financieel",
+              "Bewijs",
+              "Gegevens"
+            ],
+            "rijen": [
+              [
+                "Zonnepanelen",
+                "aangetoond",
+                "waarschijnlijk",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 3 benodigde gegevens"
+              ],
+              [
+                "Laadinfrastructuur",
+                "aangetoond",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 3 benodigde gegevens"
+              ],
+              [
+                "Batterijopslag",
+                "plausibel",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 3 benodigde gegevens"
+              ],
+              [
+                "Flexibiliteit en energiehandel",
+                "plausibel",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 2 benodigde gegevens"
+              ],
+              [
+                "Optimalisatie van de bestaande aansluiting",
+                "plausibel",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 3 benodigde gegevens"
+              ],
+              [
+                "Energiemanagement (Vibe.Control)",
+                "plausibel",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 2 benodigde gegevens"
+              ],
+              [
+                "Peak shaving",
+                "plausibel",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 2 benodigde gegevens"
+              ],
+              [
+                "Collectieve energiesystemen",
+                "plausibel",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "gemeten in een openbaar register",
+                "0 van de 2 benodigde gegevens"
+              ],
+              [
+                "Klimaatinstallaties",
+                "hangt af van een gegeven",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "geen",
+                "0 van de 3 benodigde gegevens"
+              ],
+              [
+                "Noodstroom",
+                "hangt af van een gegeven",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "geen",
+                "0 van de 2 benodigde gegevens"
+              ],
+              [
+                "Solar carports",
+                "hangt af van een gegeven",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "geen",
+                "0 van de 2 benodigde gegevens"
+              ],
+              [
+                "Warmtepompen",
+                "hangt af van een gegeven",
+                "nog niet vastgesteld",
+                "niet te bepalen zonder uw verbruik",
+                "geen",
+                "0 van de 3 benodigde gegevens"
+              ]
+            ],
+            "voet": "Deze zes kolommen zijn afzonderlijke beoordelingen en geen onderdelen van één cijfer. Een oplossing kan commercieel aangetoond relevant zijn terwijl de techniek nog niet is vastgesteld — dat is de normale volgorde en geen tegenspraak. De kolom BEWIJS zegt waarop de commerciële beoordeling rust; alleen een meting, een berekening of uw eigen opgave kan een concrete kans dragen."
+          }
+        ]
+      },
+      "kansen": [
+        {
+          "sleutel": "zon",
+          "naam": "Zonnepanelen",
+          "commercieel": "AANGETOOND",
+          "technisch": "WAARSCHIJNLIJK",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 3,
+            "volledig": false,
+            "tekst": "0 van de 3 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "jaarnota",
+            "dakconstructie",
+            "meterkast"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op teruglevering; opwek kan hier niet zonder meer het net op",
+          "collectief": "ALLEEN",
+          "klasse": "CONCREET",
+          "waarom": "Er is 759 m² dak gemeten dat aan dit object toebehoort.",
+          "signalen": [
+            {
+              "tekst": "759 m² dakoppervlak",
+              "herkomst": "GEMETEN",
+              "bron": "3DBAG"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "laden",
+          "naam": "Laadinfrastructuur",
+          "commercieel": "AANGETOOND",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 3,
+            "volledig": false,
+            "tekst": "0 van de 3 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "parkeerplaatsen",
+            "wagenpark",
+            "transportvermogen"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het net is hier niet zonder meer beschikbaar",
+          "collectief": "ALLEEN",
+          "klasse": "CONCREET",
+          "waarom": "De netbeheerder meldt een beperking op afname in dit gebied; laden zonder sturing verhoogt juist de piek, dus laadpunten horen hier met vermogensbeheer te worden uitgevoerd.",
+          "signalen": [
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op AFNAME: extra vermogen van het net is hier niet zonder meer beschikbaar",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "batterij",
+          "naam": "Batterijopslag",
+          "commercieel": "PLAUSIBEL",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 3,
+            "volledig": false,
+            "tekst": "0 van de 3 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "kwartierdata",
+            "transportvermogen",
+            "bestaande_opwek"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering",
+          "collectief": "ALLEEN",
+          "klasse": "KANSRIJK",
+          "waarom": "De netbeheerder meldt een beperking op afname in dit gebied; een batterij maakt vermogen vrij binnen de aansluiting die er al ligt, zonder op een verzwaring te wachten; de netbeheerder meldt een beperking op teruglevering in dit gebied; opslag houdt opwek op de locatie in plaats van hem het net op te duwen.",
+          "signalen": [
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op AFNAME: extra vermogen van het net is hier niet zonder meer beschikbaar",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            },
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op TERUGLEVERING: opwek kan hier niet zonder meer het net op",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "flexibiliteit",
+          "naam": "Flexibiliteit en energiehandel",
+          "commercieel": "PLAUSIBEL",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 2,
+            "volledig": false,
+            "tekst": "0 van de 2 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "regelbaar_vermogen",
+            "leveringscontract"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering",
+          "collectief": "ALLEEN",
+          "klasse": "KANSRIJK",
+          "waarom": "De netbeheerder meldt hier een beperking op afname; in congestiegebieden koopt de netbeheerder vaker flexibiliteit in, en dat is een inkomstenkant in plaats van een kostenpost; de netbeheerder meldt hier een beperking op teruglevering; stuurbaar vermogen dat opwek kan verschuiven, is dan precies wat er gevraagd wordt.",
+          "signalen": [
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op AFNAME: extra vermogen van het net is hier niet zonder meer beschikbaar",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            },
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op TERUGLEVERING: opwek kan hier niet zonder meer het net op",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "aansluiting",
+          "naam": "Optimalisatie van de bestaande aansluiting",
+          "commercieel": "PLAUSIBEL",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 3,
+            "volledig": false,
+            "tekst": "0 van de 3 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "ean",
+            "transportvermogen",
+            "kwartierdata"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering; uitbreiden en terugleveren vragen hier beide een andere route",
+          "collectief": "ALLEEN",
+          "klasse": "KANSRIJK",
+          "waarom": "De netbeheerder meldt een beperking op afname in dit gebied; verzwaren is hier geen korte route, dus de bestaande aansluiting beter benutten is het eerste om naar te kijken.",
+          "signalen": [
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op AFNAME: extra vermogen van het net is hier niet zonder meer beschikbaar",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "ems",
+          "naam": "Energiemanagement (Vibe.Control)",
+          "commercieel": "PLAUSIBEL",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 2,
+            "volledig": false,
+            "tekst": "0 van de 2 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "installaties",
+            "uitleesbare_meting"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering",
+          "collectief": "ALLEEN",
+          "klasse": "KANSRIJK",
+          "waarom": "Zodra er zowel opwek als afname is, bepaalt de sturing ertussen hoeveel u werkelijk bespaart; de netbeheerder meldt een beperking op afname in dit gebied; sturing houdt uw vraag binnen wat er beschikbaar is zonder dat er apparatuur bij komt; in dit gebied is zowel afname als teruglevering beperkt; dan is het verschuiven van verbruik naar de eigen opwek de enige ingreep die aan beide kanten helpt.",
+          "signalen": [
+            {
+              "tekst": "759 m² dakoppervlak",
+              "herkomst": "GEMETEN",
+              "bron": "3DBAG"
+            },
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op AFNAME: extra vermogen van het net is hier niet zonder meer beschikbaar",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            },
+            {
+              "tekst": "in dit gebied is zowel afname als teruglevering beperkt",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "peakshaving",
+          "naam": "Peak shaving",
+          "commercieel": "PLAUSIBEL",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 2,
+            "volledig": false,
+            "tekst": "0 van de 2 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "kwartierdata",
+            "transportvermogen"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het net is hier niet zonder meer beschikbaar",
+          "collectief": "ALLEEN",
+          "klasse": "KANSRIJK",
+          "waarom": "De netbeheerder meldt een beperking op afname in dit gebied; de piek afvlakken is dan geen besparing maar een voorwaarde om binnen het beschikbare vermogen te blijven.",
+          "signalen": [
+            {
+              "tekst": "de netbeheerder meldt voor dit gebied een beperking op AFNAME: extra vermogen van het net is hier niet zonder meer beschikbaar",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "collectief",
+          "naam": "Collectieve energiesystemen",
+          "commercieel": "PLAUSIBEL",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEMETEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 2,
+            "volledig": false,
+            "tekst": "0 van de 2 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "eigendomsverhouding",
+            "parkmanagement"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering",
+          "collectief": "GEBIED",
+          "klasse": "COLLECTIEF",
+          "waarom": "Dit pand telt 30 verblijfsobjecten; een gezamenlijke voorziening is dan vaak goedkoper per deelnemer; in dit gebied is zowel afname als teruglevering beperkt; wanneer het net aan beide kanten knelt, is onderling uitwisselen met buren vaak de enige route die nog ruimte maakt; waar bedrijven dicht bij elkaar zitten, kan één aansluiting of één batterij meerdere partijen bedienen.",
+          "signalen": [
+            {
+              "tekst": "dit pand telt 30 verblijfsobjecten",
+              "herkomst": "GEMETEN",
+              "bron": "Basisregistratie Adressen en Gebouwen (BAG)"
+            },
+            {
+              "tekst": "in dit gebied is zowel afname als teruglevering beperkt",
+              "herkomst": "GEMETEN",
+              "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+            },
+            {
+              "tekst": "25.190 vestigingen in deze gemeente",
+              "herkomst": "GEMETEN",
+              "bron": "CBS"
+            }
+          ],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "klimaat",
+          "naam": "Klimaatinstallaties",
+          "commercieel": "AFHANKELIJK",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 3,
+            "volledig": false,
+            "tekst": "0 van de 3 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "installaties",
+            "energielabel",
+            "gasverbruik"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het net is hier niet zonder meer beschikbaar",
+          "collectief": "ONBEKEND",
+          "klasse": "AFHANKELIJK",
+          "waarom": "Wij weten welk gegeven hier de doorslag geeft en dat gegeven hebben wij niet: welke installaties er nu staan en hoe oud ze zijn.",
+          "signalen": [],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "noodstroom",
+          "naam": "Noodstroom",
+          "commercieel": "AFHANKELIJK",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 2,
+            "volledig": false,
+            "tekst": "0 van de 2 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "kritieke_processen",
+            "installaties"
+          ],
+          "urgentie": "GEEN",
+          "urgentieReden": null,
+          "collectief": "ALLEEN",
+          "klasse": "AFHANKELIJK",
+          "waarom": "Wij weten welk gegeven hier de doorslag geeft en dat gegeven hebben wij niet: welke processen niet uit mogen vallen, en wat uitval kost.",
+          "signalen": [],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "carport",
+          "naam": "Solar carports",
+          "commercieel": "AFHANKELIJK",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 2,
+            "volledig": false,
+            "tekst": "0 van de 2 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "terreinoppervlak",
+            "bebouwingsbeperkingen"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op teruglevering; opwek kan hier niet zonder meer het net op",
+          "collectief": "ALLEEN",
+          "klasse": "AFHANKELIJK",
+          "waarom": "Wij weten welk gegeven hier de doorslag geeft en dat gegeven hebben wij niet: de oppervlakte van het parkeerterrein en of het uw eigendom is.",
+          "signalen": [],
+          "uitsluitingen": []
+        },
+        {
+          "sleutel": "warmtepomp",
+          "naam": "Warmtepompen",
+          "commercieel": "AFHANKELIJK",
+          "technisch": "ONBEKEND",
+          "financieel": "GEEN_VERBRUIK",
+          "bewijs": "GEEN",
+          "data": {
+            "heeft": 0,
+            "nodig": 3,
+            "volledig": false,
+            "tekst": "0 van de 3 benodigde gegevens"
+          },
+          "vervolggegevens": [
+            "energielabel",
+            "gasverbruik",
+            "afgiftetemperatuur"
+          ],
+          "urgentie": "KNELPUNT",
+          "urgentieReden": "de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het net is hier niet zonder meer beschikbaar",
+          "collectief": "ONBEKEND",
+          "klasse": "AFHANKELIJK",
+          "waarom": "Wij weten welk gegeven hier de doorslag geeft en dat gegeven hebben wij niet: het energielabel van het pand.",
+          "signalen": [],
+          "uitsluitingen": []
+        }
+      ],
+      "telling": {
+        "totaal": 12,
+        "perKlasse": {
+          "CONCREET": 2,
+          "KANSRIJK": 5,
+          "AFHANKELIJK": 4,
+          "COLLECTIEF": 1
+        },
+        "perCommercieel": {
+          "AANGETOOND": 2,
+          "PLAUSIBEL": 6,
+          "AFHANKELIJK": 4
+        },
+        "perTechnisch": {
+          "WAARSCHIJNLIJK": 1,
+          "ONBEKEND": 11
+        },
+        "perFinancieel": {
+          "GEEN_VERBRUIK": 12
+        },
+        "perUrgentie": {
+          "KNELPUNT": 11,
+          "GEEN": 1
+        },
+        "perCollectief": {
+          "ALLEEN": 9,
+          "ONBEKEND": 2,
+          "GEBIED": 1
+        },
+        "perBewijs": {
+          "GEMETEN": 8,
+          "GEEN": 4
+        },
+        "urgentieredenen": [
+          "KNELPUNT: de netbeheerder meldt in dit gebied een beperking op teruglevering; opwek kan hier niet zonder meer het net op",
+          "KNELPUNT: de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering",
+          "KNELPUNT: de netbeheerder meldt in dit gebied een beperking op afname; extra vermogen van het net is hier niet zonder meer beschikbaar",
+          "KNELPUNT: de netbeheerder meldt in dit gebied een beperking op zowel afname als teruglevering; uitbreiden en terugleveren vragen hier beide een andere route"
+        ]
+      },
+      "kern": true
+    },
+    {
+      "naam": "Subsidies en regelingen",
+      "sleutel": "subsidies",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "tabel",
+          "kop": "SPRILA — wat de regeling per eenheid uitkeert",
+          "kolommen": [
+            "Waarvoor",
+            "Mkb",
+            "Groot bedrijf"
+          ],
+          "rijen": [
+            [
+              "AC-laadstation vanaf 11 kW, één laadpunt",
+              "€ 800",
+              "€ 400"
+            ],
+            [
+              "AC-duopaal, 2 × 11 kW",
+              "€ 1.600",
+              "€ 800"
+            ],
+            [
+              "AC-laadstation vanaf 43 kW, één laadpunt",
+              "€ 1.760",
+              "€ 880"
+            ],
+            [
+              "AC-duopaal, 2 × 43 kW",
+              "€ 3.520",
+              "€ 1.760"
+            ],
+            [
+              "DC-snellader vanaf 20 kW",
+              "€ 3.900",
+              "€ 1.950"
+            ],
+            [
+              "DC-snellader vanaf 50 kW",
+              "€ 9.760",
+              "€ 4.880"
+            ],
+            [
+              "DC-snellader vanaf 100 kW",
+              "€ 17.700",
+              "€ 8.850"
+            ],
+            [
+              "DC-snellader vanaf 150 kW",
+              "€ 24.400",
+              "€ 12.200"
+            ],
+            [
+              "DC-snellader vanaf 220 kW",
+              "€ 31.000",
+              "€ 15.500"
+            ],
+            [
+              "DC-snellader vanaf 350 kW",
+              "€ 52.500",
+              "€ 26.250"
+            ],
+            [
+              "DC-snellader vanaf 550 kW",
+              "€ 88.000",
+              "€ 44.000"
+            ],
+            [
+              "Stationaire of geïntegreerde batterij, per kWh",
+              "€ 85",
+              "€ 60"
+            ],
+            [
+              "Maximaal subsidiabel batterijvermogen",
+              "1.000 kWh",
+              "1.000 kWh"
+            ]
+          ],
+          "voet": "Bedragen zoals RVO ze publiceert, gemeten op 2026-11-29. Voor het mkb is het bedrag doorgaans het dubbele van dat voor een groot bedrijf. Beoordeeld op geldigheid tegen peildatum 2026-12-07."
+        },
+        {
+          "soort": "kenmerken",
+          "kop": "Drempels die de regeling stelt",
+          "regels": [
+            {
+              "label": "Ondergrens subsidie per locatie",
+              "waarde": "€ 2.500",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — SPRILA",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+              "opgehaald": "2026-11-29"
+            },
+            {
+              "label": "Minimale subsidiabele kosten, mkb",
+              "waarde": "€ 6.250",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — SPRILA",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+              "opgehaald": "2026-11-29"
+            },
+            {
+              "label": "Minimale subsidiabele kosten, groot bedrijf",
+              "waarde": "€ 12.500",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — SPRILA",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+              "opgehaald": "2026-11-29"
+            }
+          ]
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Waarom hier geen bedrag voor úw situatie staat",
+          "tekst": "Een subsidiebedrag volgt uit het aantal laadpunten, hun vermogen en de omvang van uw bedrijf. Die gegevens hebben wij niet gevraagd — u hoeft niets aan te leveren voordat u iets terugkrijgt. Zodra bekend is wat u wilt plaatsen, rekenen wij het bedrag uit met precies de tabel hierboven, en dan staat elke stap in de berekening in het document."
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Wat u over deze regeling moet weten voordat u erop rekent",
+          "tekst": "Een subsidiebedrag is geen toekenning. Het budget voor de twee categorieën waarin vrijwel elke klant valt, was op 20 november 2026 al overtekend: laadinfrastructuur AC/DC voor andere aanvragers dan OV-concessiehouders of touringcarbedrijven met 2.263.602 euro op een budget van 68.500.000 euro, en stationaire of geïntegreerde batterij voor andere aanvragers met 817.810 euro op 45.000.000 euro. RVO behandelt op volgorde van datum binnenkomst, niet bij loting.\n\nOf de subsidiabele kosten de ondergrens halen, is hier NIET getoetst: dat vraagt een investeringsbedrag en dat ontbreekt zolang de prijsstaffel ontbreekt.\n\nUitgesloten van SPRILA: overheidsinstellingen (provincie, gemeente, waterschap, ZBO, openbaar lichaam) en ondernemers die laadinfrastructuur willen exploiteren. De aanvrager moet economische activiteiten uitvoeren en de laadinfrastructuur moet privé zijn: niet voor iedereen openbaar toegankelijk. Die drie voorwaarden toetst deze module niet.\n\nVanaf 2027 geldt de verplichting om binnen 13 weken na uitvoering van de installatiewerkzaamheden aan te vragen."
+        },
+        {
+          "soort": "tabel",
+          "kop": "Regelingen waarnaar het waard is te kijken",
+          "kolommen": [
+            "Regeling",
+            "Stand van het loket",
+            "Aanvraagperiode",
+            "Bron gelezen op"
+          ],
+          "rijen": [
+            [
+              "SVVE",
+              "Het loket staat open",
+              "niet gemeten",
+              "5 december 2026"
+            ],
+            [
+              "DUMAVA",
+              "Het loket is gesloten",
+              "1 juni 2026 t/m 16 oktober 2026",
+              "5 december 2026"
+            ],
+            [
+              "Flex-e",
+              "Het loket is gesloten",
+              "6 mei 2026 t/m 15 oktober 2026",
+              "5 december 2026"
+            ],
+            [
+              "SDE++",
+              "Het loket is gesloten",
+              "27 oktober 2026 t/m 26 november 2026",
+              "5 december 2026"
+            ],
+            [
+              "EIA",
+              "De stand van dit loket is niet vastgesteld",
+              "niet gemeten",
+              "5 december 2026"
+            ],
+            [
+              "Lokaal en provinciaal",
+              "De stand van dit loket is niet vastgesteld",
+              "niet gemeten",
+              "30 november 2026"
+            ]
+          ],
+          "voet": "Beoordeeld tegen peildatum 2026-12-07; register 1.0.0, opgesteld 2026-12-05 (2 dagen vóór deze peildatum). Een gesloten loket staat er met opzet bij: weten dat een ronde voorbij is, is iets anders dan niet weten dat de regeling bestaat. Wat elke regeling vraagt en van wie, staat in de technische bijlage."
+        },
+        {
+          "soort": "kenmerken",
+          "kop": "Wat deze regelingen per eenheid uitkeren",
+          "regels": [
+            {
+              "label": "DUMAVA — Subsidiepercentage, losse maatregelen",
+              "waarde": "20%",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — DUMAVA",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "DUMAVA — Subsidiepercentage, integraal project",
+              "waarde": "30%",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — DUMAVA",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "DUMAVA — Maximaal subsidiebedrag per aanvraag",
+              "waarde": "€ 1.500.000",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — DUMAVA",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/dumava",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "Flex-e — Subsidiepercentage van de subsidiabele kosten",
+              "waarde": "40%",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "Flex-e — Maximaal subsidiebedrag per aanvraag",
+              "waarde": "€ 300.000",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "Flex-e — Maximaal subsidiebedrag per aanvraag, landbouwonderneming",
+              "waarde": "€ 50.000",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "Flex-e — Minimaal subsidiebedrag per aanvraag",
+              "waarde": "€ 25.000",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — Flex-e, flexibiliteitsmaatregelen",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen",
+              "opgehaald": "2026-12-05"
+            },
+            {
+              "label": "EIA — Deel van de investeringskosten dat van de fiscale winst mag worden afgetrokken",
+              "waarde": "40%",
+              "herkomst": "VASTGESTELD_FEIT",
+              "bron": "RVO — Energie-investeringsaftrek (EIA)",
+              "bron_url": "https://www.rvo.nl/subsidies-financiering/eia",
+              "opgehaald": "2026-12-05"
+            }
+          ]
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Wat hierboven NIET staat",
+          "tekst": "Niets in dit register is een toezegging. Of een aanvraag wordt toegekend, beslist de uitvoerende dienst aan de hand van de regelingstekst, het beschikbare budget op het moment van aanvraag en de volledige aanvraag. Een gemeten bedrag per eenheid zegt wat de regeling PER EENHEID uitkeert wanneer een aanvraag wordt toegekend."
+        }
+      ],
+      "bronnen": [
+        "RVO — SPRILA (gemeten 29 november 2026)",
+        "RVO — SVVE",
+        "RVO — DUMAVA",
+        "RVO — Flex-e, flexibiliteitsmaatregelen",
+        "RVO — SDE++ aanvragen",
+        "RVO — Energie-investeringsaftrek (EIA)",
+        "KOOP SRU (officiële publicaties, Provinciaal blad) via data/initiatieven/initiatieven.json"
+      ],
+      "peildatum": "2026-12-07",
+      "bijlage": {
+        "blokken": [
+          {
+            "soort": "tabel",
+            "kop": "Per regeling: voor wie zij is en waar wij het hebben gelezen",
+            "kolommen": [
+              "Regeling",
+              "Voor wie de bron haar bedoelt",
+              "Vindplaats"
+            ],
+            "rijen": [
+              [
+                "SVVE — Subsidieregeling verduurzaming voor verenigingen van eigenaars",
+                "Een gemengde vereniging van eigenaars (VvE), een woonvereniging of een wooncoöperatie.",
+                "https://www.rvo.nl/subsidies-financiering/svve · 2026-12-05"
+              ],
+              [
+                "DUMAVA — Subsidieregeling duurzaam maatschappelijk vastgoed",
+                "Eigenaren van bestaand maatschappelijk vastgoed: gebouwen van decentrale overheden, onderwijsinstellingen, zorginstellingen, culturele instellingen, amateursportverenigingen, religieuze instellingen, gebouwen met een publieke functie, rijksmonumenten, en openbare lichamen die door gemeenten, provincies of waterschappen zijn ingesteld.",
+                "https://www.rvo.nl/subsidies-financiering/dumava · 2026-12-05"
+              ],
+              [
+                "Flex-e — subsidie voor flexibiliteitsmaatregelen",
+                "Grootverbruikers: organisaties met een elektriciteitsaansluiting groter dan 3x80 ampère en een contract met een meetbedrijf dat het verbruik vastlegt voor de energieleverancier en de netbeheerder.",
+                "https://www.rvo.nl/subsidies-financiering/flex-e/flexibiliteitsmaatregelen · 2026-12-05"
+              ],
+              [
+                "SDE++ — Stimulering Duurzame Energieproductie en Klimaattransitie",
+                "Bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen.",
+                "https://www.rvo.nl/subsidies-financiering/sde/aanvragen · 2026-12-05"
+              ],
+              [
+                "EIA — Energie-investeringsaftrek",
+                "Niet gelezen op de pagina die is opgehaald.",
+                "https://www.rvo.nl/subsidies-financiering/eia · 2026-12-05"
+              ],
+              [
+                "Lokale en provinciale subsidieregelingen",
+                "Per regeling verschillend; de regelingstekst bepaalt het. Niet gelezen.",
+                "https://zoek.officielebekendmakingen.nl/ · 2026-11-30"
+              ]
+            ],
+            "voet": "Deze doelgroepomschrijvingen zijn onze weergave van wat de bron over haar doelgroep zegt, en geen citaat: het vastgelegde gebruiksrecht op deze bron gaat over de bedragen uit een gepubliceerde regeling en niet over de paginatekst. De grond per regeling staat in data/subsidies/regelingen.json. Of uw organisatie binnen de omschrijving valt, stelt deze rapportage niet vast — lees daarvoor de regeling zelf via de vindplaats hiernaast. Van de lokale en provinciale regelingen staan het publicatiekenmerk, de publicatiedatum en de directe link per bekendmaking op het blad \"Wat er in dit gebied speelt\"; dat is de voorwaarde die de bron van die bekendmakingen stelt."
+          },
+          {
+            "soort": "tabel",
+            "kop": "Wat wij per regeling NIET hebben kunnen meten",
+            "kolommen": [
+              "Regeling",
+              "Niet gemeten"
+            ],
+            "rijen": [
+              [
+                "SVVE",
+                "De subsidiebedragen en -percentages per maatregel. De gelezen pagina's noemen budget en doelgroep, geen bedragen per maatregel. · Wat er per 1 juli 2027 precies aan de regeling verandert; de bron meldt alleen dat zij wijzigt."
+              ],
+              [
+                "DUMAVA",
+                "Of er in 2027 opnieuw kan worden aangevraagd. De bron zegt letterlijk dat zij dat meldt zodra het bekend is. · Welke energieprestatie het percentage van 30 naar 40 procent brengt. · Hoeveel van het budget van 405 miljoen euro is verleend."
+              ],
+              [
+                "Flex-e",
+                "Of en wanneer het loket opnieuw opengaat. De bron noemt geen nieuwe openstelling. · De regelingstekst in de Staatscourant is niet gelezen; de bedragen hierboven komen van de voorlichtingspagina."
+              ],
+              [
+                "SDE++",
+                "De basisbedragen en correctiebedragen per categorie. De SDE++ rekent met een bedrag per categorie en per subsidie-intensiteit; die tabellen staan in de regelingsbijlage en zijn niet gelezen. · Of en wanneer er een ronde 2027 komt — de bron noemt die niet. · Hoeveel van het verplichtingenbudget na de ronde 2026 is verleend."
+              ],
+              [
+                "EIA",
+                "Het minimale investeringsbedrag per bedrijfsmiddel — staat niet op de gelezen pagina. · Het maximale investeringsbedrag per kalenderjaar — staat niet op de gelezen pagina. · De aanmeldtermijn na het aangaan van de investeringsverplichting — staat niet op de gelezen pagina. · Het jaarbudget van de regeling — staat niet op de gelezen pagina. · Drie subpaden zijn geprobeerd en gaven HTTP 404: /eia/voorwaarden, /eia/aanvragen en /eia/aanvraagproces. De ontbrekende velden hierboven zijn dus niet elders binnen dit domein gemeten."
+              ],
+              [
+                "Lokaal en provinciaal",
+                "De bedragen, percentages, openstellingsperiodes en voorwaarden van elke lokale regeling. Alleen de publicatiemetadata is gemeten, niet de regelingstekst. · Of dit alle lokale energieregelingen van Nederland zijn. Het zijn de bekendmakingen die deze repository heeft opgehaald en getoetst, en dat is uitdrukkelijk niet hetzelfde."
+              ]
+            ],
+            "voet": "Een gegeven dat wij niet hebben kunnen meten, ONTBREEKT in het register. Dat is iets anders dan een bedrag van nul, en dat verschil staat hier omdat het de lezer naar een andere handeling stuurt: een ontbrekende meting vraagt een blik op de bron, een bedrag van nul vraagt dat niet."
+          },
+          {
+            "soort": "tabel",
+            "kop": "Budget en budgetstand per regeling",
+            "kolommen": [
+              "Regeling",
+              "Budget",
+              "Stand per",
+              "Toelichting"
+            ],
+            "rijen": [
+              [
+                "SVVE",
+                "€ 179.020.000",
+                "31 oktober 2026",
+                "Verduurzamingsadvies en -maatregelen: totaalbudget 179.020.000 euro over 2023 tot 2030; verleend voor advies 5.317.164 euro en voor maatregelen 116.522.977 euro; in behandeling 14.293.511 euro; nog beschikbaar 42.886.348 euro, stand per 31 oktober 2026. Voor laadpuntenadvies geldt een apart budget van 10.000.000 euro over 2024 tot 2030, waarvan 3.027.501 euro is verleend, 327.298 euro in behandeling is en 6.645.201 euro nog beschikbaar is, stand per dezelfde datum."
+              ],
+              [
+                "DUMAVA",
+                "€ 405.000.000",
+                "niet gemeten",
+                "Het budget van de openstelling 2026 is 405.000.000 euro. Hoeveel daarvan is verleend, staat niet op de gelezen pagina."
+              ],
+              [
+                "Flex-e",
+                "€ 16.150.573",
+                "16 oktober 2026",
+                "Verleend 15.689.843 euro, in behandeling 19.790.045 euro, nog beschikbaar 0 euro (0 procent) op 16 oktober 2026. Beide subcategorieën zijn overtekend; herverdeling van budget uit andere onderdelen was volgens de bron nog mogelijk."
+              ],
+              [
+                "SDE++",
+                "€ 8.000.000.000",
+                "niet gemeten",
+                "Het verplichtingenbudget van de ronde 2026 is 8.000.000.000 euro. Hoeveel daarvan na de ronde is verleend, staat niet op de gelezen pagina."
+              ]
+            ],
+            "voet": "Een budgetstand verandert per dag. Zonder de datum ernaast is niet te zien of u naar vorige week of naar vorig jaar kijkt, en daarom staat die kolom er. Een overtekend budget betekent dat er meer is aangevraagd dan er beschikbaar is."
+          },
+          {
+            "soort": "kenmerken",
+            "kop": "Aangekondigde wijzigingen",
+            "regels": [
+              {
+                "label": "SVVE — per 1 juli 2027",
+                "waarde": "De bron meldt dat de SVVE per 1 juli 2027 wijzigt. Wat er verandert, staat er niet bij.",
+                "herkomst": "VASTGESTELD_FEIT",
+                "bron": "RVO — SVVE",
+                "bron_url": "https://www.rvo.nl/subsidies-financiering/svve",
+                "opgehaald": "2026-12-05"
+              }
+            ]
+          }
+        ]
+      },
+      "regelingen": {
+        "versie": "1.0.0",
+        "peildatum": "2026-12-07",
+        "aantallen": {
+          "ACTUEEL_OPEN": 2,
+          "ACTUEEL_GESLOTEN": 3,
+          "NOG_NIET_OPEN": 0,
+          "VERLOPEN": 0,
+          "NIET_TE_BEOORDELEN": 2
+        },
+        "verlopen": [],
+        "uitgesloten": [],
+        "fout": null
+      },
+      "kern": false
+    },
+    {
+      "naam": "Wat uw netbeheerder hier aanbiedt",
+      "sleutel": "infrastructuur",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "tabel",
+          "kop": "Aantoonbaar van toepassing in dit gebied",
+          "kolommen": [
+            "Transportvorm",
+            "Onze classificatie",
+            "Onze lezing van de gemeten pagina"
+          ],
+          "rijen": [
+            [
+              "Aansluit- en transportovereenkomst (ATO) met vast transportvermogen",
+              "voorwaardelijk beschikbaar",
+              "De netbeheerder noemt geen gebiedsbeperking binnen zijn verzorgingsgebied, en deze gemeente valt volgens het netbeheerderregister in dat gebied."
+            ],
+            [
+              "Groepscontract / groepstransportovereenkomst (GTO) — Liander",
+              "voorwaardelijk beschikbaar",
+              "De netbeheerder noemt geen gebiedsbeperking binnen zijn verzorgingsgebied, en deze gemeente valt volgens het netbeheerderregister in dat gebied."
+            ],
+            [
+              "Capaciteitssturingscontract (CSC) — Liander",
+              "voorwaardelijk beschikbaar",
+              "Deze vorm geldt binnen een congestiegebied, en voor het gebied van deze gemeente is gemeten dat de afname en de teruglevering knelt, stand vernieuwd op 2026-10-19."
+            ],
+            [
+              "Capaciteitsbeperkingscontract op afroep (CBC-A) — Liander",
+              "voorwaardelijk beschikbaar",
+              "Deze vorm geldt binnen een congestiegebied, en voor het gebied van deze gemeente is gemeten dat de afname en de teruglevering knelt, stand vernieuwd op 2026-10-19."
+            ]
+          ],
+          "voet": "Wat hierboven staat, is onze lezing van pagina's die wij zelf hebben gemeten, en geen toezegging van uw netbeheerder: de classificatie is de onze. Voor dit register hebben wij geen licentieverklaring gemeten en wij noemen er daarom geen licentie bij; wat de uitspraak navolgbaar maakt, is de pagina en de datum. Gemeten: https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten (gemeten 2026-11-30); https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/transportovereenkomst-voor-groepen (gemeten 2026-11-30); https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/csc (gemeten 2026-11-30); https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-a (gemeten 2026-11-30)."
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "In dit gebied knelt het net, en dat maakt deze vormen hier relevant",
+          "tekst": "Acht vormen van uw netbeheerder gelden uitsluitend binnen een congestiegebied: Capaciteitssturingscontract (CSC) — Liander, Capaciteitsbeperkingscontract op afroep (CBC-A) — Liander, Capaciteitsbeperkingscontract met vast tijdvenster (CBC-T) — Liander, Groeps capaciteitsbeperkingscontract op afroep (groeps-CBC) — Liander en nog 4. De volledige lijst staat in de technische bijlage. De capaciteitskaart meldt voor dit gebied, stand 2026-10-19 een beperking op de afname en de teruglevering. Een congestiegebied is precies de omstandigheid waarvoor deze vormen zijn bedoeld, dus het is hier zinvol om ernaar te vragen. Dat is de stand van het gebied en geen uitspraak over uw aansluiting: welke van deze vormen op uw EAN van toepassing is, zegt uw netbeheerder."
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Gebiedscapaciteit is iets anders dan uw aansluitcapaciteit",
+          "tekst": "Dat er in een gebied ruimte op het net is, zegt niets over wat ú mag afnemen of terugleveren: dat staat in uw eigen transportovereenkomst. En andersom — in een gebied met congestie kan uw bestaande aansluiting nog ruimte hebben die u niet gebruikt. Alleen uw netbeheerder kan op uw EAN-nummer zeggen wat er werkelijk beschikbaar is. Die aanvraag stellen wij voor u op."
+        }
+      ],
+      "bronnen": [
+        "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten (opgehaald 2026-11-30)",
+        "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/transportovereenkomst-voor-groepen (opgehaald 2026-11-30)",
+        "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/csc (opgehaald 2026-11-30)",
+        "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-a (opgehaald 2026-11-30)",
+        "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+      ],
+      "bijlage": {
+        "blokken": [
+          {
+            "soort": "tabel",
+            "kop": "Alle vastgelegde transportvormen voor deze netbeheerder",
+            "kolommen": [
+              "Vorm",
+              "Onze classificatie",
+              "Landelijk",
+              "Pagina die wij hebben gemeten",
+              "Gemeten op"
+            ],
+            "rijen": [
+              [
+                "Aansluit- en transportovereenkomst (ATO) met vast transportvermogen",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten — één pagina voor 5 netbeheerders",
+                "2026-11-30"
+              ],
+              [
+                "Groepscontract / groepstransportovereenkomst (GTO) — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/transportovereenkomst-voor-groepen",
+                "2026-11-30"
+              ],
+              [
+                "Capaciteitssturingscontract (CSC) — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/csc",
+                "2026-11-30"
+              ],
+              [
+                "Capaciteitsbeperkingscontract op afroep (CBC-A) — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-a",
+                "2026-11-30"
+              ],
+              [
+                "Capaciteitsbeperkingscontract met vast tijdvenster (CBC-T) — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-t",
+                "2026-11-30"
+              ],
+              [
+                "Groeps capaciteitsbeperkingscontract op afroep (groeps-CBC) — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/groeps-cbc",
+                "2026-11-30"
+              ],
+              [
+                "Redispatch met vrije biedingen — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/alles-over-netcongestie/redispatch-vrije-biedingen",
+                "2026-11-30"
+              ],
+              [
+                "Biedplichtcontract voor redispatch — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/biedplichtcontract-voor-redispatch",
+                "2026-11-30"
+              ],
+              [
+                "Gepland koelen — Liander",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/gepland-koelen",
+                "2026-11-30"
+              ],
+              [
+                "Congestieverzachter (maatschappelijk prioriteren)",
+                "voorwaardelijk beschikbaar",
+                "nee",
+                "https://www.rendonetwerken.nl/maatschappelijk-prioriteren/congestieverzachters/ — één pagina voor 4 netbeheerders",
+                "2026-11-30"
+              ],
+              [
+                "Blokstroom met een tijdsblok overdag in de zomer (pilot) — Liander",
+                "proef",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten/blokstroom",
+                "2026-11-30"
+              ],
+              [
+                "Reststroom (Volledig Variabel Transportrecht) — Liander",
+                "aangekondigd",
+                "nee",
+                "https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten",
+                "2026-11-30"
+              ],
+              [
+                "Congestiemanagement als wettelijke taak van de netbeheerder",
+                "beschikbaar",
+                "ja",
+                "https://www.netbeheernederland.nl/netcapaciteit-en-flexibiliteit/congestiemanagement",
+                "2026-11-30"
+              ],
+              [
+                "GOPACS — landelijk congestiemanagementplatform",
+                "beschikbaar",
+                "ja",
+                "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/hoe-werkt-het/gopacs",
+                "2026-11-30"
+              ],
+              [
+                "Deelnameverplichting congestiemanagement",
+                "voorwaardelijk beschikbaar",
+                "ja",
+                "https://www.enexis.nl/zakelijk/netcapaciteit/congestie/congestiemanagement/fasen/deelnameverplichting",
+                "2026-11-30"
+              ],
+              [
+                "Landelijk raamcontract congestiemanagement met een CSP",
+                "onbekend",
+                "ja",
+                "https://coteqnetbeheer.nl/nieuws/congestiemanagement-eenvoudiger-door-landelijk-raamcontract",
+                "2026-11-30"
+              ]
+            ],
+            "voet": "Elke regel draagt de URL waar wij hem hebben gemeten en de datum waarop; een vorm zonder die twee komt niet door de module heen. Staat er achter een URL dat die ene pagina voor meer netbeheerders geldt, dan hebben wij hem bij één van hen gelezen en schrijven wij de inhoud niet aan uw eigen netbeheerder toe. De classificatie in de tweede kolom is de onze; voor dit register is geen licentieverklaring gemeten."
+          },
+          {
+            "soort": "tabel",
+            "kop": "Aangeboden, maar wij kunnen niet vaststellen of u ervoor in aanmerking komt",
+            "kolommen": [
+              "Transportvorm",
+              "Onze classificatie",
+              "Wat de doorslag geeft"
+            ],
+            "rijen": [
+              [
+                "Blokstroom met een tijdsblok overdag in de zomer (pilot) — Liander",
+                "proef",
+                "Liander noemt geen gebied voor deze pilot."
+              ],
+              [
+                "Reststroom (Volledig Variabel Transportrecht) — Liander",
+                "aangekondigd",
+                "Liander: de beschikbaarheid hangt af van de restcapaciteit in het gebied waar de aanvraag wordt gedaan; is die ruimte er niet, dan wordt geen transportrecht afgesloten."
+              ]
+            ],
+            "voet": "Deze vormen biedt uw netbeheerder aan, maar of zij op uw aansluiting van toepassing zijn, hangt af van gegevens die wij niet hebben: op welk station u zit, of u in een congestiegebied ligt, en hoeveel transportvermogen u nu gecontracteerd heeft."
+          },
+          {
+            "soort": "tabel",
+            "kop": "Landelijke kaders — géén lokale toezegging",
+            "kolommen": [
+              "Kader",
+              "Onze classificatie",
+              "Wat het inhoudt"
+            ],
+            "rijen": [
+              [
+                "Congestiemanagement als wettelijke taak van de netbeheerder",
+                "beschikbaar",
+                "Kader. Raakt grootverbruikers in gebieden waar de netbeheerder netcongestie heeft afgekondigd."
+              ],
+              [
+                "GOPACS — landelijk congestiemanagementplatform",
+                "beschikbaar",
+                "Congestie Service Providers (CSP's) en, via een CSP, grootverbruikers met flexibel vermogen."
+              ],
+              [
+                "Deelnameverplichting congestiemanagement",
+                "voorwaardelijk beschikbaar",
+                "Grootzakelijke klanten met een gecontracteerd transportvermogen van 1 MW of meer; vanaf 60 MW gelden afspraken over flexibiliteit volgens de gemeten bron altijd."
+              ],
+              [
+                "Landelijk raamcontract congestiemanagement met een CSP",
+                "onbekend",
+                "Congestie Service Providers, niet eindklanten."
+              ]
+            ],
+            "voet": "Dit zijn landelijke regelingen. Dat zij bestaan, betekent NIET dat zij hier beschikbaar zijn: de uitvoering verschilt per netbeheerder en per gebied. Wij noemen ze omdat u ernaar kunt vragen, niet omdat wij ze u kunnen toezeggen."
+          }
+        ]
+      },
+      "kern": true
+    },
+    {
+      "naam": "Wat de wet van u vraagt",
+      "sleutel": "wetgeving",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "tabel",
+          "kop": "Verplichtingen die hier kunnen gelden",
+          "kolommen": [
+            "Verplichting",
+            "Status",
+            "Wat de doorslag geeft"
+          ],
+          "rijen": [
+            [
+              "Energielabel bij verkoop, verhuur en oplevering",
+              "Mogelijk van toepassing",
+              "beslissend is: of verkoop, verhuur, oplevering of een ingrijpende renovatie aan de orde is en het geregistreerde energielabel van dit adres uit EP-Online, met de opnamedatum"
+            ],
+            [
+              "Energiebeheersysteem bij meer dan 85 TJ (herziene EED)",
+              "Gaat later in",
+              "Deze verplichting gaat in op 2027-10-11 en dat is na de datum van dit document (2026-12-07). Wat hieronder over de criteria staat, is daarom een vooruitblik en geen uitspraak over vandaag."
+            ],
+            [
+              "CO2-grenswaarde werkgebonden personenmobiliteit in 2050",
+              "Gaat later in",
+              "Deze verplichting gaat in op 2050-01-01 en dat is na de datum van dit document (2026-12-07). Wat hieronder over de criteria staat, is daarom een vooruitblik en geen uitspraak over vandaag."
+            ],
+            [
+              "Energiebesparingsplicht voor de activiteit",
+              "Onvoldoende gegevens",
+              "beslissend is: het jaarlijkse elektriciteitsgebruik op deze locatie in kWh, over een kalenderjaar en het jaarlijkse gebruik aan aardgas of aardgasequivalenten op deze locatie in m3"
+            ],
+            [
+              "Energiebesparingsplicht voor de gebruiksfunctie",
+              "Onvoldoende gegevens",
+              "beslissend is: het jaarlijkse elektriciteitsgebruik op deze locatie in kWh en het jaarlijkse gebruik aan aardgas of aardgasequivalenten op deze locatie in m3"
+            ],
+            [
+              "Informatieplicht energiebesparing",
+              "Onvoldoende gegevens",
+              "beslissend is: het energiegebruik over een kalenderjaar in kWh elektriciteit en m3 aardgasequivalent en het nummer van inschrijving in het handelsregister"
+            ],
+            [
+              "Onderzoeksplicht energiebesparing",
+              "Onvoldoende gegevens",
+              "beslissend is: het jaarlijkse elektriciteitsgebruik op deze locatie in kWh en het jaarlijkse gebruik aan aardgasequivalenten op deze locatie in m3"
+            ],
+            [
+              "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie",
+              "Onvoldoende gegevens",
+              "beslissend is: of een ingrijpende renovatie is gepland en wat die omvat en het aantal parkeervakken"
+            ],
+            [
+              "EED-auditplicht voor grote ondernemingen",
+              "Onvoldoende gegevens",
+              "beslissend is: het aantal fte inclusief deelnemingen en verbonden ondernemingen en de jaaromzet en het balanstotaal op concernniveau"
+            ],
+            [
+              "Rapportage werkgebonden personenmobiliteit",
+              "Onvoldoende gegevens",
+              "beslissend is: het aantal werknemers op 1 januari van het kalenderjaar en of de onderneming een vergoeding, fiets, bromfiets, motorvoertuig, ov-bewijs of andere mobiliteitsvoorziening beschikbaar stelt"
+            ],
+            [
+              "Labelverplichting kantoorgebouw (energielabel C)",
+              "Niet van toepassing",
+              "Aantoonbaar niet van toepassing op grond van gemeten gegevens — gebruiksdoel: gemeten \"woonfunctie\", vereist een van: kantoorfunctie."
+            ],
+            [
+              "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken",
+              "Niet van toepassing",
+              "Aantoonbaar niet van toepassing op grond van gemeten gegevens — gebruiksdoel_niet: gemeten \"woonfunctie\", vereist geen van: woonfunctie, logiesfunctie."
+            ],
+            [
+              "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw",
+              "Niet van toepassing",
+              "Aantoonbaar niet van toepassing op grond van gemeten gegevens — gebruiksdoel_niet: gemeten \"woonfunctie\", vereist geen van: woonfunctie, logiesfunctie."
+            ]
+          ],
+          "voet": "Een verplichting komt alleen op VASTGESTELD te staan als elk toepassingscriterium met een GEMETEN gegeven is getoetst. Een keuze in het aanvraagformulier telt daarvoor niet: dat u \"kantoorpand\" aanvinkt, maakt het pand nog geen kantoor in de zin van de regeling. Dit blad is een wegwijzer en geen juridisch advies."
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Wat dit blad niet is",
+          "tekst": "Dit is geen juridisch advies en geen toets op naleving. Wij leggen naast elkaar welke regelingen er bestaan en welk gegeven bepaalt of zij op u van toepassing zijn. De hieronder genoemde oplossingen hebben met deze verplichting te maken; zij zijn er geen antwoord op. Of een eis een gebouw raakt en of eraan is tegemoetgekomen, beoordeelt het bevoegd gezag aan de hand van gegevens die in deze rapportage deels ontbreken. Het oordeel daarover is aan het bevoegd gezag, niet aan uw installateur. De wetteksten achter dit blad zijn opgehaald op 2026-11-30, 7 dagen vóór de datum van deze rapportage; register wetgeving-2026-11-30."
+        }
+      ],
+      "bronnen": [
+        "Besluit activiteiten leefomgeving (wetgeving, geraadpleegd via KOOP)",
+        "Besluit bouwwerken leefomgeving (wetgeving, geraadpleegd via KOOP)",
+        "Wet uitvoering EU-handelingen energie-efficientie (wetgeving, geraadpleegd via KOOP)",
+        "Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie (wetgeving, geraadpleegd via KOOP)"
+      ],
+      "bijlage": {
+        "blokken": [
+          {
+            "soort": "tabel",
+            "kop": "Per verplichting: wat er is getoetst",
+            "kolommen": [
+              "Verplichting",
+              "Grondslag",
+              "Status",
+              "Getoetst",
+              "Open"
+            ],
+            "rijen": [
+              [
+                "Energiebesparingsplicht voor de activiteit",
+                "Besluit activiteiten leefomgeving artikel 5.15",
+                "Onvoldoende gegevens",
+                "2",
+                "4"
+              ],
+              [
+                "Energiebesparingsplicht voor de gebruiksfunctie",
+                "Besluit bouwwerken leefomgeving artikel 3.84",
+                "Onvoldoende gegevens",
+                "2",
+                "3"
+              ],
+              [
+                "Informatieplicht energiebesparing",
+                "Besluit activiteiten leefomgeving artikel 5.15a",
+                "Onvoldoende gegevens",
+                "2",
+                "3"
+              ],
+              [
+                "Onderzoeksplicht energiebesparing",
+                "Besluit activiteiten leefomgeving artikel 5.15b",
+                "Onvoldoende gegevens",
+                "2",
+                "3"
+              ],
+              [
+                "Labelverplichting kantoorgebouw (energielabel C)",
+                "Besluit bouwwerken leefomgeving artikel 3.87",
+                "Niet van toepassing",
+                "4",
+                "4"
+              ],
+              [
+                "Energielabel bij verkoop, verhuur en oplevering",
+                "Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29",
+                "Mogelijk van toepassing",
+                "3",
+                "5"
+              ],
+              [
+                "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken",
+                "Besluit bouwwerken leefomgeving artikel 3.87b",
+                "Niet van toepassing",
+                "2",
+                "5"
+              ],
+              [
+                "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw",
+                "Besluit bouwwerken leefomgeving artikel 4.160b",
+                "Niet van toepassing",
+                "3",
+                "5"
+              ],
+              [
+                "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie",
+                "Besluit bouwwerken leefomgeving artikel 5.21c",
+                "Onvoldoende gegevens",
+                "2",
+                "4"
+              ],
+              [
+                "EED-auditplicht voor grote ondernemingen",
+                "Wet uitvoering EU-handelingen energie-efficientie artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194)",
+                "Onvoldoende gegevens",
+                "3",
+                "5"
+              ],
+              [
+                "Energiebeheersysteem bij meer dan 85 TJ (herziene EED)",
+                "Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie artikel 11, eerste en tweede lid",
+                "Gaat later in",
+                "1",
+                "4"
+              ],
+              [
+                "Rapportage werkgebonden personenmobiliteit",
+                "Besluit activiteiten leefomgeving artikel 18.15, met de aanwijzing en uitzonderingen van artikel 18.11",
+                "Onvoldoende gegevens",
+                "2",
+                "5"
+              ],
+              [
+                "CO2-grenswaarde werkgebonden personenmobiliteit in 2050",
+                "Besluit activiteiten leefomgeving artikel 18.12, eerste lid",
+                "Gaat later in",
+                "2",
+                "3"
+              ]
+            ],
+            "voet": "De kolom GETOETST telt de toepassingscriteria waarvoor wij een gemeten gegeven hadden; OPEN telt wat wij niet hebben kunnen vaststellen. Een criterium met uitkomst ONBEKEND betekent dat wij het gegeven missen — niet dat de verplichting niet geldt."
+          },
+          {
+            "soort": "kenmerken",
+            "kop": "Open punten bij Energielabel bij verkoop, verhuur en oplevering",
+            "regels": [
+              {
+                "label": "Punt 1",
+                "waarde": "Of er een transactie, oplevering of ingrijpende renovatie aan de orde is. Dat is geen gebouwkenmerk en komt uit geen enkel register.",
+                "herkomst": "AFGELEID",
+                "bron": "Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29"
+              },
+              {
+                "label": "Punt 2",
+                "waarde": "Of het gebouw alleenstaand is in de zin van artikel 6.28, onder f.",
+                "herkomst": "AFGELEID",
+                "bron": "Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29"
+              },
+              {
+                "label": "Punt 3",
+                "waarde": "De overige uitzonderingen van artikel 6.28: niet bestemd om te worden verwarmd of gekoeld voor personen, erediensten, gebruik van ten hoogste twee jaar, een woon- of logiesfunctie die minder dan vier maanden per jaar wordt gebruikt met minder dan 25% van het verbruik bij permanent gebruik, en verwerving met het oog op sloop.",
+                "herkomst": "AFGELEID",
+                "bron": "Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29"
+              },
+              {
+                "label": "Punt 4",
+                "waarde": "De ingangsdatum hieronder is de inwerkingtreding van de GEMETEN tekst. De energielabelverplichting bij verkoop en verhuur bestond daarvoor onder het Besluit energieprestatie gebouwen; die eerdere datum is niet gemeten.",
+                "herkomst": "AFGELEID",
+                "bron": "Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29"
+              },
+              {
+                "label": "Punt 5",
+                "waarde": "Of er voor dit gebouw al een geldig energielabel is afgegeven.",
+                "herkomst": "AFGELEID",
+                "bron": "Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29"
+              }
+            ]
+          }
+        ]
+      },
+      "kern": false
+    },
+    {
+      "naam": "Wat er in dit gebied speelt",
+      "sleutel": "initiatieven",
+      "status": "LEEG",
+      "blokken": [],
+      "bronnen": [],
+      "waarom": "Wij hebben in de officiële bekendmakingen die wij raadplegen geen energie-initiatief in dit gebied gevonden. Dat betekent niet dat er niets gebeurt — het betekent dat er niets is gepubliceerd op een plek waar wij kijken.",
+      "kern": true
+    },
+    {
+      "naam": "Netbeheerder en transportcapaciteit",
+      "sleutel": "netbeheerder",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "kenmerken",
+          "kop": "Uw netbeheerder",
+          "regels": [
+            {
+              "label": "Netbeheerder elektriciteit",
+              "waarde": "Liander",
+              "eenheid": null,
+              "herkomst": "AFGELEID",
+              "bron": "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+              "bron_url": null,
+              "opgehaald": null,
+              "zekerheid": "EENDUIDIG"
+            }
+          ]
+        },
+        {
+          "soort": "tabel",
+          "kop": "Congestiestatus in dit gebied, per netvlak en per richting",
+          "kolommen": [
+            "Richting",
+            "Netvlak",
+            "Status",
+            "Gebied",
+            "Vernieuwd op"
+          ],
+          "rijen": [
+            [
+              "Afname",
+              "Regionale netbeheerder (middenspanning)",
+              "rood — Tekort aan transportcapaciteit met wachtrij",
+              "OS WINSELINGSEWEG 10-1i",
+              "2026-10-30"
+            ],
+            [
+              "Afname",
+              "TenneT (hoogspanning)",
+              "rood — Tekort aan transportcapaciteit met wachtrij",
+              "Station Nijmegen 150",
+              "2026-10-19"
+            ],
+            [
+              "Teruglevering",
+              "Regionale netbeheerder (middenspanning)",
+              "transparant — Transportcapaciteit beschikbaar zonder wachtrij",
+              "OS WINSELINGSEWEG 10-1i",
+              "2026-10-30"
+            ],
+            [
+              "Teruglevering",
+              "TenneT (hoogspanning)",
+              "rood — Tekort aan transportcapaciteit met wachtrij",
+              "Station Nijmegen 150",
+              "2026-10-19"
+            ]
+          ],
+          "voet": "Afname en teruglevering zijn twee verschillende vragen, en het middenspanningsnet van uw netbeheerder en het hoogspanningsnet van TenneT zijn twee verschillende netten. Een gebied kan op het ene net ruimte hebben en op het andere niet; wij voegen die statussen daarom niet samen."
+        },
+        {
+          "soort": "tabel",
+          "kop": "Transportcapaciteit en wachtrij in dit gebied, per netvlak",
+          "kolommen": [
+            "Richting",
+            "Netvlak",
+            "Aanwezig",
+            "Benodigd",
+            "Wachtrij",
+            "Verzoeken"
+          ],
+          "rijen": [
+            [
+              "Afname",
+              "Regionale netbeheerder (middenspanning)",
+              "65 MW",
+              "48 MW",
+              "11,4 MW",
+              "54"
+            ],
+            [
+              "Afname",
+              "TenneT (hoogspanning)",
+              "3.000 MW",
+              "4.549 MW",
+              "3.932 MW",
+              "18"
+            ],
+            [
+              "Teruglevering",
+              "Regionale netbeheerder (middenspanning)",
+              "98 MW",
+              "0 MW (minder dan 0,5 MW)",
+              "2,7 MW",
+              "16"
+            ],
+            [
+              "Teruglevering",
+              "TenneT (hoogspanning)",
+              "2.613 MW",
+              "4.654 MW",
+              "5.033 MW",
+              "15"
+            ]
+          ],
+          "voet": "Deze getallen gelden voor het hele voedingsgebied respectievelijk het hele congestiegebied, en zij zijn NIET bij elkaar op te tellen: de wachtrij van TenneT bestaat uit klanten met een hoogspanningsaansluiting en die van uw netbeheerder uit klanten op het middenspanningsnet. \"Niet getoond door de netbeheerder\" betekent dat er wél een wachtrij is: bij drie of minder partijen houdt de bron het vermogen achter omdat het herleidbaar zou zijn. \"Onbekend\" betekent dat de bron hier geen cijfer publiceert — niet dat het nul is."
+        },
+        {
+          "soort": "tabel",
+          "kop": "Netuitbreidingen die in dit gebied gepland staan",
+          "kolommen": [
+            "Project",
+            "Stand",
+            "Beoogd jaar",
+            "Netbeheerder",
+            "Bron"
+          ],
+          "rijen": [
+            [
+              "Lelystad 380 kV verzwaren 380/150 kV netwerk",
+              "in uitvoering",
+              "2030",
+              "TenneT",
+              "investeringsplan"
+            ],
+            [
+              "Zutphen-Lochem 150 kV verzwaren verbinding",
+              "bevestigd",
+              "2031",
+              "TenneT",
+              "investeringsplan"
+            ],
+            [
+              "Eerbeek 150 kV vervangen station",
+              "bevestigd",
+              "2036",
+              "TenneT",
+              "investeringsplan"
+            ],
+            [
+              "Bilthoven 150 kV realiseren station",
+              "bevestigd",
+              "2036",
+              "TenneT",
+              "investeringsplan"
+            ],
+            [
+              "Ulft 150 kV vervangen station",
+              "bevestigd",
+              "2036",
+              "TenneT",
+              "investeringsplan"
+            ],
+            [
+              "Woudhuis-Eerbeek 150 kV realiseren 3e circuit",
+              "bevestigd",
+              "2036",
+              "TenneT",
+              "investeringsplan"
+            ]
+          ],
+          "voet": "De beoogde inbedrijfname is een indicatie en geen garantie. Eén verzwaring lost niet altijd de volledige congestie op, en een uitbreiding kan alleen capaciteit voor afname óf alleen voor teruglevering opleveren. Er zijn er 28; de volledige lijst staat in de bijlage."
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Deze status gaat over het gebied en niet over uw aansluiting",
+          "tekst": "Wat hierboven staat, is de status van het voedingsgebied en van het hoogspanningsgebied waarin dit adres ligt. Het zegt niets over uw aansluitwaarde, niets over uw gecontracteerde transportvermogen, niets over uw plaats in een wachtrij en niets over de vraag of teruglevering op uw aansluiting mogelijk is. In een rood gebied kan uw bestaande aansluiting ruimte hebben die u niet gebruikt, en in een transparant gebied kan uw aanvraag toch afgewezen worden. Alleen uw netbeheerder kan op uw EAN-nummer zeggen wat er werkelijk beschikbaar is. Het wordt afgeraden om puur op basis van de capaciteitskaart investeringen te doen waarbij extra vermogen nodig is."
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Herkomst en actualiteit",
+          "tekst": "Bron: Capaciteitskaart elektriciteitsnet, Netbeheer Nederland, gemeten op 2026-12-07. De capaciteitskaart is met grote zorg samengesteld. Desondanks kunnen geen garanties worden gegeven voor de volledigheid, juistheid of actualiteit van de informatie op deze kaart. U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid. De netbeheerder bepaalt zelf wanneer hij zijn gegevens vernieuwt; de kolom \"Vernieuwd op\" in de tabel hierboven noemt die datum. De bron zelf: \"De kaart wordt dus niet altijd volledig ge-update.\""
+        },
+        {
+          "soort": "voorbehoud",
+          "kop": "Transportcapaciteit in dit gebied",
+          "tekst": "En los daarvan geldt iets wat vaak verkeerd wordt gelezen: dat een gebied als congestiegebied is aangewezen, betekent NIET dat uw aansluiting geen transportcapaciteit heeft. Congestie geldt voor een netvlak en een richting — afname of teruglevering — en bestaande aansluitingen behouden hun contractvermogen. Omgekeerd betekent een gebied zonder congestiemelding niet dat een verzwaring zonder meer mogelijk is. Alleen een capaciteitstoets van uw netbeheerder op uw EAN geeft daar antwoord op.",
+          "verwijzing": null
+        }
+      ],
+      "congestie": {
+        "vorm": "PER_RICHTING",
+        "afname": {
+          "MIDDENSPANNING_RNB": "ROOD",
+          "HOOGSPANNING_TENNET": "ROOD"
+        },
+        "teruglevering": {
+          "MIDDENSPANNING_RNB": "TRANSPARANT",
+          "HOOGSPANNING_TENNET": "ROOD"
+        },
+        "beperkt_afname": true,
+        "beperkt_teruglevering": true,
+        "gebied": null,
+        "vernieuwd_op": "2026-10-19",
+        "herkomst_afname": {
+          "gebied": null,
+          "vernieuwd_op": "2026-10-19",
+          "netvlakken": [
+            "MIDDENSPANNING_RNB",
+            "HOOGSPANNING_TENNET"
+          ],
+          "per_netvlak": {
+            "MIDDENSPANNING_RNB": {
+              "gebied": "OS WINSELINGSEWEG 10-1i",
+              "vernieuwd_op": "2026-10-30"
+            },
+            "HOOGSPANNING_TENNET": {
+              "gebied": "Station Nijmegen 150",
+              "vernieuwd_op": "2026-10-19"
+            }
+          },
+          "waarom": "de uitkomst rust op 2 netvlakken met verschillende gebiedsnamen (OS WINSELINGSEWEG 10-1i / Station Nijmegen 150); één naam noemen zou het ene netvlak aan het andere toeschrijven"
+        },
+        "herkomst_teruglevering": {
+          "gebied": "Station Nijmegen 150",
+          "vernieuwd_op": "2026-10-19",
+          "netvlakken": [
+            "HOOGSPANNING_TENNET"
+          ],
+          "per_netvlak": {
+            "HOOGSPANNING_TENNET": {
+              "gebied": "Station Nijmegen 150",
+              "vernieuwd_op": "2026-10-19"
+            }
+          },
+          "waarom": null
+        },
+        "gebied_waarom": "de uitkomst rust op 3 netvlakken met verschillende gebiedsnamen (OS WINSELINGSEWEG 10-1i / Station Nijmegen 150); één naam noemen zou het ene netvlak aan het andere toeschrijven"
+      },
+      "bronnen": [
+        "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+        "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland"
+      ],
+      "kern": false
+    },
+    {
+      "naam": "Wat wij in de buurt hebben opgeleverd",
+      "sleutel": "praktijkcases",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "cases",
+          "kop": "Opgeleverd in deze gemeente",
+          "toelichting": null,
+          "cases": [
+            {
+              "titel": "Van Beethovenstraat, Nijmegen",
+              "plaats": "Nijmegen",
+              "sector": "Wooncomplex",
+              "opgeleverd": "juni 2024",
+              "assets": [],
+              "route": null
+            },
+            {
+              "titel": "Burchtstraat, Nijmegen",
+              "plaats": "Nijmegen",
+              "sector": "Wooncomplex",
+              "opgeleverd": "oktober 2024",
+              "assets": [],
+              "route": null
+            },
+            {
+              "titel": "Kwakkenbergflat, Nijmegen",
+              "plaats": "Nijmegen",
+              "sector": "Wooncomplex",
+              "opgeleverd": "maart 2024",
+              "assets": [],
+              "route": null
+            },
+            {
+              "titel": "Piersonstraat 75-77, Nijmegen",
+              "plaats": "Nijmegen",
+              "sector": "Wooncomplex",
+              "opgeleverd": "juli 2025",
+              "assets": [],
+              "route": null
+            }
+          ]
+        }
+      ],
+      "bronnen": [
+        "Eigen projectregister"
+      ],
+      "kern": true
+    },
+    {
+      "naam": "Vervolgstappen",
+      "sleutel": "vervolgstappen",
+      "status": "GEREED",
+      "blokken": [
+        {
+          "soort": "grafiek",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"178mm\" height=\"68.186mm\" viewBox=\"0 0 178 68.186\" role=\"img\" aria-label=\"Waar u nu staat — Deze rapportage; Uw verbruik; De doorrekening; Opname op locatie; Het besluit van de eigenaren\" font-family=\"'Space Grotesk','Helvetica Neue',Arial,sans-serif\" style=\"display:block;max-width:100%;height:auto\"><title>Waar u nu staat — Deze rapportage; Uw verbruik; De doorrekening; Opname op locatie; Het besluit van de eigenaren</title><text x=\"0\" y=\"3.334\" font-size=\"3.175\" fill=\"#0b1c30\" font-weight=\"700\">Waar u nu staat</text><line x1=\"2.2\" y1=\"9.199\" x2=\"2.2\" y2=\"58.78\" stroke=\"#e2e8f0\" stroke-width=\"0.5\"/><circle cx=\"2.2\" cy=\"9.199\" r=\"1.5\" fill=\"#10b981\"/><text x=\"6.6\" y=\"9.649\" font-size=\"2.999\" fill=\"#0b1c30\" font-weight=\"700\">Deze rapportage</text><text x=\"6.6\" y=\"13.406\" font-size=\"2.646\" fill=\"#434656\">Uw pand opgezocht, het dak gemeten, de netbeheerder vastgesteld. Zonder dat u iets hoefde aan te leveren.</text><circle cx=\"2.2\" cy=\"20.655\" r=\"1.5\" fill=\"#0052ff\"/><text x=\"6.6\" y=\"21.105\" font-size=\"2.999\" fill=\"#0b1c30\" font-weight=\"700\">Uw verbruik</text><text x=\"6.6\" y=\"24.862\" font-size=\"2.646\" fill=\"#434656\">Een jaarnota, en bij voorkeur kwartierdata. Zonder verbruik in de tijd bestaat er geen terugverdientijd.</text><circle cx=\"2.2\" cy=\"32.111\" r=\"1.5\" fill=\"#737688\"/><text x=\"6.6\" y=\"32.561\" font-size=\"2.999\" fill=\"#0b1c30\" font-weight=\"700\">De doorrekening</text><text x=\"6.6\" y=\"36.318\" font-size=\"2.646\" fill=\"#434656\">Dezelfde rapportage, maar dan met bedragen: investering, besparing en terugverdientijd per oplossing.</text><circle cx=\"2.2\" cy=\"43.567\" r=\"1.5\" fill=\"#737688\"/><text x=\"6.6\" y=\"44.016\" font-size=\"2.999\" fill=\"#0b1c30\" font-weight=\"700\">Opname op locatie</text><text x=\"6.6\" y=\"47.774\" font-size=\"2.646\" fill=\"#434656\">Dakconstructie, obstakels, schaduw en de meterkast zijn op afstand niet vast te stellen. Deze opname is</text><text x=\"6.6\" y=\"51.531\" font-size=\"2.646\" fill=\"#434656\">kosteloos.</text><circle cx=\"2.2\" cy=\"58.78\" r=\"1.5\" fill=\"#737688\"/><text x=\"6.6\" y=\"59.23\" font-size=\"2.999\" fill=\"#0b1c30\" font-weight=\"700\">Het besluit van de eigenaren</text><text x=\"6.6\" y=\"62.987\" font-size=\"2.646\" fill=\"#434656\">Bij een gezamenlijk object is de laatste stap bestuurlijk en niet technisch: een besluit van de eigenaren.</text></svg>",
+          "hoogteMm": 68.186
+        },
+        {
+          "soort": "stappen",
+          "kop": "Wat er nu nodig is",
+          "stappen": [
+            {
+              "wie": "u",
+              "wat": "Een recente jaarnota of kwartierdata aanleveren",
+              "waarom": "Deze rapportage is opgesteld zonder uw verbruiksgegevens — dat is met opzet, zodat u geen gegevens hoeft aan te leveren voordat u iets terugkrijgt. Maar zonder verbruik is er geen terugverdientijd en geen dimensionering. Met een jaarafrekening kunnen wij de eerste doorrekening maken."
+            },
+            {
+              "wie": "u",
+              "wat": "Nagaan wie over het dak en de aansluiting beschikt",
+              "waarom": "Bij een appartementencomplex is dat meestal de vereniging van eigenaars of de verhuurder, en een investering vraagt een besluit van de vergadering. Dat traject duurt langer dan de techniek en bepaalt daarom de planning."
+            },
+            {
+              "wie": "Vibe Energy",
+              "wat": "Een capaciteitstoets bij uw netbeheerder voorbereiden",
+              "waarom": "Alleen uw netbeheerder kan op uw EAN zeggen wat er aan transportvermogen beschikbaar is. Wij stellen de aanvraag op."
+            },
+            {
+              "wie": "Vibe Energy",
+              "wat": "Een opname op locatie inplannen",
+              "waarom": "Dakconstructie, obstakels, schaduw, meterkast en kabeltracé zijn op afstand niet vast te stellen. Die opname maakt van een indicatie een ontwerp."
+            }
+          ]
+        }
+      ],
+      "bronnen": [],
+      "kern": true
+    }
+  ],
+  "bronnen": [
+    "3DBAG",
+    "PVGIS (JRC, European Commission)",
+    "aanname van Vibe Energy",
+    "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+    "eigen beoordeling van Vibe Energy",
+    "PDOK BAG WFS (bag:verblijfsobject)",
+    "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+    "PDOK BAG WFS (bag:pand)",
+    "PVGIS (JRC, Europese Commissie)",
+    "Basisregistratie Adressen en Gebouwen (BAG)",
+    "CBS",
+    "RVO — SPRILA (gemeten 29 november 2026)",
+    "RVO — SVVE",
+    "RVO — DUMAVA",
+    "RVO — Flex-e, flexibiliteitsmaatregelen",
+    "RVO — SDE++ aanvragen",
+    "RVO — Energie-investeringsaftrek (EIA)",
+    "KOOP SRU (officiële publicaties, Provinciaal blad) via data/initiatieven/initiatieven.json",
+    "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/transportovereenkomsten (opgehaald 2026-11-30)",
+    "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/samenwerken/transportovereenkomst-voor-groepen (opgehaald 2026-11-30)",
+    "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/csc (opgehaald 2026-11-30)",
+    "Eigen meting van de pagina https://www.liander.nl/grootzakelijk/energietransitie/congestieproducten/cbc-a (opgehaald 2026-11-30)",
+    "Besluit activiteiten leefomgeving (wetgeving, geraadpleegd via KOOP)",
+    "Besluit bouwwerken leefomgeving (wetgeving, geraadpleegd via KOOP)",
+    "Wet uitvoering EU-handelingen energie-efficientie (wetgeving, geraadpleegd via KOOP)",
+    "Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie (wetgeving, geraadpleegd via KOOP)",
+    "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+    "Eigen projectregister"
+  ],
+  "geweigerd": [
+    {
+      "bron": "Capaciteitskaart Netbeheer Nederland",
+      "reden": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+      "veld": "congestiestatus"
+    },
+    {
+      "bron": "EP-Online",
+      "reden": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+      "veld": "energielabel"
+    }
+  ],
+  "dataversie": "dv2-265f2b516cc2cd95",
+  "generatiedatum": "2026-12-07",
+  "synthetisch": true
+}

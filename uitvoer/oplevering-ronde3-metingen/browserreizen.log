@@ -1,0 +1,45 @@
+DEKKING VOORAF
+  zoekintenties  11 van 11
+  paginafamilies 7 van 7
+  samen dekken deze twaalf 367 van de 395 aangesloten pagina's
+
+SERVER    http://127.0.0.1:64026  (tempogrens op 400/IP en 40/e-mail — zie de kop)
+
+✓  1/24  /regios/drenthe/aa-en-hunze [desktop 1440]               12/12  
+✓  2/24  /regios/drenthe/aa-en-hunze [mobiel 390]                 12/12  
+✓  3/24  /regios/drenthe [desktop 1440]                           12/12  
+✓  4/24  /regios/drenthe [mobiel 390]                             12/12  
+✓  5/24  /kennis [desktop 1440]                                   10/10  
+✓  6/24  /kennis [mobiel 390]                                     10/10  
+✓  7/24  /kennis/batterij-dimensioneren [desktop 1440]            10/10  
+✓  8/24  /kennis/batterij-dimensioneren [mobiel 390]              10/10  
+✓  9/24  /laadplein [desktop 1440]                                10/10  
+✓ 10/24  /laadplein [mobiel 390]                                  10/10  
+✓ 11/24  /sectoren/opslag-en-distributie [desktop 1440]           12/12  
+✓ 12/24  /sectoren/opslag-en-distributie [mobiel 390]             12/12  
+✓ 13/24  /kennis/energiehandel-en-flexibiliteit [desktop 1440]    10/10  
+✓ 14/24  /kennis/energiehandel-en-flexibiliteit [mobiel 390]      10/10  
+✓ 15/24  /kennis/terugleverbeperking [desktop 1440]               10/10  
+✓ 16/24  /kennis/terugleverbeperking [mobiel 390]                 10/10  
+✓ 17/24  /kennis/subsidiemechanismen [desktop 1440]               10/10  
+✓ 18/24  /kennis/subsidiemechanismen [mobiel 390]                 10/10  
+✓ 19/24  /sectoren/transport-en-wagenparken [desktop 1440]        12/12  
+✓ 20/24  /sectoren/transport-en-wagenparken [mobiel 390]          12/12  
+✓ 21/24  /sectoren/bedrijventerreinen [desktop 1440]              12/12  
+✓ 22/24  /sectoren/bedrijventerreinen [mobiel 390]                12/12  
+✓ 23/24  /toepassingen/meerdere-locaties [desktop 1440]           10/10  
+✓ 24/24  /toepassingen/meerdere-locaties [mobiel 390]             10/10  
+
+VOLLEDIG  24 van 24 reizen
+per paginafamilie:
+  gemeente       2/2
+  kennis         8/8
+  oplossing      2/2
+  overzicht      2/2
+  regio          2/2
+  sector         6/6
+  toepassing     2/2
+
+VERSLAG   /Users/mounirvanbinsbergen/projects/vibe-wt-fase0/uitvoer/browserreizen/twaalf-reizen.json
+OPSLAG    /var/folders/s6/m5yjf1fs5k5_jr3dhxkhms0r0000gn/T/vibe-reizen-opslag-XunBCv  (buiten de werkboom; daar staat de beheersleutel)
+AFDRUKKEN /Users/mounirvanbinsbergen/projects/vibe-wt-fase0/uitvoer/browserreizen/afdrukken

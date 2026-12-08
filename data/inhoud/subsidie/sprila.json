@@ -1,0 +1,207 @@
+{
+  "route": "subsidies/sprila",
+  "type": "subsidie",
+  "titel": "SPRILA: subsidie laadinfra en batterij | Vibe Energy",
+  "beschrijving": "SPRILA 2026 in cijfers: loket open tot 18 december 2026, totaalbudget 122,5 miljoen euro, en twee van de drie categorieen al overtekend.",
+  "og_titel": "SPRILA: subsidie voor laadinfra en batterijen",
+  "h1": "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen",
+  "lead": "SPRILA is de rijksregeling voor private laadinfrastructuur en stationaire batterijen bij bedrijven. Het loket staat open tot 18 december 2026 12:00 uur. Het totaalbudget is 122,5 miljoen euro, en op 20 november 2026 waren twee van de drie categorieen al overtekend. Hieronder staat wat daarover is gelezen, en wat er niet in de bron staat.",
+  "lead_bronnen": [
+    {
+      "naam": "RVO — SPRILA aanschaf",
+      "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "datum": "2026-12-05"
+    }
+  ],
+  "data_pagina": "subsidies",
+  "kruimels": [
+    {
+      "naam": "Subsidies",
+      "route": "subsidies"
+    }
+  ],
+  "kruimel_label": "SPRILA",
+  "gepubliceerd": "2026-12-07",
+  "gewijzigd": "2026-12-07",
+  "direct_antwoord": {
+    "vraag": "Wat is SPRILA en tot wanneer kan een bedrijf aanvragen?",
+    "antwoord": "SPRILA is de Subsidieregeling private laadinfrastructuur, een rijksregeling voor laadinfrastructuur en stationaire batterijen op eigen terrein. Het loket is geopend op 20 januari 2026 om 09:00 uur en sluit op 18 december 2026 om 12:00 uur. Het totaalbudget is 122,5 miljoen euro. Aanvragen kan iedere partij die economische activiteiten uitvoert; overheidsinstellingen zijn uitgesloten. Op 20 november 2026 waren twee van de drie categorieen overtekend: laadinfrastructuur met 2.263.602 euro en stationaire batterijen met 817.810 euro boven hun budget.",
+    "voorbehoud": "Dit antwoord zegt niet of een aanvraag wordt toegekend. Dat beslist de uitvoerende dienst op de volledige aanvraag en binnen het budget van dat moment. Het zegt ook niet hoeveel van de overtekende aanvragen uiteindelijk geld krijgt, en niet of de ronde die RVO eind januari 2027 verwacht dezelfde bedragen draagt.",
+    "bronnen": [
+      {
+        "naam": "RVO — SPRILA aanschaf",
+        "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+        "datum": "2026-12-05"
+      }
+    ]
+  },
+  "secties": [
+    {
+      "soort": "tekst",
+      "kop": "SPRILA 2026 in cijfers",
+      "alineas": [
+        "<table><tbody><tr><th scope=\"row\">Bestuurslaag</th><td>Rijk. SPRILA wordt uitgevoerd door RVO.</td></tr><tr><th scope=\"row\">Loket open</th><td>20 januari 2026 09:00 tot 18 december 2026 12:00.</td></tr><tr><th scope=\"row\">Totaalbudget</th><td>122.500.000 euro. Stand per 20 november 2026.</td></tr><tr><th scope=\"row\">Overtekend op 20 november 2026</th><td>Laadinfrastructuur AC/DC voor andere aanvragers dan OV-concessiehouders of touringcarbedrijven: 2.263.602 euro boven budget. Stationaire batterijen voor dezelfde groep: 817.810 euro boven budget.</td></tr><tr><th scope=\"row\">Wie kan aanvragen</th><td>Aanvragers die economische activiteiten uitvoeren.</td></tr><tr><th scope=\"row\">Wie is uitgesloten</th><td>Provincie, gemeente, waterschap, zelfstandig bestuursorgaan en openbaar lichaam.</td></tr><tr><th scope=\"row\">Volgende ronde</th><td>RVO verwacht een ronde eind januari 2027. Of die dezelfde bedragen draagt, staat niet in de gelezen bron.</td></tr></tbody></table>"
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — SPRILA aanschaf",
+          "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat overtekening betekent voor uw aanvraag",
+      "alineas": [
+        "Overtekening betekent dat er in een categorie meer is aangevraagd dan er budget beschikbaar is. Het betekent niet dat het loket dicht is: aanvragen kan tot 18 december 2026 12:00 uur. Het betekent wel dat een aanvraag in een overtekende categorie concurreert met aanvragen die er al liggen, en dat de uitvoerende dienst binnen het budget van dat moment beslist.",
+        "Twee van de drie categorieen waren op 20 november 2026 overtekend. Voor de derde categorie is in de gelezen bron geen overtekening vermeld. Wat dat voor de kans op toekenning betekent, staat niet in de bron en wordt hier dus niet uitgerekend."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — SPRILA aanschaf",
+          "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat hier niet staat",
+      "alineas": [
+        "Dit is geen toezegging. Of een aanvraag wordt toegekend, beslist de uitvoerende dienst op de volledige aanvraag en binnen het budget van dat moment.",
+        "De bedragen per eenheid — per laadpunt, per kilowattuur batterijcapaciteit — staan niet in het regelingenregister dat deze pagina leest. Zij staan in de interne prijsconfiguratie en die is niet openbaar. Vraagt u een advies aan, dan rekenen wij met die bedragen voor uw situatie.",
+        "Hoeveel van de overtekende aanvragen uiteindelijk wordt toegekend, is niet bekend. En of de ronde die RVO eind januari 2027 verwacht dezelfde bedragen en dezelfde categorieen draagt, staat niet in de gelezen bron."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — SPRILA aanschaf",
+          "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Hoe SPRILA samenhangt met uw aansluiting",
+      "alineas": [
+        "Laadinfrastructuur en een stationaire batterij belasten dezelfde aansluiting. Of een <a href=\"/laadplein\">laadplein</a> binnen uw gecontracteerde transportvermogen past, hangt af van het kwartiersprofiel van die aansluiting en van wat het net in uw gebied aankan — niet van de subsidie. Die drie grenzen zijn niet hetzelfde; <a href=\"/kennis/transportvermogen-versus-aansluitwaarde\">aansluitwaarde, gecontracteerd transportvermogen en de fysieke netgrens</a> lopen uiteen, en een aanvraag die de verkeerde grens aanhoudt rekent zich rijk.",
+        "Past het laadvermogen niet binnen de bestaande aansluiting, dan is dat geen eindpunt: <a href=\"/toepassingen/laden-met-beperkte-aansluiting\">laden met een beperkte aansluiting</a> is precies waar een batterij en een laadregeling voor zijn. Hoe groot die batterij dan moet zijn, volgt uit het profiel en niet uit het subsidieplafond — zie <a href=\"/kennis/batterij-dimensioneren\">batterij dimensioneren</a>.",
+        "Een energieadvies rekent die twee kanten samen door: wat uw aansluiting aankan, wat een batterij aan piek wegneemt, en welke regelingen op uw situatie van toepassing zijn. Komt er geen werkbare opstelling uit, dan zeggen wij dat."
+      ]
+    }
+  ],
+  "faq_kop": "Vragen over SPRILA",
+  "faq": [
+    {
+      "vraag": "Tot wanneer kan ik SPRILA aanvragen?",
+      "antwoord": "Het loket sluit op 18 december 2026 om 12:00 uur. Het is geopend sinds 20 januari 2026 09:00 uur."
+    },
+    {
+      "vraag": "Kan een gemeente of provincie SPRILA aanvragen?",
+      "antwoord": "Nee. Overheidsinstellingen — provincie, gemeente, waterschap, zelfstandig bestuursorgaan en openbaar lichaam — zijn uitgesloten. De regeling is voor aanvragers die economische activiteiten uitvoeren."
+    },
+    {
+      "vraag": "Heeft aanvragen nog zin als een categorie overtekend is?",
+      "antwoord": "Het loket staat open tot 18 december 2026, dus aanvragen kan. Of een overtekende aanvraag wordt toegekend, beslist de uitvoerende dienst binnen het budget van dat moment; dat staat niet vooraf vast."
+    },
+    {
+      "vraag": "Komt er een nieuwe ronde?",
+      "antwoord": "RVO verwacht een ronde eind januari 2027. Of die dezelfde budgetten, bedragen en categorieen draagt, staat niet in de bron die wij op 5 december 2026 hebben gelezen."
+    }
+  ],
+  "faq_bronnen": [
+    {
+      "naam": "RVO — SPRILA aanschaf",
+      "url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "datum": "2026-12-05"
+    }
+  ],
+  "verwant": [
+    {
+      "kop": "Verder over subsidies en financiering",
+      "items": [
+        {
+          "route": "subsidies",
+          "naam": "Alle regelingen"
+        },
+        {
+          "route": "kennis/subsidiemechanismen",
+          "naam": "Hoe een subsidieregeling werkt"
+        },
+        {
+          "route": "kennis/businesscase-batterij",
+          "naam": "Businesscase batterij"
+        }
+      ]
+    },
+    {
+      "kop": "Wat SPRILA subsidieert",
+      "items": [
+        {
+          "route": "laadplein",
+          "naam": "Laadplein op eigen terrein"
+        },
+        {
+          "route": "systeem-laadpalen",
+          "naam": "Laadpalen en laadregeling"
+        },
+        {
+          "route": "kennis/batterij-dimensioneren",
+          "naam": "Batterij dimensioneren"
+        }
+      ]
+    }
+  ],
+  "conversie": {
+    "kop": "Past SPRILA bij uw situatie?",
+    "tekst": "Wij rekenen door wat uw aansluiting aankan, wat een laadplein of batterij daar doet, en welke regelingen van toepassing zijn — met de bedragen per eenheid die niet openbaar zijn. Past het niet, dan zeggen we dat.",
+    "primair": {
+      "route": "energieadvies",
+      "label": "Vraag een energieadvies aan",
+      "query": {
+        "van": "subsidies/sprila",
+        "rapportagetype": "subsidieverkenning",
+        "p": "subsidie",
+        "intentie": "SPRILA aanvragen voorwaarden",
+        "paginatype": "subsidie"
+      }
+    },
+    "secundair": {
+      "route": "subsidies",
+      "label": "Alle regelingen"
+    }
+  },
+  "claims": [
+    {
+      "tekst": "Het SPRILA-loket is open van 20 januari 2026 09:00 tot 18 december 2026 12:00.",
+      "bron": "RVO — SPRILA aanschaf",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Het totaalbudget van SPRILA is 122.500.000 euro, stand per 20 november 2026.",
+      "bron": "RVO — SPRILA aanschaf",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Op 20 november 2026 was de categorie laadinfrastructuur AC/DC voor andere aanvragers dan OV-concessiehouders of touringcarbedrijven met 2.263.602 euro overtekend.",
+      "bron": "RVO — SPRILA aanschaf",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Op 20 november 2026 was de categorie stationaire batterijen voor andere aanvragers dan OV-concessiehouders of touringcarbedrijven met 817.810 euro overtekend.",
+      "bron": "RVO — SPRILA aanschaf",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Overheidsinstellingen — provincie, gemeente, waterschap, zelfstandig bestuursorgaan en openbaar lichaam — zijn van SPRILA uitgesloten; aanvragers die economische activiteiten uitvoeren kunnen wel aanvragen.",
+      "bron": "RVO — SPRILA aanschaf",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
+      "bron_datum": "2026-12-05"
+    }
+  ]
+}

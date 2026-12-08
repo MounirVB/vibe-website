@@ -1,0 +1,99 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "bedrijfspand",
+      "gemeente": "Middenmeer-aan-de-Vliet",
+      "rol": "ondernemer",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "adres": {
+      "status": "ONBEKEND",
+      "waarde": null,
+      "opgehaald": "2026-12-05",
+      "bron": "PDOK Locatieserver",
+      "bron_url": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Middenmeer-aan-de-Vliet&fq=type:adres&rows=20&fl=type,weergavenaam,gemeentecode,gemeentenaam,provincienaam,adresseerbaarobject_id,nummeraanduiding_id,pandid,centroide_ll,postcode,huisnummer,huisletter,huisnummertoevoeging,straatnaam,woonplaatsnaam&wt=json",
+      "waarom": "de geocoder gaf 20 treffer(s), maar geen enkele past bij de vraag (beste: 'Achter de Hoven 702, Berg en Terblijt')",
+      "reden": "ADRES_ONGELDIG",
+      "afgewezen": [
+        "Achter de Hoven 702, Berg en Terblijt",
+        "Achter de Pastorie 1, 5962BB Melderslo",
+        "Achter de Brouwerij 2, 5871AJ Broekhuizenvorst"
+      ],
+      "matchkwaliteit": "D",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "gemeente": null,
+    "gemeenteNaamGelicentieerd": false,
+    "geoBron": {
+      "_toelichting": "Gegenereerd door scripts/seo/haal-geo.mjs. Niet met de hand bijwerken — draai het script opnieuw.",
+      "bron": "PDOK Locatieserver v3_1 (bron: BZK Bestuurlijke Grenzen)",
+      "endpoint": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free",
+      "ophaaldatum": "2026-10-10",
+      "stabiele_sleutel": "CBS-gemeentecode (vier tekens, met voorloopnul)",
+      "aantal_gemeenten": 342,
+      "aantal_provincies": 12,
+      "numfound_bij_ophalen": 342,
+      "licentie": "PDOK/BZK — open data, bronvermelding verplicht. Zie https://www.pdok.nl/",
+      "waarschuwing": "Het gemeenteregister verandert bij herindelingen, doorgaans per 1 januari. Draai dit script opnieuw voor elke release; de poort stelt het aantal dan opnieuw vast in plaats van het aan te nemen."
+    },
+    "_blokkade": "de gemeente uit de aanvraag staat niet in het gemeenteregister",
+    "_blokkade_soort": "GEEN_GEMEENTE",
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "bedrijfspand",
+      "entiteit": "pand",
+      "collectief": false,
+      "rol": "ondernemer",
+      "panden": [],
+      "dak": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "Zonder pandidentiteit uit de Basisregistratie is er geen pand om het dak aan toe te rekenen. Wij vullen dat niet in met het adres.",
+        "panden": [],
+        "dubbel_overgeslagen": 0,
+        "aantal_verblijfsobjecten": null,
+        "genegeerd": null
+      },
+      "oppervlak": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "Zonder pandidentiteit uit de Basisregistratie is er geen pand om het dak aan toe te rekenen. Wij vullen dat niet in met het adres.",
+        "basis": null,
+        "m2": null,
+        "m2_min": null,
+        "m2_max": null
+      },
+      "potentieel": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "zonder pandidentiteit is er geen dak waar een potentieel op gebaseerd kan worden.",
+        "panden": [],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": null
+      }
+    },
+    "_generatiedatum": "2026-12-05"
+  },
+  "aanvraag": {
+    "vastgoedtype": "bedrijfspand",
+    "gemeente": "Middenmeer-aan-de-Vliet",
+    "rol": "ondernemer",
+    "synthetisch": true
+  },
+  "gemeten": {
+    "_contact": 64.53,
+    "_contact#0": 51.16,
+    "_bronnen": 36.47,
+    "_bronnen#0": 23.09,
+    "_bronnen#1": 0,
+    "_grenzen": 78.87,
+    "_grenzen#0": 65.5,
+    "_grenzen#0@0": 18.64,
+    "_grenzen#0@1": 23.56,
+    "_grenzen#0@2": 23.3
+  },
+  "generatiedatum": "2026-12-05"
+}

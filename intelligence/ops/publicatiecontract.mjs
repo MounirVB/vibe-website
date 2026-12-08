@@ -668,6 +668,93 @@ function onverantwoordeGoedkeuring(j) {
           : kop,
     );
   }
+
+  /* ══ EN DEZELFDE VRAAG AAN DE BRANCH DIE WERKELIJK LIVE STAAT ═════════════
+     WAAROM DE STAP HIERBOVEN NIET GENOEG WAS, en dat is op 8 december 2026
+     gemeten en niet bedacht.
+
+     Die stap vergelijkt met de BASIS VAN DE WIJZIGING — de merge-base met
+     main — en als grendel op de krimp binnen één pull request is dat juist.
+     Maar hij heet "geen gepubliceerde URL verdwijnt", en §10 van de elfde
+     opdracht vraagt bescherming van BESTAANDE RANKINGS. Dat gaat over wat er
+     live staat, en main is dat niet.
+
+     DE METING. Alle vijf diensten van het Railway-project dragen een
+     repotrigger op `release/productie-20261207`; main staat 189 commits
+     achter die branch. De stap hierboven meldde die dag "basis 431 INDEX
+     (origin/main @ a053431)" terwijl www.vibeenergy.nl 856 INDEX-routes
+     serveerde — 425 live URL's die deze grendel niet eens kende. Dat het goed
+     ging (nul verdwenen, met de hand tegen de productiebranch nagemeten) was
+     geluk.
+
+     DE BRANCHNAAM KOMT UIT EEN REGISTER EN NIET UIT DEZE CODE.
+     data/seo/productiebranch.json draagt hem met de datum en de manier van
+     meten erbij, want de koppeling branch→dienst staat in de
+     Railway-configuratie en niet in deze boom. Drie manieren waarop deze stap
+     NIETS beweert in plaats van iets te verzinnen: geen register, een
+     verlopen meting, of een ref die hier niet op te halen is — alle drie
+     OVERGESLAGEN met de reden erbij, nooit stil PASS. `SEO_LIVE_REF`
+     overschrijft de ref voor een omgeving die hem onder een andere naam heeft
+     binnengehaald. */
+  const NAAM_LIVE = "geen route die LIVE op INDEX staat verdwijnt (de uitgerolde branch, niet main)";
+  const branchPad = resolve(WORTEL, "data", "seo", "productiebranch.json");
+
+  if (!existsSync(branchPad)) {
+    overslaan(NAAM_LIVE, `${"data/seo/productiebranch.json"} bestaat niet; de uitgerolde branch is hier niet `
+      + "bekend en de krimp tegen LIVE is dus NIET getoetst");
+  } else {
+    let reg = null;
+    try {
+      reg = JSON.parse(readFileSync(branchPad, "utf8"));
+    } catch (e) {
+      reg = null;
+      overslaan(NAAM_LIVE, `${"data/seo/productiebranch.json"} is geen leesbare JSON (${e.message})`);
+    }
+    if (reg) {
+      const dagen = Number(reg.houdbaar_dagen);
+      const gemeten = Date.parse(`${reg.gemeten_op}T00:00:00Z`);
+      const oud = Number.isFinite(dagen) && Number.isFinite(gemeten)
+        ? (Date.now() - gemeten) / 86400000 > dagen
+        : false;
+      const ref = process.env.SEO_LIVE_REF
+        || (reg.branch ? `origin/${reg.branch}` : null);
+
+      if (!reg.branch) {
+        overslaan(NAAM_LIVE, `${"data/seo/productiebranch.json"} draagt geen \`branch\`; NIET getoetst`);
+      } else if (oud) {
+        overslaan(NAAM_LIVE, `de meting in ${"data/seo/productiebranch.json"} is van ${reg.gemeten_op} en de `
+          + `houdbaarheid is ${dagen} dagen; een verouderde branchnaam zou een branch beschermen `
+          + "die niemand meer serveert, dus NIET getoetst — meet hem opnieuw");
+      } else {
+        let ruw = null;
+        try {
+          ruw = git("show", `${ref}:data/seo/routes.json`);
+        } catch (e) {
+          ruw = null;
+          overslaan(NAAM_LIVE, `\`git show ${ref}:data/seo/routes.json\` lukt hier niet `
+            + `(${String(e.message).split("\n")[0]}); haal die ref op met \`git fetch origin `
+            + `${reg.branch}\` of zet SEO_LIVE_REF — de krimp tegen LIVE is NIET getoetst`);
+        }
+        if (ruw) {
+          const live = indexUit(JSON.parse(ruw));
+          const wegLive = [...live].filter((r) => !nu.has(r)).sort();
+          const onverantwoordLive = wegLive.filter((r) => !String(ingetrokken[r] ?? "").trim());
+          const toonL = (l) => l.slice(0, 15).join(", ") + (l.length > 15 ? ` …(+${l.length - 15} meer)` : "");
+          const kopL = `live ${live.size} INDEX (${ref}) · nu ${nu.size} · `
+            + `verdwenen ${wegLive.length} · bijgekomen ${[...nu].filter((r) => !live.has(r)).length}`;
+          toets(
+            NAAM_LIVE,
+            onverantwoordLive.length === 0,
+            onverantwoordLive.length
+              ? `${kopL}; ${onverantwoordLive.length} zonder reden in \`ingetrokken\`: ${toonL(onverantwoordLive)}`
+              : wegLive.length
+                ? `${kopL}; alle ${wegLive.length} verdwenen route(s) staan met reden in \`ingetrokken\`: ${toonL(wegLive)}`
+                : kopL,
+          );
+        }
+      }
+    }
+  }
 }
 
 /* ---------------- rapport ---------------- */

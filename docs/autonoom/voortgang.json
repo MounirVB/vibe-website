@@ -1,0 +1,532 @@
+{
+  "status": {
+    "ACQ-01": {
+      "status": "KLAAR",
+      "notitie": "POST /adres met vier uitkomsten, kandidaten, 5 tests",
+      "tijd": "2026-11-29T23:05:16.097Z"
+    },
+    "ACQ-02": {
+      "status": "KLAAR",
+      "notitie": "POST /rapport met idempotentie, rate limiting, honeypot, A1.1-poort",
+      "tijd": "2026-11-29T23:05:16.099Z"
+    },
+    "ACQ-03": {
+      "status": "KLAAR",
+      "notitie": "GET /r/:id ondertekend; IDOR-, handtekening- en vervaltijdtests",
+      "tijd": "2026-11-29T23:05:16.100Z"
+    },
+    "ACQ-05": {
+      "status": "KLAAR",
+      "notitie": "bevestiging met server-side hercontrole op plaats en straat",
+      "tijd": "2026-11-29T23:05:16.101Z"
+    },
+    "ACQ-06": {
+      "status": "KLAAR",
+      "notitie": "mailadapter: echte logica, testmodus, geen bijlage",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    "ACQ-07": {
+      "status": "KLAAR",
+      "notitie": "CRM-adapter met succesbepaling ok+leadId, leadmapping, 8 statussen",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    "ACQ-04": {
+      "status": "KLAAR",
+      "notitie": "reis in de browser 17/17 op desktop, mobiel 390px en appartement; eigen donkere modus verwijderd"
+    },
+    "RPT-04": {
+      "status": "KLAAR",
+      "notitie": "oplossingenModule in MODULES; alle vijf relevantieklassen bereikbaar over 14 voorbeelden"
+    },
+    "RPT-06": {
+      "status": "KLAAR",
+      "notitie": "dertien typen uit contracten.mjs, niet vijf; filter op entiteit in plaats van typenaam"
+    },
+    "PROP-01": {
+      "status": "KLAAR",
+      "notitie": "bepaalToerekening() stuurt de dakweigering in de engine; appartement in pand met 69 woningen = magToerekenen false"
+    },
+    "PROP-02": {
+      "status": "KLAAR",
+      "notitie": "portefeuilleModule aangesloten; weigert zonder objectlijst; padlezing uit de engine verwijderd"
+    },
+    "RPT-01": {
+      "status": "KLAAR",
+      "notitie": "managementsamenvatting met kerncijfers en grafiek; geen lege pagina groter dan 35% meer; bladvuller breekt op een gat van 70mm"
+    },
+    "RPT-02": {
+      "status": "KLAAR",
+      "notitie": "design/grafiek.mjs aangesloten: bloksoorten grafiek en kpi in de renderer, gestapelde staaf op de samenvatting"
+    },
+    "FIN-01": {
+      "status": "KLAAR",
+      "notitie": "prijsregister met 32 posten; module bevat geen bedrag; subsidieblad toont de goedgekeurde SPRILA-bedragen"
+    },
+    "FIN-02": {
+      "status": "KLAAR",
+      "notitie": "controleerLek + bewaakPubliekeUitkomst; zonder goedgekeurde prijs bestaan de sleutels bedrag/onder/boven niet"
+    },
+    "DATA-03": {
+      "status": "KLAAR",
+      "notitie": "integratiestaat bijgehouden uit echte rapportages; beheerscherm toont 9 actief / 16 met aandacht per reden"
+    },
+    "QA-02": {
+      "status": "KLAAR",
+      "notitie": "bewaartermijn 7 dagen; contactgegevens bij aanmaken verwijderd; beheerscherm kan ze niet tonen"
+    },
+    "QA-03": {
+      "status": "KLAAR",
+      "notitie": "aanvalsproef 62/62 over 11 groepen; een stacktracelek met absolute paden gevonden en gedicht"
+    },
+    "QA-04": {
+      "status": "KLAAR",
+      "notitie": "belastingproef: 70 aangeboden, 52 aangenomen, 18 geweigerd bij volle rij; p90 39,0s; 74,4/min"
+    },
+    "RPT-03": {
+      "status": "BEZIG",
+      "notitie": "GEMETEN: 14 modules, niet zestien. De veertien dragen alle een relevantiebepaling; twee van de geplande zestien bestaan niet als eigen module.",
+      "tijd": "2026-12-02T11:00:14.867Z"
+    },
+    "RPT-05": {
+      "status": "KLAAR",
+      "notitie": "ROLLEN in contracten.mjs stuurt toerekening en vervolgstappen; de kernzin verschilt per rol (beheerder/parkmanager vs eigenaar)",
+      "tijd": "2026-12-02T11:00:14.869Z"
+    },
+    "AREA-02": {
+      "status": "KLAAR",
+      "notitie": "adapters/bag-aggregatie.mjs, telroute met resultType=hits; gemeten Groningen 119.223 panden",
+      "tijd": "2026-12-02T11:00:14.874Z"
+    },
+    "DATA-01": {
+      "status": "KLAAR",
+      "notitie": "rapport/adapters/ met de rechtmatig beschikbare bronnen; licentiepoort L1-L3 dwingt per bron het recht af",
+      "tijd": "2026-12-02T11:00:14.883Z"
+    },
+    "QA-01": {
+      "status": "KLAAR",
+      "notitie": "rapport/test/mutatiegaten-qa05.test.mjs plus de vijf gatdichtingen van deze ronde",
+      "tijd": "2026-12-02T11:00:14.882Z"
+    },
+    "OPP-01": {
+      "status": "KLAAR",
+      "notitie": "kansen/assen.mjs: acht assen apart uitleesbaar, geen samengestelde score; kansen.test.mjs",
+      "tijd": "2026-12-02T10:59:47.897Z"
+    },
+    "OPP-02": {
+      "status": "KLAAR",
+      "notitie": "kansen/signalen.mjs met herkomstklasse per signaal; zes congestiesignalen erbij (kansen/test/congestie-signalen.test.mjs)",
+      "tijd": "2026-12-02T10:59:47.899Z"
+    },
+    "OPP-03": {
+      "status": "KLAAR",
+      "notitie": "kansen/regels.mjs: twaalf oplossingen met CONGESTIERICHTING; eigen meetlat in congestie-signalen.test.mjs",
+      "tijd": "2026-12-02T10:59:47.900Z"
+    },
+    "OPP-04": {
+      "status": "KLAAR",
+      "notitie": "module-kansen.mjs + kansen/matrix.mjs; urgentie-as leest de gemeten congestierichting",
+      "tijd": "2026-12-02T10:59:47.900Z"
+    },
+    "KWAL-01": {
+      "status": "KLAAR",
+      "notitie": "kwalificatie.mjs met schoonKwalificatie(), weigert een verboden veld hard; kwalificatie.test.mjs",
+      "tijd": "2026-12-02T10:59:47.901Z"
+    },
+    "AREA-03": {
+      "status": "KLAAR",
+      "notitie": "engine.mjs leest een vooraf berekend profiel en valt terug op vulGebiedsaggregatie(); gebiedsprofielen/test/engine-naad.test.mjs",
+      "tijd": "2026-12-02T10:59:47.902Z"
+    },
+    "AREA-04": {
+      "status": "KLAAR",
+      "notitie": "rapport/gebieden/entiteiten.mjs + stelsels.mjs, vier toetsbestanden; NIET op het geplande pad scripts/geo/",
+      "tijd": "2026-12-02T10:59:47.903Z"
+    },
+    "INIT-01": {
+      "status": "KLAAR",
+      "notitie": "rapport/initiatieven.mjs + module-initiatieven.mjs; rapport/test/initiatieven.test.mjs",
+      "tijd": "2026-12-02T10:59:47.903Z"
+    },
+    "WET-01": {
+      "status": "KLAAR",
+      "notitie": "module-wetgeving.mjs; rapport/test/wetgeving.test.mjs",
+      "tijd": "2026-12-02T10:59:47.904Z"
+    },
+    "RPT-08": {
+      "status": "KLAAR",
+      "notitie": "render.mjs scheidt kernrapport en technische bijlage; regel: bronvermelding, voorbehoud en beperking mogen NOOIT naar de bijlage",
+      "tijd": "2026-12-02T10:59:47.905Z"
+    },
+    "RPT-10": {
+      "status": "KLAAR",
+      "notitie": "rapport/intentie.mjs; rapport/test/intentie.test.mjs; elf zoekintenties in twaalf browserreizen",
+      "tijd": "2026-12-02T10:59:47.906Z"
+    },
+    "CONV-01": {
+      "status": "KLAAR",
+      "notitie": "classificeer.mjs + data/seo/paginaclassificatie.json; 448 paginas, controlestand GELIJK; nu ook in CI",
+      "tijd": "2026-12-02T10:59:47.907Z"
+    },
+    "CONV-03": {
+      "status": "KLAAR",
+      "notitie": "data/seo/vlaggen.json is BELEID per rapportagetype; elke reden wordt in conversie.test.mjs opnieuw gemeten",
+      "tijd": "2026-12-02T10:59:47.908Z"
+    },
+    "SYNC-01": {
+      "status": "KLAAR",
+      "notitie": "sync/graaf.mjs + codelezer.mjs leiden de graaf AF UIT DE CODE; vier toetsbestanden",
+      "tijd": "2026-12-02T10:59:47.909Z"
+    },
+    "DATA-04": {
+      "status": "KLAAR",
+      "notitie": "sync/scheduler/ met taakregister, tempogrens, wijzigingsdetectie en invalidatie; vijf toetsbestanden",
+      "tijd": "2026-12-02T10:59:47.910Z"
+    },
+    "AUTH-01": {
+      "status": "KLAAR",
+      "notitie": "authority/ negen modules, keten oogst-filter-vertaal-toets-schrijf; poort A1-A4 W1-W6 B1-B5 P1-P4 GROEN; nu in CI",
+      "tijd": "2026-12-02T10:59:47.911Z"
+    },
+    "AUTH-02": {
+      "status": "KLAAR",
+      "notitie": "uitvoer/authority/bulletin-2026-09-01_2026-11-30.html met 3 items; npm run authority:bulletin",
+      "tijd": "2026-12-02T10:59:47.911Z"
+    },
+    "QA-05": {
+      "status": "KLAAR",
+      "notitie": "dertien mutatieklassen; vijf terecht ongevangen gaten gedicht met eigen meetlatten (7909f74)",
+      "tijd": "2026-12-02T10:59:47.912Z"
+    },
+    "RPT-07": {
+      "status": "KLAAR",
+      "notitie": "kansen/matrix.mjs + module-kansen.mjs; de roadmap zit in de vervolgstappenmodule",
+      "tijd": "2026-12-02T11:00:14.870Z"
+    },
+    "RPT-09": {
+      "status": "BEZIG",
+      "notitie": "GEMETEN: drie van de vier modules bestaan (infrastructuur, wetgeving, initiatieven). Een eigen module potentieel bestaat NIET; dakpotentieel zit in de dakmodule en de zonladder van de gebiedsprofielen.",
+      "tijd": "2026-12-02T11:00:14.871Z"
+    },
+    "AREA-01": {
+      "status": "KLAAR",
+      "notitie": "module-gebied.mjs met gebiedsaggregatie uit de BAG en de zonladder; 199 vooraf berekende gemeenteprofielen",
+      "tijd": "2026-12-02T11:00:14.873Z"
+    },
+    "AREA-05": {
+      "status": "TODO",
+      "notitie": "NIET GEBOUWD. gebiedsprofielen/vergelijking.mjs bestaat niet. De profielen dragen wel dekking en veroudering per veld, dus de bouwstenen liggen er; de vergelijking zelf is niet gemaakt.",
+      "tijd": "2026-12-02T11:00:14.876Z"
+    },
+    "NET-01": {
+      "status": "KLAAR",
+      "notitie": "CORRECTIE OP EEN EERDERE NOTITIE IN DIT BESTAND: data/netbeheerders/transportvormen.json BESTAAT WEL — 39 transportvormen met familie, aanvraagbaarheid, geografische beschikbaarheid en 53 verwijzingen naar flexibiliteit, plus _gemeten_maar_niet_beoordeeld en _niet_vastgesteld als eigen velden. De eerdere notitie zei dat het bestand niet bestond; dat was een leesfout in mijn eigen meting (+- betrof het tweede pad, scripts/rapport/netbeheerder.mjs, dat inderdaad niet bestaat). De laag zelf heet netbeheerder-intelligence.mjs.",
+      "tijd": "2026-12-02T11:05:50.692Z"
+    },
+    "CONV-02": {
+      "status": "KLAAR",
+      "notitie": "conversie.mjs + lib/conversiepropositie.mjs + integreer-conversie.mjs. GEMETEN: de component is een GENERATOR en geen runtime-js; vibe/conversie.js bestaat niet en hoeft niet te bestaan.",
+      "tijd": "2026-12-02T11:00:14.877Z"
+    },
+    "SEO-01": {
+      "status": "KLAAR",
+      "notitie": "zelfde component als CONV-02; contextoverdracht via van= p= intentie= rapportagetype= in de ctaUrl, getoetst tegen de hostregels",
+      "tijd": "2026-12-02T11:00:14.878Z"
+    },
+    "SEO-02": {
+      "status": "KLAAR",
+      "notitie": "pseo/besluit.mjs + kandidaten.mjs met publicatiecriteria en kwaliteitspoorten; acht toetsbestanden in pseo/test/",
+      "tijd": "2026-12-02T11:00:14.879Z"
+    },
+    "PSEO-01": {
+      "status": "KLAAR",
+      "notitie": "pseo/pagina.mjs + entiteiten.mjs; entiteitregister met publicatiebeslissing per kandidaat",
+      "tijd": "2026-12-02T11:00:14.880Z"
+    },
+    "PSEO-02": {
+      "status": "KLAAR",
+      "notitie": "GEMETEN: 78 kandidaten over negen families (transportvorm 39, verplichting 13, netbeheerder 7, gemeente 4, gemeente_product 4, bedrijventerrein 3, initiatief 3, netbeheerder_gemeente 3, provincie 2). Dat is ruim boven de dertig. 8 paginas geschreven, GEPUBLICEERD = 0 en dat kan dit script niet bereiken: publicatie vraagt data/seo/publicatiebesluit.json en een INDEX-regel in routes.json, en die schrijft het met opzet niet.",
+      "tijd": "2026-12-02T11:05:50.691Z"
+    },
+    "DATA-02": {
+      "status": "TODO",
+      "notitie": "KLASSE C: architectonisch voorbereid. RECHTEN draagt per bron het recht; een bron op publiek:false of klantrapport:false wordt geweigerd met de reden. Externe activering is directieactie.",
+      "tijd": "2026-12-02T11:00:14.885Z"
+    },
+    "KWAL-02": {
+      "status": "TODO",
+      "notitie": "NIET GEBOUWD. rapport/niveaus.mjs bestaat niet en contracten.mjs kent geen rapportageniveaus. De kwalificatievragen bestaan wel (KWAL-01), de drie NIVEAUS niet.",
+      "tijd": "2026-12-02T11:00:14.886Z"
+    },
+    "OPP-05": {
+      "status": "KLAAR",
+      "notitie": "GEMETEN: scripts/kansenvergelijking.mjs legt dezelfde 12 voorbeeldaanvragen in beide modellen naast elkaar, 144 beoordelingen in beide noemers. Oud: 12/14/55/47/16. Nieuw: 9/47/26/58/0/4. De 55x nader-te-onderzoeken valt uiteen; het script zegt uitdrukkelijk dat verschuiving geen verbetering betekent.",
+      "tijd": "2026-12-02T11:05:50.689Z"
+    }
+  },
+  "log": [
+    {
+      "id": "ACQ-01",
+      "status": "KLAAR",
+      "notitie": "POST /adres met vier uitkomsten, kandidaten, 5 tests",
+      "tijd": "2026-11-29T23:05:16.098Z"
+    },
+    {
+      "id": "ACQ-02",
+      "status": "KLAAR",
+      "notitie": "POST /rapport met idempotentie, rate limiting, honeypot, A1.1-poort",
+      "tijd": "2026-11-29T23:05:16.099Z"
+    },
+    {
+      "id": "ACQ-03",
+      "status": "KLAAR",
+      "notitie": "GET /r/:id ondertekend; IDOR-, handtekening- en vervaltijdtests",
+      "tijd": "2026-11-29T23:05:16.100Z"
+    },
+    {
+      "id": "ACQ-05",
+      "status": "KLAAR",
+      "notitie": "bevestiging met server-side hercontrole op plaats en straat",
+      "tijd": "2026-11-29T23:05:16.101Z"
+    },
+    {
+      "id": "ACQ-06",
+      "status": "KLAAR",
+      "notitie": "mailadapter: echte logica, testmodus, geen bijlage",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    {
+      "id": "ACQ-07",
+      "status": "KLAAR",
+      "notitie": "CRM-adapter met succesbepaling ok+leadId, leadmapping, 8 statussen",
+      "tijd": "2026-11-29T23:05:16.102Z"
+    },
+    {
+      "id": "OPP-01",
+      "status": "KLAAR",
+      "notitie": "kansen/assen.mjs: acht assen apart uitleesbaar, geen samengestelde score; kansen.test.mjs",
+      "tijd": "2026-12-02T10:59:47.897Z"
+    },
+    {
+      "id": "OPP-02",
+      "status": "KLAAR",
+      "notitie": "kansen/signalen.mjs met herkomstklasse per signaal; zes congestiesignalen erbij (kansen/test/congestie-signalen.test.mjs)",
+      "tijd": "2026-12-02T10:59:47.899Z"
+    },
+    {
+      "id": "OPP-03",
+      "status": "KLAAR",
+      "notitie": "kansen/regels.mjs: twaalf oplossingen met CONGESTIERICHTING; eigen meetlat in congestie-signalen.test.mjs",
+      "tijd": "2026-12-02T10:59:47.900Z"
+    },
+    {
+      "id": "OPP-04",
+      "status": "KLAAR",
+      "notitie": "module-kansen.mjs + kansen/matrix.mjs; urgentie-as leest de gemeten congestierichting",
+      "tijd": "2026-12-02T10:59:47.900Z"
+    },
+    {
+      "id": "KWAL-01",
+      "status": "KLAAR",
+      "notitie": "kwalificatie.mjs met schoonKwalificatie(), weigert een verboden veld hard; kwalificatie.test.mjs",
+      "tijd": "2026-12-02T10:59:47.901Z"
+    },
+    {
+      "id": "AREA-03",
+      "status": "KLAAR",
+      "notitie": "engine.mjs leest een vooraf berekend profiel en valt terug op vulGebiedsaggregatie(); gebiedsprofielen/test/engine-naad.test.mjs",
+      "tijd": "2026-12-02T10:59:47.902Z"
+    },
+    {
+      "id": "AREA-04",
+      "status": "KLAAR",
+      "notitie": "rapport/gebieden/entiteiten.mjs + stelsels.mjs, vier toetsbestanden; NIET op het geplande pad scripts/geo/",
+      "tijd": "2026-12-02T10:59:47.903Z"
+    },
+    {
+      "id": "INIT-01",
+      "status": "KLAAR",
+      "notitie": "rapport/initiatieven.mjs + module-initiatieven.mjs; rapport/test/initiatieven.test.mjs",
+      "tijd": "2026-12-02T10:59:47.903Z"
+    },
+    {
+      "id": "WET-01",
+      "status": "KLAAR",
+      "notitie": "module-wetgeving.mjs; rapport/test/wetgeving.test.mjs",
+      "tijd": "2026-12-02T10:59:47.904Z"
+    },
+    {
+      "id": "RPT-08",
+      "status": "KLAAR",
+      "notitie": "render.mjs scheidt kernrapport en technische bijlage; regel: bronvermelding, voorbehoud en beperking mogen NOOIT naar de bijlage",
+      "tijd": "2026-12-02T10:59:47.905Z"
+    },
+    {
+      "id": "RPT-10",
+      "status": "KLAAR",
+      "notitie": "rapport/intentie.mjs; rapport/test/intentie.test.mjs; elf zoekintenties in twaalf browserreizen",
+      "tijd": "2026-12-02T10:59:47.906Z"
+    },
+    {
+      "id": "CONV-01",
+      "status": "KLAAR",
+      "notitie": "classificeer.mjs + data/seo/paginaclassificatie.json; 448 paginas, controlestand GELIJK; nu ook in CI",
+      "tijd": "2026-12-02T10:59:47.907Z"
+    },
+    {
+      "id": "CONV-03",
+      "status": "KLAAR",
+      "notitie": "data/seo/vlaggen.json is BELEID per rapportagetype; elke reden wordt in conversie.test.mjs opnieuw gemeten",
+      "tijd": "2026-12-02T10:59:47.908Z"
+    },
+    {
+      "id": "SYNC-01",
+      "status": "KLAAR",
+      "notitie": "sync/graaf.mjs + codelezer.mjs leiden de graaf AF UIT DE CODE; vier toetsbestanden",
+      "tijd": "2026-12-02T10:59:47.909Z"
+    },
+    {
+      "id": "DATA-04",
+      "status": "KLAAR",
+      "notitie": "sync/scheduler/ met taakregister, tempogrens, wijzigingsdetectie en invalidatie; vijf toetsbestanden",
+      "tijd": "2026-12-02T10:59:47.910Z"
+    },
+    {
+      "id": "AUTH-01",
+      "status": "KLAAR",
+      "notitie": "authority/ negen modules, keten oogst-filter-vertaal-toets-schrijf; poort A1-A4 W1-W6 B1-B5 P1-P4 GROEN; nu in CI",
+      "tijd": "2026-12-02T10:59:47.911Z"
+    },
+    {
+      "id": "AUTH-02",
+      "status": "KLAAR",
+      "notitie": "uitvoer/authority/bulletin-2026-09-01_2026-11-30.html met 3 items; npm run authority:bulletin",
+      "tijd": "2026-12-02T10:59:47.911Z"
+    },
+    {
+      "id": "QA-05",
+      "status": "KLAAR",
+      "notitie": "dertien mutatieklassen; vijf terecht ongevangen gaten gedicht met eigen meetlatten (7909f74)",
+      "tijd": "2026-12-02T10:59:47.912Z"
+    },
+    {
+      "id": "RPT-03",
+      "status": "BEZIG",
+      "notitie": "GEMETEN: 14 modules, niet zestien. De veertien dragen alle een relevantiebepaling; twee van de geplande zestien bestaan niet als eigen module.",
+      "tijd": "2026-12-02T11:00:14.867Z"
+    },
+    {
+      "id": "RPT-05",
+      "status": "KLAAR",
+      "notitie": "ROLLEN in contracten.mjs stuurt toerekening en vervolgstappen; de kernzin verschilt per rol (beheerder/parkmanager vs eigenaar)",
+      "tijd": "2026-12-02T11:00:14.869Z"
+    },
+    {
+      "id": "RPT-07",
+      "status": "KLAAR",
+      "notitie": "kansen/matrix.mjs + module-kansen.mjs; de roadmap zit in de vervolgstappenmodule",
+      "tijd": "2026-12-02T11:00:14.870Z"
+    },
+    {
+      "id": "RPT-09",
+      "status": "BEZIG",
+      "notitie": "GEMETEN: drie van de vier modules bestaan (infrastructuur, wetgeving, initiatieven). Een eigen module potentieel bestaat NIET; dakpotentieel zit in de dakmodule en de zonladder van de gebiedsprofielen.",
+      "tijd": "2026-12-02T11:00:14.871Z"
+    },
+    {
+      "id": "AREA-01",
+      "status": "KLAAR",
+      "notitie": "module-gebied.mjs met gebiedsaggregatie uit de BAG en de zonladder; 199 vooraf berekende gemeenteprofielen",
+      "tijd": "2026-12-02T11:00:14.873Z"
+    },
+    {
+      "id": "AREA-02",
+      "status": "KLAAR",
+      "notitie": "adapters/bag-aggregatie.mjs, telroute met resultType=hits; gemeten Groningen 119.223 panden",
+      "tijd": "2026-12-02T11:00:14.874Z"
+    },
+    {
+      "id": "AREA-05",
+      "status": "TODO",
+      "notitie": "NIET GEBOUWD. gebiedsprofielen/vergelijking.mjs bestaat niet. De profielen dragen wel dekking en veroudering per veld, dus de bouwstenen liggen er; de vergelijking zelf is niet gemaakt.",
+      "tijd": "2026-12-02T11:00:14.876Z"
+    },
+    {
+      "id": "NET-01",
+      "status": "BEZIG",
+      "notitie": "netbeheerder-intelligence.mjs + test bestaan. GEMETEN: data/netbeheerders/transportvormen.json bestaat NIET; transportcontracten en flexibiliteit zijn niet als eigen register vastgelegd.",
+      "tijd": "2026-12-02T11:00:14.877Z"
+    },
+    {
+      "id": "CONV-02",
+      "status": "KLAAR",
+      "notitie": "conversie.mjs + lib/conversiepropositie.mjs + integreer-conversie.mjs. GEMETEN: de component is een GENERATOR en geen runtime-js; vibe/conversie.js bestaat niet en hoeft niet te bestaan.",
+      "tijd": "2026-12-02T11:00:14.877Z"
+    },
+    {
+      "id": "SEO-01",
+      "status": "KLAAR",
+      "notitie": "zelfde component als CONV-02; contextoverdracht via van= p= intentie= rapportagetype= in de ctaUrl, getoetst tegen de hostregels",
+      "tijd": "2026-12-02T11:00:14.878Z"
+    },
+    {
+      "id": "SEO-02",
+      "status": "KLAAR",
+      "notitie": "pseo/besluit.mjs + kandidaten.mjs met publicatiecriteria en kwaliteitspoorten; acht toetsbestanden in pseo/test/",
+      "tijd": "2026-12-02T11:00:14.879Z"
+    },
+    {
+      "id": "PSEO-01",
+      "status": "KLAAR",
+      "notitie": "pseo/pagina.mjs + entiteiten.mjs; entiteitregister met publicatiebeslissing per kandidaat",
+      "tijd": "2026-12-02T11:00:14.880Z"
+    },
+    {
+      "id": "PSEO-02",
+      "status": "BEZIG",
+      "notitie": "pseo/pilot.mjs bestaat met toetsen. NIET GEMETEN in deze sessie: of de pilot werkelijk dertig kandidaatpaginas oplevert; uitvoer/seo-pilot/ is in deze sessie niet gedraaid.",
+      "tijd": "2026-12-02T11:00:14.881Z"
+    },
+    {
+      "id": "QA-01",
+      "status": "KLAAR",
+      "notitie": "rapport/test/mutatiegaten-qa05.test.mjs plus de vijf gatdichtingen van deze ronde",
+      "tijd": "2026-12-02T11:00:14.882Z"
+    },
+    {
+      "id": "DATA-01",
+      "status": "KLAAR",
+      "notitie": "rapport/adapters/ met de rechtmatig beschikbare bronnen; licentiepoort L1-L3 dwingt per bron het recht af",
+      "tijd": "2026-12-02T11:00:14.883Z"
+    },
+    {
+      "id": "DATA-02",
+      "status": "TODO",
+      "notitie": "KLASSE C: architectonisch voorbereid. RECHTEN draagt per bron het recht; een bron op publiek:false of klantrapport:false wordt geweigerd met de reden. Externe activering is directieactie.",
+      "tijd": "2026-12-02T11:00:14.885Z"
+    },
+    {
+      "id": "KWAL-02",
+      "status": "TODO",
+      "notitie": "NIET GEBOUWD. rapport/niveaus.mjs bestaat niet en contracten.mjs kent geen rapportageniveaus. De kwalificatievragen bestaan wel (KWAL-01), de drie NIVEAUS niet.",
+      "tijd": "2026-12-02T11:00:14.886Z"
+    },
+    {
+      "id": "OPP-05",
+      "status": "KLAAR",
+      "notitie": "GEMETEN: scripts/kansenvergelijking.mjs legt dezelfde 12 voorbeeldaanvragen in beide modellen naast elkaar, 144 beoordelingen in beide noemers. Oud: 12/14/55/47/16. Nieuw: 9/47/26/58/0/4. De 55x nader-te-onderzoeken valt uiteen; het script zegt uitdrukkelijk dat verschuiving geen verbetering betekent.",
+      "tijd": "2026-12-02T11:05:50.689Z"
+    },
+    {
+      "id": "PSEO-02",
+      "status": "KLAAR",
+      "notitie": "GEMETEN: 78 kandidaten over negen families (transportvorm 39, verplichting 13, netbeheerder 7, gemeente 4, gemeente_product 4, bedrijventerrein 3, initiatief 3, netbeheerder_gemeente 3, provincie 2). Dat is ruim boven de dertig. 8 paginas geschreven, GEPUBLICEERD = 0 en dat kan dit script niet bereiken: publicatie vraagt data/seo/publicatiebesluit.json en een INDEX-regel in routes.json, en die schrijft het met opzet niet.",
+      "tijd": "2026-12-02T11:05:50.691Z"
+    },
+    {
+      "id": "NET-01",
+      "status": "KLAAR",
+      "notitie": "CORRECTIE OP EEN EERDERE NOTITIE IN DIT BESTAND: data/netbeheerders/transportvormen.json BESTAAT WEL — 39 transportvormen met familie, aanvraagbaarheid, geografische beschikbaarheid en 53 verwijzingen naar flexibiliteit, plus _gemeten_maar_niet_beoordeeld en _niet_vastgesteld als eigen velden. De eerdere notitie zei dat het bestand niet bestond; dat was een leesfout in mijn eigen meting (+- betrof het tweede pad, scripts/rapport/netbeheerder.mjs, dat inderdaad niet bestaat). De laag zelf heet netbeheerder-intelligence.mjs.",
+      "tijd": "2026-12-02T11:05:50.692Z"
+    }
+  ]
+}

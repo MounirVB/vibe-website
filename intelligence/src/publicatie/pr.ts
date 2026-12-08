@@ -85,6 +85,20 @@ export const TOEGESTAAN_GEGENEREERD = [
      alle drie gegenereerde uitvoer zijn. De nepgenerator in de oudere
      toetsen schreef ze niet, dus de allowlist leek compleet. */
   /^data\/seo\/vingerafdrukken\.json$/,
+  /* EN NOG TWEE REGISTERS, OM PRECIES DEZELFDE REDEN ALS DE DRIE HIERBOVEN.
+     Gemeten op 8 december 2026: de integratietoets
+     `publicatie-live-verificatie.test.ts` liet de echte keten lopen en brak af
+     met "onverwacht: data/seo/conversie-integratie.json,
+     data/seo/paginaclassificatie.json". Beide zijn gegenereerde uitvoer:
+     `scripts/seo/classificeer.mjs --schrijf` schrijft de classificatie en
+     `scripts/seo/integreer-conversie.mjs` de conversie-integratie, beide als
+     ketenstap. Een nieuw artikel voegt een pagina toe, dus veranderen zij
+     altijd mee.
+
+     Dit is dezelfde les als drie regels hoger: de allowlist leek compleet
+     omdat de nepgenerator in de oudere toetsen die bestanden niet schreef. */
+  /^data\/seo\/paginaclassificatie\.json$/,
+  /^data\/seo\/conversie-integratie\.json$/,
   /^sitemap(-[a-z0-9-]+)?\.xml$/,
   /^robots\.txt$/,
   /^nieuws\.html$/,
@@ -92,7 +106,17 @@ export const TOEGESTAAN_GEGENEREERD = [
   // De noscript-navigatie krijgt de /nieuws-link zodra de hub INDEX is,
   // en dat raakt elke gegenereerde en bestaande pagina.
   /^[a-z0-9][a-z0-9.-]*\.html$/,
-  /^(regios|kennis|sectoren|toepassingen|subsidies|vibe)\/.*\.html$/,
+  /* DE PAGINAFAMILIES, EN ZIJ ZIJN MET DE RELEASE VAN 8 DECEMBER 2026
+     MEEGEGROEID. Hier stonden zes mappen; de generator schrijft er nu elf.
+     `bedrijventerreinen/` draagt 804 pagina's, `verplichtingen/` elf,
+     `transportvormen/` twee, `netbeheerders/` één; `plaatsen/` is gebouwd maar
+     nog niet gepubliceerd. Een familie die hier niet staat, laat de
+     publicatiemachine afbreken op gegenereerde uitvoer — en dat is precies
+     wat de noscript-navigatie bij elke publicatie aanraakt.
+
+     De lijst blijft EXPLICIET en wordt geen `.*`: wat deze machine mag
+     aanraken, hoort opgeschreven te staan. */
+  /^(regios|kennis|sectoren|toepassingen|subsidies|vibe|bedrijventerreinen|verplichtingen|transportvormen|netbeheerders|plaatsen)\/.*\.html$/,
 ];
 
 export type PrGrendel = { naam: string; ok: boolean; meting: string };

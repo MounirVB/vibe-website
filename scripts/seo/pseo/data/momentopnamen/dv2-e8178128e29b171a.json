@@ -1,0 +1,1598 @@
+{
+  "feiten": {
+    "_aanvraag": {
+      "vastgoedtype": "gebied",
+      "gemeente": "Arnhem",
+      "rol": "ondernemer",
+      "synthetisch": true
+    },
+    "_kwalificatie": null,
+    "_intentie": null,
+    "gemeente": {
+      "gemeentecode": "0202",
+      "naam": "Arnhem",
+      "naam_officieel": "Arnhem",
+      "slug": "arnhem",
+      "slug_afwijkt_reden": null,
+      "aliassen": [],
+      "provinciecode": "PV25",
+      "provincie": "Gelderland",
+      "provincie_slug": "gelderland",
+      "centroide": {
+        "lon": 5.89259249,
+        "lat": 52.00113721
+      }
+    },
+    "gemeenteNaamGelicentieerd": true,
+    "geoBron": {
+      "bron": "PDOK Bestuurlijke Gebieden (Kadaster), laag gemeentegebied",
+      "endpoint": "https://api.pdok.nl/kadaster/bestuurlijkegebieden/ogc/v1/collections/gemeentegebied/items",
+      "ophaaldatum": "2026-11-29",
+      "credit": "Bestuurlijke Gebieden, Kadaster — CC BY 4.0"
+    },
+    "gebiedsonderwerp": {
+      "soort": "gemeente",
+      "statcode": "GM0202",
+      "rubriek": "gemeente",
+      "code": "GM0202",
+      "grensbron": "CBS_GEBIEDSINDELINGEN"
+    },
+    "gebiedsaggregatie": {
+      "status": "GEMETEN",
+      "opgehaald": "2026-12-01",
+      "bron": "PDOK BAG WFS (bag:pand)",
+      "herkomst": "BEREKEND",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "CC0 1.0 (ows:AccessConstraints), ows:Fees = none",
+        "credit": "Basisregistratie Adressen en Gebouwen (BAG), Kadaster"
+      },
+      "waarde": {
+        "gebied": {
+          "soort": "gemeente",
+          "naam": "Arnhem",
+          "code": "GM0202",
+          "methode": "POLYGOON_INTERSECTS",
+          "uit_profiel": true,
+          "dataversie": "ih1-6e5b30478582d027"
+        },
+        "laag": "bag:pand",
+        "peildatum": "2026-12-01",
+        "peiljaar": 2026,
+        "panden_totaal": 93277,
+        "bouwjaar": {
+          "methode": "HITS_PER_KLASSE",
+          "klassen_bron": "eigen indeling van Vibe Energy, zie BOUWJAARKLASSEN",
+          "klassen": [
+            {
+              "sleutel": "tot 1945",
+              "label": "tot 1945",
+              "van": null,
+              "tot": null,
+              "panden": 20152
+            },
+            {
+              "sleutel": "1945–1974",
+              "label": "1945–1974",
+              "van": null,
+              "tot": null,
+              "panden": 24327
+            },
+            {
+              "sleutel": "1975–1991",
+              "label": "1975–1991",
+              "van": null,
+              "tot": null,
+              "panden": 15710
+            },
+            {
+              "sleutel": "1992–2005",
+              "label": "1992–2005",
+              "van": null,
+              "tot": null,
+              "panden": 9954
+            },
+            {
+              "sleutel": "2006–2014",
+              "label": "2006–2014",
+              "van": null,
+              "tot": null,
+              "panden": 9955
+            },
+            {
+              "sleutel": "2015 en later",
+              "label": "2015 en later",
+              "van": null,
+              "tot": null,
+              "panden": 13098
+            }
+          ],
+          "na_peiljaar": 0,
+          "onbekend": 81
+        },
+        "grondvlak": {
+          "som_m2": null,
+          "panden_gemeten": 0,
+          "volledig": false,
+          "waarom": "dit gebied heeft 93.277 panden en het budget staat op 0. Een volledige geometrie-ophaling is gemeten op 555 kB per 869 panden; voor dit gebied is dat tientallen megabytes. Een steekproef zou hier een extrapolatie worden en die geven wij niet."
+        },
+        "dakoppervlak": {
+          "som_m2": null,
+          "waarom": "de BAG draagt geen dakoppervlak. Het staat in de 3DBAG, en die levert het per pand: via de API bbox-only en 4.905 B per pand (gemeten), via de bulktegels ongeveer 1.061 B per pand gezipt (gemeten op twee tegels). Voor dit gebied is die route niet gedraaid."
+        },
+        "gebruiksdoel": {
+          "posten": [],
+          "waarom": "de gebruiksfunctie is voor dit gebied niet geteld. Het veld `gebruiksdoel` bestaat in `bag:pand`, maar op de telroute worden de panden niet opgehaald."
+        },
+        "zon": {
+          "sporten": [
+            {
+              "trap": "THEORETISCH_DAKOPPERVLAK",
+              "titel": "Theoretisch dakoppervlak",
+              "waarde": null,
+              "eenheid": null,
+              "leesbaarheid": "GEEN",
+              "noemer": null,
+              "dekking": null,
+              "route": null,
+              "methode": null,
+              "waarom": "de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond."
+            },
+            {
+              "trap": "GEOMETRISCH_BRUIKBAAR",
+              "titel": "Geometrisch bruikbaar dakvlak",
+              "waarde": null,
+              "eenheid": null,
+              "leesbaarheid": "GEEN",
+              "noemer": null,
+              "dekking": null,
+              "route": null,
+              "methode": null,
+              "waarom": "niet vastgesteld. Wat van een dak bruikbaar is, volgt uit dakranden, obstakels, lichtstraten, schaduw en de opstelling van de rijen, en dat is een meting PER DAKVLAK. Deze repo heeft die meting niet voor een gebied, en een aftrekpercentage zou hier een aanname als meting presenteren."
+            },
+            {
+              "trap": "TECHNISCH_TE_ONDERZOEKEN",
+              "titel": "Panden die het onderzoeken waard zijn",
+              "waarde": null,
+              "eenheid": null,
+              "leesbaarheid": "GEEN",
+              "noemer": null,
+              "dekking": null,
+              "route": null,
+              "methode": null,
+              "waarom": "niet geteld: hiervoor is per pand een dakoppervlak nodig én een drempel die expliciet is gekozen. Zonder drempel is \"te onderzoeken\" geen telling maar een mening."
+            },
+            {
+              "trap": "DAADWERKELIJK_GEINSTALLEERD",
+              "titel": "Opgesteld zonvermogen op daken",
+              "waarde": 109510,
+              "eenheid": "kWp",
+              "leesbaarheid": "MEETWAARDE",
+              "noemer": {
+                "geteld": 21847,
+                "van": 21847,
+                "soort": "INSTALLATIE"
+              },
+              "dekking": "over 21.847 van de 21.847 installaties (100 %)",
+              "aandeel": 1,
+              "route": "cbs_zonnestroom",
+              "bron": "CBS (tabel 85005NED)",
+              "methode": "post E007161 minus post A050178 (groot op veld) van CBS 85005NED, periode 2025JJ00",
+              "herkomst": "VASTGESTELD_FEIT",
+              "let_op": "de noemer is een INSTALLATIE en geen pand: één pand kan meer installaties dragen en één installatie kan over meer panden liggen. Een aandeel \"panden met zon\" volgt hier niet uit.",
+              "waarom": null
+            },
+            {
+              "trap": "FINANCIEEL_HAALBAAR",
+              "titel": "Financieel haalbaar vermogen",
+              "waarde": null,
+              "eenheid": null,
+              "leesbaarheid": "GEEN",
+              "noemer": null,
+              "dekking": null,
+              "route": null,
+              "methode": null,
+              "waarom": "niet berekend. Wat zich terugverdient hangt af van de opbrengst op het coördinaat, de aansluiting, het verbruikspatroon, de prijs van het moment en het contract. Dat zijn gegevens van één object en van één eigenaar; over een gebied bestaan ze niet. De financiële engine van deze repo rekent daarom per object en niet per gebied."
+            }
+          ],
+          "bovengrens_kwp": {
+            "waarde": null,
+            "waarom": "zonder dakoppervlak is er geen bovengrens: de som van het platte en het schuine dakvlak is niet gemeten. De BAG draagt dit gegeven niet — die levert de pandcontour, en dat is de projectie van het dak op de grond."
+          },
+          "benutting": null,
+          "gevuld": 1,
+          "van": 5,
+          "voorbehoud": "Een gebied heeft geen zonpotentieel maar vijf verschillende getallen. Het theoretische dakoppervlak is een meetkundige bovengrens: het telt elke noordzijde, elke dakrand en elke lichtkoepel mee. Het is nooit realiseerbaar vermogen, en wij presenteren het ook niet zo. Wat werkelijk kan, blijkt uit een meting per dak en per aansluiting."
+        },
+        "kenmerken": [],
+        "kenmerken_gelezen": false,
+        "kenmerken_geweerd": [],
+        "kenmerken_niet_gemeten": [],
+        "kenmerken_waarom_leeg": "dit profiel is niet verrijkt met de §16-kenmerken. Lees het met `leesVerrijkt()` uit kenmerkregisters.mjs, of hang ze er met `metKenmerken()` aan. Dit is GEEN gebied zonder netbeheerder, zonder sectorverdeling en zonder congestiestand — er is hier niets gelezen."
+      },
+      "voorbehoud": "Elk getal in dit profiel is in dít gebied geteld en draagt erbij over hoeveel objecten het gaat. Waar wij niet konden tellen, staat de reden — geen kencijfer uit een ander gebied en geen steekproef die naar dit gebied is opgerekt. Een gebiedstelling is nooit een uitspraak over een afzonderlijk pand."
+    },
+    "gebiedsgrens": {
+      "status": "GEMETEN",
+      "waarde": {
+        "statcode": "GM0202",
+        "naam": "Arnhem",
+        "jaarcode": 2026,
+        "code": "GM0202",
+        "grensbron": "CBS_GEBIEDSINDELINGEN"
+      },
+      "bron": "CBS Gebiedsindelingen (PDOK OGC API Features, gemeente_gegeneraliseerd)",
+      "bron_url": "https://api.pdok.nl/cbs/gebiedsindelingen/ogc/v1/collections/gemeente_gegeneraliseerd/items?jaarcode=2026&f=json&crs=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F28992&limit=1000",
+      "opgehaald": "2026-12-08"
+    },
+    "bedrijventerreinkansen": {
+      "status": "GEMETEN",
+      "waarde": {
+        "ok": true,
+        "geldt_voor": "DE BEDRIJVENTERREINEN VAN DEZE GEMEENTE",
+        "geldt_niet_voor": [
+          "een individueel pand, perceel of aansluiting binnen een van deze terreinen",
+          "de vraag op WELK van deze terreinen een opgegeven adres ligt — daarvoor is de terreingrens nodig, en die ontbreekt",
+          "een terrein waarvan het register geen attribuut draagt: dat is NIET GEMETEN en geen nee"
+        ],
+        "gemeentecode": "0202",
+        "gemeentenaam": "Arnhem",
+        "dakvlak": {
+          "terreinen_geteld": 11,
+          "terreinen_totaal": 11,
+          "panden": 1229,
+          "dakvlak_m2_plat": 947039,
+          "dakvlak_ha_plat": 94.7,
+          "panden_voor_1992": 405,
+          "bron": "Basisregistratie Adressen en Gebouwen (BAG) via PDOK, binnen de IBIS-terreingrens",
+          "let_op": "dit is het GRONDVLAK van de panden en geldt als dakvlak voor een plat dak; een schuin dak is groter. Er staat met opzet geen kWp bij: die omrekening rust op een aanname. En het is een som over de terreinen waarvoor een pandentelling bestaat — zie `terreinen_geteld` tegenover `terreinen_totaal`."
+        },
+        "terreingrenzen": {
+          "terreinen_geteld": 11,
+          "terreinen_totaal": 11,
+          "oppervlakte_ha": 330.6,
+          "langgerekt": 2,
+          "in_meer_dan_een_vlak": 1,
+          "bron": "IBIS Bedrijventerreinen (Interprovinciaal Overleg), attribuut the_geom",
+          "let_op": "de oppervlakte is op de ingetekende grens gerekend en kan afwijken van HA_BRUTO uit hetzelfde register: dat is de administratieve omvang. De grens 0,3785 voor \"langgerekt\" is het eerste kwartiel van de compactheid over 3.641 terreinen."
+        },
+        "registersoort": "KENMERKEN",
+        "register_pad": "data/bedrijventerreinen/ibis-kenmerken.json",
+        "bron": "IBIS Bedrijventerreinen (Interprovinciaal Overleg)",
+        "bron_url": "https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=WarmteAtlas:IBISbedrijventerreinen&outputFormat=application/json&propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR",
+        "bron_datum": "2026-12-03",
+        "licentie": "CC-0 1.0 volgens het registerrecord ibis-bedrijventerreinen op data.overheid.nl (authority: Interprovinciaal Overleg). Het WFS-endpoint zelf draagt geen licentieverklaring. Zie RECHTEN.ibis in scripts/rapport/bronnen.mjs.",
+        "credit": "IBIS Bedrijventerreinen, Interprovinciaal Overleg",
+        "terreinen": 11,
+        "parkmanagement": {
+          "ja": 1,
+          "nee": 10,
+          "niet_gemeten": 0
+        },
+        "kansen": [
+          {
+            "sleutel": "bestaand_parkmanagement",
+            "wat": "Er is al een organisatievorm op dit terrein om een collectief project aan te hangen.",
+            "terreinen": 1,
+            "namen": [
+              "Rijnpark"
+            ],
+            "oplossingen": [
+              "collectief",
+              "ems",
+              "flexibiliteit"
+            ]
+          },
+          {
+            "sleutel": "uitgeefbaar_oppervlak",
+            "wat": "Er is terstond uitgeefbaar oppervlak: nieuwbouw waarbij een energieconcept vooraf kan worden meegenomen.",
+            "terreinen": 3,
+            "namen": [
+              "Industriepark Kleefse Waard",
+              "IJsseloord II",
+              "Kleefse Waard 2019"
+            ],
+            "oplossingen": [
+              "zon",
+              "batterij",
+              "laden",
+              "aansluiting"
+            ]
+          },
+          {
+            "sleutel": "vol_terrein",
+            "wat": "Het terrein is vol: groei kan niet in oppervlak en moet dus in gebruik en vermogen.",
+            "terreinen": 4,
+            "namen": [
+              "Overmaat",
+              "Rijkerswoerd",
+              "IJsseloord I",
+              "De Bakenhof"
+            ],
+            "oplossingen": [
+              "ems",
+              "peakshaving",
+              "batterij"
+            ]
+          }
+        ],
+        "oplossingen": [
+          "aansluiting",
+          "batterij",
+          "collectief",
+          "ems",
+          "flexibiliteit",
+          "laden",
+          "peakshaving",
+          "zon"
+        ]
+      },
+      "bron": "IBIS Bedrijventerreinen (Interprovinciaal Overleg)",
+      "bron_url": "https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=WarmteAtlas:IBISbedrijventerreinen&outputFormat=application/json&propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR",
+      "opgehaald": "2026-12-03",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "netbeheerder": {
+      "status": "GEMETEN",
+      "waarde": {
+        "netbeheerder": "Liander",
+        "zekerheid": "EENDUIDIG",
+        "aandeel_grootste": 100,
+        "verdeling": [
+          {
+            "label": "Liander",
+            "aandeel": 100
+          }
+        ],
+        "alternatieven": []
+      },
+      "opgehaald": null,
+      "bron": "Netbeheerderregister (eigen afgeleide uit mijnaansluiting open data)",
+      "bron_url": null,
+      "herkomst": "AFGELEID",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).",
+        "credit": "Netbeheergebieden: Stichting Mijnaansluiting.nl. Gemeentegrenzen: CBS Gebiedsindelingen, CC BY 4.0."
+      },
+      "voorbehoud": "De netbeheerder is per gemeente bepaald. Een gemeente kan door meer dan één netbeheerder worden bediend; controleer uw eigen aansluiting voordat u een aanvraag doet."
+    },
+    "projecten": {
+      "status": "GEMETEN",
+      "waarde": {
+        "niveau": "gemeente",
+        "projecten": [
+          {
+            "slug": "project-arnhem-60",
+            "titel": "Woningportefeuille Arnhem",
+            "kop": "Zonnepanelen per woning, straat voor straat.",
+            "plaats": "Arnhem",
+            "sector": "Woningportefeuille",
+            "sectorFilter": "woningportefeuilles",
+            "opgeleverd": "2024",
+            "beeld": "assets/projects/arnhem-60",
+            "beeldAlt": "Woningen in Arnhem met zonnepanelen op het dak, gezien vanuit de lucht",
+            "lead": "Voor QSP ESS B.V. zijn in Arnhem woningen per straat van zonnepanelen voorzien, met een eigen offerte en oplevering per deelopdracht.",
+            "uitdaging": "De portefeuille bestaat uit losse woningen, verspreid over meerdere Arnhemse straten. Dat vraagt om een aanpak per straat in plaats van één installatie op één dak.",
+            "aanpak": "Vibe Energy voerde de portefeuille uit als afzonderlijke deelopdrachten per straat, elk met een eigen offerte, uitvoering en oplevering. Voor Keulse Slag en Lacomblestraat ging het om 60 zonnepanelen over 12 woningen. Andere straten in de portefeuille zijn Molenbeek, Brouwerijweg en Rozenstraat.",
+            "resultaat": "De deelopdrachten zijn in 2024 uitgevoerd en per straat opgeleverd, inclusief de aanpassing van de hoofdverdeelkast per woning.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "60 zonnepanelen",
+                "tekst": "Over 12 woningen aan de Keulse Slag en de Lacomblestraat."
+              },
+              {
+                "icoon": "portefeuille",
+                "titel": "Per straat uitgevoerd",
+                "tekst": "Elke straat een eigen offerte, uitvoering en oplevering."
+              },
+              {
+                "icoon": "woning",
+                "titel": "Aanpassing per woning",
+                "tekst": "Per woning is de hoofdverdeelkast aangepast."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "60",
+                "label": "Zonnepanelen, Keulse Slag en Lacomblestraat",
+                "accent": true
+              },
+              {
+                "waarde": "12",
+                "label": "Woningen in die deelopdracht"
+              },
+              {
+                "waarde": "2024",
+                "label": "Uitgevoerd"
+              }
+            ],
+            "voor": [
+              "Losse woningen verspreid over meerdere straten.",
+              "Onbenut dakoppervlak per woning."
+            ],
+            "na": [
+              "Zonnepanelen per woning in bedrijf.",
+              "Per straat opgeleverd, met aangepaste hoofdverdeelkast."
+            ],
+            "gerelateerd": [
+              "project-nieuw-schoonoord",
+              "project-van-beethovenstraat"
+            ],
+            "statement": "Een portefeuille is geen gebouw: hier telt de straat, niet het totaal."
+          },
+          {
+            "slug": "project-formupgrade",
+            "titel": "Formupgrade, Arnhem",
+            "kop": "67 panelen op het bedrijfsdak.",
+            "plaats": "Arnhem",
+            "sector": "Bedrijfspand",
+            "sectorFilter": "bedrijfspanden",
+            "opgeleverd": "Maart 2024",
+            "beeld": "assets/projects/formupgrade",
+            "beeldAlt": "Luchtfoto van het bedrijfspand van Formupgrade aan de Onder de Linden in Arnhem, met zonnepanelen op het platte dak",
+            "galerij": [
+              {
+                "basis": "assets/projects/formupgrade-1",
+                "alt": "Loodrechte luchtfoto van het platte dak, volledig belegd met zonnepanelen"
+              },
+              {
+                "basis": "assets/projects/formupgrade-2",
+                "alt": "De rijen zonnepanelen op het dak, gezien vanaf het dakvlak"
+              },
+              {
+                "basis": "assets/projects/formupgrade-3",
+                "alt": "De omvormer met bekabeling tegen de wand binnen"
+              }
+            ],
+            "lead": "Het bedrijfspand van Formupgrade aan de Onder de Linden 21a in Arnhem, met het platte dak ingezet voor eigen opwek.",
+            "uitdaging": "Het bedrijfspand aan de Onder de Linden 21a in Arnhem heeft een plat dak dat onbenut was. De opgave was dat dakvlak benutten voor eigen opwek.",
+            "aanpak": "Vibe Energy plaatste 67 zonnepanelen van 450 Wp, samen circa 30 kWp, in rijen op het platte dak, aangesloten op één omvormer.",
+            "resultaat": "De installatie is op 25 maart 2024 afgemeld na een onafhankelijke SCIOS Scope 12-inspectie, rapport 10833. De eerstvolgende keuring staat gepland vóór 1 maart 2029.",
+            "componenten": [
+              {
+                "icoon": "zon",
+                "titel": "67 zonnepanelen",
+                "tekst": "Panelen van 450 Wp, samen circa 30 kWp."
+              },
+              {
+                "icoon": "meter",
+                "titel": "Eén omvormer",
+                "tekst": "Centrale omvormer voor het volledige dakvlak."
+              },
+              {
+                "icoon": "schild",
+                "titel": "SCIOS Scope 12",
+                "tekst": "Afgemeld op 25 maart 2024, rapport 10833."
+              }
+            ],
+            "metrics": [
+              {
+                "waarde": "67",
+                "label": "Zonnepanelen, 450 Wp",
+                "accent": true
+              },
+              {
+                "waarde": "30 kWp",
+                "label": "Opgesteld vermogen"
+              },
+              {
+                "waarde": "Mrt 2024",
+                "label": "Opgeleverd"
+              }
+            ],
+            "voor": [
+              "Een plat bedrijfsdak dat onbenut was.",
+              "Geen eigen opwek op locatie."
+            ],
+            "na": [
+              "67 panelen in bedrijf, samen circa 30 kWp.",
+              "Afgemeld na een onafhankelijke Scope 12-inspectie."
+            ],
+            "gerelateerd": [
+              "project-piersonstraat",
+              "project-ratio-16"
+            ],
+            "statement": "Een plat dak dat leeg lag, nu goed voor circa 30 kWp."
+          }
+        ]
+      },
+      "opgehaald": "2026-12-08",
+      "bron": "Eigen projectregister",
+      "herkomst": "VASTGESTELD_FEIT",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": true,
+        "licentie": "eigen gegevens"
+      }
+    },
+    "congestie": {
+      "status": "GEMETEN",
+      "waarde": {
+        "zekerheid": "MEERDUIDIG",
+        "bevestiging_nodig": true,
+        "gemeentecode": "0202",
+        "postcodes_gevonden": 4270,
+        "voedingsgebieden": [
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS ELST 10-2i",
+            "naam": "OS ELST 10-2i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS ELST 10-2i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1200,
+            "kleurcodes_afname": [
+              "1",
+              "2",
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0",
+              "2"
+            ],
+            "meer_dan_een_kleur": true
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS ARNHEM 10-1i",
+            "naam": "OS ARNHEM 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS ARNHEM 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 985,
+            "kleurcodes_afname": [
+              "2",
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0",
+              "2"
+            ],
+            "meer_dan_een_kleur": true
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS KATTENBERG (D 219) 10-1i",
+            "naam": "OS KATTENBERG (D 219) 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS KATTENBERG (D 219) 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 924,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS PRESIKHAAF 10-1i",
+            "naam": "OS PRESIKHAAF 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS PRESIKHAAF 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 893,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS ELST 10-1i",
+            "naam": "OS ELST 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS ELST 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 245,
+            "kleurcodes_afname": [
+              "0",
+              "2"
+            ],
+            "kleurcodes_teruglevering": [
+              "0",
+              "2"
+            ],
+            "meer_dan_een_kleur": true
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS PRESIKHAAF 10-2i",
+            "naam": "OS PRESIKHAAF 10-2i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS PRESIKHAAF 10-2i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 13,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS OOSTERBEEK 10-1i",
+            "naam": "OS OOSTERBEEK 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS OOSTERBEEK 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 5,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS NOORDWIJK 10-1i",
+            "naam": "OS NOORDWIJK 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS NOORDWIJK 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS DOKKUM 20kV 20-1i",
+            "naam": "OS DOKKUM 20kV 20-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS DOKKUM 20kV 20-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS EERBEEK 10-1i + 10-2i",
+            "naam": "OS EERBEEK 10-1i + 10-2i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS EERBEEK 10-1i + 10-2i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "2"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS OOSTERHOUT 20-1i",
+            "naam": "OS OOSTERHOUT 20-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS OOSTERHOUT 20-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS CULEMBORG 10-1i",
+            "naam": "OS CULEMBORG 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS CULEMBORG 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          }
+        ],
+        "tennetstations": [
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Kattenberg 150",
+            "naam": "Station Kattenberg 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Kattenberg 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1835
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Elst 150",
+            "naam": "Station Elst 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Elst 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1445
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Arnhem 150",
+            "naam": "Station Arnhem 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Arnhem 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 985
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Sassenheim 150 kV",
+            "naam": "Station Sassenheim 150 kV",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Sassenheim 150 kV",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Dokkum 110",
+            "naam": "Station Dokkum 110",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Dokkum 110",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Eerbeek 150",
+            "naam": "Station Eerbeek 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Eerbeek 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Oosterhout 150 kV",
+            "naam": "Station Oosterhout 150 kV",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Oosterhout 150 kV",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Tiel 150",
+            "naam": "Station Tiel 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Tiel 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          }
+        ],
+        "gebieden": [
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS ELST 10-2i",
+            "naam": "OS ELST 10-2i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS ELST 10-2i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1200,
+            "kleurcodes_afname": [
+              "1",
+              "2",
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0",
+              "2"
+            ],
+            "meer_dan_een_kleur": true
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS ARNHEM 10-1i",
+            "naam": "OS ARNHEM 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS ARNHEM 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 985,
+            "kleurcodes_afname": [
+              "2",
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0",
+              "2"
+            ],
+            "meer_dan_een_kleur": true
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS KATTENBERG (D 219) 10-1i",
+            "naam": "OS KATTENBERG (D 219) 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS KATTENBERG (D 219) 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 924,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS PRESIKHAAF 10-1i",
+            "naam": "OS PRESIKHAAF 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS PRESIKHAAF 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 893,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS ELST 10-1i",
+            "naam": "OS ELST 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS ELST 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 245,
+            "kleurcodes_afname": [
+              "0",
+              "2"
+            ],
+            "kleurcodes_teruglevering": [
+              "0",
+              "2"
+            ],
+            "meer_dan_een_kleur": true
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS PRESIKHAAF 10-2i",
+            "naam": "OS PRESIKHAAF 10-2i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS PRESIKHAAF 10-2i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 13,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS OOSTERBEEK 10-1i",
+            "naam": "OS OOSTERBEEK 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS OOSTERBEEK 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 5,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS NOORDWIJK 10-1i",
+            "naam": "OS NOORDWIJK 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS NOORDWIJK 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "0"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS DOKKUM 20kV 20-1i",
+            "naam": "OS DOKKUM 20kV 20-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS DOKKUM 20kV 20-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS EERBEEK 10-1i + 10-2i",
+            "naam": "OS EERBEEK 10-1i + 10-2i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS EERBEEK 10-1i + 10-2i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "2"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS OOSTERHOUT 20-1i",
+            "naam": "OS OOSTERHOUT 20-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS OOSTERHOUT 20-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "VOEDINGSGEBIED",
+            "identificatie": "OS CULEMBORG 10-1i",
+            "naam": "OS CULEMBORG 10-1i",
+            "netvlak": "MIDDENSPANNING_RNB",
+            "beheerder": "Liander",
+            "beheerder_sleutel": "liander",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "VOEDINGSGEBIED:OS CULEMBORG 10-1i",
+            "niveau": "VOEDINGSGEBIED",
+            "vernieuwd_op": "2026-10-30",
+            "postcodes_in_gemeente": 1,
+            "kleurcodes_afname": [
+              "3"
+            ],
+            "kleurcodes_teruglevering": [
+              "2"
+            ],
+            "meer_dan_een_kleur": false
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Kattenberg 150",
+            "naam": "Station Kattenberg 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Kattenberg 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1835
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Elst 150",
+            "naam": "Station Elst 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Elst 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1445
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Arnhem 150",
+            "naam": "Station Arnhem 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Arnhem 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 985
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Sassenheim 150 kV",
+            "naam": "Station Sassenheim 150 kV",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Sassenheim 150 kV",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Dokkum 110",
+            "naam": "Station Dokkum 110",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Dokkum 110",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Eerbeek 150",
+            "naam": "Station Eerbeek 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Eerbeek 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Oosterhout 150 kV",
+            "naam": "Station Oosterhout 150 kV",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Oosterhout 150 kV",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          },
+          {
+            "soort": "TENNET_STATION",
+            "identificatie": "Station Tiel 150",
+            "naam": "Station Tiel 150",
+            "netvlak": "HOOGSPANNING_TENNET",
+            "beheerder": "TenneT",
+            "beheerder_sleutel": "tennet",
+            "beheerder_niet_te_koppelen": false,
+            "sleutel": "TENNET_STATION:Station Tiel 150",
+            "niveau": "CONGESTIEGEBIED",
+            "vernieuwd_op": "2026-10-19",
+            "postcodes_in_gemeente": 1
+          }
+        ],
+        "gebied": null,
+        "waarom": "deze gemeente wordt door 12 voedingsgebied(en) en 8 TenneT-station(s) bediend. Er wordt er geen één gekozen: de congestiestatus kan per gebied verschillen en een gemeente is geen capaciteitsgebied.",
+        "voorbehoud": "De koppeling loopt via de postcodes die de bron aan een gebied hangt, niet via een grens. Een gebied dat de gemeente net raakt, telt hier even zwaar als een gebied dat haar vult; kijk naar `postcodes_in_gemeente`.",
+        "geldt_voor": "GEBIED",
+        "geldt_niet_voor": [
+          "de aansluitwaarde of het gecontracteerde transportvermogen van een individuele aansluiting",
+          "de positie van een aanvraag in de wachtrij of de wachttijd",
+          "een garantie dat teruglevering of extra afname mogelijk is",
+          "de vraag of ú op dit adres capaciteit krijgt — dat kan alleen uw netbeheerder op uw EAN zeggen"
+        ],
+        "bronversie": "d74d341675eb-a3fa45fd30b5-50299cc4ce37-82f11f5a342d-993ebf417dd5-0c14ffc8f027"
+      },
+      "opgehaald": "2026-12-08",
+      "bron": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+      "bron_url": "https://capaciteitskaart.netbeheernederland.nl/",
+      "mag": {
+        "intern": true,
+        "klantrapport": true,
+        "publiek": false,
+        "licentie": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "credit": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+        "voorwaarde": "altijd met de meetdatum en de vernieuwingsdatum van de netbeheerder erbij, altijd met de disclaimer van de bron, nooit op een openbare pagina, en nooit als trainingsdata (robots.txt: ai-train=no).",
+        "bron_url": "https://capaciteitskaart.netbeheernederland.nl/",
+        "per_gebruiksvorm": {
+          "COMMERCIELE_DIENSTAANBIEDING": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "DEZE VORM VRAAGT GEEN TOESTEMMING VAN DE BRONHOUDER, en dat is geen aanname maar het onderscheid A/C uit de kop van dit bestand. Het aanbieden van een analyse is een dienst van Vibe Energy; de voorwaarden van de bron gaan over de GEGEVENS. Een beperking op openbare herpublicatie beperkt dus niet het recht om de dienst aan te bieden.",
+            "voorwaarde": "de knop noemt de DIENST en geen uitkomst: geen cijfer, geen status, geen kleur, en nooit een uitspraak over een individuele aansluiting (§11). En de belofte moet waarmaakbaar zijn — zij rust op KLANTRAPPORT hieronder, niet op deze regel. Valt KLANTRAPPORT weg, dan valt de belofte weg, ook al blijft het aanbieden toegestaan."
+          },
+          "OPVRAGING": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "GEMETEN. robots.txt geeft `User-agent: * / Allow: /`, en /info/algemene-info/ biedt de export zelf aan. Een eigen fetcher onder zijn eigen naam mag dus ophalen.",
+            "voorwaarde": "uitsluitend via /api/download/, read-only, en met een eigen User-Agent. Nooit via de Esri-FeatureServer en nooit onder de naam van een crawler die op Disallow staat."
+          },
+          "INTERNE_VERWERKING": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "GEMETEN, letterlijk: \"Het is mogelijk om een export van de brondata te maken. Zodat u die bijvoorbeeld in uw GIS-systeem kunt gebruiken voor nadere analyse.\"",
+            "voorwaarde": null
+          },
+          "OPSLAG": {
+            "uitkomst": "ONBEVESTIGD",
+            "grond": "NIET GEMETEN. De bron zegt niets over bewaren. Zij verbiedt het niet en zij staat het niet toe; een export aanbieden veronderstelt wel dat het bestand ergens landt.",
+            "voorwaarde": "bewaar alleen wat een rapportage nodig heeft, altijd met de ophaaldatum en de bronversie ernaast, zodat een bewaarde regel nooit als een actuele meting kan lezen."
+          },
+          "HISTORISCHE_MOMENTOPNAME": {
+            "uitkomst": "ONBEVESTIGD",
+            "grond": "NIET GEMETEN. De bron publiceert uitsluitend de huidige stand en belooft niets over eerdere standen. Zij zegt zelfs het omgekeerde: \"De kaart wordt dus niet altijd volledig ge-update.\"",
+            "voorwaarde": "INTERN. Een momentopname dient om te zien DAT de bron is veranderd; zij mag nooit naar buiten als \"de situatie in maand X\", want wij weten niet of de bron toen klopte."
+          },
+          "KLANTRAPPORT": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "ONZE REDENERING op twee gemeten feiten: de bron biedt de export aan voor nadere analyse, en het fase-0-register legt vast dat het dataproduct in de open omgeving staat met restricted: false. Er is GEEN licentieverklaring en GEEN verbod gemeten.",
+            "voorwaarde": "altijd met bronvermelding, met de meetdatum, met de disclaimer van de bron, en altijd als analyse van ons en niet als uitspraak van de netbeheerder."
+          },
+          "COMMERCIELE_HERPUBLICATIE": {
+            "uitkomst": "GEWEIGERD",
+            "grond": "GEEN TOESTEMMING GEMETEN. De export in bulk opnieuw aanbieden is een ander werk dan een analyse erop. Zonder licentie doen wij dat niet.",
+            "voorwaarde": null
+          },
+          "SEO_PAGINA": {
+            "uitkomst": "GEWEIGERD",
+            "grond": "GEEN TOESTEMMING GEMETEN, en een openbare pagina per regio is de dataset in stukken opnieuw uitgeven. Het directiebesluit over de capaciteitskaart verandert dit niet: het besluit gaat over ons voorbehoud, niet over de ontbrekende licentie van de bronhouder.",
+            "voorwaarde": "op een OPENBARE pagina komt geen cijfer, geen kleur, geen status en geen wachtrij uit deze bron. Dat is wat hier geweigerd is. Het verbiedt NIET dat de knop de dienst bij naam noemt: `netcongestieanalyse` is een dienstnaam en geen gegeven, en die vlag staat aan op grond van COMMERCIELE_DIENSTAANBIEDING (het recht om aan te bieden) en KLANTRAPPORT (de leverbaarheid). Het woord `congestiestatus` blijft daarom verboden in een knoptekst en een paginabelofte; zie VERBODEN_BELOFTEN in scripts/seo/conversie.mjs.\n\nGEMETEN OP 30 NOVEMBER 2026 over alle HTML buiten aanvraag/ en uitvoer/. Nul pagina's dragen een legendastring van de bron (\"Transportcapaciteit beschikbaar zonder wachtrij\", \"Tekort aan transportcapaciteit met wachtrij\"), nul dragen een gebiedsnaam uit de bron (\"Rotterdam Centrum\", \"Station Rotterdam Centrum 150 kV\"), en nul van de 423 knopteksten bevat een verboden woord.\n\nWAT ER WEL STAAT, en dat is precies het omgekeerde: op 347 pagina's staat de zin \"Wij kennen <gemeente> daarom geen congestiestatus toe\", en op drie uitlegpagina's staat de definitie \"Netcongestie is een tekort aan transportcapaciteit op het elektriciteitsnet\". Dat is eigen tekst over het onderwerp en geen waarde uit de dataset. Wie hier op het WOORD grept in plaats van op de WAARDE, leest 347 overtredingen die er geen zijn."
+          },
+          "DATAVISUALISATIE": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "volgt KLANTRAPPORT: een grafiek van de getallen is een weergave van onze analyse.",
+            "voorwaarde": "niet publiek, en de legenda draagt dezelfde kleurdefinities als de bron — een eigen kleurschaal over dezelfde codes maakt er een andere bewering van."
+          },
+          "AFGELEIDE_ANALYSE": {
+            "uitkomst": "TOEGESTAAN",
+            "grond": "volgt INTERNE_VERWERKING; de bron noemt \"nadere analyse\" met zoveel woorden.",
+            "voorwaarde": "een afgeleide draagt HERKOMST.AFGELEID en nooit VASTGESTELD_FEIT, ook niet wanneer de bron de combinatieregel zelf heeft gepubliceerd."
+          },
+          "AI_TRAINING": {
+            "uitkomst": "GEWEIGERD",
+            "grond": "GEMETEN en uitdrukkelijk: robots.txt draagt `Content-Signal: ai-train=no` met de tekst \"ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790\".",
+            "voorwaarde": null
+          }
+        }
+      },
+      "herkomst": "VASTGESTELD_FEIT",
+      "zekerheid": "MEERDUIDIG",
+      "bevestiging_nodig": true,
+      "waarom": "deze gemeente wordt door 12 voedingsgebied(en) en 8 TenneT-station(s) bediend. Er wordt er geen één gekozen: de congestiestatus kan per gebied verschillen en een gemeente is geen capaciteitsgebied.",
+      "disclaimer_bron": "De capaciteitskaart is met grote zorg samengesteld. Desondanks kunnen geen garanties worden gegeven voor de volledigheid, juistheid of actualiteit van de informatie op deze kaart. U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid."
+    },
+    "vestigingen": {
+      "status": "GEMETEN",
+      "waarde": {
+        "vestigingen": 25975
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,Value&$top=1000&$count=true",
+      "opgehaald": "2026-10-10",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "bedrijfstakken": {
+      "status": "GEMETEN",
+      "waarde": {
+        "totaal_cbs": 25975,
+        "totaal_secties": 25970,
+        "afronding_verschil": -5,
+        "takken": [
+          {
+            "sbi": "403300",
+            "letter": "M",
+            "naam": "specialistische zakelijke diensten",
+            "vestigingen": 5815,
+            "aandeel_pct": 22.4,
+            "lq": 1.07,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "422400",
+            "letter": "Q",
+            "naam": "gezondheids- en welzijnszorg",
+            "vestigingen": 4340,
+            "aandeel_pct": 16.7,
+            "lq": 1.58,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "354200",
+            "letter": "G",
+            "naam": "handel",
+            "vestigingen": 2810,
+            "aandeel_pct": 10.8,
+            "lq": 0.84,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "428100",
+            "letter": "R",
+            "naam": "cultuur, sport en recreatie",
+            "vestigingen": 2085,
+            "aandeel_pct": 8,
+            "lq": 1.44,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "419000",
+            "letter": "P",
+            "naam": "onderwijs",
+            "vestigingen": 1880,
+            "aandeel_pct": 7.2,
+            "lq": 1.24,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "350000",
+            "letter": "F",
+            "naam": "bouwnijverheid",
+            "vestigingen": 1790,
+            "aandeel_pct": 6.9,
+            "lq": 0.66,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "391600",
+            "letter": "J",
+            "naam": "informatie en communicatie",
+            "vestigingen": 1620,
+            "aandeel_pct": 6.2,
+            "lq": 1.19,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "410200",
+            "letter": "N",
+            "naam": "verhuur en overige zakelijke diensten",
+            "vestigingen": 1400,
+            "aandeel_pct": 5.4,
+            "lq": 1,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "435500",
+            "letter": "S",
+            "naam": "overige dienstverlening",
+            "vestigingen": 1255,
+            "aandeel_pct": 4.8,
+            "lq": 0.9,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "389100",
+            "letter": "I",
+            "naam": "horeca",
+            "vestigingen": 885,
+            "aandeel_pct": 3.4,
+            "lq": 0.99,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "307500",
+            "letter": "C",
+            "naam": "industrie",
+            "vestigingen": 585,
+            "aandeel_pct": 2.3,
+            "lq": 0.64,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "383100",
+            "letter": "H",
+            "naam": "vervoer en opslag",
+            "vestigingen": 530,
+            "aandeel_pct": 2,
+            "lq": 0.72,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "396300",
+            "letter": "K",
+            "naam": "financiële dienstverlening",
+            "vestigingen": 510,
+            "aandeel_pct": 2,
+            "lq": 0.7,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "402000",
+            "letter": "L",
+            "naam": "verhuur en handel van onroerend goed",
+            "vestigingen": 300,
+            "aandeel_pct": 1.2,
+            "lq": 0.68,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "301000",
+            "letter": "A",
+            "naam": "landbouw, bosbouw en visserij",
+            "vestigingen": 70,
+            "aandeel_pct": 0.3,
+            "lq": 0.09,
+            "lq_publiceerbaar": true
+          },
+          {
+            "sbi": "417400",
+            "letter": "O",
+            "naam": "openbaar bestuur en overheidsdiensten",
+            "vestigingen": 45,
+            "aandeel_pct": 0.2,
+            "lq": 1.18,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "346600",
+            "letter": "D",
+            "naam": "energievoorziening",
+            "vestigingen": 30,
+            "aandeel_pct": 0.1,
+            "lq": 1.22,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "348000",
+            "letter": "E",
+            "naam": "waterbedrijven en afvalbeheer",
+            "vestigingen": 20,
+            "aandeel_pct": 0.1,
+            "lq": 0.64,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "305700",
+            "letter": "B",
+            "naam": "delfstoffenwinning",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440000",
+            "letter": "T",
+            "naam": "huishoudens",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          },
+          {
+            "sbi": "440900",
+            "letter": "U",
+            "naam": "extraterritoriale organisaties",
+            "vestigingen": 0,
+            "aandeel_pct": 0,
+            "lq": 0,
+            "lq_publiceerbaar": false
+          }
+        ],
+        "periode": "2026JJ00"
+      },
+      "bron": "CBS OData, tabel 81575NED \"Vestigingen van bedrijven; bedrijfstak, gemeente\"",
+      "bron_url": "https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&$top=1000&$skip=0&$count=true",
+      "opgehaald": "2026-10-12",
+      "herkomst": "VASTGESTELD_FEIT"
+    },
+    "_geweigerd": [
+      {
+        "bron": "Capaciteitskaart Netbeheer Nederland",
+        "reden": "GEEN licentieverklaring op de bron. Wat er wél staat: de bron biedt de brondata zelf als CSV aan \"voor nadere analyse\" (gemeten 2026-11-30), met de disclaimer \"U kunt hier geen rechten aan ontlenen. Gebruik van de gegevens is op eigen verantwoordelijkheid.\" Hergebruik in een klantrapport rust op onze eigen redenering; herpublicatie en openbare pagina's niet.",
+        "veld": "congestiestatus"
+      },
+      {
+        "bron": "EP-Online",
+        "reden": "Geen open licentie (owms/terms/geslotenlicentie). Hergebruik in een commercieel rapport vraagt afzonderlijke toestemming van RVO.",
+        "veld": "energielabel"
+      }
+    ],
+    "_bronhashes": {
+      "data/geo/gemeenten.json": "8ebd12ccdf81",
+      "data/geo/bron.json": "1a45e674233a",
+      "data/bewijs/netbeheerders.json": "bf0effcd665c",
+      "data/bewijs/projecten-geo.json": "53e501755bec",
+      "data/bewijs/vestigingen.json": "80cdd51c4ec0",
+      "data/bewijs/bedrijfstakken.json": "955de24da2eb",
+      "data/geo/bestuurlijke-gebieden.json": "e50544434670",
+      "scripts/projecten.json": "69c930bd5e1e"
+    },
+    "_uitgeschakeld": [],
+    "toerekening": {
+      "vastgoedtype": "gebied",
+      "entiteit": "gebied",
+      "collectief": true,
+      "rol": "ondernemer",
+      "panden": [],
+      "dak": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "een gebied heeft geen eigen dak: elk dak hoort bij het pand waarop het ligt. Een gebiedsrapportage rekent daarom nooit een dak aan het gebied toe.",
+        "panden": [],
+        "dubbel_overgeslagen": 0,
+        "aantal_verblijfsobjecten": null,
+        "genegeerd": null
+      },
+      "oppervlak": {
+        "magToerekenen": false,
+        "aan": "pand",
+        "waarom": "het oppervlak van een gebied is niet de som van BAG-oppervlakken: de BAG geeft per pand een band per eenheid en geen pandtotaal. Een som daarvan zou een verzonnen getal zijn.",
+        "basis": null,
+        "m2": null,
+        "m2_min": null,
+        "m2_max": null
+      },
+      "potentieel": {
+        "magToerekenen": false,
+        "aan": "gebied",
+        "waarom": "zonder pandenlijst is er geen gebiedspotentieel. Wij leiden het niet af uit één adres en vermenigvuldigen niet met een aantal panden dat wij niet hebben gemeten.",
+        "panden": [],
+        "panden_met_besluit": [],
+        "sommeren": false,
+        "besluit": null
+      }
+    },
+    "_generatiedatum": "2026-12-08"
+  },
+  "aanvraag": {
+    "vastgoedtype": "gebied",
+    "gemeente": "Arnhem",
+    "rol": "ondernemer",
+    "synthetisch": true
+  },
+  "gemeten": null,
+  "generatiedatum": "2026-12-08"
+}

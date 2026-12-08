@@ -1,0 +1,167 @@
+{
+  "route": "vastgoedportefeuille",
+  "type": "oplossing",
+  "titel": "Vastgoedportefeuille verduurzamen op rangorde | Vibe Energy",
+  "beschrijving": "Een portefeuille is geen groot pand maar een rangorde: per object de aansluiting, het voedingsgebied en de ruimte voor opwek. Begin met uw objectlijst.",
+  "og_titel": "Uw vastgoedportefeuille op rangorde, niet pand voor pand",
+  "h1": "Een portefeuille is geen groot pand. Het is een rangorde.",
+  "lead": "Bij één pand is de vraag wat er kan. Bij vijftig panden is de vraag waar u begint. Dezelfde ingreep levert op het ene adres een businesscase en op het andere niets, en dat verschil komt niet uit het pand maar uit de aansluiting, het voedingsgebied en het dak eronder. De scan die dat uitzoekt heeft één gegeven nodig dat alleen u heeft: de lijst met uw objecten.",
+  "data_pagina": "vastgoedportefeuille",
+  "kruimels": [],
+  "kruimel_label": "Vastgoedportefeuille",
+  "gewijzigd": "2026-12-05",
+  "dienst_naam": "Portefeuillebrede energieanalyse op objectlijst",
+
+  "acties": [
+    { "soort": "primair", "anker": "#aanvragen", "label": "Begin met uw objectlijst" },
+    { "soort": "ghost", "anker": "#de-objectlijst", "label": "Wat er in die lijst moet staan" }
+  ],
+
+  "direct_antwoord": {
+    "vraag": "Hoe pakt u energie aan over een hele vastgoedportefeuille?",
+    "antwoord": "Niet pand voor pand, en ook niet met één aanname over alles. Een portefeuille vraagt eerst een rangorde: welke adressen dragen een ingreep die zich terugverdient, welke adressen zitten vast op het net, en welke adressen hebben achter de meter niets te halen. Die rangorde volgt uit gegevens die per object verschillen — de aansluiting, het voedingsgebied van de netbeheerder, het dakvlak, de gebruiksvorm en het verbruiksprofiel. Daarom begint een portefeuillescan bij een objectlijst: één regel per object, met in elk geval het adres. Zonder die lijst is er geen portefeuille om over te rapporteren en wordt het onderwerp stilletjes de gemeente in plaats van uw bezit.",
+    "voorbehoud": "Een rangorde is geen investeringsbesluit. Zij zegt waar de kans zit en op welke gegevens dat rust, niet wat het kost of wat het oplevert; dat volgt pas uit de verbruiksprofielen en de aansluitgegevens per object. En een object dat in de lijst ontbreekt, komt in geen enkele rangorde terecht."
+  },
+
+  "secties": [
+    {
+      "soort": "tekst",
+      "id": "waarom-anders",
+      "kop": "Waarom een portefeuille een ander vraagstuk is dan een pand",
+      "lead": "De techniek is dezelfde; de beslissing is dat niet.",
+      "alineas": [
+        "Bij één pand loopt het gesprek over het ontwerp: welke ingreep past hier, en wat levert die op. Bij een portefeuille is het ontwerp de laatste stap en de volgorde de eerste. U heeft een budget dat niet alle adressen tegelijk aankan, een onderhoudsplanning die bepaalt wanneer een dak open kan, en huurcontracten die bepalen wie van een ingreep profiteert. De vraag is dus niet wat er kan, maar waar u begint en wat u bewust uitstelt.",
+        "Die volgorde is niet uit de omvang van een pand af te leiden. Het grootste dak in uw bezit kan in een voedingsgebied liggen waar invoeding beperkt is, en dan is een kleiner dak in een ander gebied meer waard. Een pand met een ruime aansluiting en een vlak verbruiksprofiel draagt opslag slecht; een pand met korte, scherpe pieken draagt hem goed. Dat zijn eigenschappen van het adres en van het gebruik, niet van de vierkante meters.",
+        "Daarom werkt een steekproef hier slecht. Twee panden doorrekenen en de uitkomst over de rest uitsmeren levert een getal dat op geen enkel adres klopt. Wat werkt, is alle adressen op dezelfde grootheden zetten, ze naast elkaar leggen en pas daarna per adres het ontwerp maken."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "id": "de-objectlijst",
+      "kop": "Wat er in de objectlijst moet staan",
+      "lead": "Eén regel per object. Het adres is het minimum.",
+      "variant": "ve-sec--paper ve-sec--line-y",
+      "alineas": [
+        "<p><strong>Het adres.</strong> Straat, huisnummer met eventuele toevoeging, postcode en plaats. Hieruit volgt het pand in de Basisregistratie, het dakvlak uit het landelijke 3D-model, de gemeente en het voedingsgebied van de netbeheerder. Dit is het enige verplichte veld, en het is tegelijk het veld dat de meeste rangorde oplevert.</p>",
+        "<p><strong>De gebruiksvorm, als u die weet.</strong> Kantoor, winkel, bedrijfshal, logistiek, woning. Dit bepaalt welke ingrepen überhaupt in beeld komen en welke kansen wij per object wegen.</p>",
+        "<p><strong>Het verhuurde oppervlak of het eigen gebruik.</strong> Of u zelf gebruiker bent of verhuurt, en bij verhuur of de energie via u loopt. Dit bepaalt wie van een ingreep profiteert, en dus of een businesscase bij u landt of bij uw huurder.</p>",
+        "<p><strong>Het bouwjaar en een eventuele label- of onderhoudsstatus.</strong> Niet omdat wij daar een advies uit afleiden, maar omdat uw eigen onderhoudsplanning bepaalt wanneer een dak open kan. Een ingreep die op het natuurlijke vervangingsmoment valt, is een andere investering dan dezelfde ingreep drie jaar eerder.</p>",
+        "Een lijst met uitsluitend adressen is dus genoeg om te beginnen. Komt er meer bij, dan wordt de rangorde fijner. Wat wij met uw bestand doen, staat in de rapportage zelf: regels die dubbel zijn, regels die niet te plaatsen zijn en regels die wij hebben samengevoegd, worden benoemd en niet stil weggelaten."
+      ]
+    },
+    {
+      "soort": "specs",
+      "kop": "Wat per object uit openbare bronnen komt, en wat van u moet komen",
+      "rijen": [
+        ["Pand en dakvlak", "Uit de Basisregistratie en het landelijke 3D-model, op het adres uit uw lijst. Hiervoor hoeft u niets aan te leveren."],
+        ["Gemeente en voedingsgebied", "Uit de registers bij het adres. De status voor afname en teruglevering geldt per voedingsgebied en niet per gemeente; een gemeente valt bijna altijd onder meer dan één gebied."],
+        ["Gebruiksvorm en eigendomssituatie", "Deels uit het register, maar wie werkelijk over het dak en de aansluiting beschikt, staat er niet in. Dat moet uit uw lijst of uit uw administratie komen."],
+        ["Aansluitwaarde en gecontracteerd transportvermogen", "Van u. Dit staat in uw aansluit- en transportovereenkomst en in geen enkel openbaar register."],
+        ["Verbruiksprofiel per object", "Van u of van uw meetbedrijf. Zonder profiel is een uitspraak over pieken en over de dimensionering van opslag een schatting, en dat zeggen wij dan ook."]
+      ],
+      "noot": "De eerste twee regels zijn de reden dat een adres alleen al werk oplevert. De laatste drie zijn de reden dat een rangorde na de eerste ronde nog scherper wordt."
+    },
+    {
+      "soort": "tekst",
+      "kop": "Hoe u de lijst veilig aanlevert",
+      "alineas": [
+        "De objectlijst gaat niet in het aanvraagformulier. Dat is een bewuste grens: een aanvraagformulier is een publieke route, en een bestand met uw volledige bezit hoort daar niet door. In plaats daarvan krijgt u bij uw aanvraag een beveiligde verwijzing die alleen bij uw eigen aanvraag hoort. Daar levert u het bestand aan — een CSV of een spreadsheet met één regel per object.",
+        "De keten is daarom in twee stappen geknipt. Uw aanvraag legt het onderwerp vast en levert direct het antwoord op dat er zonder lijst te geven is: wij melden met zoveel woorden dat een rapportage over een portefeuille een objectlijst vraagt, en dat wij zonder die lijst geen document maken dat over de gemeente gaat terwijl uw naam erop staat. In dezelfde stap staat de verwijzing waarmee u de lijst aanlevert.",
+        "Zodra de lijst er is, maken wij de scan op uw objecten. Een tweede opgave van hetzelfde bestand overschrijft de eerste niet maar komt als nieuwe versie ernaast, zodat navraagbaar blijft welke lijst onder welke uitkomst lag. Dat is geen administratieve beleidsregel: het is hoe de aanleverroute werkt."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat de scan oplevert",
+      "variant": "ve-sec--sunken ve-sec--line-y",
+      "alineas": [
+        "De portefeuillerapportage opent met een samenvatting en een locatieprofiel, en heeft daarna een blad over de portefeuille zelf: wat wij van uw bestand hebben gemaakt, hoe de objecten over gemeenten en voedingsgebieden verdeeld liggen, en welke regels onbruikbaar waren. Daarop volgen de kansen per oplossing met de onderbouwing eronder, de regelingen die van toepassing kunnen zijn, en de vervolgstappen.",
+        "Wat er niet in staat, is een bedrag per object. De investering en de terugverdientijd komen uit de businesscase, en die vraagt projectspecifieke prijzen en de verbruiksprofielen van de objecten die u vooraan in de rangorde zet. Een rangorde zonder prijzen is bruikbaar — zij zegt waar u moet beginnen — en een bedrag zonder profiel is dat niet.",
+        "Adressen waar achter de meter niets te halen is, staan er met die uitkomst in. Een portefeuillescan die vijftig keer 'kansrijk' zegt, heeft niets gesorteerd."
+      ]
+    },
+    {
+      "soort": "kaarten",
+      "kop": "Waar dit in de praktijk op uitkomt",
+      "lead": "De vragen die bij meerdere panden het eerst op tafel komen.",
+      "kaarten": [
+        { "kop": "Energiebeheer op meerdere locaties", "tekst": "Wat u centraal wél kunt standaardiseren, en waarom het systeem per locatie toch verschilt.", "route": "toepassingen/meerdere-locaties", "label": "Meerdere locaties" },
+        { "kop": "Kantoren en commercieel vastgoed", "tekst": "Energie als onderdeel van de exploitatie: dak, aansluiting en parkeerterrein per object.", "route": "industrie-vastgoed", "label": "Kantoren en vastgoed" },
+        { "kop": "Woningportefeuilles en complexen", "tekst": "Een hele portefeuille in één traject in plaats van woning voor woning.", "route": "industrie-residentieel", "label": "Woningportefeuilles" },
+        { "kop": "Label en verduurzaming per pand", "tekst": "Wat er bij één bedrijfspand te doen is zodra het in de rangorde vooraan staat.", "route": "verduurzaming-bedrijfspanden", "label": "Verduurzaming bedrijfspanden" }
+      ]
+    }
+  ],
+
+  "faq_kop": "Vragen over een portefeuillebrede analyse",
+  "faq": [
+    {
+      "vraag": "Kan ik de hele portefeuille in één aanvraag opgeven?",
+      "antwoord": "De aanvraag zelf gaat over het onderwerp en uw contactgegevens; de objectlijst gaat daarna via een beveiligde verwijzing die bij uw eigen aanvraag hoort. Dat is met opzet zo gesplitst: een bestand met uw volledige bezit hoort niet door een publiek formulier. U hoeft de lijst dus niet klaar te hebben voordat u op de knop drukt."
+    },
+    {
+      "vraag": "Wat gebeurt er als ik geen lijst aanlever?",
+      "antwoord": "Dan zeggen wij dat er geen portefeuille is om over te rapporteren, en krijgt u geen document. Wij maken in dat geval met opzet geen rapportage over de gemeente met uw naam erop: dat is geen portefeuillescan maar een verwisseling. De aanvraag blijft staan en de aanleverroute blijft open, dus u kunt de lijst later sturen."
+    },
+    {
+      "vraag": "Hoeveel objecten moeten er minimaal in?",
+      "antwoord": "Er is geen ondergrens. Twee adressen leveren al een vergelijking op, en bij enkele tientallen begint een rangorde iets te sorteren wat u met de hand niet meer overziet. Wel geldt: hoe meer objecten, hoe belangrijker het is dat de adressen schoon zijn, want een adres dat niet te plaatsen is, valt uit de analyse."
+    },
+    {
+      "vraag": "Krijg ik per object een terugverdientijd?",
+      "antwoord": "Niet in de eerste rapportage. Die geeft de rangorde en de onderbouwing eronder. Investering en terugverdientijd horen bij de businesscase, en die rekenen wij met projectspecifieke prijzen en met het verbruiksprofiel van de objecten die u vooraan zet. Een bedrag zonder profiel zou een getal zijn dat niemand kan controleren."
+    },
+    {
+      "vraag": "Wij verhuren onze panden. Heeft dit dan zin?",
+      "antwoord": "Ja, maar de vraag wie profiteert verandert alles. Loopt de energie via de huurder, dan landt een besparing daar en niet bij u, en dan gaat het gesprek over de exploitatiewaarde, over afspraken bij een nieuw contract en over het natuurlijke onderhoudsmoment. Dat onderscheid staat per object in de rangorde en wordt niet weggerekend."
+    }
+  ],
+
+  "verwant": [
+    {
+      "kop": "Per pand verder",
+      "items": [
+        { "route": "verduurzaming-bedrijfspanden", "naam": "Verduurzaming bedrijfspanden" },
+        { "route": "systeem-zonnepanelen", "naam": "Zonne-energie" },
+        { "route": "systeem-energieopslag", "naam": "Energieopslag" },
+        { "route": "vibe-control", "naam": "VIBE.CONTROL" }
+      ]
+    },
+    {
+      "kop": "Voor wie dit speelt",
+      "items": [
+        { "route": "industrie-vastgoed", "naam": "Kantoren en vastgoed" },
+        { "route": "industrie-residentieel", "naam": "Woningportefeuilles" },
+        { "route": "industrie-vve", "naam": "VvE's" },
+        { "route": "sectoren/retail", "naam": "Retail" }
+      ]
+    },
+    {
+      "kop": "De techniek uitgelegd",
+      "items": [
+        { "route": "kennis/transportvermogen-versus-aansluitwaarde", "naam": "Transportvermogen en aansluitwaarde" },
+        { "route": "kennis/energieprestatie-meten", "naam": "Energieprestatie meten" },
+        { "route": "kennis/terugleverbeperking", "naam": "Terugleverbeperking" },
+        { "route": "toepassingen/meerdere-locaties", "naam": "Energiebeheer op meerdere locaties" }
+      ]
+    },
+    {
+      "kop": "Bewijs en vervolg",
+      "items": [
+        { "route": "projecten", "naam": "Projecten" },
+        { "route": "regios", "naam": "Regio's" },
+        { "route": "subsidies", "naam": "Subsidies en regelingen" }
+      ]
+    }
+  ],
+
+  "conversie": {
+    "id": "aanvragen",
+    "kop": "Begin met uw objectlijst",
+    "tekst": "De aanvraag vraagt uw contactgegevens, uw rol en één adres om het onderwerp aan te hangen. Het formulier zet het onderwerp daarbij al op het bezit als geheel; die keuze heet in de lijst nog Corporatiebezit en is vandaag de enige die uw bezit als onderwerp neemt in plaats van dat ene pand. Direct na de aanvraag melden wij wat er zonder objectlijst niet gaat, en krijgt u een beveiligde verwijzing die bij uw eigen aanvraag hoort. Daar levert u de lijst aan: één regel per object, het adres is het minimum. Daarna maken wij de scan op uw objecten en zetten wij ze in een rangorde, met per adres de uitkomst — ook waar die uitkomst is dat er achter de meter niets te halen valt.",
+    "primair": { "route": "contact", "label": "Begin met uw objectlijst" },
+    "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
+  },
+
+  "claims": []
+}

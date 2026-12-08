@@ -13,7 +13,7 @@
   "dienst_naam": "Verduurzaming van bedrijfsvastgoed aan de installatiekant",
 
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Vraag een energieprestatie-analyse aan" },
+    { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de vastgoedenergieanalyse aan" },
     { "soort": "ghost", "anker": "#label-versus-prestatie", "label": "Label of meter: wat meet wat" }
   ],
 
@@ -157,7 +157,8 @@
         { "route": "industrie-vve", "naam": "VvE's" },
         { "route": "sectoren/zorgvastgoed", "naam": "Zorgvastgoed" },
         { "route": "sectoren/retail", "naam": "Retail" },
-        { "route": "sectoren/gebiedsontwikkeling", "naam": "Gebiedsontwikkeling" }
+        { "route": "sectoren/gebiedsontwikkeling", "naam": "Gebiedsontwikkeling" },
+        { "route": "vastgoedportefeuille", "naam": "Vastgoedportefeuille" }
       ]
     },
     {
@@ -191,9 +192,10 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij twee bestanden",
-    "tekst": "Stuur ons het kwartiersprofiel van uw aansluiting en het meest recente energielabel of de labelopname van het pand. Daaruit volgt welk getal bij u knelt — de letter, de meter of het vermogen — en welke ingreep dat getal werkelijk beweegt. Zit de winst in de gebouwhuid en niet in installaties, dan zeggen we dat ook.",
-    "primair": { "route": "contact", "label": "Vraag een energieprestatie-analyse aan" },
+    "id": "aanvragen",
+    "kop": "Eerst het adres, dan de twee bestanden",
+    "tekst": "De aanvraag vraagt het adres, het vastgoedtype en uw rol — meer niet. Daarmee maken wij een rapportage over uw pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen. Het kwartiersprofiel van uw aansluiting en het meest recente energielabel of de labelopname vragen wij in de stap daarna: welk getal bij u knelt — de letter, de meter of het vermogen — en welke ingreep dat getal werkelijk beweegt, volgt uit die twee bestanden en niet uit een register. Zit de winst in de gebouwhuid en niet in installaties, dan zeggen we dat ook.",
+    "primair": { "route": "contact", "label": "Vraag de vastgoedenergieanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
   },
 

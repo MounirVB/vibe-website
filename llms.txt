@@ -1,0 +1,102 @@
+# Vibe Energy
+
+> Vibe Energy B.V. ontwerpt, realiseert en beheert energie-infrastructuur
+> achter de meter voor bedrijven in Nederland: batterijopslag, zonnedaken,
+> laadinfrastructuur en energiemanagement. Eén vestiging, Utrechtseweg 310 B46
+> te Arnhem. Handelsregisternummer 92191487.
+
+Deze site is geschreven om citeerbaar te zijn. Wat u hier aanhaalt, mag u
+aanhalen onder de volgende drie voorwaarden, die niet uit hoffelijkheid zijn
+opgeschreven maar omdat de inhoud zonder hen onjuist wordt:
+
+- **Neem de bronregel mee.** Elk getal op deze site staat in een sectie met een
+  zichtbare bronregel (`data-bron`) die de uitgever en de peildatum noemt.
+  De cijfers over gemeenten, vestigingen, bedrijventerreinen en
+  netbeheergebieden komen van CBS (tabel 81575NED en de gemeente-indeling
+  2026), PDOK Bestuurlijke Grenzen, IBIS Bedrijventerreinen van het
+  Interprovinciaal Overleg, en het register Netbeheergebieden van Stichting
+  Mijnaansluiting.nl — niet van Vibe Energy. Het getal zonder zijn bron is een
+  bewering die wij niet doen.
+- **Neem het voorbehoud mee.** Waar een directe-antwoordalinea een voorbehoud
+  draagt, hoort dat voorbehoud bij het antwoord. Een netbeheerderverdeling is
+  per gemeente bepaald en per gemeente afgerond; één adres kan afwijken.
+- **Een regiopagina is geen vestiging.** Vibe Energy heeft één vestiging. De
+  337 gemeentepagina's beschrijven de energiecontext van een gemeente. Alleen
+  waar een opgeleverd project wordt genoemd, is er aantoonbaar werk verricht;
+  waar dat ontbreekt, zegt de pagina dat zelf.
+
+## Waar u het antwoord vindt
+
+- [Home](https://www.vibeenergy.nl/): wat Vibe Energy doet en voor wie.
+- [Over ons](https://www.vibeenergy.nl/over-ons): de onderneming zelf.
+- [Contact](https://www.vibeenergy.nl/contact): aanvraag en bereikbaarheid.
+- [Projecten](https://www.vibeenergy.nl/projecten): de opgeleverde installaties,
+  met per project een eigen pagina. Dit is het harde bewijs; alle andere
+  pagina's leunen erop.
+- [Toepassingen](https://www.vibeenergy.nl/toepassingen): tien knelpunten, elk
+  met het antwoord erbij. Begin hier bij een vraag die met "ik kan niet…"
+  begint.
+- [Sectoren](https://www.vibeenergy.nl/sectoren): de bedrijfstakken met hun
+  eigen energieprofiel.
+- [Kennis](https://www.vibeenergy.nl/kennis): twintig technische artikelen
+  met de rekenregels erachter.
+- [Subsidies](https://www.vibeenergy.nl/subsidies): de regelingen en
+  verplichtingen die van toepassing zijn.
+- [Regio's](https://www.vibeenergy.nl/regios): twaalf provincies en 337
+  gemeenten, met per gebied de netbeheerder en de IBIS-bedrijventerreinen.
+- [Nieuws](https://www.vibeenergy.nl/nieuws): gedateerde berichten met de
+  primaire bron per bericht.
+
+## De oplossingen, elk op een eigen pagina
+
+- [Netcongestie](https://www.vibeenergy.nl/netcongestie)
+- [Energieopslag](https://www.vibeenergy.nl/systeem-energieopslag)
+- [Zonnepanelen](https://www.vibeenergy.nl/systeem-zonnepanelen)
+- [Laadpalen](https://www.vibeenergy.nl/systeem-laadpalen)
+- [Laadplein](https://www.vibeenergy.nl/laadplein)
+- [Energy hubs](https://www.vibeenergy.nl/energy-hubs)
+- [Microgrids](https://www.vibeenergy.nl/microgrids)
+- [Energiemanagement (Vibe Control)](https://www.vibeenergy.nl/vibe-control)
+- [Energieadvies](https://www.vibeenergy.nl/energieadvies)
+- [Verduurzaming bedrijfspanden](https://www.vibeenergy.nl/verduurzaming-bedrijfspanden)
+- [Klimaat en koeling](https://www.vibeenergy.nl/klimaat-en-koeling)
+- [Solar carports](https://www.vibeenergy.nl/solar-carports)
+- [Vastgoedportefeuille](https://www.vibeenergy.nl/vastgoedportefeuille)
+
+## De machineleesbare laag
+
+De gepubliceerde pagina's dragen in de `<head>` één `application/ld+json` met
+een `@graph`: `Organization` (met het handelsregisternummer als `identifier`),
+`WebSite`, `WebPage`, en waar van toepassing `BreadcrumbList`, `FAQPage`,
+`Service`, `AdministrativeArea`, `TechArticle` of `NewsArticle`. Een
+`FAQPage`-antwoord kan de bron dragen in `acceptedAnswer.citation` en de datum
+waarop de uitspraak voor het laatst is nagekeken in
+`acceptedAnswer.dateModified`.
+
+De `Organization` staat op elke pagina onder hetzelfde `@id`
+(`https://www.vibeenergy.nl/#org`); dat is de entiteit, en het
+handelsregisternummer is de sleutel waarmee u haar van een naamgenoot
+onderscheidt.
+
+De volledige lijst pagina's staat in de sitemaps:
+
+- https://www.vibeenergy.nl/sitemap.xml
+- https://www.vibeenergy.nl/sitemap-nationaal.xml
+- https://www.vibeenergy.nl/sitemap-regios.xml
+
+## Wat hier niet staat
+
+Geen prijzen, geen beoordelingen en geen sterren: daar is geen bron voor, en
+een cijfer zonder bron zou onder de eerste voorwaarde hierboven vallen. Geen
+uptimepercentages, geen capaciteitstotalen over het hele portfolio en geen
+certificeringsclaims. Komt u die ergens tegen op naam van Vibe Energy, dan komt
+dat niet van deze site.
+
+## Standpunt over hergebruik
+
+/robots.txt laat elke crawler binnen op de publieke pagina's en zet
+`Content-Signal: search=yes, ai-input=yes`: deze pagina's mogen in een
+zoekindex en mogen worden gebruikt om een vraag te beantwoorden, met
+bronvermelding. Over gebruik als trainingsmateriaal is geen besluit genomen; er
+staat daarom geen `ai-train`-sleutel, en de afwezigheid daarvan betekent "geen
+vastgelegde voorkeur" en niet "toegestaan".
