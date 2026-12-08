@@ -73,6 +73,20 @@ async function maakEnBewaar({ rapport_id, aanvraag, contact, correlatie }, { mai
   let gemeten = null;
   let pdf = null;
   const heeftBrowser = Boolean(vindBrowser());
+  /* EEN STILLE DEGRADATIE IS GEEN DEGRADATIE MAAR EEN RAADSEL. Zonder deze
+     regel stond er bij een rapportage zonder PDF niets in de log, niets in de
+     meta en niets in het beheerscherm — en de bezoeker las "uw rapportage is
+     klaar" met een knop naar `#`. Gemeten op 8 december 2026 op de echte
+     productiedienst: rapport VB9LYjExjw66ZhingYd5WA, GEREED met elf modules,
+     `heeftPdf: false`, en geen enkele logregel die zei waarom. */
+  if (!heeftBrowser) {
+    log?.('GEEN BROWSER: de rapportage komt zonder PDF en dus zonder ondertekende link', {
+      correlatie,
+      gevolg: 'de statusroute laat `pdf` weg, de pagina krijgt geen link en de e-mail geen knop',
+      oplossing: 'zet CHROME_PAD naar het uitvoerbare bestand, of voeg chromium aan het '
+        + 'bouwproces van deze dienst toe',
+    });
+  }
   if (heeftBrowser) {
     try { gemeten = await meetSectiehoogtes(meetHtml(rapport)); }
     catch (e) { log?.('meting mislukt, schatting gebruikt', { fout: String(e.message), correlatie }); }

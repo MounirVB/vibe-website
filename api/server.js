@@ -23,6 +23,9 @@ import { startAlarmwacht } from "./rapport/alarm.js";
 import { maakNiveauRoutes } from "./rapport/intern-niveaus.js";
 import { foutmuur } from "./rapport/foutmuur.js";
 import { toetsVerwijzing, meldingBij, REDEN } from "../scripts/rapport/uitgifte.mjs";
+/* Alleen om te MELDEN of er een browser is; deze module start er geen. Zie de
+   toelichting bij `pdf` in /api/intern/rapportage/toestand. */
+import { vindBrowser } from "../scripts/rapport/pdf.mjs";
 import * as opslag from "./rapport/opslag.js";
 
 /* ============================================================================
@@ -538,6 +541,38 @@ app.get("/api/intern/rapportage/toestand", sleutelgrendel(), (req, res) => {
     wachtrij: rapportage.wachtrij.toestand(),
     mail: { modus: rapportage.mail.modus },
     crm: { modus: rapportage.crm.modus },
+    /* ====================================================================
+       IS ER EEN BROWSER, EN DUS EEN PDF?
+       --------------------------------------------------------------------
+       GEMETEN DEFECT, 8 december 2026. `maakEnBewaar()` in
+       api/rapport/index.js zegt met zoveel woorden: "De hoogtemeting en de
+       PDF vragen een browser. Zonder browser leveren wij de HTML — een
+       rapportage zonder PDF is minder, maar geen mislukking." Dat is een
+       verdedigbare keuze, maar zij was STIL: zonder browser werd er niets
+       gelogd, niets in de meta gezet en niets aan een beheerder gemeld.
+
+       WAT DAT IN PRODUCTIE BETEKENDE, nagemeten op een echte reis vanaf
+       www.vibeenergy.nl: rapport VB9LYjExjw66ZhingYd5WA kwam GEREED met elf
+       modules en `heeftPdf: false`. De statusroute laat `pdf` dan weg, de
+       pagina zet de knop "Open uw rapportage" op `#`, en de mail krijgt geen
+       link mee. De bezoeker leest dus "uw rapportage is klaar" en heeft geen
+       enkele manier om haar te openen — en `/r/<id>` levert ALLEEN een PDF,
+       dus er is ook geen terugval naar de HTML.
+
+       Deze regel maakt die stand van buiten meetbaar. Hij draagt geen pad en
+       geen versie naar buiten: alleen of er een browser IS. Een beheerder
+       die `pdf.browser: false` ziet, weet waarom er geen link in de mail
+       stond; zonder deze regel was dat alleen uit de broncode te raden. */
+    pdf: {
+      browser: Boolean(vindBrowser()),
+      waarom: vindBrowser()
+        ? 'er is een browser; de rapportage krijgt een PDF en dus een ondertekende link'
+        : 'GEEN BROWSER IN DEZE OMGEVING. De rapportage komt wel GEREED, maar zonder PDF — en '
+          + 'daarmee zonder ondertekende link in de pagina en zonder knop in de e-mail. '
+          + 'scripts/rapport/pdf.mjs zoekt Chrome, Chromium en Edge op de vaste plekken van dit '
+          + 'platform; zet CHROME_PAD naar het uitvoerbare bestand of voeg chromium aan het '
+          + 'bouwproces toe.',
+    },
   });
 });
 

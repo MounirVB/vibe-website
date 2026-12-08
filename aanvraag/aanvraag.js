@@ -226,6 +226,24 @@
        pagina-origin. Dat verschil was het gemeten defect van 8 december 2026;
        zie het blok bij UITGIFTE_BASIS hierboven. */
     uitgifteUrl: uitgifteUrl,
+    /* DE ATTRIBUTIE, MEETBAAR ZONDER ÉÉN LEAD TE MAKEN.
+       §1 van de dertiende opdracht vraagt de commerciële attributie te
+       VALIDEREN, en dat kon alleen door een aanvraag te versturen — op de
+       productiedienst dus een echte lead, want MAIL_MODUS en CRM_MODUS staan
+       daar op `live` en de keten kent geen verzoekveld om één aanvraag als
+       test te merken. Met deze haak is in een echte browser vast te stellen
+       dat de bronpagina en de intentie uit de querystring zijn OPGEPIKT,
+       vóórdat er iets wordt verstuurd.
+
+       EEN FUNCTIE EN GEEN WAARDE, want `staat` wordt pas na dit blok gevuld en
+       de velden veranderen tijdens de reis. Zij leest en schrijft niets. */
+    attributie: function () {
+      return {
+        herkomst_url: staat.herkomst_url,
+        intentie: staat.intentie,
+        soort: staat.soort,
+      };
+    },
   };
 
   var staat = {
