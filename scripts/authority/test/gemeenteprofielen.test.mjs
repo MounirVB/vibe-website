@@ -302,17 +302,34 @@ describe('de ingetekende terreingrens naast het register', () => {
     assert.equal(c.credit, 'IBIS Bedrijventerreinen, Interprovinciaal Overleg');
   });
 
-  test('de kaart is GROTER dan het register, en het getal zegt waarom', () => {
-    /* DIT IS DE KERN VAN HET ONDERSCHEID. De administratie telt kavels, de
-       kaart omsluit het hele vlak inclusief interne wegen en groen. Een kaart
-       die KLEINER is dan het register zou een bevinding zijn; dat zij groter
-       is, is de verwachte uitkomst en hoort in de tekst te staan. */
+  test('het voorbehoud zegt dat de twee naar BEIDE kanten uiteenlopen', () => {
+    /* ══ HIER STOND EEN AANNAME DIE DE METING WEERLEGDE ═════════════════════
+       Deze toets heette "de kaart is GROTER dan het register" en de reden
+       erbij zei: "Een kaart die KLEINER is dan het register zou een bevinding
+       zijn; dat zij groter is, is de verwachte uitkomst." Dat laatste was een
+       aanname, en zij is onjuist.
+
+       GEMETEN OVER ALLE 3.641 TERREINEN MET EEN GRENS, op 8 december 2026:
+       landelijk 106.368,9 ha kaart tegenover 104.292,8 ha register (+2,0 %),
+       maar per terrein is de kaart in 1.791 gevallen GROTER en in 1.267
+       gevallen KLEINER. Per provincie loopt het uiteen van Fryslân +27,0 % tot
+       Noord-Brabant −1,8 %. "De kaart is groter" is dus geen regel maar het
+       vaakst voorkomende geval.
+
+       Emmen is er één van die gevallen, en die ene vergelijking blijft hier
+       staan als LOKAAL feit. Wat de toets nu afdwingt, is dat het voorbehoud
+       bij het getal beide richtingen noemt — anders leest een kleinere kaart
+       als een fout in de bron. */
     const kaart = cijferVan(gemeente(EMMEN), 'terrein_ha_kaart');
     const bruto = cijferVan(gemeente(EMMEN), 'terrein_ha_bruto');
     assert.ok(kaart.waarde > bruto.waarde,
-      `de kaart (${kaart.waarde} ha) hoort groter te zijn dan het register (${bruto.waarde} ha)`);
+      `in Emmen hoort de kaart (${kaart.waarde} ha) groter te zijn dan het register (${bruto.waarde} ha)`);
     assert.match(kaart.let_op, /INGETEKENDE grens/);
     assert.match(kaart.let_op, /niet de administratieve oppervlakte/);
+    assert.match(kaart.let_op, /beide kanten|BEIDE kanten/i,
+      'het voorbehoud noemt niet dat de twee naar beide kanten uiteenlopen');
+    assert.match(kaart.let_op, /KLEINER/,
+      'het voorbehoud noemt het geval waarin de kaart kleiner is niet, en dat zijn 1.267 van de 3.641');
   });
 
   test('het verschil is AFGELEID en draagt zijn eigen voorbehoud', () => {

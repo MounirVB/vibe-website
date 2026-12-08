@@ -356,8 +356,12 @@ function gemetenTerreincijfers(code4, { grenzen, panden, aantalInRegister }) {
         herkomst: HERKOMST.BEREKEND,
         let_op:
           'Dit is de oppervlakte van de INGETEKENDE grens en niet de administratieve oppervlakte uit '
-          + 'het register. De twee horen niet gelijk te zijn: het register telt uitgegeven en '
-          + 'uitgeefbare kavels, de kaart omsluit het hele vlak inclusief wegen en groen daarbinnen.',
+          + 'het register. De twee horen niet gelijk te zijn, en zij lopen naar BEIDE kanten uiteen: '
+          + 'landelijk gemeten op 8 december 2026 is de kaart 106.368,9 ha tegenover 104.292,8 ha in het '
+          + 'register — 2,0 % meer — maar per terrein is de kaart in 1.791 gevallen groter en in 1.267 '
+          + 'gevallen KLEINER. Een grotere kaart komt doorgaans doordat de grens ook interne wegen en '
+          + 'groen omsluit; een kleinere doordat het register een planoppervlak draagt dat nog niet is '
+          + 'ingetekend. Gebruik dit getal dus naast het register en niet in plaats ervan.',
       }));
       if (metVerschil.length) {
         uit.push(cijfer({
