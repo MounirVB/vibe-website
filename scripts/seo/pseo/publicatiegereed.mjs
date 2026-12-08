@@ -861,14 +861,33 @@ export const INTERNE_LINKS = Object.freeze({
      gevolgen van de nieuwe terreinpagina's: er zijn er meer (dus meer pagina's
      met het minimum aan zusterlinks) en de gemeentepagina's halen er meer aan
      (dus meer uitgaande links op land-van-cuijk). Geen van beide verschuivingen
-     raakt de eis. */
+     raakt de eis.
+
+     EN TEN SLOTTE 1.226 -> 1.227, DEZELFDE DAG, DOOR ÉÉN KENNISPAGINA. De
+     landelijke dakanalyse /kennis/dakvlak-op-bedrijventerreinen is erbij
+     gekomen (§7 van de elfde opdracht). Alleen de telling beweegt; laagste 6,
+     mediaan 12, hoogste 76 en bestaand_aantal 34 blijven staan.
+
+     DEZE TOETS HEEFT DAARBIJ ECHT WERK GEDAAN, en dat hoort hier te staan. De
+     nieuwe pagina droeg bij haar eerste bouw VIJF interne INDEX-links in
+     <main>, één onder de ondergrens, en `gegenereerd_laagste` zakte daardoor
+     van 6 naar 5. De verleiding is dan om de ondergrens te verlagen; §10 van
+     de elfde opdracht verbiedt dat, en terecht. Wat er werkelijk aan de hand
+     was: haar `verwant` noemde zes routes, maar drie ervan (/energy-hubs,
+     /systeem-zonnepanelen, /systeem-energieopslag) staan al in de vaste
+     navigatie en worden door `verwant()` ontdubbeld — zie de achtste
+     bijwerking hierboven. Er zijn twee kennisroutes bijgezet die inhoudelijk
+     doorlopen waar deze pagina ophoudt: transportvermogen-versus-aansluitwaarde
+     (dakvlak zegt niets over de aansluiting) en normen-en-keuringen (de
+     draagkracht die in geen open bron staat). Zij draagt er nu zeven, en de
+     laagste gemeten waarde staat weer op 6 — op 50 routes. */
   gemeten_op: '2026-12-08',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'bedrijventerreinen/alblasserdam/nedstaal-en-klein-nieuwland',
   gegenereerd_mediaan: 12,
   gegenereerd_hoogste: 76,
   gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
-  gegenereerd_aantal: 1226,
+  gegenereerd_aantal: 1227,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

@@ -215,6 +215,14 @@
         {
           "route": "kennis/netcongestie-uitgelegd",
           "naam": "Netcongestie uitgelegd"
+        },
+        {
+          "route": "kennis/transportvermogen-versus-aansluitwaarde",
+          "naam": "Transportvermogen versus aansluitwaarde"
+        },
+        {
+          "route": "kennis/normen-en-keuringen",
+          "naam": "Normen en keuringen"
         }
       ]
     },

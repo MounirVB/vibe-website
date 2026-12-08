@@ -58,11 +58,10 @@
    hierboven geeft de schoenveterformule over LoD0 17.654,9 m² en het attribuut
    `b3_opp_grond` 17.654,21 m² — 0,004 % verschil.
 
-   DE GEVRAAGDE PAGINAGRENS IS 50, en meer vragen helpt niet: met `limit=100`
-   en met `limit=1000` gaf de API beide 50 features. Wat zij WERKELIJK per blad
-   teruggeeft wisselt (50, 25, 13, 7 of 0); zie het blok hieronder. Eén blad van
-   50 kostte 382.278 B, dus ongeveer 7.646 B per pand — dat is de grond onder de
-   kostenschatting in de uitvoeringslijst, en het is één meting en geen wet.
+   DE GEVRAAGDE PAGINAGRENS IS 100 EN LEVERT 50 PANDEN; meer vragen helpt niet,
+   want met `limit=1000` gaf de API ook 50. Eén blad van 50 kostte 382.278 B,
+   dus ongeveer 7.646 B per pand — dat is de grond onder de kostenschatting in
+   de uitvoeringslijst, en het is één meting en geen wet.
 
    RECHTEN. De 3DBAG staat onder CC BY 4.0 (TU Delft / 3DBAG-team) met
    bronvermelding; de laag draagt die credit en de versie van de bron. Open
@@ -85,8 +84,10 @@ export const KENMERKENPAD = join(WORTEL, 'data', 'bedrijventerreinen', 'ibis-ken
 export const PANDENPAD = join(WORTEL, 'data', 'bedrijventerreinen', 'panden.json');
 
 export const API = 'https://api.3dbag.nl/collections/pand/items';
-/* GEMETEN HARDE GRENS: met limit=100 en met limit=1000 geeft de API 50. */
-export const BLADGROOTTE = 50;
+/* HONDERD VRAGEN OM VIJFTIG TE KRIJGEN. De respons draagt ongeveer de helft
+   van de gevraagde limiet (25 bij 50, 50 bij 100, 50 bij 1000); vijftig panden
+   per verzoek is daarmee het maximum dat deze API in één keer afstaat. */
+export const BLADGROOTTE = 100;
 export const TUSSENSTAND_ELKE = 50;
 /* DRIE EN NIET VIER. Deze API levert 7.646 B per pand — ruim het dubbele van
    de BAG — en zij is een publieke dienst van de TU Delft. Drie gelijktijdige
@@ -95,53 +96,83 @@ export const GELIJKTIJDIG = 3;
 export const BRON = '3DBAG (TU Delft)';
 export const LICENTIE = 'CC BY 4.0';
 
-/* ══ DEZE API IS WISSELVALLIG, EN DAT IS DE ENIGE ECHTE MEETVAL ═════════════
-   IK HEB HIER EERST DRIE VALLEN OPGESCHREVEN DIE GEEN VAN DRIE BESTONDEN, en
-   die vergissing hoort hier te staan omdat zij leerzamer is dan de conclusie.
+/* ══ DRIE DINGEN AAN DEZE API, EN ALLE DRIE ZIJN GEMETEN ══════════════════
+   IK HEB HIER TWEE KEER EERDER EEN VERKEERDE VERKLARING OPGESCHREVEN, en die
+   twee blijven staan omdat ze samen de enige reden zijn dat deze laag nu doet
+   wat ze doet.
 
-   Wat ik meende te meten, elk op ÉÉN poging:
-     1 "een decimale bbox geeft nul features"
-     2 "de paginagrootte is 50 en daarna 25"
-     3 "een geëncodeerde komma geeft nul features"
+   EERST schreef ik drie "meetvallen" op — een decimale bbox, een vaste
+   paginagrootte, een geëncodeerde komma — elk op ÉÉN poging gemeten. Geen van
+   drie bestond.
 
-   Wat er werkelijk aan de hand is, gemeten met zes pogingen per variant en met
-   dezelfde URL op verschillende momenten:
+   DAARNA schreef ik dat de API wisselvallig was: "dezelfde URL geeft 50, dan
+   0, dan 25 features". Ook dat is weerlegd. De URL's wáren niet dezelfde; ze
+   verschilden in de ene parameter die alles bepaalt.
 
-     dezelfde URL, drie momenten   50 features · 0 features · 25 features
-     geheel / decimaal / %2C       zes pogingen elk: 0 0 0 0 0 0 (alle drie)
-     een halfuur later, geheel     25 features
-     een ander vierkant            7 van 14, en Amsterdam 25 van 5.531
+   WAT ER WERKELIJK IS, gemeten op 8 december 2026, twee pogingen per variant
+   en op twee onafhankelijke vierkanten (233000,581000,233500,581500 en
+   120000,487000,120400,487400):
 
-   Elke respons geeft HTTP 200, een plausibele `numberMatched` en soms een LEGE
-   featurelijst. De bbox-notatie en de encodering doen er niets toe; de server
-   kort in of geeft niets terug, op zijn eigen moment. Mijn drie "vallen" waren
-   dus één verschijnsel, drie keer op één poging gemeten — precies de fout die
-   deze repository elders bestrijdt.
+     1 `offset=0` GEEFT EEN LEGE FEATURELIJST, en dat is deterministisch.
 
-   WAT DAT BETEKENT VOOR DEZE LAAG, en het is de hele reden dat zij zo is
-   gebouwd:
+           zonder offset      HTTP 200 · numberMatched 877 · features 25
+           offset=0           HTTP 200 · numberMatched 877 · features  0
+           offset=25          HTTP 200 · numberMatched 877 · features 25
 
-     · EEN LEEG BLAD IS GEEN EINDE. De lus herhaalt het tot `LEEG_HERHAAL` keer
-       met een pauze ertussen, en stopt pas als `offset >= numberMatched` of
-       als een leeg blad zich blijft herhalen.
-     · HET AANTAL PER BLAD IS NIET VAST. De lus schuift op met het WERKELIJK
-       ontvangen aantal en nooit met de gevraagde limiet.
-     · ONVOLLEDIG IS EEN EIGEN UITKOMST. Komt de lus niet aan `numberMatched`,
-       dan draagt de rij `volledig: false` met beide getallen erin. Een som over
-       een halve bbox is geen som; hij hoort als onvolledig te worden gelezen.
-     · DE BAG-TELLING REIST MEE als tweede, onafhankelijke bron over dezelfde
-       panden (`bag_panden`, `verschil_panden`). Zonder die vergelijking is een
-       stille nul van deze API niet van een terrein zonder panden te
-       onderscheiden.
+       Twee van twee pogingen, identiek op beide vierkanten. De `next`-link die
+       de API zelf meegeeft, begint op `offset=26` — deze offset is ÉÉNBASIG.
+       Nul valt buiten het bereik en levert niets. Elke eerdere "stille nul"
+       van deze laag was het eerste blad van een terrein, dus offset 0.
 
-   De bbox wordt nog wel naar BUITEN afgerond naar hele meters. Niet omdat
-   decimalen een probleem zijn — dat is weerlegd — maar omdat een hele bbox
-   leesbaar is in een logregel en niets afsnijdt. */
+     2 DE `next`-LINK VAN DE API SLAAT DE HELFT OVER. Zij schuift op met de
+       GEVRAAGDE limiet terwijl de respons ongeveer de helft daarvan teruggeeft:
+
+           limit=25   numberReturned 13    next offset=26
+           limit=50   numberReturned 25    next offset=51
+           limit=100  numberReturned 50    next offset=101
+
+       Wie die link volgt, leest blad na blad maar mist telkens de helft: negen
+       bladen, 438 van 877. Daarom volgt deze laag `next` NIET en schuift zij
+       zelf op met het WERKELIJK ontvangen aantal.
+
+     3 `numberMatched` IS GEEN PANDENTELLING. Met eigen offsets eindigt de
+       wandeling netjes op een leeg blad, en levert 438 UNIEKE panden bij
+       `numberMatched: 877` — bijna exact de helft. De offset heeft een
+       korreligheid van twee rijen per pand, dus elk blad overlapt voor de
+       helft met het vorige. De onafhankelijke controle:
+
+           BAG via PDOK, zelfde vierkant      442 panden
+           3DBAG, uniek na de wandeling       438 panden
+
+       Twee bronnen die onafhankelijk hetzelfde zeggen; de vier panden verschil
+       zijn panden zonder geldige 3D-reconstructie. 877 zegt niets over panden.
+
+   WAT DAT BETEKENT VOOR DEZE LAAG:
+
+     · DE OFFSET BEGINT OP 1 en schuift op met het ontvangen aantal.
+     · ELK BLAD WORDT ONTDUBBELD op de CityObject-sleutel. Zonder die stap is
+       elk oppervlak ongeveer twee keer te groot — de valkuil die het verst
+       draagt, want zo'n som ziet er volkomen plausibel uit.
+     · EEN LEEG BLAD IS HET EINDE, en niet langer een verdacht teken. Eén
+       herhaling blijft staan voor een netwerkhapering, niet voor de API.
+     · VOLLEDIGHEID WORDT AAN DE BAG GETOETST en niet aan `numberMatched`:
+       `verschil_panden` tegen `bag_panden` is de enige controle die iets zegt.
+
+   De bbox wordt naar BUITEN afgerond naar hele meters. Niet omdat decimalen
+   een probleem zijn — dat is weerlegd — maar omdat een hele bbox leesbaar is
+   in een logregel en niets afsnijdt. */
 export function heleBbox(bbox) {
   return [Math.floor(bbox[0]), Math.floor(bbox[1]), Math.ceil(bbox[2]), Math.ceil(bbox[3])];
 }
 
-export function apiUrl(bbox, { offset = 0, limit = BLADGROOTTE } = {}) {
+/* DE EERSTE OFFSET IS 1 EN NIET 0; zie punt 1 in het blok hierboven. */
+export const EERSTE_OFFSET = 1;
+
+export function apiUrl(bbox, { offset = EERSTE_OFFSET, limit = BLADGROOTTE } = {}) {
+  if (!Number.isInteger(offset) || offset < EERSTE_OFFSET) {
+    throw new Error(`offset ${offset} is onbruikbaar: deze API is eenbasig en geeft op `
+      + 'offset 0 een lege featurelijst met HTTP 200');
+  }
   /* MET DE HAND SAMENGESTELD EN NIET MET URLSearchParams; zie meetval 3. De
      waarden zijn gehele getallen uit `heleBbox()` en twee tellers, dus er is
      niets te ontsnappen dat een komma zou kunnen bevatten. */
@@ -280,15 +311,21 @@ async function haalBlad(url, { pogingen = 3 } = {}) {
 }
 
 /* Hoe vaak een LEEG blad op dezelfde offset wordt herhaald voordat de lus hem
-   als einde leest. Drie, omdat de lege respons in de meting niet aanhield:
-   dezelfde URL gaf even later weer features. */
-export const LEEG_HERHAAL = 3;
+   als einde leest. TWEE, en de reden is veranderd: een leeg blad is sinds de
+   offset eenbasig is het normale einde van de wandeling. De ene herhaling
+   staat er nog voor een netwerkhapering, niet meer voor de API zelf. */
+export const LEEG_HERHAAL = 2;
 
 export async function dakvlakkenVoorTerrein(terrein) {
   const binnen = [];
-  let offset = 0;
+  /* ONTDUBBELEN OP DE CityObject-SLEUTEL. Elk blad overlapt voor de helft met
+     het vorige; zie punt 3 in het blok bovenaan. Zonder deze verzameling is
+     elk oppervlak hieronder ongeveer twee keer te groot. */
+  const gezienIds = new Set();
+  let offset = EERSTE_OFFSET;
   let bladen = 0;
   let gezien = 0;
+  let dubbel = 0;
   let verwacht = null;
   let legeOpRij = 0;
 
@@ -299,7 +336,6 @@ export async function dakvlakkenVoorTerrein(terrein) {
     if (Number.isFinite(blad.numberMatched)) verwacht = blad.numberMatched;
 
     if (!features.length) {
-      /* EEN LEEG BLAD IS GEEN EINDE; zie het blok over de wisselvalligheid. */
       legeOpRij += 1;
       if (legeOpRij >= LEEG_HERHAAL) break;
       await new Promise((r) => setTimeout(r, 800 * legeOpRij));
@@ -315,22 +351,29 @@ export async function dakvlakkenVoorTerrein(terrein) {
     for (const f of features) {
       const g = grondvlakVan(f, transform);
       if (!g) continue;
+      if (g.id && gezienIds.has(g.id)) { dubbel += 1; continue; }
+      if (g.id) gezienIds.add(g.id);
       gezien += 1;
       if (!inVlak(g.punt, terrein.vlakken)) continue;
       binnen.push(g);
     }
 
+    /* OPSCHUIVEN MET HET ONTVANGEN AANTAL en niet met de limiet, en de eigen
+       `next`-link van de API negeren; zie punt 2 in het blok bovenaan. */
     offset += features.length;
-    if (verwacht !== null && offset >= verwacht) break;
 
     /* EEN BOVENGRENS TEGEN EEN EINDELOZE LUS: 400 bladen is bij deze
        bladgroottes ruim 10.000 panden in één bbox. Wordt hij geraakt, dan
        hoort dat te worden GEMELD en niet stil afgekapt. */
     if (bladen >= 400) {
-      return { panden: binnen, bladen, gezien, verwacht, gelezen: offset, afgekapt: true };
+      return {
+        panden: binnen, bladen, gezien, dubbel, verwacht, gelezen: offset, afgekapt: true,
+      };
     }
   }
-  return { panden: binnen, bladen, gezien, verwacht, gelezen: offset, afgekapt: false };
+  return {
+    panden: binnen, bladen, gezien, dubbel, verwacht, gelezen: offset, afgekapt: false,
+  };
 }
 
 /* ---------------------------------------------------------------- de cli */
@@ -428,11 +471,21 @@ if (isCli) {
       },
       terreinen_totaal: alle.length,
       terreinen_met_panden: alle.filter((r) => r.panden > 0).length,
-      terreinen_onvolledig: alle.filter((r) => r.volledig === false).length,
-      onvolledig_waarom: 'de 3DBAG-API geeft op dezelfde bevraging soms een lege featurelijst met '
-        + 'HTTP 200; een terrein waarvan de paginering niet aan numberMatched kwam, draagt '
-        + '`volledig: false` met beide getallen erin. Draai het script opnieuw met --hervat nadat '
-        + 'die rijen zijn verwijderd om ze opnieuw te proberen.',
+      /* VOLLEDIGHEID WORDT AAN DE BAG GETOETST en niet aan `numberMatched`,
+         want die laatste is ongeveer het dubbele van het aantal panden. Een
+         terrein waar de 3DBAG MEER dan een tiende minder panden levert dan de
+         BAG op hetzelfde vlak telt, staat hier als twijfelgeval — niet omdat
+         het zeker fout is (panden zonder geldige 3D-reconstructie ontbreken
+         legitiem), maar omdat een stille nul er anders niet van een terrein
+         zonder panden te onderscheiden is. */
+      terreinen_onder_de_bag: alle.filter(
+        (r) => r.bag_panden > 0 && r.panden < r.bag_panden * 0.9
+      ).length,
+      terreinen_zonder_bagvergelijking: alle.filter((r) => r.bag_panden === null).length,
+      bagvergelijking_waarom: 'de 3DBAG levert alleen panden met een geldige 3D-reconstructie en '
+        + 'telt er dus altijd iets minder dan de BAG. Op het vierkant '
+        + '233000,581000,233500,581500 gemeten: BAG 442 panden, 3DBAG 438 uniek. Wijkt een '
+        + 'terrein verder af, verwijder die rij en draai opnieuw met --hervat.',
       panden_totaal: som(alle.map((r) => r.panden)),
       dak_totaal_m2: som(alle.map((r) => r.dak_totaal_m2)),
       dak_schuin_m2: som(alle.map((r) => r.dak_schuin_m2)),
@@ -456,7 +509,7 @@ if (isCli) {
     const uit = await Promise.all(groep.map(async (t) => {
       try {
         const {
-          panden, bladen, gezien, verwacht, gelezen, afgekapt,
+          panden, bladen, gezien, dubbel, verwacht, gelezen, afgekapt,
         } = await dakvlakkenVoorTerrein(t);
         const bag = bagPerRin.get(t.rin);
         const telling = telDakvlakken(panden);
@@ -468,12 +521,13 @@ if (isCli) {
           bladen,
           in_bbox: gezien,
           /* WAT DE API ZELF ALS OMVANG OPGAF, naast wat er werkelijk is
-             binnengehaald. Lopen die twee uiteen, dan is de paginering niet
-             afgelopen en is de som een ONDERSCHATTING; `volledig` zegt dat met
-             zoveel woorden in plaats van het weg te rekenen. */
+             binnengehaald en hoeveel features een herhaling waren.
+             `api_verwacht` is GEEN pandentelling — hij is ongeveer het dubbele
+             — en staat hier alleen zodat die verhouding naspeurbaar blijft.
+             Volledigheid wordt verderop aan de BAG getoetst en niet hieraan. */
           api_verwacht: verwacht,
           api_gelezen: gelezen,
-          volledig: verwacht === null ? null : gelezen >= verwacht,
+          api_dubbel: dubbel,
           afgekapt,
           ...telling,
           /* DE VERIFICATIE TEGEN DE BAG, per terrein. Twee onafhankelijke

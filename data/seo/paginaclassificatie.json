@@ -449,8 +449,7 @@
     "per_publicatiestatus": {
       "bestaand-zonder-conversieweg": 825,
       "bestaand-te-verbeteren": 427,
-      "bestaand": 25,
-      "onbekend": 1
+      "bestaand": 26
     },
     "zonder_conversieweg": 19,
     "zonder_conversieweg_urls": [
@@ -83996,9 +83995,9 @@
       "vastgoedcontext": null,
       "vastgoedcontext_label": null,
       "vastgoedcontext_entiteit": null,
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94",
@@ -84013,8 +84012,8 @@
       "cta_gewenst": null,
       "cta_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
       "cta_secundair": null,
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "GENERIEK",
       "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94, maar zonder enige context over de pagina",
       "conversiestatus_gewenst": "NIET_GEWENST",
@@ -84035,8 +84034,8 @@
       "canonical_klopt": true,
       "datavereisten": [],
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand",
+      "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
       "vingerafdruk": "b5071e28695e8201"
     },
     {

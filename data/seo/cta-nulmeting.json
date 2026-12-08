@@ -9306,6 +9306,17 @@
       "aangesloten_bij_meting": true
     },
     {
+      "url": "/kennis/dakvlak-op-bedrijventerreinen",
+      "bestand": "kennis/dakvlak-op-bedrijventerreinen.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": false,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/kennis/ems-energiemanagementsysteem",
       "bestand": "kennis/ems-energiemanagementsysteem.html",
       "herkomst": "GIT_BOOM",
