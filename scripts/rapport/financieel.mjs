@@ -72,7 +72,38 @@ import { staatAan, weigering as vlagWeigering } from '../vlaggen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = join(HIER, '..', '..');
-export const PRIJSPAD = join(WORTEL, 'data', 'prijzen', 'prijsstaffels.json');
+/* ══ HET PRIJSREGISTER STAAT NIET IN DE PUBLIEKE RELEASEBOOM ════════════════
+   GEMETEN OP 8 DECEMBER 2026, op de echte productiedienst. De subsidiemodule
+   van rapport VB9LYjExjw66ZhingYd5WA kwam GEREED met de reden:
+
+     "het prijsregister is niet te lezen op /app/data/prijzen/prijsstaffels.json:
+      ENOENT: no such file or directory"
+
+   En dat is GEEN ongelukje. `scripts/release/schonebranch.mjs` classificeert
+   dit bestand onder §45 als "Vertrouwelijke prijsconfiguratie" en laat het met
+   opzet buiten de schone releaseboom — de repository is publiek. Nagemeten:
+   `git ls-tree -r release/productie-20261207 | grep data/prijzen/` geeft nul
+   treffers, terwijl het bestand in de ontwikkelboom wél door git wordt
+   gevolgd.
+
+   DE SPANNING IS ECHT EN DE OPLOSSING IS NIET "HET BESTAND TOCH MEESTUREN".
+   §8 van de dertiende opdracht verbiedt uitdrukkelijk het verzwakken van
+   bronrechten en productiebeveiliging, en een prijsregister in een publieke
+   repository is precies dat. De juiste plek voor zo'n bestand is de
+   CONFIGURATIE van de dienst, niet de broncode.
+
+   `RAPPORT_PRIJSPAD` is daarom bijgekomen. Hij laat de dienst naar een pad op
+   zijn eigen volume wijzen (de API-dienst draagt er al een op
+   /data/rapporten). Zonder die variabele gedraagt deze laag zich precies zoals
+   voorheen, dus een omgeving die haar niet kent verandert niet stil — zij
+   houdt alleen het gebrek, en de module zegt met zoveel woorden welk pad zij
+   niet kon lezen.
+
+   WAT HIERMEE NIET IS OPGELOST: het bestand moet nog op dat volume KOMEN. Dat
+   is een handeling buiten deze repository en staat als open post in
+   data/uitvoering/uitvoeringslijst.json. */
+export const PRIJSPAD = process.env.RAPPORT_PRIJSPAD
+  || join(WORTEL, 'data', 'prijzen', 'prijsstaffels.json');
 
 /** De zes uitkomsten die een financiele module teruggeeft, in rapportvolgorde. */
 export const UITKOMSTSLEUTELS = [

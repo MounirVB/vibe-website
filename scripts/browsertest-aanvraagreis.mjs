@@ -4,6 +4,14 @@
    ----------------------------------------------------------------------------
    node scripts/browsertest-aanvraagreis.mjs --basis http://127.0.0.1:4000 \
         --map /tmp/reis [--mobiel] [--adres "Kerkstraat 1 Land van Cuijk"]
+        [--email <adres>] [--zonder-verzenden]
+
+   `--zonder-verzenden` stopt vlak vóór de klik op Verstuur. Tot daar doet de
+   reis alleen GET-verzoeken en een POST naar /adres: geen rapportage, geen
+   e-mail, geen lead. Daarmee is de hele voorkant tegen de ECHTE site te meten
+   zonder een spoor achter te laten — en dat is de enige manier om de
+   productiereis te doen zolang MAIL_MODUS en CRM_MODUS daar op `live` staan en
+   er geen verzoekveld bestaat om één aanvraag als test te merken.
 
    Dit is geen eenheidstest maar een REIS: bezoek de pagina, typ een adres,
    kies een kandidaat, kies een type en een rol, vul contactgegevens in,
@@ -181,7 +189,13 @@ try {
   };
 
   /* ------------------------------------------------------------ de reis */
-  await s('Page.navigate', { url: `${BASIS}/aanvraag/` });
+  /* `--query` ZET DE ATTRIBUTIEPARAMETERS ERACHTER, zoals een echte bezoeker
+     ze van een landingspagina meekrijgt: `van`, `rapportagetype`, `type`,
+     `rol`, `gebied` en `campagne`. Zonder die mogelijkheid was de attributie
+     alleen te meten door een aanvraag te VERSTUREN, en dat is op productie een
+     echte lead. */
+  const QUERY = vlag('query', '');
+  await s('Page.navigate', { url: `${BASIS}/aanvraag/${QUERY ? (QUERY.startsWith('?') ? QUERY : `?${QUERY}`) : ''}` });
   await wachtTot('document.readyState === "complete" && !!document.querySelector("#zoek")', 'de pagina');
   await wacht(400);
   meld('de aanvraagpagina laadt', true, await afdruk('aanvraagpagina'));
@@ -283,6 +297,48 @@ try {
   const honing = await draai('(() => { const h = document.querySelector(".aa-honing"); const r = h.getBoundingClientRect(); return r.width <= 2 && r.height <= 2; })()');
   meld('de honeypot is onzichtbaar voor een mens', honing === true, honing ? '1×1 px' : 'ZICHTBAAR');
 
+  /* ══ DE REIS MAG OOK VÓÓR HET VERSTUREN STOPPEN ═══════════════════════════
+     WAAROM DEZE VLAG ER IS. Tot hier doet de reis uitsluitend GET-verzoeken en
+     een POST naar /adres: er wordt geen rapportage aangemaakt, geen e-mail
+     verstuurd en geen lead bij het CRM geboekt. Vanaf de klik hieronder wél —
+     en op de productiedienst staan MAIL_MODUS en CRM_MODUS op `live`, zonder
+     dat er een verzoekveld bestaat om één aanvraag als test te merken.
+
+     Zonder deze vlag was de reis dus alleen op een eigen opstelling te draaien,
+     en juist de PRODUCTIEreis is wat §1 van de dertiende opdracht vraagt. Met
+     `--zonder-verzenden` is de hele voorkant tegen de echte site te meten
+     zonder één spoor achter te laten; de tweede helft draait daarna apart en
+     met opzet. */
+  /* ══ DE ATTRIBUTIE, GEMETEN VÓÓR HET VERSTUREN ════════════════════════════
+     De pagina leest zes parameters uit de querystring en legt er twee van vast
+     in haar eigen toestand: `herkomst_url` (de bronpagina) en `intentie` (het
+     rapportagetype). Die twee reizen mee in het aanvraaglichaam en worden bij
+     het CRM `landing_page`, `product` en `onderwerp`. Hier wordt gemeten dat
+     de pagina ze heeft OPGEPIKT — zonder iets te versturen. */
+  if (QUERY) {
+    const attr = await draai('JSON.stringify((window.VIBE_AANVRAAG && window.VIBE_AANVRAAG.attributie) '
+      + '? window.VIBE_AANVRAAG.attributie() : null)');
+    let gelezen = null;
+    try { gelezen = JSON.parse(attr); } catch { /* geen haak */ }
+    const q = new URLSearchParams(QUERY.replace(/^\?/, ''));
+    const verwachtVan = q.get('van') ? `/${q.get('van').replace(/^\/+/, '')}` : null;
+    const verwachtIntentie = q.get('rapportagetype') || null;
+    meld('de bronpagina uit de querystring is opgepikt',
+      !verwachtVan || gelezen?.herkomst_url === verwachtVan,
+      `herkomst_url=${JSON.stringify(gelezen?.herkomst_url)} (verwacht ${JSON.stringify(verwachtVan)})`);
+    meld('de productintentie uit de querystring is opgepikt',
+      !verwachtIntentie || gelezen?.intentie === verwachtIntentie,
+      `intentie=${JSON.stringify(gelezen?.intentie)} (verwacht ${JSON.stringify(verwachtIntentie)})`);
+  }
+
+  const STOP_VOOR_VERZENDEN = heeft('zonder-verzenden');
+  if (STOP_VOOR_VERZENDEN) {
+    meld('GESTOPT VÓÓR HET VERSTUREN (--zonder-verzenden)', true,
+      'tot hier is er niets aangemaakt: geen rapportage, geen e-mail, geen lead');
+    await afdruk('klaar-om-te-versturen');
+  }
+
+  if (!STOP_VOOR_VERZENDEN) {
   await draai('document.querySelector("#verstuur").click(); true');
   await wachtTot('!!document.querySelector(\'.aa-stap[data-stap="klaar"].is-nu\')', 'de statusstap');
   meld('de aanvraag is verstuurd', true);
@@ -310,13 +366,22 @@ try {
     meld('de PDF staat achter een ondertekende link', ondertekend, ondertekend ? pdfHref.slice(0, 48) + '…' : String(pdfHref));
 
     if (ondertekend) {
-      const r = await fetch(`${BASIS}${pdfHref}`);
+      /* ══ DE HREF KAN ABSOLUUT ZIJN, EN DAT IS SINDS 8 DECEMBER 2026 ZO ═════
+         Hier stond `fetch(`${BASIS}${pdfHref}`)`, en dat gaat alleen goed
+         zolang de API op dezelfde origin staat als de pagina. Onder variant 2
+         van V9 staat de pagina op www en de uitgifteroute op de API-dienst;
+         `aanvraag.js` zet daar de API-origin voor, dus is de href dan al
+         volledig. BASIS er nog eens voor zetten gaf
+         `https://www.vibeenergy.nl/https://vibe-website-api-...` — een reis
+         die op de laatste stap strandt om een fout in het harnas. */
+      const pdfUrl = /^https?:\/\//.test(pdfHref) ? pdfHref : `${BASIS}${pdfHref}`;
+      const r = await fetch(pdfUrl);
       const ct = r.headers.get('content-type');
       const bytes = Buffer.from(await r.arrayBuffer());
       meld('de PDF is op te halen', r.status === 200 && ct === 'application/pdf' && bytes.subarray(0, 5).toString() === '%PDF-',
         `${r.status} · ${ct} · ${Math.round(bytes.length / 1024)} kB`);
 
-      const zonder = await fetch(`${BASIS}${pdfHref.split('?')[0]}`);
+      const zonder = await fetch(pdfUrl.split('?')[0]);
       meld('zonder handtekening geen PDF', zonder.status === 404, `HTTP ${zonder.status}`);
     }
 
@@ -359,6 +424,7 @@ try {
     /* Een overgeslagen controle is GEEN mislukking, en zij is al gemeld. */
     if (e.message !== '__overgeslagen') meld('de testadapters zijn uitleesbaar', false, String(e.message));
   }
+  } /* einde van !STOP_VOOR_VERZENDEN */
 } catch (e) {
   meld(`de reis strandde: ${e.message}`, false);
   mislukt = true;
