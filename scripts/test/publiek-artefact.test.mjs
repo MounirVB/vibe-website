@@ -105,9 +105,39 @@ test('de publieke set draagt de pagina\'s en de huisstijllaag die een bezoeker n
      Geen aantal, maar de bestanden die de poort zelf onmisbaar noemt plus de
      eis dat elke publieke map alles uitlevert wat de gevolgde boom eronder
      heeft. */
-  const publiek = new Set(publiekeSet());
+  const lijst = publiekeSet();
+  const publiek = new Set(lijst);
+  /* ══ DE MELDING MOET ZEGGEN WAT ER WÉL IN DE SET ZIT ══════════════════════
+     Deze assertie zei alleen "'index.html' zit niet in de publieke set", en op
+     8 december 2026 kostte dat een hele ronde. In CI op Linux was zij rood
+     terwijl dezelfde toets in de werkboom, in de volle suite en in een verse
+     kloon van dezelfde commit groen is — en in diezelfde CI-run gaf de POORT
+     zelf PASS met 1.698 publieke bestanden. Twee uitspraken die niet samen
+     kunnen, en geen enkel getal om ze te scheiden.
+
+     IK HEB TOEN EEN VERKEERDE VERKLARING OPGESCHREVEN, en die hoort hier te
+     staan: ik schreef het toe aan parallellisme, want `scripts/toets.mjs`
+     draait zijn bestanden parallel en waarschuwt daar zelf voor. Daarop is CI
+     op `--serieel` gezet. De toets viel OPNIEUW, serieel. De verklaring was
+     dus fout, en nu is er een meting in plaats van een vermoeden.
+
+     Wat de melding nu draagt: de grootte van de set, of het bestand op schijf
+     bestaat, of git het volgt, en de eerste paar wortelbestanden die er WEL in
+     zitten. Daarmee is in één CI-regel te zien of de lijst leeg is, afgekapt,
+     of gewoon anders. */
+  const diagnose = (moet) => {
+    const wortelbestanden = lijst.filter((p) => !p.includes('/'));
+    return [
+      `'${moet}' zit niet in de publieke set.`,
+      `set: ${lijst.length} bestand(en), waarvan ${wortelbestanden.length} in de wortel.`,
+      `op schijf: ${existsSync(join(WORTEL, moet)) ? 'ja' : 'NEE'}.`,
+      `door git gevolgd: ${getrackteBestanden(WORTEL).includes(moet) ? 'ja' : 'NEE'}.`,
+      `eerste wortelbestanden in de set: ${wortelbestanden.slice(0, 8).join(', ') || '(geen)'}.`,
+      `laatste regel van de set: ${JSON.stringify(lijst[lijst.length - 1] ?? null)}.`,
+    ].join('\n        ');
+  };
   for (const moet of ['index.html', '404.html', 'robots.txt', 'vibe/vibe.css', 'vibe/chrome.js']) {
-    assert.ok(publiek.has(moet), `'${moet}' zit niet in de publieke set`);
+    assert.ok(publiek.has(moet), diagnose(moet));
   }
   assert.ok(Array.isArray(lijsten.publiek) && lijsten.publiek.length > 0,
     `PUBLIEKE_MAPPEN is niet commentaarvrij uit de bron te lezen: ${lijsten.waarom}`);
