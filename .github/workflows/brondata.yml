@@ -116,6 +116,25 @@ jobs:
     env:
       NODE_VERSION: '24'
       DROOG: ${{ (github.event_name == 'workflow_dispatch' && inputs.droog) && 'ja' || 'nee' }}
+      # DE SYNCHRONISATIEVLAG KOMT UIT EEN REPOSITORY-VARIABELE, EN ZIJ STOND
+      # HIER NIET. Gemeten op 9 december 2026, de eerste droge ronde nadat deze
+      # werkstroom op de default branch stond (run 48190569623): stap 5 viel met
+      #
+      #   SLOT  VLAG_UIT — de vlag 'automatische_synchronisatie' staat UIT.
+      #         Zet VLAG_AUTOMATISCHE_SYNCHRONISATIE=aan om hem te activeren.
+      #
+      # De keten liep tot daar foutloos — checkout, Node, de stand vóór de ronde
+      # — dus was dit het enige dat haar tegenhield. Het was GEEN ontbrekende
+      # credential; dat was de verwachting en zij was onjuist.
+      #
+      # WAAROM EEN VARIABELE EN GEEN VASTE WAARDE. `scripts/vlaggen.mjs` noemt
+      # deze vlag PUBLIEK met standaard `false`, en de reden staat erbij: haar
+      # aanzetten zet verkeer naar bronnen van derden aan. Dat hoort een
+      # zichtbare schakelaar te zijn die een mens kan omzetten zonder een commit,
+      # en geen regel die in een werkstroombestand verstopt zit. De terugval is
+      # daarom 'uit': een kloon of een fork synchroniseert niets tenzij iemand de
+      # variabele zet.
+      VLAG_AUTOMATISCHE_SYNCHRONISATIE: ${{ vars.VLAG_AUTOMATISCHE_SYNCHRONISATIE || 'uit' }}
 
     steps:
       - uses: actions/checkout@v4
