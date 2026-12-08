@@ -83,9 +83,23 @@ const NL = new Intl.NumberFormat('nl-NL');
 
 /** De bronnen van dit product, voor de licentiepoort. */
 export const BRONNEN = Object.freeze([
-  Object.freeze({ sleutel: 'pdok_bag_wfs', waarvoor: 'de pandtelling en de bouwjaarverdeling per gemeente' }),
+  /* DE WAARVOOR-TEKSTEN ZIJN OP 8 DECEMBER 2026 UITGEBREID, en dat is geen
+     opsmuk: de licentiepoort verantwoordt elk product met déze lijst, en sinds
+     §5 van de veertiende opdracht gebruiken twee van deze bronnen MEER dan hier
+     stond. Een verantwoording die minder noemt dan het product gebruikt, is
+     precies het gat dat de poort moet dichten. */
+  Object.freeze({
+    sleutel: 'pdok_bag_wfs',
+    waarvoor: 'de pandtelling en de bouwjaarverdeling per gemeente, en sinds 8 december 2026 ook de '
+      + 'panden BINNEN de terreingrenzen: hun aantal, hun grondvlak, hun bouwjaren en hun gebruiksmix',
+  }),
   Object.freeze({ sleutel: 'cbs', waarvoor: 'het opgestelde zonvermogen en het aantal installaties (tabel 85005NED)' }),
-  Object.freeze({ sleutel: 'ibis', waarvoor: 'de bedrijventerreinen per gemeente met hun oppervlakte en peiljaar' }),
+  Object.freeze({
+    sleutel: 'ibis',
+    waarvoor: 'de bedrijventerreinen per gemeente met hun oppervlakte en peiljaar uit het REGISTER, en '
+      + 'sinds 8 december 2026 ook de INGETEKENDE grens per terrein — de oppervlakte die daaruit volgt, '
+      + 'het verschil met de administratieve oppervlakte, en de grens waarbinnen de BAG-panden zijn geteld',
+  }),
   Object.freeze({ sleutel: 'cbs_gebiedsindelingen', waarvoor: 'de gemeentelijst en de provincie per gemeente' }),
   Object.freeze({ sleutel: 'netbeheerder_register', waarvoor: 'welke netbeheerder bij de gemeente hoort' }),
 ]);
@@ -110,6 +124,60 @@ export function laadTerreinen(pad = TERREINENPAD) {
     return JSON.parse(readFileSync(pad, 'utf8'));
   } catch (e) {
     throw new Error(`het bedrijventerreinenregister is niet te lezen op ${pad}: ${e.message}`);
+  }
+}
+
+/* ============================================================================
+   DE TWEE GEMETEN TERREINLAGEN — §5 VAN DE VEERTIENDE OPDRACHT
+   ----------------------------------------------------------------------------
+   Het register hierboven is een ADMINISTRATIE: oppervlakte en status zoals de
+   provincies die aanleveren. Sinds 8 december 2026 liggen er twee GEMETEN
+   lagen naast, en §5 vraagt de Authority-producten te starten met alles
+   waarvoor de reeds complete lagen voldoende zijn:
+
+     terreingrenzen.json  de INGETEKENDE grens per terrein, met de oppervlakte
+                          die daaruit volgt en het verschil met het register.
+                          3.641 van de 3.646 terreinen. CC-0 1.0.
+     panden.json          de BAG-panden BINNEN die grens: aantal, grondvlak,
+                          bouwjaren en de gebruiksmix. 3.641 van de 3.646.
+                          CC-0 1.0 (BAG via PDOK) én CC-0 1.0 (IBIS).
+
+   DE DAKLAAG STAAT HIER MET OPZET NIET IN, en dat is een meting en geen
+   voorzichtigheid. Gemeten op 8 december 2026 draagt dakvlakken.json 1.258 van
+   de 3.646 terreinen (34,5 %), en die dekking is RUIMTELIJK ZEER ONGELIJK:
+   Zuid-Holland 95 %, Utrecht 53 %, Gelderland 52 %, en Limburg,
+   Noord-Brabant en Zeeland alle drie 0 % — samen 1.078 terreinen, met
+   Noord-Brabant als grootste provincie van het land. Een landelijk dakgetal van
+   vandaag is dus een Zuid-Hollands getal met een landelijk etiket. §5 zegt
+   "zodra deze voldoende gevalideerd en representatief zijn"; die dag is de dag
+   waarop de 3DBAG-run klaar is, en niet eerder.
+
+   WAAROM DEZE LAGEN NIET VIA `voorAuthority()` LOPEN. Die projectie werkt op
+   het GEBIEDSPROFIEL van een gemeente, en deze twee lagen zijn per TERREIN
+   gesleuteld en niet per gemeente. De toestemming komt hier dus uit RECHTEN
+   (beide bronnen staan op publiek) en de credit uit de laag zelf — die draagt
+   hem bij zich, juist omdat de pandenlaag er twee nodig heeft.
+   ========================================================================== */
+export const GRENZENPAD = join(WORTEL, 'data', 'bedrijventerreinen', 'terreingrenzen.json');
+export const PANDENPAD = join(WORTEL, 'data', 'bedrijventerreinen', 'panden.json');
+
+/**
+ * Een gemeten terreinlaag, of `null` met de reden erbij.
+ *
+ * NULL IS EEN ANTWOORD. Deze lagen worden door een netwerkscript geschreven en
+ * kunnen in een verse checkout ontbreken; dan hoort dit product de vier
+ * registergetallen nog te leveren en over de gemeten lagen te zwijgen — niet
+ * om te vallen.
+ */
+export function laadLaag(pad) {
+  try {
+    const d = JSON.parse(readFileSync(pad, 'utf8'));
+    if (!d || typeof d.per_gemeente !== 'object' || d.per_gemeente === null) {
+      return { laag: null, waarom: `${pad} draagt geen per_gemeente-tabel` };
+    }
+    return { laag: d, waarom: null };
+  } catch (e) {
+    return { laag: null, waarom: `${pad} is niet te lezen: ${e.message}` };
   }
 }
 
@@ -250,8 +318,156 @@ function terreincijfers(code4, terreinen, nu) {
   ];
 }
 
+/**
+ * De GEMETEN terreincijfers van één gemeente: de ingetekende grens en de
+ * BAG-panden daarbinnen.
+ *
+ * ELK GETAL DRAAGT ZIJN EIGEN NOEMER. De twee lagen dekken 3.641 van de 3.646
+ * terreinen, dus kan een gemeente één terrein missen; dan staat er "over 7 van
+ * de 8 terreinen in deze gemeente" en niet een som die als volledig leest.
+ */
+/* `nu` STAAT HIER NIET IN DE PARAMETERS, en dat is met opzet: elke laag draagt
+   zijn EIGEN `bron_datum`, en dat is het moment waarop die laag is gemeten. De
+   dag van vandaag erin zetten zou een meetdatum beweren die niemand heeft
+   gemeten — precies wat `cijfer()` met G1 moet tegenhouden. */
+function gemetenTerreincijfers(code4, { grenzen, panden, aantalInRegister }) {
+  const uit = [];
+  const vier = String(code4).padStart(4, '0');
+
+  /* ---------------------------------------------------------- de grens */
+  if (grenzen.laag) {
+    const rijen = grenzen.laag.per_gemeente?.[vier] || grenzen.laag.per_gemeente?.[String(Number(vier))] || [];
+    const bron = grenzen.laag.bron;
+    const gemeten = grenzen.laag.bron_datum;
+    const credit = grenzen.laag.credit;
+    if (rijen.length) {
+      const jaren = [...new Set(rijen.map((r) => r.jaar).filter((j) => j != null))].sort();
+      const dekking = `over ${rijen.length} van de ${aantalInRegister} ${aantalInRegister === 1 ? 'terrein' : 'terreinen'} `
+        + `in deze gemeente, peiljaar ${jaren.length ? jaren.join(' en ') : 'onbekend'}`;
+      const haKaart = rijen.reduce((s, r) => s + (typeof r.oppervlakte_ha === 'number' ? r.oppervlakte_ha : 0), 0);
+      const metVerschil = rijen.filter((r) => typeof r.ha_kaart_vs_register === 'number');
+      const verschil = metVerschil.reduce((s, r) => s + r.ha_kaart_vs_register, 0);
+      uit.push(cijfer({
+        sleutel: 'terrein_ha_kaart',
+        titel: 'Oppervlakte volgens de ingetekende grens',
+        waarde: Math.round(haKaart * 10) / 10,
+        eenheid: 'ha',
+        bron, gemeten, dekking, credit,
+        herkomst: HERKOMST.BEREKEND,
+        let_op:
+          'Dit is de oppervlakte van de INGETEKENDE grens en niet de administratieve oppervlakte uit '
+          + 'het register. De twee horen niet gelijk te zijn: het register telt uitgegeven en '
+          + 'uitgeefbare kavels, de kaart omsluit het hele vlak inclusief wegen en groen daarbinnen.',
+      }));
+      if (metVerschil.length) {
+        uit.push(cijfer({
+          sleutel: 'terrein_ha_verschil_kaart_register',
+          titel: 'Verschil tussen kaart en register',
+          waarde: Math.round(verschil * 10) / 10,
+          eenheid: 'ha',
+          bron: `Eigen vergelijking van Vibe Energy tussen ${bron} (kaart) en hetzelfde register (administratie)`,
+          gemeten,
+          dekking: `over ${metVerschil.length} ${metVerschil.length === 1 ? 'terrein' : 'terreinen'} waarvan beide waarden bekend zijn`,
+          credit,
+          herkomst: HERKOMST.AFGELEID,
+          let_op:
+            'Een verschil is geen fout van een van de twee bronnen. Een POSITIEF getal betekent dat de '
+            + 'kaart groter is dan de administratie; dat is de normale uitkomst, want de administratie '
+            + 'rekent in kavels. Gebruik dit getal om te zien hoe ver de twee uiteenlopen, niet om er '
+            + 'een van te corrigeren.',
+        }));
+      }
+    }
+  }
+
+  /* ------------------------------------------------- de panden erbinnen */
+  if (panden.laag) {
+    const rijen = panden.laag.per_gemeente?.[vier] || panden.laag.per_gemeente?.[String(Number(vier))] || [];
+    const bron = panden.laag.bron;
+    const gemeten = panden.laag.bron_datum;
+    const credit = panden.laag.credit;
+    if (rijen.length) {
+      const dekking = `over ${rijen.length} van de ${aantalInRegister} ${aantalInRegister === 1 ? 'terrein' : 'terreinen'} in deze gemeente`;
+      const som = (veld) => rijen.reduce((s, r) => s + (typeof r[veld] === 'number' ? r[veld] : 0), 0);
+      uit.push(cijfer({
+        sleutel: 'terrein_panden',
+        titel: 'Panden binnen de terreingrenzen',
+        waarde: som('panden'),
+        eenheid: 'panden',
+        bron, gemeten, dekking, credit,
+        herkomst: HERKOMST.VASTGESTELD_FEIT,
+        noemer: 'PAND',
+        let_op:
+          'Elk pand hoort bij het terrein waarin zijn ZWAARTEPUNT ligt. Een pand dat de grens kruist, '
+          + 'valt dus aan één kant en wordt niet gedeeld. Dit is een pandtelling en geen bedrijventelling: '
+          + 'één pand kan meer vestigingen dragen en één bedrijf kan over meer panden liggen.',
+      }));
+      uit.push(cijfer({
+        sleutel: 'terrein_grondvlak_m2',
+        titel: 'Grondvlak van die panden',
+        waarde: som('grondvlak_m2'),
+        eenheid: 'm²',
+        bron, gemeten, dekking, credit,
+        herkomst: HERKOMST.BEREKEND,
+        let_op:
+          'De VOETAFDRUK van de panden, niet hun dakoppervlak. Een schuin dak is groter dan zijn '
+          + 'voetafdruk; wat er aan dakvlak op past, staat hier met opzet niet.',
+      }));
+      const voor1992 = som('panden_voor_1992');
+      const totaalPanden = som('panden');
+      uit.push(cijfer({
+        sleutel: 'terrein_panden_voor_1992',
+        titel: 'Panden van vóór 1992',
+        waarde: voor1992,
+        eenheid: 'panden',
+        bron, gemeten, dekking, credit,
+        herkomst: HERKOMST.VASTGESTELD_FEIT,
+        noemer: 'PAND',
+        let_op:
+          totaalPanden > 0
+            ? `${Math.round((100 * voor1992) / totaalPanden)} % van de ${NL.format(totaalPanden)} getelde panden. `
+              + '1992 is het jaar waarin de eerste landelijke isolatie-eisen in het Bouwbesluit gingen '
+              + 'gelden; een pand van vóór dat jaar is niet per definitie slecht geïsoleerd, maar is wel '
+              + 'zonder die eis gebouwd.'
+            : 'Binnen de gemeten grenzen staat geen pand, dus is er niets te verdelen.',
+      }));
+      /* DE FUNCTIEMIX IS ÉÉN REGEL EN GEEN TABEL, want dit product geeft per
+         gemeente cijfers en geen verdelingen — de bouwjaarverdeling is de enige
+         uitzondering en die heeft een eigen blok. Wat hier staat is de
+         GROOTSTE functie met haar aandeel; wie de hele mix wil, vindt die per
+         terrein in de bron. */
+      const mix = {};
+      for (const r of rijen) {
+        for (const [functie, n] of Object.entries(r.gebruiksmix || {})) {
+          if (typeof n === 'number') mix[functie] = (mix[functie] || 0) + n;
+        }
+      }
+      const gesorteerd = Object.entries(mix).sort((a, b) => b[1] - a[1]);
+      const somMix = gesorteerd.reduce((s, [, n]) => s + n, 0);
+      if (gesorteerd.length && somMix > 0) {
+        const [functie, n] = gesorteerd[0];
+        uit.push(cijfer({
+          sleutel: 'terrein_functiemix_grootste',
+          titel: 'Meest voorkomende gebouwfunctie',
+          waarde: `${functie} (${Math.round((100 * n) / somMix)} %)`,
+          eenheid: null,
+          bron, gemeten, dekking, credit,
+          herkomst: HERKOMST.VASTGESTELD_FEIT,
+          let_op:
+            `Van ${NL.format(somMix)} functievermeldingen over ${gesorteerd.length} verschillende functies. `
+            + 'De BAG kent per pand één of meer gebruiksdoelen; een pand met twee doelen telt dus in twee '
+            + 'rijen mee en de som is daarom groter dan het aantal panden. "onbekend" is in de BAG een '
+            + 'echte waarde en wordt hier niet weggelaten.',
+        }));
+      }
+    }
+  }
+
+  return uit;
+}
+
 /** Het item van één gemeente. */
-function itemVan({ rij, gemeente, terreinen, nu, wortel }) {
+function itemVan({ rij, gemeente, terreinen, grenzen, panden, nu, wortel }) {
   const gelezen = lees(
     { soort: rij.soort, identificatie: rij.identificatie, jaargang: rij.jaargang },
     { wortel },
@@ -306,6 +522,14 @@ function itemVan({ rij, gemeente, terreinen, nu, wortel }) {
       ...cijfersVan(profiel, authority),
       gemiddeldeInstallatie(profiel, nu),
       ...terreincijfers(rij.identificatie.replace(/^GM/, ''), terreinen, nu),
+      /* DE GEMETEN LAGEN NA DE REGISTERGETALLEN, en in die volgorde met reden:
+         de lezer ziet eerst wat de administratie zegt en daarna wat er is
+         gemeten, zodat het verschil tussen de twee leesbaar blijft. */
+      ...gemetenTerreincijfers(rij.identificatie.replace(/^GM/, ''), {
+        grenzen,
+        panden,
+        aantalInRegister: (terreinen.per_gemeente?.[rij.identificatie.replace(/^GM/, '')] || []).length,
+      }),
     ],
     /* DE BOUWJAARVERDELING IS EEN EIGEN BLOK. Zij draagt acht posten waarvan
        twee restposten zijn ('bouwjaar na <peiljaar>' en 'bouwjaar niet in de
@@ -381,13 +605,20 @@ export function maakProduct(opties = {}) {
   const index = opties.index || laadIndex({ wortel });
   const terreinen = opties.terreinen || laadTerreinen();
   const gemeenten = opties.gemeenten || laadGemeenten();
+  /* DE TWEE GEMETEN LAGEN, en een ontbrekende laag is hier geen fout. Zie
+     `laadLaag()`: in een verse checkout zonder netwerkrun levert dit product
+     nog steeds de vier registergetallen. */
+  const grenzen = opties.grenzen || laadLaag(GRENZENPAD);
+  const panden = opties.panden || laadLaag(PANDENPAD);
 
   const poort = poortVoor({ sleutel: SLEUTEL, bronnen: BRONNEN });
 
   const perCode = new Map(gemeenten.map((g) => [`GM${g.gemeentecode}`, g]));
   const rijen = (index.profielen || []).filter((p) => p.soort === 'gemeente');
   const items = rijen
-    .map((rij) => itemVan({ rij, gemeente: perCode.get(rij.identificatie), terreinen, nu, wortel }))
+    .map((rij) => itemVan({
+      rij, gemeente: perCode.get(rij.identificatie), terreinen, grenzen, panden, nu, wortel,
+    }))
     .sort((a, b) => String(a.titel).localeCompare(String(b.titel), 'nl'));
 
   const gelukt = items.filter((i) => i.ok);

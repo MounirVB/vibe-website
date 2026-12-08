@@ -2,7 +2,7 @@
 
 Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen er al op de daken ligt, hoeveel bedrijventerrein er is — en wat er níet is gemeten, met de reden.
 
-Peildatum 2026-12-05. Stand: INTERN. Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
+Peildatum 2026-12-08. Stand: INTERN. Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
 
 > Dit product gaat over GEBIEDEN. Het zegt niets over een afzonderlijk pand, een afzonderlijke aansluiting of een afzonderlijke eigenaar.
 >
@@ -13,7 +13,7 @@ Peildatum 2026-12-05. Stand: INTERN. Elke bron van dit product staat in RECHTEN 
 ## Kerncijfers
 
 - **Gemeenten met een profiel** 342 gemeenten
-  - Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-05 · over 342 van de 342 gemeenten · herkomst AFGELEID
+  - Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-08 · over 342 van de 342 gemeenten · herkomst AFGELEID
 - **Panden in de gemeenten met een profiel** 11.464.503 panden
   - Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND
   - Let op: De profielen dragen twee peildata (2026-12-01 en 2026-12-02 en 2026-12-03); een som loopt dus over twee dagen.
@@ -73,7 +73,7 @@ _Bron: CBS (tabel 85005NED) · gemeten 2026-12-02 · 342 van de 342 gemeenten dr
 - █████████████ 14,71 kWp per installatie — Baarle-Nassau
 - █████████████ 14,53 kWp per installatie — Nederweert
 
-_Bron: Eigen berekening van Vibe Energy op CBS (tabel 85005NED) · gemeten 2026-12-05 · 342 van de 342 gemeenten dragen dit veld_
+_Bron: Eigen berekening van Vibe Energy op CBS (tabel 85005NED) · gemeten 2026-12-08 · 342 van de 342 gemeenten dragen dit veld_
 
 ## Tien gemeenten met het meeste bruto bedrijventerrein
 
@@ -126,9 +126,9 @@ _Bron: CBS (tabel 85005NED) voor de waarde; CBS Gebiedsindelingen voor de centro
 
 Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
 
-- **pdok_bag_wfs** (de pandtelling en de bouwjaarverdeling per gemeente) — openbaar: ja. CC0 1.0 (ows:AccessConstraints), ows:Fees = none
+- **pdok_bag_wfs** (de pandtelling en de bouwjaarverdeling per gemeente, en sinds 8 december 2026 ook de panden BINNEN de terreingrenzen: hun aantal, hun grondvlak, hun bouwjaren en hun gebruiksmix) — openbaar: ja. CC0 1.0 (ows:AccessConstraints), ows:Fees = none
 - **cbs** (het opgestelde zonvermogen en het aantal installaties (tabel 85005NED)) — openbaar: ja. CC BY 4.0 (Properties.License)
-- **ibis** (de bedrijventerreinen per gemeente met hun oppervlakte en peiljaar) — openbaar: ja. CC-0 1.0 volgens het registerrecord van het Interprovinciaal Overleg
+- **ibis** (de bedrijventerreinen per gemeente met hun oppervlakte en peiljaar uit het REGISTER, en sinds 8 december 2026 ook de INGETEKENDE grens per terrein — de oppervlakte die daaruit volgt, het verschil met de administratieve oppervlakte, en de grens waarbinnen de BAG-panden zijn geteld) — openbaar: ja. CC-0 1.0 volgens het registerrecord van het Interprovinciaal Overleg
 - **cbs_gebiedsindelingen** (de gemeentelijst en de provincie per gemeente) — openbaar: ja. CC BY 4.0 (licentieverwijzing op de collectiewortel van de dienst)
 - **netbeheerder_register** (welke netbeheerder bij de gemeente hoort) — openbaar: ja. eigen afgeleide. Netbeheergebieden: Public Domain Mark 1.0 (Stichting Mijnaansluiting.nl). Gemeentegrenzen: CC BY 4.0 (CBS Gebiedsindelingen 2026).
 

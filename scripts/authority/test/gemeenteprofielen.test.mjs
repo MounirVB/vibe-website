@@ -276,3 +276,151 @@ describe('de rechten van dit product', () => {
     assert.equal(SLEUTEL, 'gemeentelijke-energieprofielen');
   });
 });
+
+/* ============================================================================
+   DE TWEE GEMETEN TERREINLAGEN — §5 VAN DE VEERTIENDE OPDRACHT
+   ----------------------------------------------------------------------------
+   Het register zegt wat de provincies administreren; deze twee lagen zeggen wat
+   er is GEMETEN. Het verschil tussen die twee is informatie en geen fout, en
+   deze toetsen moeten voorkomen dat het als fout gaat lezen — of, erger, dat de
+   twee stil door elkaar gaan lopen.
+
+   WAT HIER MET OPZET NIET IN STAAT: een landelijke som over deze lagen. Zij
+   dekken 3.641 van de 3.646 terreinen, dus een som zou vijf terreinen missen
+   zonder noemer. De cijfers staan per gemeente, met de noemer van díe gemeente.
+   ========================================================================== */
+describe('de ingetekende terreingrens naast het register', () => {
+  const EMMEN = 'Emmen';
+
+  test('de kaartoppervlakte staat erbij, met de noemer van deze gemeente', () => {
+    const c = cijferVan(gemeente(EMMEN), 'terrein_ha_kaart');
+    assert.ok(c, 'Emmen draagt geen terrein_ha_kaart');
+    assert.equal(c.herkomst, 'BEREKEND');
+    assert.match(c.dekking, /over 17 van de 17 terreinen in deze gemeente/);
+    assert.match(c.dekking, /peiljaar 2022/);
+    assert.equal(c.eenheid, 'ha');
+    assert.equal(c.credit, 'IBIS Bedrijventerreinen, Interprovinciaal Overleg');
+  });
+
+  test('de kaart is GROTER dan het register, en het getal zegt waarom', () => {
+    /* DIT IS DE KERN VAN HET ONDERSCHEID. De administratie telt kavels, de
+       kaart omsluit het hele vlak inclusief interne wegen en groen. Een kaart
+       die KLEINER is dan het register zou een bevinding zijn; dat zij groter
+       is, is de verwachte uitkomst en hoort in de tekst te staan. */
+    const kaart = cijferVan(gemeente(EMMEN), 'terrein_ha_kaart');
+    const bruto = cijferVan(gemeente(EMMEN), 'terrein_ha_bruto');
+    assert.ok(kaart.waarde > bruto.waarde,
+      `de kaart (${kaart.waarde} ha) hoort groter te zijn dan het register (${bruto.waarde} ha)`);
+    assert.match(kaart.let_op, /INGETEKENDE grens/);
+    assert.match(kaart.let_op, /niet de administratieve oppervlakte/);
+  });
+
+  test('het verschil is AFGELEID en draagt zijn eigen voorbehoud', () => {
+    const v = cijferVan(gemeente(EMMEN), 'terrein_ha_verschil_kaart_register');
+    assert.ok(v, 'Emmen draagt geen verschilgetal');
+    assert.equal(v.herkomst, 'AFGELEID',
+      'een verschil tussen twee bronnen is afgeleid en geen vastgesteld feit');
+    assert.match(v.let_op, /geen fout van een van de twee bronnen/);
+    assert.match(v.bron, /Eigen vergelijking van Vibe Energy/);
+    /* HET VERSCHIL MOET OOK WERKELIJK HET VERSCHIL ZIJN, binnen de afronding
+       van een tiende per terrein. Anders is het een getal dat ernaast staat. */
+    const kaart = cijferVan(gemeente(EMMEN), 'terrein_ha_kaart');
+    const bruto = cijferVan(gemeente(EMMEN), 'terrein_ha_bruto');
+    assert.ok(Math.abs(v.waarde - (kaart.waarde - bruto.waarde)) < 2,
+      `${v.waarde} hoort ongeveer ${Math.round((kaart.waarde - bruto.waarde) * 10) / 10} te zijn`);
+  });
+});
+
+describe('de BAG-panden binnen die grens', () => {
+  const EMMEN = 'Emmen';
+
+  test('de pandtelling draagt twee credits, want zij komt uit twee bronnen', () => {
+    /* De panden komen uit de BAG, de GRENS waarbinnen is geteld uit IBIS. Een
+       creditregel met maar één van de twee verzwijgt de helft van de herkomst,
+       en de licentiepoort hoort daar rood op te worden. */
+    const c = cijferVan(gemeente(EMMEN), 'terrein_panden');
+    assert.ok(c, 'Emmen draagt geen terrein_panden');
+    assert.match(c.credit, /Kadaster\/PDOK/);
+    assert.match(c.credit, /IBIS/);
+    assert.equal(c.noemer, 'PAND');
+    assert.equal(c.herkomst, 'VASTGESTELD_FEIT');
+  });
+
+  test('het zwaartepuntvoorbehoud reist met de telling mee', () => {
+    const c = cijferVan(gemeente(EMMEN), 'terrein_panden');
+    assert.match(c.let_op, /ZWAARTEPUNT/);
+    assert.match(c.let_op, /geen bedrijventelling/);
+  });
+
+  test('het grondvlak zegt dat het een voetafdruk is en geen dakoppervlak', () => {
+    const c = cijferVan(gemeente(EMMEN), 'terrein_grondvlak_m2');
+    assert.ok(c);
+    assert.equal(c.eenheid, 'm²');
+    assert.match(c.let_op, /VOETAFDRUK/);
+    assert.match(c.let_op, /schuin dak is groter/);
+  });
+
+  test('de bouwjaargrens draagt haar aandeel én de reden voor 1992', () => {
+    const c = cijferVan(gemeente(EMMEN), 'terrein_panden_voor_1992');
+    const totaal = cijferVan(gemeente(EMMEN), 'terrein_panden');
+    assert.ok(c.waarde <= totaal.waarde, 'er kunnen niet meer oude panden zijn dan panden');
+    assert.match(c.let_op, /isolatie-eisen/);
+    assert.match(c.let_op, /%/);
+  });
+
+  test('de functiemix noemt haar grondtal en waarom de som groter is dan het aantal panden', () => {
+    const c = cijferVan(gemeente(EMMEN), 'terrein_functiemix_grootste');
+    assert.ok(c, 'Emmen draagt geen functiemix');
+    assert.match(String(c.waarde), /\(\d+ %\)$/, 'de functie hoort haar aandeel te dragen');
+    assert.match(c.let_op, /functievermeldingen/);
+    assert.match(c.let_op, /"onbekend" is in de BAG een echte waarde/);
+  });
+});
+
+describe('NEGATIEF — wat deze lagen NIET mogen doen', () => {
+  test('geen enkel kerncijfer draagt een landelijke som over de gemeten lagen', () => {
+    /* De twee lagen dekken 3.641 van de 3.646 terreinen. Een landelijke som zou
+       vijf terreinen missen zonder dat iemand het ziet, en §4 van de dertiende
+       opdracht verbiedt stille extrapolatie. De cijfers staan dus PER gemeente. */
+    for (const sleutel of ['terrein_ha_kaart', 'terrein_panden', 'terrein_grondvlak_m2',
+      'terrein_functiemix_grootste', 'terrein_panden_voor_1992', 'terrein_ha_verschil_kaart_register']) {
+      assert.equal(kern(sleutel), undefined,
+        `${sleutel} staat als LANDELIJK kerncijfer in dit product; deze lagen dekken 3.641 van de 3.646 terreinen`);
+    }
+  });
+
+  test('geen enkel cijfer draagt een DAKgetal zolang de 3DBAG-run niet rond is', () => {
+    /* Gemeten op 8 december 2026: de dakvlakkenlaag dekt 34,5 % van de
+       terreinen en die dekking is ruimtelijk zeer ongelijk — Zuid-Holland 95 %,
+       Limburg, Noord-Brabant en Zeeland alle drie 0 %. Een dakgetal van vandaag
+       is dus een Zuid-Hollands getal met een landelijk etiket. §5 van de
+       veertiende opdracht zegt "zodra deze voldoende gevalideerd en
+       representatief zijn"; die dag is de dag waarop de run klaar is.
+
+       DEZE TOETS HOORT ROOD TE WORDEN zodra iemand de daklaag toevoegt — en dan
+       hoort hij te worden herschreven naar wat er dán geldt, met de dekking per
+       provincie erbij. Hij is dus geen verbod maar een wachtpost. */
+    const alle = [...product.kerncijfers, ...product.items.flatMap((i) => i.cijfers)];
+    const dak = alle.filter((c) => /dak|pv_|kwp_potentieel/.test(c.sleutel || ''));
+    assert.deepEqual(dak.map((c) => c.sleutel), [],
+      'er staat een dakgetal in dit product; de 3DBAG-dekking was op 8 december 2026 34,5 % en '
+      + 'ruimtelijk zeer ongelijk. Herschrijf deze toets met de dekking per provincie erbij.');
+  });
+
+  test('een gemeente zonder terrein in het register krijgt ook geen gemeten terreincijfer', () => {
+    /* Anders zou een gemeente een pandtelling binnen grenzen dragen die het
+       register niet kent — twee registers die iets anders zeggen over hetzelfde
+       gebied, en geen van beide zichtbaar. */
+    const zonder = product.items.filter((i) => {
+      const t = cijferVan(i, 'terreinen_aantal');
+      return t && !heeftWaarde(t);
+    });
+    assert.ok(zonder.length > 0, 'geen enkele gemeente zonder terrein; dan toetst dit niets');
+    for (const i of zonder) {
+      for (const s of ['terrein_ha_kaart', 'terrein_panden', 'terrein_grondvlak_m2']) {
+        assert.equal(cijferVan(i, s), undefined,
+          `${i.titel} heeft geen terrein in het register maar draagt wel ${s}`);
+      }
+    }
+  });
+});

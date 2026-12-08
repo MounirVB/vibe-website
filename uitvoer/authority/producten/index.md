@@ -1,6 +1,6 @@
 # Informatieproducten van Vibe Energy
 
-Peildatum 2026-12-05. 6 producten.
+Peildatum 2026-12-08. 6 producten.
 
 ## Monitor alternatieve transportmogelijkheden
 
@@ -19,7 +19,7 @@ Per gemeente: hoeveel panden er staan, uit welke bouwjaren, hoeveel zonvermogen 
 
 - Stand: INTERN. Openbaar mogelijk: ja.
 - Onderdelen: 342
-- Gemeenten met een profiel: 342 gemeenten (Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-05 · over 342 van de 342 gemeenten · herkomst AFGELEID)
+- Gemeenten met een profiel: 342 gemeenten (Bron: data/gebiedsprofielen/index.json · gemeten 2026-12-08 · over 342 van de 342 gemeenten · herkomst AFGELEID)
 - Panden in de gemeenten met een profiel: 11.464.503 panden (Bron: PDOK BAG WFS (bag:pand), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND)
 - Opgesteld zonvermogen: 23.965.175 kWp (Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten; 342 profielen dragen dit veld · herkomst BEREKEND)
 - Zonne-installaties: 3.322.718 installaties (Bron: CBS (tabel 85005NED), opgeteld over de gemeenteprofielen · gemeten 2026-12-03 · over 342 van de 342 gemeenten · herkomst BEREKEND)
@@ -31,7 +31,7 @@ Wat een regeling eist, met het artikel en de toestandsdatum erbij — en welke s
 - Stand: INTERN. Openbaar mogelijk: nee.
 - Onderdelen: 13
 - Verplichtingen in het register: 13 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30 · gemeten 2026-11-30 · 6 soorten; elke verplichting draagt een regeling, een artikel en een toestandsdatum)
-- Verplichtingen die op de peildatum gelden: 11 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · peildatum 2026-12-05 · herkomst AFGELEID)
+- Verplichtingen die op de peildatum gelden: 11 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · peildatum 2026-12-08 · herkomst AFGELEID)
 - Verplichtingen die later ingaan: 2 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · CO2-grenswaarde werkgebonden personenmobiliteit in 2050 op 2050-01-01; Energiebeheersysteem bij meer dan 85 TJ (herziene EED) op 2027-10-11 · herkomst AFGELEID)
 - Verplichtingen met ten minste één open punt: 13 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, veld niet_vastgesteld · gemeten 2026-11-30 · 53 open punten in totaal · herkomst AFGELEID)
 
@@ -42,7 +42,7 @@ Wat een wettelijke verplichting eist, met de regeling, het artikel en de toestan
 - Stand: INTERN. Openbaar mogelijk: ja.
 - Onderdelen: 13
 - Verplichtingen in het register: 13 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30 · gemeten 2026-11-30 · 6 soorten; elke verplichting draagt een regeling, een artikel en een toestandsdatum)
-- Verplichtingen die op de peildatum gelden: 11 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · peildatum 2026-12-05 · herkomst AFGELEID)
+- Verplichtingen die op de peildatum gelden: 11 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · peildatum 2026-12-08 · herkomst AFGELEID)
 - Verplichtingen die later ingaan: 2 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · CO2-grenswaarde werkgebonden personenmobiliteit in 2050 op 2050-01-01; Energiebeheersysteem bij meer dan 85 TJ (herziene EED) op 2027-10-11 · herkomst AFGELEID)
 - Verplichtingen met ten minste één open punt: 13 verplichtingen (Bron: Verplichtingenregister wetgeving-2026-11-30, veld niet_vastgesteld · gemeten 2026-11-30 · 53 open punten in totaal · herkomst AFGELEID)
 
