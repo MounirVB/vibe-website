@@ -281,7 +281,25 @@ jobs:
       - name: De centrale suite
         # Ontdekt zijn eigen bestanden; een nieuwe laag met toetsen komt er
         # automatisch bij. Faalt ook als hij GEEN bestanden vindt.
-        run: node scripts/toets.mjs
+        #
+        # `--serieel`, EN DAT IS GEEN VERZACHTING MAAR EEN STRENGERE EIS.
+        # `scripts/toets.mjs` zegt het zelf in de kop van zijn vlaggenblok:
+        # "toetsen die een poort binden of een gedeelde map gebruiken, kunnen
+        # elkaar parallel in de weg zitten". Op 8 december 2026 is dat in CI
+        # gebeurd: `scripts/test/publiek-artefact.test.mjs` meldde
+        # "'index.html' zit niet in de publieke set", terwijl diezelfde toets
+        # in de werkboom groen is, in de volle suite groen is, en in een VERSE
+        # kloon van dezelfde commit 1.698 publieke bestanden teruggeeft met
+        # index.html op regel 1205 en EINDOORDEEL PASS. De poort leest de
+        # gevolgde boom met een kindproces; draait er tegelijk een toets die
+        # aan die boom raakt, dan meet zij een tussenstand.
+        #
+        # Serieel draaien is dus deterministisch waar parallel dat niet is, en
+        # een flakkerende poort is erger dan een langzame: hij leert niemand
+        # iets en wordt na twee keer genegeerd. WAT HIER NIET IS OPGELOST: WELKE
+        # toets aan de boom raakt, is niet gelokaliseerd — dat staat als
+        # openstaand in data/uitvoering/uitvoeringslijst.json.
+        run: node scripts/toets.mjs --serieel
 
       - name: Gebiedsprofielen — één vorm op schijf
         # Een droogloop: schrijft niets en doet geen verzoek. Faalt zodra er
