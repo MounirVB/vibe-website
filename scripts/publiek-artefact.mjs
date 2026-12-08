@@ -88,6 +88,17 @@ export const PUBLIEKE_MAPPEN = [
      data/seo/terreinselectie.json en dat bestand valt onder `data`, dus
      INTERN. */
   'bedrijventerreinen', // de pagina's per bedrijventerrein
+  /* De drie pSEO-families van 8 december 2026, uit §1 van de tiende opdracht.
+     Zelfde grond als de twee mappen hierboven: gegenereerde publieke pagina's
+     met canonical, INDEX-regel en sitemapvermelding. Zij dragen uitsluitend
+     wat de bron publiceert — een netbeheerderspagina de gemeten
+     transportvormen met hun status, een verplichtingenpagina de criteria uit de
+     regeling zelf met artikel en toestand erbij. De poort wees deze drie bij
+     naam aan als ONGEDEKT; het besluit staat daarom hier en niet in een lijst
+     die de poort zelf voorstelt. */
+  'netbeheerders',      // de pagina's per netbeheerder
+  'transportvormen',    // de pagina's per transportvorm of flexibiliteitsregeling
+  'verplichtingen',     // de pagina's per wettelijke verplichting
   'vibe',         // vibe.css en chrome.js: de huisstijllaag
 ];
 
