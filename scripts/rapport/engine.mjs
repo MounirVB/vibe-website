@@ -550,8 +550,39 @@ function terreinkansen(feiten, gem) {
       waarom: `het terreinregister is niet te lezen: ${e.message}`,
     };
   }
+  /* ══ DE TWEE NIEUWE LAGEN WORDEN HIER GELEZEN EN MEEGEGEVEN ══════════════
+     §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt
+     de terreingrenzen en het dakoppervlak per terrein te integreren in de
+     rapportagegenerator. `terreinkansenVoorGemeente()` telt ze op over de
+     terreinen van deze gemeente; lezen gebeurt HIER, want die module leest zelf
+     geen bestanden.
+
+     ONTBREKEN ZIJ, DAN VALT HET VELD WEG EN GEEN RAPPORTAGE OM. Een ketenrun op
+     een werkboom zonder deze lagen levert dezelfde rapportage als voorheen,
+     zonder `dakvlak` en zonder `terreingrenzen`. Dat is met opzet: een
+     rapportage die stilvalt omdat een AANVULLENDE laag mist, is erger dan een
+     rapportage zonder die laag. */
+  const laagjes = (() => {
+    const lees = (naam) => {
+      try {
+        const pad = join(WORTEL, 'data', 'bedrijventerreinen', naam);
+        if (!existsSync(pad)) return null;
+        const laag = JSON.parse(readFileSync(pad, 'utf8'));
+        const perRin = new Map();
+        for (const lijst of Object.values(laag.per_gemeente || {})) {
+          for (const rij of lijst) perRin.set(String(rij.rin), rij);
+        }
+        return perRin.size ? perRin : null;
+      } catch {
+        return null;
+      }
+    };
+    return { grenzen: lees('terreingrenzen.json'), panden: lees('panden.json') };
+  })();
+
   const uit = terreinkansenVoorGemeente(gem.gemeentecode, {
     register, gemeentenaam: gem.naam || null,
+    grenzen: laagjes.grenzen, panden: laagjes.panden,
   });
   if (!uit.ok) {
     return { status: B.STATUS.ONBEKEND, waarde: null, bron, waarom: uit.waarom };
