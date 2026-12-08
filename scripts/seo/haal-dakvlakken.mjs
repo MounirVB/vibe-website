@@ -471,21 +471,59 @@ if (isCli) {
       },
       terreinen_totaal: alle.length,
       terreinen_met_panden: alle.filter((r) => r.panden > 0).length,
-      /* VOLLEDIGHEID WORDT AAN DE BAG GETOETST en niet aan `numberMatched`,
-         want die laatste is ongeveer het dubbele van het aantal panden. Een
-         terrein waar de 3DBAG MEER dan een tiende minder panden levert dan de
-         BAG op hetzelfde vlak telt, staat hier als twijfelgeval — niet omdat
-         het zeker fout is (panden zonder geldige 3D-reconstructie ontbreken
-         legitiem), maar omdat een stille nul er anders niet van een terrein
-         zonder panden te onderscheiden is. */
+      /* ══ DE DEKKING VAN DEZE BRON IS RUIMTELIJK ONGELIJK, EN DAT IS GEMETEN ══
+         DIT IS HET BELANGRIJKSTE VELD VAN DIT BESTAND. Wie `dak_totaal_m2`
+         optelt zonder het te lezen, publiceert een landelijke som die een
+         systematische ONDERSCHATTING is van onbekende grootte.
+
+         De 3DBAG bevat alleen panden met een geslaagde 3D-reconstructie uit de
+         AHN-puntenwolk. Hoeveel dat scheelt, verschilt per gebied — gemeten op
+         8 december 2026, 3DBAG-uniek tegen `bag:pand` van PDOK op exact
+         dezelfde bbox:
+
+           233000,581000,233500,581500          BAG 442 · 3DBAG 438 ·  99 %
+           Bedrijvenpark A37 (rin 120032)       BAG 365 · 3DBAG 141 ·  39 %
+             zuidwestkwadrant                   BAG  75 · 3DBAG  63 ·  84 %
+             zuidoostkwadrant                   BAG  90 · 3DBAG  63 ·  70 %
+             noordwestkwadrant                  BAG  85 · 3DBAG   7 ·   8 %
+             noordoostkwadrant                  BAG 121 · 3DBAG  11 ·   9 %
+
+         HET IS GEEN BEVRAGINGSFOUT, en dat is apart nagetrokken. Het
+         noordoostkwadrant is nog twee niveaus verder opgedeeld: vier subvakken
+         leveren samen precies dezelfde 11 panden als het kwadrant in één keer.
+         Ook de vier kwadranten samen leveren precies de 141 van de hele bbox.
+         Opdelen haalt er dus niets bij — de panden zijn er in de bron niet.
+         Een nieuw bedrijvenpark is grotendeels na de AHN-opname gebouwd, en dat
+         is de waarschijnlijke verklaring; zij is hier niet bewezen.
+
+         WAT DIT VELD BETEKENT VOOR PUBLICATIE. Per terrein is `dekking_bag`
+         het eerlijke voorbehoud; een landelijke som van `dak_totaal_m2` hoort
+         alleen te worden gepubliceerd MET de landelijke dekking erbij, en nooit
+         als vervanging van de BAG-voetafdruk. De gepubliceerde analyse op
+         /kennis/dakvlak-op-bedrijventerreinen rust daarom op de BAG en niet
+         hierop. */
+      dekking_bag: (() => {
+        const metBag = alle.filter((r) => r.bag_panden > 0);
+        if (!metBag.length) return null;
+        const p = som(metBag.map((r) => r.panden));
+        const b = som(metBag.map((r) => r.bag_panden));
+        const per = metBag.map((r) => r.panden / r.bag_panden).sort((x, y) => x - y);
+        return {
+          terreinen_vergeleken: metBag.length,
+          panden_3dbag: p,
+          panden_bag: b,
+          dekking_gewogen: Number((p / b).toFixed(4)),
+          dekking_mediaan: Number(mediaan(per).toFixed(4)),
+          dekking_p10: Number(per[Math.floor(per.length * 0.1)].toFixed(4)),
+          dekking_p90: Number(per[Math.floor(per.length * 0.9)].toFixed(4)),
+          terreinen_onder_90_procent: metBag.filter((r) => r.panden < r.bag_panden * 0.9).length,
+          terreinen_onder_50_procent: metBag.filter((r) => r.panden < r.bag_panden * 0.5).length,
+        };
+      })(),
       terreinen_onder_de_bag: alle.filter(
         (r) => r.bag_panden > 0 && r.panden < r.bag_panden * 0.9
       ).length,
       terreinen_zonder_bagvergelijking: alle.filter((r) => r.bag_panden === null).length,
-      bagvergelijking_waarom: 'de 3DBAG levert alleen panden met een geldige 3D-reconstructie en '
-        + 'telt er dus altijd iets minder dan de BAG. Op het vierkant '
-        + '233000,581000,233500,581500 gemeten: BAG 442 panden, 3DBAG 438 uniek. Wijkt een '
-        + 'terrein verder af, verwijder die rij en draai opnieuw met --hervat.',
       panden_totaal: som(alle.map((r) => r.panden)),
       dak_totaal_m2: som(alle.map((r) => r.dak_totaal_m2)),
       dak_schuin_m2: som(alle.map((r) => r.dak_schuin_m2)),
