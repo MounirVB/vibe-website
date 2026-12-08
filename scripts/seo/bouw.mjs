@@ -84,6 +84,7 @@ const stappen = [
      nieuwe pagina's te publiceren." Daarom staat deze stap IN de keten en niet
      ernaast. Gemeten duur: 49 s voor 3.646 kandidaten, twee drempels. */
   { naam: 'kies-terreinen', netwerk: false, args: ['--schrijf'], toelichting: 'welke bedrijventerreinen een eigen pagina krijgen' },
+  { naam: 'kies-kandidaten', netwerk: false, args: ['--schrijf'], toelichting: 'welke pSEO-kandidaten alle acht poorten halen' },
   { naam: 'bouw-routes', netwerk: false },
   { naam: 'genereer', netwerk: false },
   { naam: 'herstel-bestaand', netwerk: false },

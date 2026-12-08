@@ -137,6 +137,10 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
+    <loc>https://www.vibeenergy.nl/netbeheerders/enexis</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
     <loc>https://www.vibeenergy.nl/netcongestie</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -274,7 +278,11 @@
   </url>
   <url>
     <loc>https://www.vibeenergy.nl/subsidies</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/subsidies/dumava</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://www.vibeenergy.nl/subsidies/eia</loc>
@@ -285,8 +293,16 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
+    <loc>https://www.vibeenergy.nl/subsidies/sde-plus-plus</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
     <loc>https://www.vibeenergy.nl/subsidies/sprila</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/subsidies/svve</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://www.vibeenergy.nl/systeem-energieopslag</loc>
@@ -345,12 +361,36 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
+    <loc>https://www.vibeenergy.nl/transportvormen/congestieverzachter</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/transportvormen/gto-liander</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
     <loc>https://www.vibeenergy.nl/vastgoedportefeuille</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://www.vibeenergy.nl/verduurzaming-bedrijfspanden</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/verplichtingen/eed-energie-audit</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/verplichtingen/energiebesparingsplicht-activiteit</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/verplichtingen/laadpunt-bestaand-gebouw</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://www.vibeenergy.nl/verplichtingen/label-c-kantoor</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://www.vibeenergy.nl/vibe-control</loc>

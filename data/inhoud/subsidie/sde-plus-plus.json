@@ -1,0 +1,200 @@
+{
+  "route": "subsidies/sde-plus-plus",
+  "type": "subsidie",
+  "titel": "SDE++: exploitatiesubsidie, hoe het werkt | Vibe Energy",
+  "beschrijving": "De SDE++ is geen investeringssubsidie maar een exploitatiesubsidie per ronde. Ronde 2026: 8 miljard euro verplichtingenbudget, loket gesloten.",
+  "og_titel": "SDE++ — een exploitatiesubsidie, en wat dat verandert",
+  "h1": "SDE++ — waarom dit geen subsidie op uw investering is maar op uw productie",
+  "lead": "De SDE++ is een exploitatiesubsidie per openstellingsronde voor grootschalige productie van hernieuwbare energie of vermindering van CO2-uitstoot. De ronde 2026 liep van 27 oktober tot 26 november 2026 en had een verplichtingenbudget van 8.000.000.000 euro. Het verschil met een investeringssubsidie bepaalt of deze regeling bij u past, en dat is wat hieronder staat.",
+  "lead_bronnen": [
+    {
+      "naam": "RVO — SDE++ aanvragen",
+      "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+      "datum": "2026-12-05"
+    }
+  ],
+  "data_pagina": "subsidies",
+  "kruimels": [
+    {
+      "naam": "Subsidies",
+      "route": "subsidies"
+    }
+  ],
+  "kruimel_label": "SDE++",
+  "gepubliceerd": "2026-12-08",
+  "gewijzigd": "2026-12-08",
+  "direct_antwoord": {
+    "vraag": "Wat is de SDE++ en voor wie is zij bedoeld?",
+    "antwoord": "De SDE++ is de Stimulering Duurzame Energieproductie en Klimaattransitie: een exploitatiesubsidie per openstellingsronde voor bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen. Exploitatiesubsidie betekent dat er per geproduceerde eenheid wordt uitgekeerd en niet een percentage van de investering. De aanvraagronde 2026 liep van dinsdag 27 oktober 2026 09:00 tot donderdag 26 november 2026 17:00 en stond op 5 december 2026 op tijdelijk gesloten voor aanvragen. Het verplichtingenbudget van die ronde was 8.000.000.000 euro.",
+    "voorbehoud": "Dit antwoord noemt geen basisbedrag en geen correctiebedrag. De SDE++ rekent per categorie en per subsidie-intensiteit, en die tabellen staan in de regeling zelf; wij hebben ze niet gelezen en vullen ze niet in. Het zegt ook niet of er een ronde 2027 komt, en niet hoeveel van het verplichtingenbudget na de ronde 2026 is verleend.",
+    "bronnen": [
+      {
+        "naam": "RVO — SDE++ aanvragen",
+        "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+        "datum": "2026-12-05"
+      }
+    ]
+  },
+  "secties": [
+    {
+      "soort": "tekst",
+      "kop": "SDE++ ronde 2026 in cijfers",
+      "alineas": [
+        "<table><tbody><tr><th scope=\"row\">Bestuurslaag</th><td>Rijk. De SDE++ wordt uitgevoerd door RVO.</td></tr><tr><th scope=\"row\">Soort regeling</th><td>Exploitatiesubsidie per openstellingsronde, niet een investeringssubsidie.</td></tr><tr><th scope=\"row\">Loketstand</th><td>Tijdelijk gesloten voor aanvragen. Stand per 5 december 2026.</td></tr><tr><th scope=\"row\">Ronde 2026 open</th><td>27 oktober 2026 09:00 tot 26 november 2026 17:00.</td></tr><tr><th scope=\"row\">Verplichtingenbudget ronde 2026</th><td>8.000.000.000 euro.</td></tr><tr><th scope=\"row\">Doelgroep</th><td>Bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen.</td></tr><tr><th scope=\"row\">Bedragen per categorie</th><td>Niet gemeten; zij staan in de regeling zelf.</td></tr><tr><th scope=\"row\">Ronde 2027</th><td>Niet bekend. De bron noemt die niet.</td></tr></tbody></table>"
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — SDE++ aanvragen",
+          "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+          "datum": "2026-12-05"
+        },
+        {
+          "naam": "RVO — SDE++, hoofdpagina",
+          "url": "https://www.rvo.nl/subsidies-financiering/sde",
+          "datum": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Exploitatiesubsidie: waarom dat voor de meeste bedrijfsdaken niet de route is",
+      "alineas": [
+        "Een investeringssubsidie verlaagt wat u vandaag betaalt. Een exploitatiesubsidie vult jarenlang het verschil aan tussen de kostprijs van uw productie en de marktprijs. Dat verandert twee dingen: de aanvraag vraagt een meerjarige productieprognose, en de uitkering hangt af van prijzen die niemand vooraf kent.",
+        "Voor grootschalige opwek is dat precies de bedoeling — een windpark of een zonneweide verdient zijn geld over vijftien jaar. Voor een bedrijfsdak van een paar honderd kilowattpiek is het meestal de verkeerde regeling: de administratieve last per kilowattuur is hoog en de opbrengst van zelfverbruik is doorgaans groter dan die van teruglevering mét exploitatiesubsidie.",
+        "De vraag die daarvóór komt, is hoeveel van uw opwek u zelf gebruikt. Dat bepaalt de businesscase sterker dan welke regeling erop zit — en als uw aansluiting de teruglevering beperkt, is dat opnieuw een ander vraagstuk; zie <a href=\"/kennis/terugleverbeperking\">terugleverbeperking</a>."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wanneer de SDE++ wél in beeld komt",
+      "alineas": [
+        "Bij grootschalige opwek of bij CO2-vermindering in een proces. De regeling rangschikt aanvragen op subsidie-intensiteit: hoe minder subsidie per vermeden ton CO2, hoe eerder u aan de beurt bent. Dat maakt de SDE++ een regeling waarin u concurreert en niet een loket waar u recht op hebt.",
+        "Wat u daarvoor nodig hebt, is een onderbouwde productie- of reductieprognose en een beeld van wat uw aansluiting aankan. Die twee zijn ook zonder de SDE++ nuttig: zij bepalen of het project zelfstandig rendeert. Komt er een werkbare opstelling uit, dan is een exploitatiesubsidie meegenomen; is dat niet zo, dan verandert de subsidie dat niet.",
+        "Wij rekenen de kant vóór de regeling door: <a href=\"/systeem-zonnepanelen\">wat er op uw dak past</a>, <a href=\"/systeem-energieopslag\">wat opslag aan piek wegneemt</a> en wat er binnen uw <a href=\"/kennis/transportvermogen-versus-aansluitwaarde\">aansluitgrenzen</a> haalbaar is."
+      ]
+    },
+    {
+      "soort": "tekst",
+      "kop": "Wat hier niet staat",
+      "alineas": [
+        "Geen basisbedragen en geen correctiebedragen. De SDE++ rekent met een bedrag per categorie en per subsidie-intensiteit; die tabellen staan in de regeling en zijn hier niet gelezen.",
+        "Niet of er een ronde 2027 komt. De bron noemt die niet.",
+        "Niet hoeveel van het verplichtingenbudget van 8.000.000.000 euro na de ronde 2026 is verleend."
+      ],
+      "bronnen": [
+        {
+          "naam": "RVO — SDE++ aanvragen",
+          "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+          "datum": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "faq_kop": "Vragen over de SDE++",
+  "faq_bronnen": [
+    {
+      "naam": "RVO — SDE++ aanvragen",
+      "url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+      "datum": "2026-12-05"
+    }
+  ],
+  "faq": [
+    {
+      "vraag": "Is de SDE++ een subsidie op mijn investering?",
+      "antwoord": "Nee. Het is een exploitatiesubsidie: er wordt uitgekeerd per geproduceerde eenheid of per vermeden ton CO2, over een meerjarige periode, en niet een percentage van de aanschaf."
+    },
+    {
+      "vraag": "Kan ik nu aanvragen?",
+      "antwoord": "Nee. De ronde 2026 liep van 27 oktober tot 26 november 2026 17:00 uur en het loket stond op 5 december 2026 op tijdelijk gesloten."
+    },
+    {
+      "vraag": "Hoeveel budget had de ronde 2026?",
+      "antwoord": "Het verplichtingenbudget was 8.000.000.000 euro. Hoeveel daarvan is verleend, staat niet op de gelezen pagina."
+    },
+    {
+      "vraag": "Is de SDE++ geschikt voor zonnepanelen op een bedrijfsdak?",
+      "antwoord": "Meestal niet. De regeling is voor grootschalige productie; bij een bedrijfsdak is de opbrengst van zelfverbruik doorgaans groter dan die van teruglevering met exploitatiesubsidie. Dat is een afweging per situatie en geen regel uit de bron."
+    }
+  ],
+  "verwant": [
+    {
+      "kop": "Verder over subsidies en financiering",
+      "items": [
+        {
+          "route": "subsidies",
+          "naam": "Alle regelingen"
+        },
+        {
+          "route": "kennis/subsidiemechanismen",
+          "naam": "Hoe een subsidieregeling werkt"
+        },
+        {
+          "route": "subsidies/eia",
+          "naam": "EIA — energie-investeringsaftrek"
+        }
+      ]
+    },
+    {
+      "kop": "De kant vóór de regeling",
+      "items": [
+        {
+          "route": "systeem-zonnepanelen",
+          "naam": "Zonnepanelen"
+        },
+        {
+          "route": "kennis/terugleverbeperking",
+          "naam": "Terugleverbeperking"
+        },
+        {
+          "route": "kennis/businesscase-batterij",
+          "naam": "Businesscase batterij"
+        }
+      ]
+    }
+  ],
+  "conversie": {
+    "kop": "Rendeert uw opwek zonder exploitatiesubsidie?",
+    "tekst": "Wij rekenen door hoeveel van uw opwek u zelf gebruikt, wat uw aansluiting aankan en wat opslag daaraan toevoegt. Dat is de basis waarop een regeling komt; zonder die basis is zij een percentage over niets.",
+    "primair": {
+      "route": "energieadvies",
+      "label": "Vraag een energieadvies aan",
+      "query": {
+        "van": "subsidies/sde-plus-plus",
+        "rapportagetype": "zonpotentieel",
+        "p": "subsidie",
+        "intentie": "SDE++ aanvragen exploitatiesubsidie",
+        "paginatype": "subsidie"
+      }
+    },
+    "secundair": {
+      "route": "subsidies",
+      "label": "Alle regelingen"
+    }
+  },
+  "claims": [
+    {
+      "tekst": "De SDE++ is een exploitatiesubsidie per openstellingsronde voor grootschalige productie van hernieuwbare energie of vermindering van CO2-uitstoot.",
+      "bron": "RVO — SDE++, hoofdpagina",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/sde",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "De SDE++-aanvraagronde 2026 liep van 27 oktober 2026 09:00 tot 26 november 2026 17:00 en het loket stond op 5 december 2026 op tijdelijk gesloten voor aanvragen.",
+      "bron": "RVO — SDE++ aanvragen",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "Het verplichtingenbudget van de SDE++-ronde 2026 is 8.000.000.000 euro.",
+      "bron": "RVO — SDE++ aanvragen",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/sde/aanvragen",
+      "bron_datum": "2026-12-05"
+    },
+    {
+      "tekst": "De SDE++ is bedoeld voor bedrijven en non-profitorganisaties die grootschalig hernieuwbare energie opwekken of de CO2-uitstoot verminderen.",
+      "bron": "RVO — SDE++, hoofdpagina",
+      "bron_url": "https://www.rvo.nl/subsidies-financiering/sde",
+      "bron_datum": "2026-12-05"
+    }
+  ]
+}

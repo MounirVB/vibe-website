@@ -1,7 +1,7 @@
 {
   "_toelichting": "Administratie van de vorige generatorrun. Nodig om een bestand op te ruimen zodra zijn route van INDEX naar PENDING gaat.",
-  "_gegenereerd": "2026-12-07",
-  "aantal": 811,
+  "_gegenereerd": "2026-12-08",
+  "aantal": 821,
   "bestanden": [
     "bedrijventerreinen/aa-en-hunze/bloemakkers-uitbreiding.html",
     "bedrijventerreinen/aalsmeer/floraholland-aalsmeer.html",
@@ -432,6 +432,7 @@
     "kennis/warmtepomp-en-piekvermogen.html",
     "klimaat-en-koeling.html",
     "laadplein.html",
+    "netbeheerders/enexis.html",
     "netcongestie.html",
     "nieuws.html",
     "regios.html",
@@ -798,9 +799,12 @@
     "sectoren/zorgvastgoed.html",
     "solar-carports.html",
     "subsidies.html",
+    "subsidies/dumava.html",
     "subsidies/eia.html",
     "subsidies/flex-e.html",
+    "subsidies/sde-plus-plus.html",
     "subsidies/sprila.html",
+    "subsidies/svve.html",
     "toepassingen.html",
     "toepassingen/batterij-slim-inzetten.html",
     "toepassingen/bestaande-aansluiting-optimaliseren.html",
@@ -812,7 +816,13 @@
     "toepassingen/pieken-in-verbruik.html",
     "toepassingen/processen-sturen-met-ems.html",
     "toepassingen/terugleverbeperking.html",
+    "transportvormen/congestieverzachter.html",
+    "transportvormen/gto-liander.html",
     "vastgoedportefeuille.html",
-    "verduurzaming-bedrijfspanden.html"
+    "verduurzaming-bedrijfspanden.html",
+    "verplichtingen/eed-energie-audit.html",
+    "verplichtingen/energiebesparingsplicht-activiteit.html",
+    "verplichtingen/laadpunt-bestaand-gebouw.html",
+    "verplichtingen/label-c-kantoor.html"
   ]
 }

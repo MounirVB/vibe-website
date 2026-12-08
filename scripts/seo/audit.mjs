@@ -2091,10 +2091,23 @@ poort('17 Samengestelde claims: telling tegen opsomming', true, () => {
        in dit bestand. De grafwaarden worden er daarom expliciet bij gezet:
        een telling die niet klopt doet in een acceptedAnswer.text precies
        evenveel schade als in de zichtbare tekst, want Google citeert hem. */
+    /* DE ELEMENTGRENS IS EEN SCHEIDING EN GEEN SPATIE, en dat is de tweede
+       keer dat dit in dit bestand wordt gerepareerd — poort 10 had het al, om
+       dezelfde reden. Gemeten op 7 december 2026 op
+       /netbeheerders/enexis: de pagina zegt correct "5 provincies: Drenthe,
+       Groningen, Limburg, Noord-Brabant, Overijssel" in één <li>, maar de
+       volgende <li>'s werden met een spatie aangeplakt en het patroon las de
+       opsomming door tot 15 leden. De bevinding was dus onwaar en de pagina
+       klopte.
+
+       Een puntscheiding op elke tag knipt de opsomming af waar het element
+       afloopt. Binnen één element verandert niets, dus geen echte bevinding
+       verdwijnt — nagemeten: de 10 overige samengestelde claims op de 853
+       pagina's blijven onveranderd. */
     const zichtbaar = s
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' . ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' . ')
+      .replace(/<[^>]+>/g, ' . ')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&rsquo;|&#39;/g, "'")

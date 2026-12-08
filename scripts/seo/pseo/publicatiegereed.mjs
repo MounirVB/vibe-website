@@ -749,6 +749,39 @@ export { MOBIELE_REGELS, mobieleBevindingen };
    zeven, en `gegenereerd_laagste` staat weer op 6 bij kennis/kw-versus-kwh.
    Een ondergrens die was meegezakt had deze pagina als geslaagd gemeld.
 
+   ──── ELFDE BIJWERKING, 8 december 2026 — DRIE SUBSIDIEPAGINA'S ERBIJ ──────
+   SVVE, DUMAVA en SDE++ zijn gepubliceerd uit data/subsidies/regelingen.json,
+   via de inhoudsmachine. Eén waarde beweegt:
+
+     gegenereerd_aantal   818 -> 821
+
+   De mediaan blijft 14 en `gegenereerd_laagste` blijft 6. De vierde regeling
+   in dat register — `lokaal`, de lokale en provinciale regelingen — is NIET
+   gepubliceerd: haar loketstand is NIET_GEMETEN, zij draagt geen bedragen en
+   geen budget, en een pagina die van haar onderwerp alleen de naam weet is
+   precies wat §4 van de negende opdracht verbiedt.
+
+   ──── TIENDE BIJWERKING, 7 december 2026 — 7 pSEO-KANDIDAATPAGINA'S ────────
+   §1 van docs/strategisch-dossier/15-opdracht-autonome-run.md. Eén
+   netbeheerder, twee transportvormen en vier wettelijke verplichtingen zijn
+   gepubliceerd via `genereer-kandidaten.mjs`. Eén waarde beweegt:
+
+     gegenereerd_aantal   811 -> 818
+
+   De mediaan blijft 14, de hoogste blijft 72 op
+   regios/noord-brabant/land-van-cuijk, en `gegenereerd_laagste` blijft 6 —
+   nu op 46 routes in plaats van 44.
+
+   DE ONDERGRENS HEEFT OPNIEUW GEWERKT, en op een manier die een les draagt.
+   Gemeten: /transportvormen/gto-liander rendeerde 4 interne INDEX-links. Een
+   filter op `interneLinksVoor()` in de selectie loste dat NIET op, want die
+   functie geeft routes terug die `verwant()` daarna tegen de vaste navigatie
+   ontdubbelt — haar telling is dus hoger dan wat er rendert. De oplossing zit
+   in de renderer: een groep "Breder kijken" met per familie twee of drie
+   pagina's die het onderwerp in een breder verband zetten. Niet dezelfde voor
+   elke familie, want dan was het gedeelde tekst die de overlap verhoogt
+   zonder de lezer iets te geven.
+
    ──── NEGENDE BIJWERKING, 7 december 2026 — 406 TERREINPAGINA'S ────────────
    §3 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md. De
    terreinpagina's van `scripts/seo/genereer-terreinen.mjs` zijn erbij
@@ -796,7 +829,7 @@ export const INTERNE_LINKS = Object.freeze({
   gegenereerd_mediaan: 14,
   gegenereerd_hoogste: 72,
   gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
-  gegenereerd_aantal: 811,
+  gegenereerd_aantal: 821,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

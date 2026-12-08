@@ -377,10 +377,10 @@
     "geografie_plaats": "Niveau \"plaats\" betekent: de pagina gaat over een plaats die geen eigen gemeente is. \"naam\" noemt dan de gemeente waarin die plaats ligt volgens data/geo/plaatsresolutie.json, zodat de naam controleerbaar blijft; \"plaats\" noemt de plaats zoals de pagina hem noemt."
   },
   "samenvatting": {
-    "aantal_paginas": 862,
+    "aantal_paginas": 872,
     "per_paginatype": {
       "gemeente": 743,
-      "kennis": 22,
+      "kennis": 32,
       "overig": 18,
       "project": 16,
       "sector": 16,
@@ -395,34 +395,34 @@
       "nieuws": 1
     },
     "per_product": {
-      "laden": 788,
+      "laden": 789,
+      "zon": 787,
       "batterij": 786,
-      "zon": 786,
-      "aansluiting": 400,
-      "ems": 48,
+      "aansluiting": 403,
+      "ems": 51,
       "peakshaving": 16,
-      "collectief": 14,
+      "collectief": 15,
       "klimaat": 8,
       "flexibiliteit": 3,
       "carport": 2,
       "noodstroom": 2,
       "warmtepomp": 1
     },
-    "zonder_product": 8,
+    "zonder_product": 12,
     "per_rapportagetype": {
       "gebiedsrapportage": 757,
       "netcongestieanalyse": 22,
-      "zonpotentieel": 14,
-      "ems-verkenning": 8,
+      "zonpotentieel": 15,
+      "ems-verkenning": 11,
+      "vastgoedenergieanalyse": 10,
       "laadpleinanalyse": 7,
       "batterijverkenning": 6,
       "subsidieverkenning": 5,
-      "vastgoedenergieanalyse": 5,
       "elektrificatieanalyse": 4,
       "portefeuillescan": 4,
       "collectieve-verkenning": 3,
-      "bedrijventerreinrapportage": 1,
-      "vve-analyse": 1
+      "vve-analyse": 2,
+      "bedrijventerreinrapportage": 1
     },
     "zonder_rapportagetype": 25,
     "per_vastgoedcontext": {
@@ -438,9 +438,9 @@
       "vve": 1,
       "winkelcentrum": 1
     },
-    "zonder_vastgoedcontext": 76,
+    "zonder_vastgoedcontext": 86,
     "per_geografieniveau": {
-      "land": 467,
+      "land": 477,
       "gemeente": 363,
       "geen": 18,
       "provincie": 12,
@@ -448,7 +448,7 @@
     },
     "per_publicatiestatus": {
       "bestaand-te-verbeteren": 427,
-      "bestaand-zonder-conversieweg": 410,
+      "bestaand-zonder-conversieweg": 420,
       "bestaand": 25
     },
     "zonder_conversieweg": 19,
@@ -45791,6 +45791,104 @@
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
       "vingerafdruk": "f41b50bd529e909c"
+    },
+    {
+      "url": "/netbeheerders/enexis",
+      "bestand": "netbeheerders/enexis.html",
+      "titel": "Enexis: 7 transportvormen in Drenthe, Groningen, Limburg, Noord-Braban",
+      "h1": "Enexis is in 123 gemeenten de enige gemeten netbeheerder. Dit zijn de 7 vormen waarmee u binnen uw aansluiting kunt schuiven",
+      "beschrijving": "Enexis is eenduidig gemeten in Drenthe, Groningen, Limburg, Noord-Brabant, Overijssel en deelt 8 gemeenten met een ander. Gemeten vormen met een status: Aansl",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad netbeheerders/<netbeheerder> en h1 \"Enexis is in 123 gemeenten de enige gemeten netbeheerder. Dit zijn de 7 vormen waarmee u binnen uw aansluiting kunt schuiven\" — de transportvormen van één netbeheerder; rapportagetype uit FAMILIE_RAPPORTAGETYPE.netbeheerder",
+      "intentie_primair": "Enexis: 7 transportvormen in Drenthe, Groningen, Limburg, Noord-Braban",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "ems",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "ems": "knoptekst",
+        "aansluiting": "h1"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=netbeheerders%2Fenexis&p=oplossingadvies&intentie=Enexis%3A%207%20transportvormen%20in%20Drenthe%2C%20Groningen%2C%20Limburg%2C%20No&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+          "tekst": "Vraag de EMS-verkenning aan"
+        },
+        {
+          "href": "/netcongestie",
+          "tekst": "Netcongestie"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=netbeheerders%2Fenexis&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype ems-verkenning vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=ems-verkenning naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "ems-verkenning",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "netbeheerder",
+        "kansen",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van ems-verkenning, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/netbeheerders/enexis",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "doelstelling"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "d5a5cea6409509d0"
     },
     {
       "url": "/netcongestie-check",
@@ -93613,6 +93711,101 @@
       "vingerafdruk": "03274d654d571c85"
     },
     {
+      "url": "/subsidies/dumava",
+      "bestand": "subsidies/dumava.html",
+      "titel": "DUMAVA: subsidie maatschappelijk vastgoed | Vibe Energy",
+      "h1": "DUMAVA — waarom een integraal project twee keer zo veel subsidie krijgt als een losse maatregel",
+      "beschrijving": "DUMAVA 2026: loket gesloten sinds 16 oktober, 20 procent voor losse maatregelen en 30 procent integraal, maximaal 1,5 miljoen euro per aanvraag.",
+      "paginatype": "kennis",
+      "paginatype_grond": "h1 \"DUMAVA — waarom een integraal project twee keer zo veel subsidie krijgt als een losse maatregel\"; de pagina draagt de percentages 20/30/40 en het maximum van 1,5 miljoen euro. Rapportagetype `vastgoedenergieanalyse`: de regeling gaat over een GEBOUW en de vraag is wat daar integraal haalbaar is",
+      "intentie_primair": "DUMAVA: subsidie maatschappelijk vastgoed",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [],
+      "product_herkomst": {},
+      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=subsidies%2Fdumava&p=pandadvies&intentie=DUMAVA%3A%20subsidie%20maatschappelijk%20vastgoed&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
+        },
+        {
+          "href": "/subsidies",
+          "tekst": "Alle regelingen"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=subsidies%2Fdumava&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vastgoedenergieanalyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vastgoedenergieanalyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vastgoedenergieanalyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/subsidies/dumava",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "45c67458e309088a"
+    },
+    {
       "url": "/subsidies/eia",
       "bestand": "subsidies/eia.html",
       "titel": "EIA: energie-investeringsaftrek | Vibe Energy",
@@ -93801,6 +93994,104 @@
       "vingerafdruk": "3e0a7642c513ddf9"
     },
     {
+      "url": "/subsidies/sde-plus-plus",
+      "bestand": "subsidies/sde-plus-plus.html",
+      "titel": "SDE++: exploitatiesubsidie, hoe het werkt | Vibe Energy",
+      "h1": "SDE++ — waarom dit geen subsidie op uw investering is maar op uw productie",
+      "beschrijving": "De SDE++ is geen investeringssubsidie maar een exploitatiesubsidie per ronde. Ronde 2026: 8 miljard euro verplichtingenbudget, loket gesloten.",
+      "paginatype": "kennis",
+      "paginatype_grond": "h1 \"SDE++ — waarom dit geen subsidie op uw investering is maar op uw productie\"; de pagina legt het verschil tussen exploitatie- en investeringssubsidie uit. Rapportagetype `zonpotentieel`: de vraag die vóór deze regeling komt is hoeveel een dak opwekt en hoeveel daarvan zelf wordt gebruikt",
+      "intentie_primair": "SDE++: exploitatiesubsidie, hoe het werkt",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "zon"
+      ],
+      "product_herkomst": {
+        "zon": "knoptekst"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=subsidies%2Fsde-plus-plus&p=oplossingadvies&intentie=SDE%2B%2B%3A%20exploitatiesubsidie%2C%20hoe%20het%20werkt&paginatype=kennis&rapportagetype=zonpotentieel",
+          "tekst": "Vraag de zonpotentieelrapportage aan"
+        },
+        {
+          "href": "/subsidies",
+          "tekst": "Alle regelingen"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=subsidies%2Fsde-plus-plus&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype zonpotentieel vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=zonpotentieel naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "zonpotentieel",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van zonpotentieel, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/subsidies/sde-plus-plus",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "pand_id"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "8cd9feff1022f30b"
+    },
+    {
       "url": "/subsidies/sprila",
       "bestand": "subsidies/sprila.html",
       "titel": "SPRILA: subsidie laadinfra en batterij | Vibe Energy",
@@ -93897,6 +94188,105 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "a3c87f0e2c1afbf8"
+    },
+    {
+      "url": "/subsidies/svve",
+      "bestand": "subsidies/svve.html",
+      "titel": "SVVE: subsidie verduurzaming VvE | Vibe Energy",
+      "h1": "SVVE — de regeling voor verenigingen van eigenaars, en wat er van het budget over is",
+      "beschrijving": "SVVE is open voor aanvragen. Van het budget van 179,02 miljoen euro was op 31 oktober 2026 nog 42.886.348 euro beschikbaar.",
+      "paginatype": "kennis",
+      "paginatype_grond": "h1 \"SVVE — de regeling voor verenigingen van eigenaars, en wat er van het budget over is\"; de pagina draagt de budgetstand per 31 oktober 2026 met 42.886.348 euro nog beschikbaar. Rapportagetype `vve-analyse` en niet `subsidieverkenning`: de doelgroep is een VvE, een woonvereniging of een wooncooperatie, en dat is exact de entiteit van dat type",
+      "intentie_primair": "SVVE: subsidie verduurzaming VvE",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": "VvE-besturen",
+      "doelgroep_grond": "signaal \"\\bvve\\b\" in titel, h1, beschrijving of knoptekst",
+      "product": [
+        "collectief"
+      ],
+      "product_herkomst": {
+        "collectief": "titel"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=subsidies%2Fsvve&p=pandadvies&intentie=SVVE%3A%20subsidie%20verduurzaming%20VvE&paginatype=kennis&product=collectief&rapportagetype=vve-analyse",
+          "tekst": "Vraag de VvE-analyse aan"
+        },
+        {
+          "href": "/subsidies",
+          "tekst": "Alle regelingen"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=subsidies%2Fsvve&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vve-analyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vve-analyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vve-analyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vve-analyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/subsidies/svve",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "rol"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "175b26b821d49331"
     },
     {
       "url": "/systeem-ems",
@@ -95685,6 +96075,202 @@
       "vingerafdruk": "65bcb0fec172fbd6"
     },
     {
+      "url": "/transportvormen/congestieverzachter",
+      "bestand": "transportvormen/congestieverzachter.html",
+      "titel": "Congestieverzachter (maatschappelijk prioriteren): status VOORWAARDELI",
+      "h1": "Congestieverzachter (maatschappelijk prioriteren): alleen waar de netbeheerder transportschaarste heeft afgekondigd, en 6 gegevens die u eerst nodig hebt",
+      "beschrijving": "Status VOORWAARDELIJK, alleen waar de netbeheerder transportschaarste heeft afgekondigd, gemeten bij Liander en Enexis en Stedin en Rendo op 2026-11-30. Nodig",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad transportvormen/<vorm> en h1 \"Congestieverzachter (maatschappelijk prioriteren): alleen waar de netbeheerder transportschaarste heeft afgekondigd, en 6 gegevens die u eerst nodig hebt\" — één transportvorm of flexibiliteitsregeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.transportvorm",
+      "intentie_primair": "Congestieverzachter (maatschappelijk prioriteren): status VOORWAARDELI",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "ems",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "ems": "knoptekst",
+        "aansluiting": "h1"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=transportvormen%2Fcongestieverzachter&p=oplossingadvies&intentie=Congestieverzachter%20(maatschappelijk%20prioriteren)%3A%20status%20VO&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+          "tekst": "Vraag de EMS-verkenning aan"
+        },
+        {
+          "href": "/netcongestie",
+          "tekst": "Netcongestie"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=transportvormen%2Fcongestieverzachter&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype ems-verkenning vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=ems-verkenning naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "ems-verkenning",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "netbeheerder",
+        "kansen",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van ems-verkenning, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/transportvormen/congestieverzachter",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "doelstelling"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "8c8902e8aa127a80"
+    },
+    {
+      "url": "/transportvormen/gto-liander",
+      "bestand": "transportvormen/gto-liander.html",
+      "titel": "Groepscontract / groepstransportovereenkomst (GTO) — Liander: status V",
+      "h1": "Groepscontract / groepstransportovereenkomst (GTO) — Liander: in het hele verzorgingsgebied, en 7 gegevens die u eerst nodig hebt",
+      "beschrijving": "Status VOORWAARDELIJK, in het hele verzorgingsgebied, gemeten bij Liander op 2026-11-30. Nodig voordat iemand hier iets over kan zeggen: De EAN-nummers en aan",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad transportvormen/<vorm> en h1 \"Groepscontract / groepstransportovereenkomst (GTO) — Liander: in het hele verzorgingsgebied, en 7 gegevens die u eerst nodig hebt\" — één transportvorm of flexibiliteitsregeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.transportvorm",
+      "intentie_primair": "Groepscontract / groepstransportovereenkomst (GTO) — Liander: status V",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "ems",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "ems": "knoptekst",
+        "aansluiting": "knoptekst"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=transportvormen%2Fgto-liander&p=oplossingadvies&intentie=Groepscontract%20%2F%20groepstransportovereenkomst%20(GTO)%20%E2%80%94%20Liander&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+          "tekst": "Vraag de EMS-verkenning aan"
+        },
+        {
+          "href": "/netcongestie",
+          "tekst": "Netcongestie"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies aan",
+        "href": "/aanvraag?van=transportvormen%2Fgto-liander&p=oplossingadvies",
+        "propositie": "oplossingadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype ems-verkenning vraagt pand-gegevens, en de propositie \"oplossingadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"oplossing\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=ems-verkenning naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"oplossingadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "ems-verkenning",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "netbeheerder",
+        "kansen",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van ems-verkenning, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/transportvormen/gto-liander",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "doelstelling"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "db32e946487bc123"
+    },
+    {
       "url": "/vastgoedportefeuille",
       "bestand": "vastgoedportefeuille.html",
       "titel": "Vastgoedportefeuille verduurzamen op rangorde | Vibe Energy",
@@ -95921,6 +96507,390 @@
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
       "vingerafdruk": "03e2df618498a3c1"
+    },
+    {
+      "url": "/verplichtingen/eed-energie-audit",
+      "bestand": "verplichtingen/eed-energie-audit.html",
+      "titel": "EED-auditplicht voor grote ondernemingen: 3 criteria uit de regeling z",
+      "h1": "EED-auditplicht voor grote ondernemingen — waar de grens volgens Wet uitvoering EU-handelingen energie-efficientie artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194) precies ligt",
+      "beschrijving": "Uit de regeling: Grote ondernemingen ondergaan ten minste eens per vier jaar een energie-audit en sturen daarvan een verslag aan de minister. De audit brengt",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad verplichtingen/<verplichting> en h1 \"EED-auditplicht voor grote ondernemingen — waar de grens volgens Wet uitvoering EU-handelingen energie-efficientie artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194) precies ligt\" — één wettelijke verplichting met de grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting",
+      "intentie_primair": "EED-auditplicht voor grote ondernemingen: 3 criteria uit de regeling z",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [],
+      "product_herkomst": {},
+      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=verplichtingen%2Feed-energie-audit&p=pandadvies&intentie=EED-auditplicht%20voor%20grote%20ondernemingen%3A%203%20criteria%20uit%20de&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
+        },
+        {
+          "href": "/kennis",
+          "tekst": "Kennisbank"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=verplichtingen%2Feed-energie-audit&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vastgoedenergieanalyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vastgoedenergieanalyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vastgoedenergieanalyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/verplichtingen/eed-energie-audit",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "256576e52f8cffb9"
+    },
+    {
+      "url": "/verplichtingen/energiebesparingsplicht-activiteit",
+      "bestand": "verplichtingen/energiebesparingsplicht-activiteit.html",
+      "titel": "Energiebesparingsplicht voor de activiteit: 2 criteria uit de regeling",
+      "h1": "Energiebesparingsplicht voor de activiteit — waar de grens volgens Besluit activiteiten leefomgeving artikel 5.15 precies ligt",
+      "beschrijving": "Uit de regeling: Alle maatregelen ter verduurzaming van het energiegebruik met een terugverdientijd van ten hoogste vijf jaar worden getroffen. De plicht hang",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad verplichtingen/<verplichting> en h1 \"Energiebesparingsplicht voor de activiteit — waar de grens volgens Besluit activiteiten leefomgeving artikel 5.15 precies ligt\" — één wettelijke verplichting met de grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting",
+      "intentie_primair": "Energiebesparingsplicht voor de activiteit: 2 criteria uit de regeling",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [],
+      "product_herkomst": {},
+      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&p=pandadvies&intentie=Energiebesparingsplicht%20voor%20de%20activiteit%3A%202%20criteria%20uit%20d&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
+        },
+        {
+          "href": "/kennis",
+          "tekst": "Kennisbank"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vastgoedenergieanalyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vastgoedenergieanalyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vastgoedenergieanalyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/verplichtingen/energiebesparingsplicht-activiteit",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "c4373dce73f93889"
+    },
+    {
+      "url": "/verplichtingen/laadpunt-bestaand-gebouw",
+      "bestand": "verplichtingen/laadpunt-bestaand-gebouw.html",
+      "titel": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: 2 crit",
+      "h1": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken — waar de grens volgens Besluit bouwwerken leefomgeving artikel 3.87b precies ligt",
+      "beschrijving": "Uit de regeling: Een gebouw met een parkeergelegenheid in het gebouw of daarbuiten op hetzelfde bouwwerkperceel met meer dan 20 parkeervakken heeft ten minste",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad verplichtingen/<verplichting> en h1 \"Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken — waar de grens volgens Besluit bouwwerken leefomgeving artikel 3.87b precies ligt\" — één wettelijke verplichting met de grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting",
+      "intentie_primair": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: 2 crit",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [
+        "laden"
+      ],
+      "product_herkomst": {
+        "laden": "titel"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=verplichtingen%2Flaadpunt-bestaand-gebouw&p=pandadvies&intentie=Laadpunt%20bij%20een%20bestaand%20gebouw%20met%20meer%20dan%2020%20parkeervakk&paginatype=kennis&product=laden&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
+        },
+        {
+          "href": "/kennis",
+          "tekst": "Kennisbank"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=verplichtingen%2Flaadpunt-bestaand-gebouw&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vastgoedenergieanalyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vastgoedenergieanalyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vastgoedenergieanalyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/verplichtingen/laadpunt-bestaand-gebouw",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "cea37d91b77fd4c4"
+    },
+    {
+      "url": "/verplichtingen/label-c-kantoor",
+      "bestand": "verplichtingen/label-c-kantoor.html",
+      "titel": "Labelverplichting kantoorgebouw (energielabel C): 4 criteria uit de re",
+      "h1": "Labelverplichting kantoorgebouw (energielabel C) — waar de grens volgens Besluit bouwwerken leefomgeving artikel 3.87 precies ligt",
+      "beschrijving": "Uit de regeling: Een kantoorgebouw mag niet in gebruik worden genomen of gebruikt worden zonder een geldig energielabel met maximaal 225 kWh/m2 per jaar prima",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad verplichtingen/<verplichting> en h1 \"Labelverplichting kantoorgebouw (energielabel C) — waar de grens volgens Besluit bouwwerken leefomgeving artikel 3.87 precies ligt\" — één wettelijke verplichting met de grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting",
+      "intentie_primair": "Labelverplichting kantoorgebouw (energielabel C): 4 criteria uit de re",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [],
+      "product_herkomst": {},
+      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=verplichtingen%2Flabel-c-kantoor&p=pandadvies&intentie=Labelverplichting%20kantoorgebouw%20(energielabel%20C)%3A%204%20criteria&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
+        },
+        {
+          "href": "/kennis",
+          "tekst": "Kennisbank"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=verplichtingen%2Flabel-c-kantoor&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vastgoedenergieanalyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vastgoedenergieanalyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vastgoedenergieanalyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/verplichtingen/label-c-kantoor",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "f8b6a7eae95dc033"
     },
     {
       "url": "/vibe-control",

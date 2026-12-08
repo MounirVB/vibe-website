@@ -47,10 +47,10 @@
    WAT 'MINSTENS DERTIG' IN PSEO-02 BETEKENT: EEN OPEN KEUZE, NIET AAN DEZE
    MODULE. De backlogregel heet 'Lokale pilot met minstens dertig
    kandidaatpaginas' (docs/autonoom/backlog.mjs, status TODO). Gemeten uitkomst
-   van dit script op 2026-12-07: 91 kandidaten beoordeeld, 8 door alle acht
+   van dit script op 2026-12-07: 91 kandidaten beoordeeld, 4 door alle acht
    poorten. Onder de lezing 'dertig KANDIDATEN' is dat gehaald — 91 ≥ 30, en
    `test/besluit.test.mjs` houdt die ondergrens vast. Onder de lezing 'dertig
-   PAGINA'S die door alle poorten komen' niet: 8 < 30. Dit script kiest niet
+   PAGINA'S die door alle poorten komen' niet: 4 < 30. Dit script kiest niet
    tussen die twee lezingen en verlaagt geen drempel om aan een getal te komen —
    dat zou precies de engine opleveren die pagina's maakt omdat het kan. Beide
    getallen staan in de uitvoer, zodat de keuze zichtbaar bij een mens ligt.
@@ -139,7 +139,7 @@ export const WORTEL = join(HIER, '..', '..', '..');
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
   kandidaten: 91,
-  door_alle_poorten: 8,
+  door_alle_poorten: 4,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -225,6 +225,36 @@ export const BATCHSTAND = Object.freeze({
      inhoudsbestand; de poorten keuren ze goed, maar zij schrijven de tekst
      niet.
 
+     ──── 9 -> 5 EN 8 -> 4 OP 7 DECEMBER 2026 — ZEVEN KANDIDATEN ZIJN
+     ──── GEPUBLICEERD, EN DIE KUNNEN ZICHZELF NIET MEER GOEDKEUREN ─────────
+     Dit is de belangrijkste eigenschap van deze engine en zij hoort hier te
+     staan, want anders leest een dalende telling als een verslechtering.
+
+     De acht poorten beoordelen een KANDIDAAT tegen het bestaande corpus.
+     Zodra een kandidaat is gepubliceerd, zit hij ZELF in dat corpus en slaan
+     drie poorten om naar een zelfverwijzing:
+
+       P2_EIGEN_INHOUD    9 -> 30   "0 van de 6 feiten komen nergens in de
+                                     870 bestaande pagina's voor" — die feiten
+                                     staan op de pagina die hij zelf is
+       P3_KANNIBALISATIE  359 -> 356 URL_BESTAAT met zijn eigen route
+       door alle acht     9 -> 5    en in de steekproef 8 -> 4
+
+     Op 7 december 2026 zijn via `scripts/seo/genereer-kandidaten.mjs` zeven
+     kandidaten gepubliceerd: /netbeheerders/enexis, twee transportvormen en
+     vier verplichtingen. Hun poortoordeel is vastgelegd op het moment dat het
+     iets betekende — namelijk op een corpus ZONDER hen — en staat voluit in
+     `data/seo/kandidaatselectie.json`, dat zichzelf `_bevroren` noemt.
+
+     DE GETALLEN HIERONDER ZIJN DAARMEE VAN AARD VERANDERD. Zij meten niet
+     meer "hoeveel kandidaten zijn publiceerbaar" maar "hoeveel kandidaten zijn
+     publiceerbaar die nog niet gepubliceerd zijn". Dat is een nuttige vraag —
+     het is precies het aantal resterende kansen — maar het is een andere
+     vraag, en wie de daling voor een regressie aanziet, zoekt een oorzaak die
+     er niet is. De weg terug naar het oude getal staat in
+     docs/strategisch-dossier/16-verslag-autonome-run.md: een ketenrun met een
+     leeg bevroren register levert een schoon corpus op.
+
      ──── 8 -> 9 OP 7 DECEMBER 2026 — HET GEMEENTEBESLUIT OPENT ÉÉN ROUTE ───
      §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md zet
      de registerrij `Gemeente` van UITSTELLEN op BOUWEN. Gevolg, gemeten over
@@ -257,7 +287,13 @@ export const BATCHSTAND = Object.freeze({
      twaalf. De daling is in alle drie de stappen een VERVULDE kans en geen
      defect; de weigering heet URL_BESTAAT. */
   alle_twaalf_pilot: 0,
-  alle_twaalf_publicatiegereed: 7,
+  /* 7 -> 2 OP 7 DECEMBER 2026, en om precies dezelfde reden als
+     `door_alle_poorten`: vijf van de zeven kandidaten die alle twaalf
+     §24-controles haalden, zijn GEPUBLICEERD en kunnen zichzelf sindsdien niet
+     meer goedkeuren. Zie het lange blok hierboven over de zelfverwijzing. Hun
+     uitslag van vóór publicatie staat voluit in
+     data/seo/kandidaatselectie.json. */
+  alle_twaalf_publicatiegereed: 2,
   gemeten_op: '2026-12-07',
 });
 
@@ -375,7 +411,7 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1472,
-  door_alle_poorten: 9,
+  door_alle_poorten: 5,
   /* 1407 -> 727 OP 7 DECEMBER 2026, EN HET VERSCHIL IS EXACT TE VERANTWOORDEN.
      §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md geeft
      de registerrijen `Bedrijventerrein (IBIS)` en `Gemeente` vrij. P1 weigerde

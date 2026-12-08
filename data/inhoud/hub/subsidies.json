@@ -285,6 +285,18 @@
         {
           "route": "subsidies/eia",
           "naam": "EIA — energie-investeringsaftrek"
+        },
+        {
+          "route": "subsidies/svve",
+          "naam": "SVVE — verduurzaming VvE"
+        },
+        {
+          "route": "subsidies/dumava",
+          "naam": "DUMAVA — maatschappelijk vastgoed"
+        },
+        {
+          "route": "subsidies/sde-plus-plus",
+          "naam": "SDE++ — exploitatiesubsidie"
         }
       ]
     },

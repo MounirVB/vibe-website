@@ -11,18 +11,23 @@
   "kruimel_label": "Kennisbank",
   "gepubliceerd": "2026-10-10",
   "gewijzigd": "2026-10-10",
-
   "acties": [
-    { "soort": "primair", "route": "contact", "label": "Laat uw profiel doorrekenen" },
-    { "soort": "ghost", "anker": "#leesorde", "label": "Waar u het beste begint" }
+    {
+      "soort": "primair",
+      "route": "contact",
+      "label": "Laat uw profiel doorrekenen"
+    },
+    {
+      "soort": "ghost",
+      "anker": "#leesorde",
+      "label": "Waar u het beste begint"
+    }
   ],
-
   "direct_antwoord": {
     "vraag": "Wat staat er in de kennisbank van Vibe Energy?",
     "antwoord": "De kennisbank van Vibe Energy bundelt vaktechnische uitleg over energie-infrastructuur achter de meter, verdeeld over zes thema's: grootheden en begrippen (kW, kWh, aansluitwaarde, gecontracteerd transportvermogen), het net (wat netcongestie is en hoe een aansluiting wordt aangevraagd of verzwaard), batterijopslag (dimensioneren, degradatie, veiligheid, peak shaving, businesscase), sturing (EMS, load balancing, prestatie meten, flexibiliteit), opwek en laden (terugleverbeperking, laadinfrastructuur dimensioneren) en de regels en het geld eromheen (keuringen en subsidiemechanismen). Elk artikel beantwoordt één vraag en benoemt waar de methode ophoudt te werken.",
     "voorbehoud": "De kennisbank beschrijft methoden en begrippen, geen uitkomsten voor een specifieke locatie. Waar een artikel met een rendement, een terugverdientijd of een capaciteit rekent, staat dat er als gemarkeerd rekenvoorbeeld bij de rekenstap: de werkelijke uitkomst volgt uit het kwartiersprofiel van één aansluiting en is niet algemeen geldig."
   },
-
   "secties": [
     {
       "soort": "tekst",
@@ -42,8 +47,18 @@
       "lead": "Twee eenheden en drie grenzen die op uw papieren door elkaar lopen. Hier gaan ze uit elkaar.",
       "variant": "ve-sec--paper ve-sec--line-y",
       "kaarten": [
-        { "kop": "kW of kWh", "tekst": "Heb ik een probleem met mijn aansluiting of met mijn energierekening? Het verschil tussen hoe hard en hoeveel, en waarom twee locaties met hetzelfde jaarverbruik een volstrekt ander probleem kunnen hebben.", "route": "kennis/kw-versus-kwh", "label": "kW versus kWh" },
-        { "kop": "Transportvermogen en aansluitwaarde", "tekst": "Waarom staat er op mijn aansluitovereenkomst een ander getal dan op mijn transportovereenkomst? Welke van de twee netcongestie blokkeert, welke u betaalt en welke u soms kunt verlagen.", "route": "kennis/transportvermogen-versus-aansluitwaarde", "label": "Transportvermogen en aansluitwaarde" }
+        {
+          "kop": "kW of kWh",
+          "tekst": "Heb ik een probleem met mijn aansluiting of met mijn energierekening? Het verschil tussen hoe hard en hoeveel, en waarom twee locaties met hetzelfde jaarverbruik een volstrekt ander probleem kunnen hebben.",
+          "route": "kennis/kw-versus-kwh",
+          "label": "kW versus kWh"
+        },
+        {
+          "kop": "Transportvermogen en aansluitwaarde",
+          "tekst": "Waarom staat er op mijn aansluitovereenkomst een ander getal dan op mijn transportovereenkomst? Welke van de twee netcongestie blokkeert, welke u betaalt en welke u soms kunt verlagen.",
+          "route": "kennis/transportvermogen-versus-aansluitwaarde",
+          "label": "Transportvermogen en aansluitwaarde"
+        }
       ]
     },
     {
@@ -51,8 +66,18 @@
       "kop": "Het net",
       "lead": "Wat er buiten uw meterkast gebeurt, en welk deel daarvan u kunt beïnvloeden.",
       "kaarten": [
-        { "kop": "Netcongestie uitgelegd", "tekst": "Waarom krijg ik geen extra vermogen terwijl er landelijk stroom over is? Congestie als transportprobleem per voedingsgebied, en waarom een postcode bepalend is en een gemeentegrens niets zegt.", "route": "kennis/netcongestie-uitgelegd", "label": "Netcongestie uitgelegd" },
-        { "kop": "Netaansluiting aanvragen of verzwaren", "tekst": "Hoe loopt een aanvraag, en wat gebeurt er als het gebied vol zit? De stappen, de wachtrij, het verschil tussen een aansluit- en een transportvraag, en wie waarvoor verantwoordelijk is.", "route": "kennis/netaansluiting-aanvragen", "label": "Netaansluiting aanvragen" }
+        {
+          "kop": "Netcongestie uitgelegd",
+          "tekst": "Waarom krijg ik geen extra vermogen terwijl er landelijk stroom over is? Congestie als transportprobleem per voedingsgebied, en waarom een postcode bepalend is en een gemeentegrens niets zegt.",
+          "route": "kennis/netcongestie-uitgelegd",
+          "label": "Netcongestie uitgelegd"
+        },
+        {
+          "kop": "Netaansluiting aanvragen of verzwaren",
+          "tekst": "Hoe loopt een aanvraag, en wat gebeurt er als het gebied vol zit? De stappen, de wachtrij, het verschil tussen een aansluit- en een transportvraag, en wie waarvoor verantwoordelijk is.",
+          "route": "kennis/netaansluiting-aanvragen",
+          "label": "Netaansluiting aanvragen"
+        }
       ]
     },
     {
@@ -61,11 +86,36 @@
       "lead": "Van de grens die u kiest tot het systeem dat die grens haalt — en wat er in de jaren daarna met dat systeem gebeurt.",
       "variant": "ve-sec--sunken ve-sec--line-y",
       "kaarten": [
-        { "kop": "Een batterij dimensioneren", "tekst": "Hoeveel kW en hoeveel kWh heb ik nodig? Hoe het kwartiersprofiel de hoogte en de duur van de piek oplevert, en waarom een jaarverbruik in kWh die informatie juist wegmiddelt.", "route": "kennis/batterij-dimensioneren", "label": "Een batterij dimensioneren" },
-        { "kop": "Batterijdegradatie", "tekst": "Hoeveel bruikbare capaciteit blijft er over? Wat degradatie veroorzaakt, hoe cycli, laadsnelheid en temperatuur meewegen, en waarom dit in het ontwerp hoort en niet in de verrassing achteraf.", "route": "kennis/batterijdegradatie", "label": "Batterijdegradatie" },
-        { "kop": "Batterijveiligheid", "tekst": "Wat gebeurt er als het misgaat, en hoe wordt dat voorkomen? Opstelling en afstanden, detectie, compartimentering en de afspraken die u met de brandweer en de verzekeraar maakt.", "route": "kennis/batterijveiligheid", "label": "Batterijveiligheid" },
-        { "kop": "Peak shaving", "tekst": "Welke grens kies ik, en wat kost het om eronder te blijven? Hoe piekafvlakking werkt, hoe u de grens bepaalt en waarom een lagere grens niet automatisch beter is.", "route": "kennis/peak-shaving", "label": "Peak shaving" },
-        { "kop": "De businesscase van een batterij", "tekst": "Welke posten staan er werkelijk in de rekening? De waardestromen die meetellen, de kosten die mensen vergeten en de aannames waarop een businesscase omvalt.", "route": "kennis/businesscase-batterij", "label": "Businesscase batterij" }
+        {
+          "kop": "Een batterij dimensioneren",
+          "tekst": "Hoeveel kW en hoeveel kWh heb ik nodig? Hoe het kwartiersprofiel de hoogte en de duur van de piek oplevert, en waarom een jaarverbruik in kWh die informatie juist wegmiddelt.",
+          "route": "kennis/batterij-dimensioneren",
+          "label": "Een batterij dimensioneren"
+        },
+        {
+          "kop": "Batterijdegradatie",
+          "tekst": "Hoeveel bruikbare capaciteit blijft er over? Wat degradatie veroorzaakt, hoe cycli, laadsnelheid en temperatuur meewegen, en waarom dit in het ontwerp hoort en niet in de verrassing achteraf.",
+          "route": "kennis/batterijdegradatie",
+          "label": "Batterijdegradatie"
+        },
+        {
+          "kop": "Batterijveiligheid",
+          "tekst": "Wat gebeurt er als het misgaat, en hoe wordt dat voorkomen? Opstelling en afstanden, detectie, compartimentering en de afspraken die u met de brandweer en de verzekeraar maakt.",
+          "route": "kennis/batterijveiligheid",
+          "label": "Batterijveiligheid"
+        },
+        {
+          "kop": "Peak shaving",
+          "tekst": "Welke grens kies ik, en wat kost het om eronder te blijven? Hoe piekafvlakking werkt, hoe u de grens bepaalt en waarom een lagere grens niet automatisch beter is.",
+          "route": "kennis/peak-shaving",
+          "label": "Peak shaving"
+        },
+        {
+          "kop": "De businesscase van een batterij",
+          "tekst": "Welke posten staan er werkelijk in de rekening? De waardestromen die meetellen, de kosten die mensen vergeten en de aannames waarop een businesscase omvalt.",
+          "route": "kennis/businesscase-batterij",
+          "label": "Businesscase batterij"
+        }
       ]
     },
     {
@@ -73,10 +123,30 @@
       "kop": "Sturing",
       "lead": "Hardware vangt pieken op, maar alleen als iets besluit wanneer. Dit is dat iets.",
       "kaarten": [
-        { "kop": "Wat een EMS doet", "tekst": "Wat beslist een energiemanagementsysteem precies, en op welk moment? Welke signalen erin gaan, welke grenzen het bewaakt en welke beslissingen het juist niet mag overnemen.", "route": "kennis/ems-energiemanagementsysteem", "label": "EMS uitgelegd" },
-        { "kop": "Load balancing", "tekst": "Hoe verdeel ik één aansluiting over meerdere verbruikers? Het verschil tussen statisch een vast budget verdelen en dynamisch meten wat er op dit moment over is.", "route": "kennis/load-balancing", "label": "Load balancing" },
-        { "kop": "Energieprestatie meten", "tekst": "Hoe weet ik of het werkt? Welke meetpunten u nodig heeft, welke basislijn, en waarom een vergelijking zonder weerjaar en bedrijfstijd geen bewijs is.", "route": "kennis/energieprestatie-meten", "label": "Energieprestatie meten" },
-        { "kop": "Energiehandel en flexibiliteit", "tekst": "Kan mijn batterij geld verdienen op de markt? Welke markten er zijn, wat een aggregator doet, en waarom handel en piekafvlakking om dezelfde capaciteit vechten.", "route": "kennis/energiehandel-en-flexibiliteit", "label": "Energiehandel en flexibiliteit" }
+        {
+          "kop": "Wat een EMS doet",
+          "tekst": "Wat beslist een energiemanagementsysteem precies, en op welk moment? Welke signalen erin gaan, welke grenzen het bewaakt en welke beslissingen het juist niet mag overnemen.",
+          "route": "kennis/ems-energiemanagementsysteem",
+          "label": "EMS uitgelegd"
+        },
+        {
+          "kop": "Load balancing",
+          "tekst": "Hoe verdeel ik één aansluiting over meerdere verbruikers? Het verschil tussen statisch een vast budget verdelen en dynamisch meten wat er op dit moment over is.",
+          "route": "kennis/load-balancing",
+          "label": "Load balancing"
+        },
+        {
+          "kop": "Energieprestatie meten",
+          "tekst": "Hoe weet ik of het werkt? Welke meetpunten u nodig heeft, welke basislijn, en waarom een vergelijking zonder weerjaar en bedrijfstijd geen bewijs is.",
+          "route": "kennis/energieprestatie-meten",
+          "label": "Energieprestatie meten"
+        },
+        {
+          "kop": "Energiehandel en flexibiliteit",
+          "tekst": "Kan mijn batterij geld verdienen op de markt? Welke markten er zijn, wat een aggregator doet, en waarom handel en piekafvlakking om dezelfde capaciteit vechten.",
+          "route": "kennis/energiehandel-en-flexibiliteit",
+          "label": "Energiehandel en flexibiliteit"
+        }
       ]
     },
     {
@@ -85,8 +155,18 @@
       "lead": "De twee kanten van de aansluiting die het snelst tegen een grens aanlopen: invoeden en laden.",
       "variant": "ve-sec--paper ve-sec--line-y",
       "kaarten": [
-        { "kop": "Terugleverbeperking", "tekst": "Waarom mag mijn zonnedak niet alles terugleveren? Wat een invoedingsbeperking is, hoe de omvormer wordt begrensd, wat u aan opbrengst verliest en wat opslag daaraan verandert.", "route": "kennis/terugleverbeperking", "label": "Terugleverbeperking" },
-        { "kop": "Laadinfrastructuur dimensioneren", "tekst": "Hoeveel laadpunten passen er achter mijn aansluiting? Waarom het aantal punten maal het vermogen zelden de werkelijke vraag is, en hoe u gelijktijdigheid bepaalt in plaats van hem te schatten.", "route": "kennis/laadinfrastructuur-dimensioneren", "label": "Laadinfrastructuur dimensioneren" }
+        {
+          "kop": "Terugleverbeperking",
+          "tekst": "Waarom mag mijn zonnedak niet alles terugleveren? Wat een invoedingsbeperking is, hoe de omvormer wordt begrensd, wat u aan opbrengst verliest en wat opslag daaraan verandert.",
+          "route": "kennis/terugleverbeperking",
+          "label": "Terugleverbeperking"
+        },
+        {
+          "kop": "Laadinfrastructuur dimensioneren",
+          "tekst": "Hoeveel laadpunten passen er achter mijn aansluiting? Waarom het aantal punten maal het vermogen zelden de werkelijke vraag is, en hoe u gelijktijdigheid bepaalt in plaats van hem te schatten.",
+          "route": "kennis/laadinfrastructuur-dimensioneren",
+          "label": "Laadinfrastructuur dimensioneren"
+        }
       ]
     },
     {
@@ -95,8 +175,18 @@
       "lead": "De twee lasten die het profiel van een pand per seizoen omgooien: elektrische warmte en koeling.",
       "variant": "ve-sec--sunken ve-sec--line-y",
       "kaarten": [
-        { "kop": "Warmtepomp en piekvermogen", "tekst": "Wat doet een warmtepomp met mijn aansluiting? Waarom de winterpiek uren duurt in plaats van minuten, wat dat met de basislast doet en waarom het maatgevende kwartier van seizoen kan wisselen.", "route": "kennis/warmtepomp-en-piekvermogen", "label": "Warmtepomp en piekvermogen" },
-        { "kop": "Koellast en klimaatinstallatie", "tekst": "Waarom levert piekafvlakking bij een koelhuis zo weinig op? Het verschil tussen een hoge bodem en een scherpe piek, waar thermische massa wel een buffer is en waar klimaat geen regelknop is.", "route": "kennis/klimaatinstallatie-en-koellast", "label": "Koellast en klimaat" }
+        {
+          "kop": "Warmtepomp en piekvermogen",
+          "tekst": "Wat doet een warmtepomp met mijn aansluiting? Waarom de winterpiek uren duurt in plaats van minuten, wat dat met de basislast doet en waarom het maatgevende kwartier van seizoen kan wisselen.",
+          "route": "kennis/warmtepomp-en-piekvermogen",
+          "label": "Warmtepomp en piekvermogen"
+        },
+        {
+          "kop": "Koellast en klimaatinstallatie",
+          "tekst": "Waarom levert piekafvlakking bij een koelhuis zo weinig op? Het verschil tussen een hoge bodem en een scherpe piek, waar thermische massa wel een buffer is en waar klimaat geen regelknop is.",
+          "route": "kennis/klimaatinstallatie-en-koellast",
+          "label": "Koellast en klimaat"
+        }
       ]
     },
     {
@@ -104,8 +194,18 @@
       "kop": "Regels en geld",
       "lead": "Twee onderwerpen waar een plan op kan stranden nadat de techniek al klopte.",
       "kaarten": [
-        { "kop": "Normen en keuringen", "tekst": "Welke keuringen en inspecties horen bij een installatie, en wanneer? Wie waarvoor verantwoordelijk is, wat er aan dossier hoort en wat een inspectie wel en niet aantoont.", "route": "kennis/normen-en-keuringen", "label": "Normen en keuringen" },
-        { "kop": "Hoe subsidiemechanismen werken", "tekst": "Waarom valt een aanvraag af? Het verschil tussen een exploitatiesubsidie, een investeringsaftrek en een tender, en waarom het moment van aanvragen vaak zwaarder weegt dan het bedrag.", "route": "kennis/subsidiemechanismen", "label": "Subsidiemechanismen" }
+        {
+          "kop": "Normen en keuringen",
+          "tekst": "Welke keuringen en inspecties horen bij een installatie, en wanneer? Wie waarvoor verantwoordelijk is, wat er aan dossier hoort en wat een inspectie wel en niet aantoont.",
+          "route": "kennis/normen-en-keuringen",
+          "label": "Normen en keuringen"
+        },
+        {
+          "kop": "Hoe subsidiemechanismen werken",
+          "tekst": "Waarom valt een aanvraag af? Het verschil tussen een exploitatiesubsidie, een investeringsaftrek en een tender, en waarom het moment van aanvragen vaak zwaarder weegt dan het bedrag.",
+          "route": "kennis/subsidiemechanismen",
+          "label": "Subsidiemechanismen"
+        }
       ]
     },
     {
@@ -122,7 +222,11 @@
         "<p><a class=\"ve-link\" href=\"https://capaciteitskaart.netbeheernederland.nl/\" rel=\"nofollow noopener\" target=\"_blank\">Capaciteitskaart elektriciteitsnet — zoek op uw postcode</a></p>"
       ],
       "bronnen": [
-        { "naam": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland", "url": "https://capaciteitskaart.netbeheernederland.nl/", "datum": "2026-10-10" }
+        {
+          "naam": "Capaciteitskaart elektriciteitsnet, Netbeheer Nederland",
+          "url": "https://capaciteitskaart.netbeheernederland.nl/",
+          "datum": "2026-10-10"
+        }
       ]
     },
     {
@@ -137,7 +241,6 @@
       ]
     }
   ],
-
   "faq_kop": "Vragen over de kennisbank",
   "faq": [
     {
@@ -161,54 +264,136 @@
       "antwoord": "Elk artikel vermeldt de datum van de laatste inhoudelijke wijziging. Externe gegevens staan er met bron en leesdatum bij, zodat u kunt nagaan of er sindsdien iets is veranderd. Regelingen en netstanden wijzigen het snelst; controleer die altijd bij de bron."
     }
   ],
-
   "verwant": [
+    {
+      "kop": "Wettelijke verplichtingen, met de grens uit de regeling zelf",
+      "items": [
+        {
+          "route": "verplichtingen/label-c-kantoor",
+          "naam": "Energielabel C voor kantoren"
+        },
+        {
+          "route": "verplichtingen/eed-energie-audit",
+          "naam": "EED-energie-audit"
+        },
+        {
+          "route": "verplichtingen/energiebesparingsplicht-activiteit",
+          "naam": "Energiebesparingsplicht"
+        },
+        {
+          "route": "verplichtingen/informatieplicht-energiebesparing",
+          "naam": "Informatieplicht energiebesparing"
+        },
+        {
+          "route": "verplichtingen/laadpunt-bestaand-gebouw",
+          "naam": "Laadpuntverplichting bestaande gebouwen"
+        }
+      ]
+    },
     {
       "kop": "De systemen waar deze techniek in terechtkomt",
       "items": [
-        { "route": "systeem-energieopslag", "naam": "Energieopslag" },
-        { "route": "systeem-zonnepanelen", "naam": "Zonne-energie" },
-        { "route": "systeem-laadpalen", "naam": "Laadinfrastructuur" },
-        { "route": "vibe-control", "naam": "VIBE.CONTROL" },
-        { "route": "energy-hubs", "naam": "Energy Hubs" },
-        { "route": "microgrids", "naam": "Microgrids" }
+        {
+          "route": "systeem-energieopslag",
+          "naam": "Energieopslag"
+        },
+        {
+          "route": "systeem-zonnepanelen",
+          "naam": "Zonne-energie"
+        },
+        {
+          "route": "systeem-laadpalen",
+          "naam": "Laadinfrastructuur"
+        },
+        {
+          "route": "vibe-control",
+          "naam": "VIBE.CONTROL"
+        },
+        {
+          "route": "energy-hubs",
+          "naam": "Energy Hubs"
+        },
+        {
+          "route": "microgrids",
+          "naam": "Microgrids"
+        }
       ]
     },
     {
       "kop": "Van begrip naar een plan",
       "items": [
-        { "route": "netcongestie", "naam": "Netcongestie oplossen" },
-        { "route": "laadplein", "naam": "Laadplein" },
-        { "route": "energieadvies", "naam": "Energieadvies" },
-        { "route": "verduurzaming-bedrijfspanden", "naam": "Verduurzaming bedrijfspanden" },
-        { "route": "subsidies", "naam": "Subsidies en regelingen" }
+        {
+          "route": "netcongestie",
+          "naam": "Netcongestie oplossen"
+        },
+        {
+          "route": "laadplein",
+          "naam": "Laadplein"
+        },
+        {
+          "route": "energieadvies",
+          "naam": "Energieadvies"
+        },
+        {
+          "route": "verduurzaming-bedrijfspanden",
+          "naam": "Verduurzaming bedrijfspanden"
+        },
+        {
+          "route": "subsidies",
+          "naam": "Subsidies en regelingen"
+        }
       ]
     },
     {
       "kop": "Per situatie en per sector",
       "items": [
-        { "route": "toepassingen", "naam": "Toepassingen" },
-        { "route": "sectoren", "naam": "Sectoren" },
-        { "route": "regios", "naam": "Regio's" }
+        {
+          "route": "toepassingen",
+          "naam": "Toepassingen"
+        },
+        {
+          "route": "sectoren",
+          "naam": "Sectoren"
+        },
+        {
+          "route": "regios",
+          "naam": "Regio's"
+        }
       ]
     },
     {
       "kop": "Bewijs",
       "items": [
-        { "route": "projecten", "naam": "Projecten" },
-        { "route": "project-ratio-16", "naam": "Ratio 16, Duiven" },
-        { "route": "project-hedin-amsterdam", "naam": "Hedin Amsterdam" },
-        { "route": "project-hazenweg-61", "naam": "Hazenweg 61, Hengelo" }
+        {
+          "route": "projecten",
+          "naam": "Projecten"
+        },
+        {
+          "route": "project-ratio-16",
+          "naam": "Ratio 16, Duiven"
+        },
+        {
+          "route": "project-hedin-amsterdam",
+          "naam": "Hedin Amsterdam"
+        },
+        {
+          "route": "project-hazenweg-61",
+          "naam": "Hazenweg 61, Hengelo"
+        }
       ]
     }
   ],
-
   "conversie": {
     "kop": "Van begrip naar een doorgerekend plan",
     "tekst": "Weet u na het lezen welk getal uw probleem beschrijft, dan is de volgende stap meten. Stuur het kwartiersprofiel van uw aansluiting, de aansluitwaarde en het gecontracteerde transportvermogen. Daaruit volgt hoe hoog en hoe lang uw pieken zijn, wat er binnen de bestaande aansluiting past en waar de grens ligt. Is verzwaren de enige route, dan zeggen we dat ook.",
-    "primair": { "route": "contact", "label": "Laat uw profiel doorrekenen" },
-    "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
+    "primair": {
+      "route": "contact",
+      "label": "Laat uw profiel doorrekenen"
+    },
+    "secundair": {
+      "route": "projecten",
+      "label": "Bekijk gerealiseerde projecten"
+    }
   },
-
   "claims": []
 }
