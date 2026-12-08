@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "websiteVersie": "a3dcbadb5dc572173c648e50fa71b7abf37d004bb5e867e71736c15eb5841c4f",
+  "websiteVersie": "219f3fc11f4958a8b20ab4316cb1d2c4f722fe6678cce6526fcb5250fb2e7fdd",
   "routesGegenereerd": "2026-12-08",
   "aantalPaginas": 1261,
   "paginas": [
@@ -100587,8 +100587,8 @@
       "titel": "Dakvlak op bedrijventerreinen: 26.415 ha | Vibe Energy",
       "h1": "Hoeveel dak ligt er op de bedrijventerreinen van Nederland?",
       "tekst": "Dakvlak op bedrijventerreinen: 26.415 ha | Vibe Energy\n\nHoeveel dak ligt er op de bedrijventerreinen van Nederland?\nWij hebben het geteld in plaats van geschat: 292.307 panden binnen de ingetekende grens van 3.586 bedrijventerreinen, met samen 26.415 hectare dakvlak. Dat is de grootste onbenutte vie",
-      "woorden": 1551,
-      "vingerafdruk": "8910c1f9f219495f4eab3cc92db43eb0e509b7a2de6831051512cf441e271545",
+      "woorden": 1552,
+      "vingerafdruk": "2e077b63377516f2758c0b129c8ff918b8b81262fa0909c187c5a3bb443e90fb",
       "voorbehoud": "Dit is het GRONDVLAK van de panden en geldt dus als dakvlak voor een plat dak; een schuin dak is groter. Het zegt niets over wat er aan panelen op past: paneelmaat, dakconstructie, schaduw, dakopbouwen en de afstand tot de rand bepalen dat per pand. Het zegt ook niet dat elk pand een bedrijfspand is — 39.295 van de getelde panden dragen in de BAG een woonfunctie, omdat een ingetekend terrein regelmatig aanpalende woningen omsluit.",
       "secties": [
         {
@@ -149524,5 +149524,5 @@
       ]
     }
   ],
-  "inhoudsHash": "baed43ec26d7da66be3fe436d8e14cf7c1667b8590d5f9690d3a458f96cd6d65"
+  "inhoudsHash": "e0a32a9e7618876c6dfa5989b312b78a131afd93d48385d6ac00328166326f43"
 }

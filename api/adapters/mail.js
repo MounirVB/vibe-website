@@ -40,6 +40,44 @@ const VAN = process.env.MAIL_VAN || 'Vibe Energy <noreply@vibeenergy.nl>';
 const SALES = 'sales@vibeenergy.nl'; // vast, niet overschrijfbaar vanuit een verzoek
 const BASIS = process.env.PUBLIEKE_BASIS || 'https://www.vibeenergy.nl';
 
+/* ══ WAAR DE ONDERTEKENDE RAPPORTAGELINK WERKELIJK WOONT ════════════════════
+   GEMETEN DEFECT, 8 december 2026, en het stond al in productie — dit is geen
+   gevolg van een wijziging maar iets wat nooit was nagemeten.
+
+   `rapportageBericht()` bouwde zijn knop als `PUBLIEKE_BASIS + link`, en
+   `link` is het pad uit `maakVerwijzing()`: `/r/<id>?t=<vervalt>&s=<sig>`.
+   PUBLIEKE_BASIS staat op de dienst op https://www.vibeenergy.nl — de
+   STATISCHE host. Daar hangt de uitgifteroute niet: zij staat in
+   api/server.js onder `app.use("/", uitgifteRoutes)`, dus op de API-dienst.
+   Read-only nagemeten op diezelfde dag:
+
+     https://www.vibeenergy.nl/r/proef                           404, text/html
+     https://vibe-website-api-production.up.railway.app/r/proef  404, maar MET
+       het eigen antwoord van de route ("Deze verwijzing klopt niet")
+
+   De eerste 404 is de statische host, die nul bestanden onder api/ uitlevert;
+   de tweede bewijst dat de route op de API-origin leeft. Elke verstuurde
+   rapportagemail wees dus naar een dode link, en de ontvanger kreeg de
+   404-pagina van de website te zien in plaats van zijn rapportage.
+
+   DRIE DINGEN DIE HIER MET OPZET ZO ZIJN:
+
+     1 EEN EIGEN VARIABELE EN NIET PUBLIEKE_BASIS OMZETTEN. PUBLIEKE_BASIS
+       wordt ook gebruikt voor `page_url` van de lead (api/adapters/crm.js:584)
+       en voor de beheer-URL in een alarm (api/rapport/alarm.js:312); die horen
+       naar de WEBSITE te wijzen. Eén variabele voor twee verschillende hosts
+       zou één van de twee altijd fout maken.
+     2 DE TERUGVAL IS PUBLIEKE_BASIS EN NIET EEN VASTE HOST. Staat
+       UITGIFTE_BASIS niet gezet, dan gedraagt deze laag zich precies zoals
+       vóór deze wijziging — zichtbaar hetzelfde, dus geen stille gedragsgolf
+       op een omgeving die de variabele nog niet kent.
+     3 ZONDER AFSLUITENDE SLASH, want het pad begint er zelf met één. Een
+       dubbele slash maakt van `/r/<id>` een ander pad en de handtekening is
+       over het id gezet, niet over het pad — de route zou dan weigeren met
+       een melding over de verwijzing en niemand zou zien dat het de slash was.
+   ═══════════════════════════════════════════════════════════════════════ */
+const UITGIFTE_BASIS = String(process.env.UITGIFTE_BASIS || BASIS).replace(/\/+$/, '');
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
@@ -216,7 +254,8 @@ const AFGEHANDELD = Object.freeze([AFLEVERSTAND.GEACCEPTEERD, AFLEVERSTAND.MISLU
 
 export function rapportageBericht({ naam, titel, link, vervalt, rapport_id, status }) {
   const tot = vervalt ? new Date(vervalt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
-  const url = link ? `${BASIS}${link}` : null;
+  /* UITGIFTE_BASIS en niet BASIS; zie het blok bij de verklaring hierboven. */
+  const url = link ? `${UITGIFTE_BASIS}${link}` : null;
   const aanhef = naam ? `Beste ${esc(naam.split(' ')[0])},` : 'Goedendag,';
 
   if (status === 'ONVOLDOENDE_DATA') {

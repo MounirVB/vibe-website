@@ -1015,7 +1015,7 @@ termijnen van paragraaf 3 blijft een directiehandeling.
 > Firefox-UA laten doorgaan voor een Firefox-meting zou de oude fout opnieuw
 > maken.
 
-## V9 · De aanvraagpagina weet in productie niet waar de API staat — BLOKKEREND
+## V9 · De aanvraagpagina weet in productie niet waar de API staat — BESLIST EN GEZET (8 december 2026)
 
 ### Wat er is gemeten
 
@@ -1069,21 +1069,58 @@ Gevonden door de onafhankelijke architectuurreview van §66; zie
 `uitvoer/reviews-ronde3/05-architectuur.md` en bevinding 9 in
 `docs/strategisch-dossier/reviewbevindingen.md`.
 
-### Wat er moet gebeuren — niet door mij uitgevoerd
+### BESLIST OP 8 DECEMBER 2026 — VARIANT 2, EN UITGEVOERD
 
-Er is een keuze te maken, en zij is van de directie omdat zij over hosting gaat:
+> Deze paragraaf heette *"Wat er moet gebeuren — niet door mij uitgevoerd"* en
+> droeg twee open varianten. §1 van
+> `docs/strategisch-dossier/20-opdracht-blokkades-oplossen.md` heeft die keuze
+> gemaakt: **variant 2, de bestaande werkende API-origin**, met de uitdrukkelijke
+> toevoeging *"Geen nieuwe reverse-proxyarchitectuur bouwen wanneer de bestaande
+> API-origin betrouwbaar kan worden gebruikt."* De oude tekst blijft hieronder
+> staan als wat er destijds te kiezen viel.
+
+De twee varianten die er lagen:
 
 1. **De API achter dezelfde origin zetten** met een reverse proxy, zodat
    `/api/public/site/*` op `www.vibeenergy.nl` bij de API-service uitkomt. Dan
    blijft de lege terugval juist en verandert er niets in de pagina. Dit is de
    enige variant zonder CORS.
-2. **`window.VIBE_API` vullen** met de API-origin, in een klein script vóór
-   `aanvraag.js`. Dan is CORS nodig op de API voor de website-origin, en de
-   API-origin staat vanaf dat moment in de publieke paginabron.
+2. **De API-origin in de pagina zetten**. Dan is CORS nodig op de API voor de
+   website-origin, en de API-origin staat vanaf dat moment in de publieke
+   paginabron.
 
-Variant 1 is te prefereren: hij houdt de API-origin uit de paginabron en vraagt
-geen CORS. Welke van de twee het wordt, bepaalt of er nog een wijziging in de
-repository nodig is.
+**HET MECHANISME IS SINDS 3 DECEMBER 2026 ANDERS DAN HIERBOVEN BESCHREVEN, en
+dat hoort hier te staan.** Variant 2 was opgeschreven als *"`window.VIBE_API`
+vullen in een klein script vóór `aanvraag.js`"*. Dat is niet hoe het is gebouwd.
+Er is géén script en géén globale variabele: `aanvraag/index.html` draagt één
+declaratief blok `<script id="vibe-api-configuratie" type="application/json">`
+met per hostnaam de API-basis, en `scripts/seo/lib/apibasis.mjs` keurt die
+waarden. Het blok is DATA en wordt niet uitgevoerd, dus er kan geen logica in
+sluipen; en het reist mee in het uitgeleverde artefact, zodat de browser en de
+releasepoort precies dezelfde bytes lezen.
+
+**DE GEZETTE WAARDE** — `aanvraag/index.html`, blok `vibe-api-configuratie`:
+
+```json
+"www.vibeenergy.nl": "https://vibe-website-api-production.up.railway.app"
+```
+
+**WAAROM DEZE ORIGIN VEILIG AANSLUIT.** Per punt gemeten op 8 december 2026, en
+niet aangenomen:
+
+| wat | meting |
+|---|---|
+| CORS is een witte lijst, geen `*` | `api/server.js:224` zet `Access-Control-Allow-Origin` alleen bij een letterlijke treffer in `ALLOWED_ORIGINS`; die staat op de dienst op `https://www.vibeenergy.nl,https://vibeenergy.nl`. Nagemeten met een `Origin`-kopregel: de dienst antwoordt met exact die origin. |
+| geen cookies in het spel | `aanvraag/aanvraag.js` noemt `credentials`, `withCredentials` en `cookie` geen van drie, en de server zet `Access-Control-Allow-Credentials` niet. Het gedeelde achtervoegsel `*.up.railway.app` kan daardoor geen cookie-bereik raken. |
+| de CSP staat het toe | de statische host stuurt `connect-src 'self' https: *`. |
+| de API heeft eigen remmen | 5 aanvragen per IP en 3 per e-mailadres per tien minuten, lichaamsgrens 8 kB, ontdubbelsleutel, idempotentiekop (`api/server.js:194-233`). |
+| de URL is geen geheim | het servicedomein is publiek adresseerbaar en de beveiliging hangt er niet van af; zie de kop van `scripts/seo/lib/apibasis.mjs`. |
+
+**WAT DEZE KEUZE OPENLAAT.** Een eigen domein (bijvoorbeeld
+`api.vibeenergy.nl`) zou het Railway-servicedomein uit de paginabron halen en is
+één DNS-record plus één aangepast domein op de dienst. Dat is **geen voorwaarde
+voor werking** en is niet gedaan, omdat de opdracht vraagt de bestaande origin
+te gebruiken.
 
 ### Controle na de wijziging
 

@@ -395,12 +395,41 @@
      defect: de lege terugval stuurde elk verzoek naar de statische host, die
      404 met text/html gaf, en de voorkant las dat als "geen treffer".
 
-     www.vibeenergy.nl STAAT HIER OP `null` EN DAT IS MET OPZET. Welke van de
-     twee varianten productie wordt, is een hostingbesluit en staat in
-     docs/RELEASE-VOORWAARDEN.md V9 aan de directie. Zolang hier `null` staat
-     faalt `node scripts/release/apipoort.mjs` met de reden erbij, en krijgt
-     een bezoeker op die host een technische melding in plaats van een onware
-     uitspraak over zijn adres.
+     www.vibeenergy.nl STOND HIER OP `null`, EN DAT IS OP 8 DECEMBER 2026
+     BESLIST. De directie koos VARIANT 2 — de bestaande API-origin — met de
+     opdracht geen nieuwe reverse-proxyarchitectuur te bouwen zolang die origin
+     betrouwbaar te gebruiken is. De waarde hieronder is dus een
+     DIRECTIEBESLUIT en geen technische voorkeur; §1 van
+     docs/strategisch-dossier/20-opdracht-blokkades-oplossen.md draagt hem
+     woordelijk.
+
+     WAAROM DEZE ORIGIN VEILIG AANSLUIT, en dat is per punt gemeten en niet
+     aangenomen:
+
+       · CORS IS EEN WITTE LIJST EN GEEN STERRETJE. `api/server.js` zet
+         `Access-Control-Allow-Origin` alleen als de meegestuurde Origin
+         LETTERLIJK in ALLOWED_ORIGINS staat, en die staat op de dienst op
+         "https://www.vibeenergy.nl,https://vibeenergy.nl". Nagemeten met een
+         Origin-kopregel: de dienst antwoordt met exact die origin terug.
+       · ER REIZEN GEEN COOKIES MEE. `aanvraag.js` noemt `credentials`,
+         `withCredentials` en `cookie` geen van drie, en de server zet
+         `Access-Control-Allow-Credentials` niet. Dat *.up.railway.app een
+         gedeeld achtervoegsel is, kan daarom geen cookie-bereik raken.
+       · DE CSP STAAT HET TOE. De statische host stuurt
+         `connect-src 'self' https: *`, dus de browser blokkeert dit verzoek
+         niet als gemengde of verboden inhoud.
+       · DE API HEEFT EIGEN REMMEN: vijf aanvragen per IP en drie per
+         e-mailadres per tien minuten, een lichaamsgrens van 8 kB, een
+         ontdubbelsleutel en een idempotentiekop.
+       · EEN PUBLIEKE API-BASIS-URL IS CONFIGURATIE EN GEEN GEHEIM. Het
+         servicedomein is publiek adresseerbaar en de beveiliging hangt er niet
+         van af; zie de kop van scripts/seo/lib/apibasis.mjs.
+
+     WAT DEZE KEUZE OPENLAAT: een eigen domein (bijvoorbeeld
+     api.vibeenergy.nl) zou het Railway-servicedomein uit de paginabron halen
+     en is één DNS-record plus één aangepast domein op de dienst. Dat is GEEN
+     voorwaarde voor werking en is hier niet gedaan, omdat de opdracht vraagt
+     de bestaande origin te gebruiken.
 
      STAGING ONTBREEKT: er is in deze repository geen staging-origin voor de
      publieke site aangetroffen. Komt die er, dan is het één regel hieronder.
@@ -410,7 +439,7 @@
   "localhost": "zelfde-origin",
   "127.0.0.1": "zelfde-origin",
   "[::1]": "zelfde-origin",
-  "www.vibeenergy.nl": null
+  "www.vibeenergy.nl": "https://vibe-website-api-production.up.railway.app"
 }
 </script>
 <script src="/aanvraag/aanvraag.js"></script>

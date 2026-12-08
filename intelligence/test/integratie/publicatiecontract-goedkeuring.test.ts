@@ -310,12 +310,33 @@ describe("een menselijk goedgekeurd artikel komt door beide poorten", () => {
     assert.match(poortregel(uit.poort.uit, "elk goedgekeurd nieuwsbestand"), /^ {2}PASS/);
   });
 
-  test("de depublicatiegrendel meldt zich als OVERGESLAGEN, niet als PASS", () => {
-    /* In een boom zonder `.git` is er geen basisreferentie. Dat die stap
-       dan OVERGESLAGEN heet en niet stil groen wordt, is de reden dat
-       overslaan() in die poort bestaat; hier wordt dat ook gemeten. */
+  test("BEIDE krimpgrendels melden zich als OVERGESLAGEN, niet als PASS", () => {
+    /* In een boom zonder `.git` is er geen basisreferentie. Dat zo'n stap dan
+       OVERGESLAGEN heet en niet stil groen wordt, is de reden dat overslaan()
+       in die poort bestaat; hier wordt dat ook gemeten.
+
+       HIER STOND `= PASS — 1 stap NIET GETOETST`, EN DAT WAS EEN GEPIND
+       AANTAL. Op 8 december 2026 kwam er een TWEEDE krimpgrendel bij — de een
+       vergelijkt met de basis van de wijziging (origin/main), de ander met de
+       branch die werkelijk is uitgerold — en deze toets werd daarop rood met
+       "2 stap NIET GETOETST". Dat is precies de eigenschap die hij hoort te
+       bewijzen: geen van beide grendels wordt stil groen.
+
+       De assertie noemt daarom nu BEIDE stappen BIJ NAAM, en dat is strenger
+       dan een telling: een getal blijft kloppen als de verkeerde stap wordt
+       overgeslagen, een naam niet. Het aantal komt uit de uitvoer zelf, zodat
+       een derde grendel deze toets niet opnieuw op een literal laat vallen —
+       maar hij moet er dan wél bij worden genoemd. */
     assert.match(uit.poort.uit, /OVERGESLAGEN {2}geen gepubliceerde URL verdwijnt/);
-    assert.match(uit.poort.uit, /EINDOORDEEL PUBLICATIECONTRACT = PASS — 1 stap NIET GETOETST/);
+    assert.match(uit.poort.uit, /OVERGESLAGEN {2}geen route die LIVE op INDEX staat verdwijnt/);
+
+    const aantal = (uit.poort.uit.match(/^ {2}OVERGESLAGEN {2}/gm) ?? []).length;
+    assert.ok(aantal >= 2, `verwacht minstens twee overgeslagen stappen, geteld: ${aantal}`);
+    assert.match(
+      uit.poort.uit,
+      new RegExp(`EINDOORDEEL PUBLICATIECONTRACT = PASS — ${aantal} stap NIET GETOETST`),
+      "het eindoordeel hoort hetzelfde aantal te noemen als er OVERGESLAGEN-regels zijn",
+    );
   });
 });
 

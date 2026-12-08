@@ -334,12 +334,39 @@ export const CONFIGURATIE = Object.freeze({
   },
   Aanvraagroute: {
     dienst: 'vibe-website-api',
-    bestaand: 'NIET UITGEROLD. GEMETEN: GET /api/public/site/kwalificatie geeft HTTP 404 en de '
-      + 'uitgerolde commit draagt onder api/ vier bestanden. De route bestaat alleen in de '
-      + 'ontwikkeltak.',
+    bestaand: 'UITGEROLD EN ANTWOORDEND, hermeten op 8 december 2026 — deze regel zei tot die dag '
+      + '"NIET UITGEROLD, GET /api/public/site/kwalificatie geeft HTTP 404", en dat was de stand '
+      + 'van vóór de release. Nu gemeten op de dienst zelf: GET /health geeft {"ok":true}, en GET '
+      + '/api/public/site/kwalificatie?vastgoedtype=bedrijfspand geeft HTTP 200 met de vragenlijst. '
+      + 'De CORS-kop komt terug op exact https://www.vibeenergy.nl. Vanaf diezelfde dag wijst de '
+      + 'aanvraagpagina er ook naartoe: het blok vibe-api-configuratie in aanvraag/index.html '
+      + 'draagt voor www de origin van deze dienst (variant 2 van V9, besluit van de directie).',
     variabelen: [
       V('APP_ORIGIN', 'url', 'de herkomst die de API in CORS toelaat; staat gezet'),
-      V('PUBLIEKE_BASIS', 'url', 'de basis-URL in page_url en in de rapportagelink', { voorstel: 'https://www.vibeenergy.nl' }),
+      V('PUBLIEKE_BASIS', 'url', 'de basis-URL van de WEBSITE: page_url van de lead en de beheer-URL in een alarm', { voorstel: 'https://www.vibeenergy.nl' }),
+      /* ====================================================================
+         DE UITGIFTEBASIS, EN WAAROM ZIJ NIET PUBLIEKE_BASIS IS
+         --------------------------------------------------------------------
+         Deze post heette tot 8 december 2026 "de basis-URL in page_url en in
+         de rapportagelink", en dat waren twee verschillende hosts onder één
+         naam. De ondertekende uitgiftepaden (`/r/<id>?t=&s=`) hangen in
+         api/server.js onder `app.use("/", uitgifteRoutes)` — dus op de
+         API-dienst. PUBLIEKE_BASIS staat op de WEBSITE, en die serveert ze
+         niet: read-only gemeten gaf https://www.vibeenergy.nl/r/proef een 404
+         met text/html van de statische host, terwijl dezelfde route op
+         https://vibe-website-api-production.up.railway.app/r/proef wél haar
+         eigen antwoord gaf ("Deze verwijzing klopt niet").
+
+         Elke verstuurde rapportagemail wees dus naar een dode link. Niet een
+         gevolg van een wijziging — iets wat nooit was nagemeten.
+
+         NIET VERPLICHT, EN DAT IS OPZET. Ontbreekt zij, dan valt
+         api/adapters/mail.js terug op PUBLIEKE_BASIS en is het gedrag
+         identiek aan vóór deze splitsing. Een omgeving die de variabele nog
+         niet kent, verandert dus niet stil van gedrag — zij houdt alleen het
+         oude gebrek. Op de PRODUCTIEDIENST hoort zij wél te staan, en dat is
+         waarom het voorstel hieronder de API-origin noemt. */
+      V('UITGIFTE_BASIS', 'url', 'de origin waar de ONDERTEKENDE /r/-paden werkelijk worden geserveerd; zonder deze waarde valt de rapportagelink terug op PUBLIEKE_BASIS en wijst hij naar de statische host', { verplicht: false, voorstel: 'https://vibe-website-api-production.up.railway.app' }),
       /* ====================================================================
          DE OMGEVINGSVERKLARING, EN WAAROM ZIJ VERPLICHT IS
          --------------------------------------------------------------------
