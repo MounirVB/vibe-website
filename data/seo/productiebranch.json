@@ -1,0 +1,24 @@
+{
+  "_wat": "Welke git-branch werkelijk op www.vibeenergy.nl staat. Dit is GEEN keuze maar een meting, en zij staat hier omdat de repository het antwoord zelf niet kan weten: de koppeling tussen een branch en een draaiende dienst staat in de Railway-configuratie en niet in deze boom.",
+  "_waarom_dit_bestand_er_is": "Op 8 december 2026 stond ik op het punt PR #91 naar main te mergen en dat 'publiceren' te noemen. Main is niet de uitgerolde branch, en een merge daarheen zou nul pagina's hebben gepubliceerd. Het verschil was aan de cijfers te zien en ik had het bijna weggeredeneerd: de live sitemap droeg 856 URL's terwijl main er 431 heeft. Erger nog: de krimpgrendel van intelligence/ops/publicatiecontract.mjs vergeleek met origin/main en kende dus 425 live URL's niet eens. Dat het die dag goed ging — nul verdwenen routes — was geluk en geen poort.",
+  "branch": "release/productie-20261207",
+  "repository": "MounirVB/vibe-website",
+  "gemeten_op": "2026-12-08",
+  "hoe_gemeten": "GraphQL op backboard.railway.com/graphql/v2: project(id: 7c8d796e-bf0a-4ee5-88c8-6bcfa1b5c10a) { services { edges { node { name repoTriggers { edges { node { branch repository } } } } } } }. Alle vijf diensten met een repotrigger gaven dezelfde branch.",
+  "diensten_met_deze_trigger": [
+    "vibe-website",
+    "vibe-website-api",
+    "vibe-intel-api",
+    "vibe-intel-planner",
+    "vibe-intel-worker"
+  ],
+  "bevestiging_aan_de_buitenkant": "De sitemap op die branch droeg 100 + 756 = 856 loc-regels en www.vibeenergy.nl gaf exact diezelfde 856; na de uitrol van 8f704ca7 beide 1.261. Twee onafhankelijke metingen van dezelfde stand.",
+  "hoe_je_dit_bijwerkt": "Zet een andere branch op de Railway-diensten, dan hoort deze rij DEZELFDE dag mee te veranderen, met een nieuwe gemeten_op. Een verouderde waarde hier is erger dan geen waarde: de poort zou dan een branch beschermen die niemand meer serveert. Daarom weigert de poort hem ook na de houdbaarheid hieronder.",
+  "houdbaar_dagen": 60,
+  "houdbaar_waarom": "Zestig dagen is geen natuurwet maar een bewuste bovengrens: lang genoeg om niet bij elke release te hoeven hermeten, kort genoeg dat een vergeten branchwissel binnen twee maanden opvalt. Verloopt zij, dan meldt de poort OVERGESLAGEN met deze reden erbij — nooit stil PASS.",
+  "wat_deze_rij_NIET_zegt": [
+    "Niet of de deploy geslaagd is. Dat staat in Railway en wordt hier niet nagemaakt.",
+    "Niet welke commit live staat. Die verschuift bij elke release; alleen de BRANCH is hier stabiel genoeg om vast te leggen.",
+    "Niet dat main onbelangrijk is. Main is de integratiebranch waar de poorten op draaien; de releaseprocedure (scripts/release/schonebranch.mjs) bouwt daaruit de schone boom die naar deze branch gaat."
+  ]
+}

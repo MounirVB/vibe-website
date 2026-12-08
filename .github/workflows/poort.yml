@@ -447,10 +447,35 @@ jobs:
           # de poort te blokkeren, lagere worden gerapporteerd.
           npm audit --audit-level=high
 
+      - name: De uitgerolde branch erbij halen
+        # ZONDER DEZE STAP MELDT ÉÉN STAP VAN HET PUBLICATIECONTRACT
+        # OVERGESLAGEN. `actions/checkout` haalt de PR-refs en de default
+        # branch; de branch die WERKELIJK op www.vibeenergy.nl staat zit daar
+        # niet bij. Welke dat is, staat gemeten in
+        # data/seo/productiebranch.json, en de poort vergelijkt de INDEX-set
+        # ertegen — want main is de uitgerolde branch niet, en §10 vraagt
+        # bescherming van bestaande rankings.
+        #
+        # `|| true`: een branch die (nog) niet bestaat mag deze job niet laten
+        # omvallen. De poort meldt dan zelf OVERGESLAGEN met de reden erbij,
+        # en dat is de bedoelde uitkomst — nooit stil PASS.
+        run: |
+          set -euo pipefail
+          tak="$(node -e 'process.stdout.write(require("./data/seo/productiebranch.json").branch || "")')"
+          if [ -z "${tak}" ]; then
+            echo "::warning::data/seo/productiebranch.json draagt geen branch; de poort meldt dat zelf"
+            exit 0
+          fi
+          echo "productiebranch volgens het register: ${tak}"
+          git fetch --depth=1 origin "refs/heads/${tak}:refs/remotes/origin/${tak}" || true
+          git rev-parse --verify "origin/${tak}^{commit}" >/dev/null 2>&1 \
+            && echo "opgehaald: origin/${tak}" \
+            || echo "::warning::origin/${tak} is hier niet op te halen; de poort meldt OVERGESLAGEN"
+
       - name: Publicatiecontract
         # Het nieuwskanaal mag geen artikel op INDEX hebben zonder
-        # menselijke goedkeuring, en de sitemap moet met het
-        # routeregister kloppen.
+        # menselijke goedkeuring, de sitemap moet met het routeregister
+        # kloppen, en geen enkele LIVE route mag zonder reden verdwijnen.
         run: node intelligence/ops/publicatiecontract.mjs
 
       - name: Werkstroompoort — een werkstroom die GitHub niet kan parsen
