@@ -1,0 +1,458 @@
+{
+  "_wat": "De ene persistente uitvoeringslijst van §12 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md: werkstromen, paginafamilies, databronnen, publicatiekansen en afhankelijkheden, elk met een van de acht standen die §12 bij naam noemt.",
+  "_geschreven_door": "met de hand, per gemeten stand. scripts/uitvoering/lijst.mjs LEEST dit bestand en kiest de volgende werkzaamheid; hij schrijft het niet.",
+  "_gelezen_door": "scripts/uitvoering/lijst.mjs (volgende/openstaand/telling) en scripts/uitvoering/test/uitvoeringslijst.test.mjs (geldigheid)",
+  "_de_acht_standen": [
+    "Nog te onderzoeken",
+    "In uitvoering",
+    "Geïmplementeerd",
+    "Gevalideerd",
+    "Gepubliceerd",
+    "Operationeel",
+    "Extern geblokkeerd",
+    "Inhoudelijk afgewezen met bewijs"
+  ],
+  "_regel": "Elke regel draagt het BEWIJS waarop haar stand rust: een meting met een datum, of de reden waarom er niet gemeten kon worden. Een stand zonder bewijs is een mening en wordt door de toets geweigerd. Een getal dat niet in een sessie is gemeten, hoort hier niet te staan.",
+  "_hoe_de_volgende_stap_wordt_gekozen": "scripts/uitvoering/lijst.mjs sorteert de open standen (Nog te onderzoeken, In uitvoering, Geïmplementeerd, Gevalideerd): eerst wie niet op een ander onderdeel wacht, dan wie het verst is (Gevalideerd vóór Nog te onderzoeken), dan op prioriteit, dan op id. Twee runs geven dezelfde volgende stap.",
+  "_gemeten_op": "2026-12-08",
+  "onderdelen": [
+    {
+      "id": "besluit-overkoepelend",
+      "wat": "Het overkoepelende directiebesluit van §1 vastleggen in directiebesluiten.json en laten doorwerken in adviesVoor() en P1_VRAAGBEWIJS.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "scripts/seo/pseo/data/directiebesluiten.json draagt _overkoepelend met van_kracht true, opdracht en datum, en adviesVoor() plus P1_VRAAGBEWIJS honoreren het. Gemeten 2026-12-08: P1 weigert 0 van de 1.471 kandidaten (was 727); 230 van de 230 pSEO-toetsen groen, waaronder de tegenproef die met een besluitenbestand ZONDER dat besluit aantoont dat elke rij dan weer haar eigen advies levert. De ketenrun draait het mee: EINDOORDEEL POORT = PASS.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 1
+    },
+    {
+      "id": "zelfvergelijking-reparatie",
+      "wat": "§6: de eigen canonieke entiteit en URL uitsluiten bij P2, P3 en P6, en _bevroren opheffen als vrijstelling.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "eigenPaginas() in scripts/seo/pseo/overlap.mjs sluit alleen routes uit die in de eigen selectieregisters op INDEX staan; P2, P3 en P6 dragen de uitsluiting en rapporteren haar. Gemeten 2026-12-08 over drie ketenruns: de 8 eerder gepubliceerde pagina's komen weer door alle acht poorten, 6 nieuwe verplichtingenpagina's erbij, en twee opeenvolgende runs laten geen enkel gegenereerd bestand veranderen (git status schoon op de datalaag). kandidaatselectie.json draagt nu _bevroren: false.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 1
+    },
+    {
+      "id": "uitvoeringslijst",
+      "wat": "§12: één persistente uitvoeringslijst met de acht standen, die zelf de volgende werkzaamheid selecteert.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "dit bestand (43 onderdelen), scripts/uitvoering/lijst.mjs als lezer en scripts/uitvoering/test/uitvoeringslijst.test.mjs als poort: 8 van 8 toetsen groen op 2026-12-08. De poort weigert een negende stand, een kring in de afhankelijkheden, een verwijzing naar een onbestaand onderdeel en een regel zonder bewijs.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 2
+    },
+    {
+      "id": "bron-ibis-kenmerken",
+      "wat": "IBIS Bedrijventerreinen: 37 kenmerken per terrein over 3.646 terreinen.",
+      "soort": "databron",
+      "stand": "Operationeel",
+      "bewijs": "data/bedrijventerreinen/ibis-kenmerken.json; 406 terreinpagina's staan live op basis van deze laag. Rechten: RECHTEN.ibis is CC-0 1.0, publiek, met de voorwaarde dat het peiljaar erbij staat — de laag mengt peiljaren (311 rijen 2022, 3.335 rijen 2024) en elke pagina draagt haar eigen peiljaar.",
+      "opdracht": "docs/strategisch-dossier/12-opdracht-strategische-correctie.md",
+      "gemeten_op": "2026-12-07"
+    },
+    {
+      "id": "bron-terreingrenzen",
+      "wat": "§3: geografische terreingrenzen per bedrijventerrein, uit de IBIS-WFS.",
+      "soort": "databron",
+      "stand": "Operationeel",
+      "bewijs": "scripts/seo/haal-terreingrenzen.mjs haalt de geometrie uit de WarmteAtlas-WFS (HTTP 200, 22.336.885 B, 2 tot 5 s) en schrijft data/bedrijventerreinen/terreingrenzen.json: 3.641 van de 3.646 terreinen met oppervlakte, omtrek, aantal vlakken, gaten, compactheid, omhullende rechthoek en zwaartepunt. De stap staat in de keten (bouw.mjs), de poort scripts/seo/test/terreingrenzen.test.mjs is 7 van 7 groen, en de laag wordt gelezen door de terreinpagina, de terreinselectie en de rapportagegenerator. De oude schatting van 7,0 MB in ibis-kenmerken.json was drie keer te laag en is gecorrigeerd.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 3
+    },
+    {
+      "id": "bron-3dbag-dakoppervlak",
+      "wat": "§3: dakoppervlak per bedrijventerrein — gemeten als pandvoetafdruk (plat dak); de 3DBAG-dakvorm per pand is nog niet opgehaald.",
+      "soort": "databron",
+      "stand": "Geïmplementeerd",
+      "bewijs": "HET DAKVLAK IS GEMETEN, DE DAKVORM NIET. scripts/seo/haal-panden.mjs telt per terrein de BAG-panden binnen de grens (toewijzing op het zwaartepunt van het pand) en schrijft data/bedrijventerreinen/panden.json. Gemeten 8 december 2026 over 3.641 terreinen: 3.586 met panden, 55 zonder, 292.307 panden, 26.415 ha dakvlak, mediaan 39 panden en 30.257 m² dakvlak per terrein, 2.937 terreinen met minstens één pand van vóór 1992. Nul fouten in 3.641 bevragingen. WAT ONTBREEKT: de werkelijke dakvorm per pand (3DBAG b3_dak_type, b3_opp_dak_schuin). Het getal heet daarom dakvlak_m2_plat en geldt voor een plat dak.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 3
+    },
+    {
+      "id": "bron-sectormix",
+      "wat": "§3: sectormix per bedrijventerrein — als mix van BAG-gebruiksfuncties; een bedrijfstakverdeling per terrein bestaat niet als bron.",
+      "soort": "databron",
+      "stand": "Geïmplementeerd",
+      "bewijs": "NIET ALS CBS-BEDRIJFSTAK MAAR ALS GEBOUWFUNCTIE, en dat verschil staat overal erbij. Er is geen rechtmatige bron die vestigingen per bedrijfstak PER TERREIN geeft (CBS-OData-wortel gaf HTTP 404 op 8 december 2026; CBS 81575NED is gemeentelijk; het KvK-register is niet open). Wat er WEL per terrein te meten is, is het gebruiksdoel van de panden uit de BAG. Gemeten landelijk: 146.200 industriefunctie, 39.295 woonfunctie, 36.775 kantoorfunctie, 16.611 winkelfunctie, 78.400 zonder gebruiksdoel. Het veld `bedrijfssectoren` in de rapportlaag blijft daarom ONTBREKEN en de mix reist mee als nabije meting met het voorbehoud erbij.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 4
+    },
+    {
+      "id": "herbeoordeling-3646-terreinen",
+      "wat": "§3: alle 3.646 bedrijventerreinen opnieuw beoordelen nadat de drie gegevenslagen zijn geïntegreerd.",
+      "soort": "werkstroom",
+      "stand": "Gepubliceerd",
+      "bewijs": "alle 3.646 terreinen zijn opnieuw beoordeeld met de terreingrens en de pandenlaag erin: 406 → 804 terreinpagina's. Geen drempel is verlaagd — poort 11 staat nog op jaccard 0,60 / dekking 0,85 en de marge tussen selectie en poort is juist VERRUIMD naar 0,02 / 0,03 nadat die poort elf paren afkeurde. De winst komt van eigen TEKST per terrein (vorm, bebouwing, bouwjaren, gebruiksmix) en niet van een lagere eis.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 5
+    },
+    {
+      "id": "familie-bedrijventerrein",
+      "wat": "Paginafamilie bedrijventerreinen.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "804 terreinpagina's op INDEX na de ketenrun van 8 december 2026 (was 406). ALLE 406 EERDER GEPUBLICEERDE ROUTES ZIJN BEHOUDEN — gemeten: 0 verdwenen. De overige terreinen zijn afgewezen met de poort en de reden per stuk in data/seo/terreinselectie.json. De selectie kwam eerst op 1.107 uit; poort 11 keurde daarvan elf paren af op jaccard 0,60 en de marge tussen selectie en poort is daarop van 0,01 naar 0,02 gegaan — strenger, niet soepeler.",
+      "opdracht": "docs/strategisch-dossier/12-opdracht-strategische-correctie.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "familie-gemeente",
+      "wat": "Paginafamilie gemeenten — 342 profielen, bestaande URL's behouden.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "350 routes onder regios/ op INDEX, waarvan 337 gemeentepagina's (gemeten 2026-12-08). Vijf gemeenten hebben geen pagina; /regios/noord-holland/bloemendaal haalt alle acht pSEO-poorten maar niet de bewijsdrempel van bouw-routes.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "verrijking-342-gemeenten",
+      "wat": "§4: alle 342 gemeentelijke profielen verrijken met unieke lokale gegevens en onderling verbinden met woonplaatsen, terreinen, netbeheerders en oplossingen.",
+      "soort": "werkstroom",
+      "stand": "Geïmplementeerd",
+      "bewijs": "de gemeentepagina draagt sinds 8 december 2026 een linkgroep naar de pagina van haar netbeheerder (gefilterd op INDEX; vandaag heeft één van de zeven netbeheerders een pagina), naast de bestaande groepen voor provincie, bedrijventerreinen, buurgemeenten, sectoren en toepassingen. Door de terreinselectie van 1.107 terreinen verwijzen 274 gemeentepagina's nu naar minstens één terreinpagina (was 171). NIET GEMETEN: een link naar woonplaatsen — er bestaan geen woonplaatspagina's, dus is er niets om naar te linken.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 6
+    },
+    {
+      "id": "familie-netbeheerder",
+      "wat": "Paginafamilie netbeheerders.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "1 route op INDEX (/netbeheerders/enexis), gemeten 2026-12-08. De zes overige netbeheerders vallen om op P2 of P6, per kandidaat vastgelegd in data/seo/kandidaatselectie.json.",
+      "opdracht": "docs/strategisch-dossier/15-opdracht-autonome-run.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "familie-transportvorm",
+      "wat": "Paginafamilie transportvormen.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "2 routes op INDEX, gemeten 2026-12-08. De selectie van 2026-12-08 kiest nog steeds precies deze twee van de 39 kandidaten.",
+      "opdracht": "docs/strategisch-dossier/15-opdracht-autonome-run.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "familie-verplichting",
+      "wat": "Paginafamilie wettelijke verplichtingen.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "11 routes onder verplichtingen/ op INDEX, gemeten 2026-12-08 na de ketenrun — was 5. De zes nieuwe zijn de kandidaten die alle acht poorten haalden zodra de zelfvergelijking was gerepareerd. De overige twee van de dertien verplichtingen in het register vallen om op P2 of P6, per kandidaat vastgelegd in data/seo/kandidaatselectie.json.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 2
+    },
+    {
+      "id": "familie-subsidieregeling",
+      "wat": "Paginafamilie subsidieregelingen.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "7 routes onder subsidies/ op INDEX, gemeten 2026-12-08. Zes regelingen hebben een eigen inhoudsbestand en worden door de inhoudsmachine gepubliceerd; de pSEO-route valt sinds 2026-12-08 met die pagina samen, dus weigert P3_KANNIBALISATIE de kandidaat met URL_BESTAAT in plaats van een tweede pagina te maken. De zevende regeling (lokaal) levert geen kandidaat: geen loketstand, geen bedrag, geen budget.",
+      "opdracht": "docs/strategisch-dossier/15-opdracht-autonome-run.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 3
+    },
+    {
+      "id": "familie-sector",
+      "wat": "Paginafamilie sectoren.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "12 routes onder sectoren/ op INDEX, gemeten 2026-12-08. Deze familie bestond vóór deze opdracht en is niet door de pSEO-motor gebouwd.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "familie-toepassing",
+      "wat": "Paginafamilie zakelijke toepassingen.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "11 routes onder toepassingen/ op INDEX, gemeten 2026-12-08. Bestaande familie, niet door de pSEO-motor gebouwd.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "familie-kennis",
+      "wat": "Paginafamilie technische oplossingen en kennis.",
+      "soort": "paginafamilie",
+      "stand": "Gepubliceerd",
+      "bewijs": "20 routes onder kennis/ op INDEX, gemeten 2026-12-08. Bestaande familie.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "familie-woonplaats",
+      "wat": "Paginafamilie steden, dorpen en woonplaatsen.",
+      "soort": "paginafamilie",
+      "stand": "In uitvoering",
+      "bewijs": "0 routes live. Het overkoepelende besluit opent deze familie: op de steekproef haalt /plaatsen/alkmaar sinds 2026-12-08 alle acht poorten. Over de volle populatie valt zij nog om, en de reden is gemeten: alle twaalf woonplaatskandidaten botsen op P6_UNICITEIT met /regios/noord-holland/bloemendaal, op jaccard 0,2022 tot 0,2464. Zij lijken dus te veel op de gemeentepagina én op elkaar; dat vraagt eigen woonplaatsgegevens, geen lagere drempel.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 7
+    },
+    {
+      "id": "familie-vastgoedtype",
+      "wat": "Paginafamilie vastgoedtypen.",
+      "soort": "paginafamilie",
+      "stand": "In uitvoering",
+      "bewijs": "0 routes live. De registerrij staat op UITSTELLEN en dat was tot 2026-12-08 een weigering bij P1; het overkoepelende besluit heft die op. De 8 kandidaten vallen nu om op een latere poort — welke precies is NIET GEMETEN per kandidaat.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 8
+    },
+    {
+      "id": "familie-initiatief",
+      "wat": "Paginafamilie energie-initiatieven.",
+      "soort": "paginafamilie",
+      "stand": "In uitvoering",
+      "bewijs": "0 routes live. Registeradvies AFWIJZEN, opgeheven door het overkoepelende besluit. 10 kandidaten; welke poort hen nu weigert is NIET GEMETEN per kandidaat.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 8
+    },
+    {
+      "id": "familie-netbeheerder-gemeente",
+      "wat": "Paginafamilie netbeheerder × gemeente.",
+      "soort": "paginafamilie",
+      "stand": "In uitvoering",
+      "bewijs": "0 routes live. 342 kandidaten, registeradvies AFWIJZEN, opgeheven door het overkoepelende besluit. Welke poort hen nu weigert is NIET GEMETEN per kandidaat.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 8
+    },
+    {
+      "id": "familie-provincie",
+      "wat": "Paginafamilie provincies.",
+      "soort": "paginafamilie",
+      "stand": "In uitvoering",
+      "bewijs": "12 kandidaten. De registerrij stond op PROEF — precies één pagina mocht — en het overkoepelende besluit maakt daar BOUWEN van. Hoeveel provinciepagina's nu door de poorten komen is NIET GEMETEN.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 8
+    },
+    {
+      "id": "familie-wijk-buurt",
+      "wat": "Paginafamilie wijken en buurten.",
+      "soort": "paginafamilie",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "er is geen familie en geen bouwer voor wijken of buurten in FAMILIEBOUWERS, en er is in deze sessie geen databron op wijkniveau gemeten. Zonder bron geen pagina; §10 verbiedt gefabriceerde gegevens.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 9
+    },
+    {
+      "id": "familie-energy-hub",
+      "wat": "Paginafamilie energy hubs en collectieve energieprojecten.",
+      "soort": "paginafamilie",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "er staat 1 route /energy-hubs op INDEX als onderwerppagina (gemeten 2026-12-08), maar er is geen FAMILIE die per hub of per collectief project een pagina bouwt, en geen gemeten register van hubs.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 9
+    },
+    {
+      "id": "authority-en-geo",
+      "wat": "§7: alle eerder ontwikkelde informatieproducten inventariseren en de geschikte publiceren, met citeerbare feiten, methodologie, bronvermelding en actualisatiedatum.",
+      "soort": "werkstroom",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "NIET GEMETEN in deze sessie en ook niet in de vorige run — verslag 16 noemt deze post met zoveel woorden 'NIET GEMETEN IN DEZE RONDE'. Er is dus geen inventaris en geen uitspraak over welke van de negen genoemde producttypen al bestaan.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 4
+    },
+    {
+      "id": "automatisering-planner",
+      "wat": "§8: de permanente automatisering operationeel maken; de rootDirectory-beperking van de Railway-planner veilig oplossen wanneer dat binnen de bestaande infrastructuur kan.",
+      "soort": "werkstroom",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "gemeten in een eerdere sessie en vastgelegd in verslag 14 §8: de dienst vibe-intel-planner draait met rootDirectory 'intelligence' en kan ../../scripts en ../../data niet lezen. Of dat binnen de bestaande dienst op te lossen is, is in deze sessie NIET gemeten.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 6
+    },
+    {
+      "id": "kostenbesluit-infrastructuur",
+      "wat": "§8: wanneer aanvullende infrastructuur nodig is, de daadwerkelijke kosten onderzoeken en ÉÉN concreet kostenbesluit voorleggen.",
+      "soort": "afhankelijkheid",
+      "stand": "Extern geblokkeerd",
+      "bewijs": "er is in deze sessie geen prijsopgave opgehaald, en §2 van de staande regels verbiedt een prijs te noemen die niet is gemeten. Dit onderdeel vraagt eerst de uitkomst van automatisering-planner: pas als blijkt dat het binnen de bestaande dienst NIET kan, is er een kostenvraag.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "automatisering-planner"
+      ],
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "automatische-contentgeneratie",
+      "wat": "Automatische contentgeneratie: pagina's zonder handmatig inhoudsbestand per pagina.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "822 van de 856 live pagina's hebben geen eigen inhoudsbestand (gemeten 2026-12-07, verslag 16). §4 van de negende opdracht verbood juist een verplicht handmatig bestand per pagina.",
+      "opdracht": "docs/strategisch-dossier/12-opdracht-strategische-correctie.md",
+      "gemeten_op": "2026-12-07"
+    },
+    {
+      "id": "automatische-publicatie",
+      "wat": "Automatische publicatie met een poort ervoor.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "de keten draait kies-terreinen en kies-kandidaten, registreert INDEX-routes en rendert; 20 sitepoorten in audit.mjs geven EINDOORDEEL POORT = PASS (gemeten 2026-12-08). Vrijgave naar productie blijft een menselijke stap in data/seo/publicatiebesluit.json.",
+      "opdracht": "docs/strategisch-dossier/15-opdracht-autonome-run.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "automatische-actualisatie",
+      "wat": "§8: automatische actualisatie per bron, met een frequentie die bij die bron past.",
+      "soort": "werkstroom",
+      "stand": "Geïmplementeerd",
+      "bewijs": "TWEE TAKEN GEREGISTREERD, GEEN PLANNER DIE ZE START. De nalevingspoort van de planner vond het gat zelf: \"pdok_bag_wfs draagt een gemeten adapter … raakt 5 module(s) en heeft 1 gecommit register(s) (data/bedrijventerreinen/panden.json), en toch geen taak.\" scripts/sync/scheduler/taken.mjs draagt nu `terreingrenzen` (bron ibis, één peiljaar per jaar) en `terreinpanden` (bron pdok_bag_wfs; de BAG wijzigt dagelijks, de ophaalronde doet 3.641 bevragingen in 1.228 s, dus is maandelijks de afweging), elk met een eigen validator die onder meer een compactheid boven 1,0 en een dakvlak dat van het grondvlak afwijkt afkeurt. 544 van 544 synctoetsen groen. WAT ONTBREEKT: een planner die ze periodiek start — dat hangt aan de rootDirectory-beperking, zie automatisering-planner.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "automatisering-planner"
+      ],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 7
+    },
+    {
+      "id": "commerciele-acceptatie",
+      "wat": "§11: per nieuwe commerciële paginafamilie een representatieve productiegebruikersreis controleren — website, CTA, kwalificatie, rapportage, CRM, e-mail, attributie.",
+      "soort": "werkstroom",
+      "stand": "In uitvoering",
+      "bewijs": "GEMETEN DEFECT EN GEREPAREERD. §11 vraagt de keten Website → CTA → dynamische kwalificatie te controleren per familie. Op /bedrijventerreinen/emmen/bargermeer droeg de CTA `intentie=zakelijke energie-infrastructuur in NEDERLAND` en GEEN `gebied`-parameter: de classificatie viel voor terreinroutes terug op schema.org areaServed en zag niveau `land`. classificeer.mjs leidt de gemeente nu af uit de slug in het pad; nagemeten op dezelfde pagina: `gebied=Emmen`, `intentie=zakelijke energie-infrastructuur in Emmen`, `rapportagetype=gebiedsrapportage`, 1.602 woorden, 14 bronregels. NIET GEDRAAID: een echte testlead door CRM, e-mail en attributie — QA_HARNESS_SECRET staat in het Railway-project costa-select-dashboard en deze gedeelde werkboom opnieuw linken raakt andere sessies.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 5
+    },
+    {
+      "id": "kans-verplichtingen-zes-nieuw",
+      "wat": "Publicatiekans: zes wettelijke-verplichtingpagina's die de poorten sinds de §6-reparatie goedkeuren en nog niet live staan.",
+      "soort": "publicatiekans",
+      "stand": "Gepubliceerd",
+      "bewijs": "alle zes staan sinds de ketenrun van 2026-12-08 als INDEX in data/seo/routes.json en zijn gerenderd: eed-energie-audit, energielabel-bij-transactie, laadpunten-nieuwbouw, laadpunt-bestaand-gebouw, laadpunten-ingrijpende-renovatie en energiebeheersysteem-herziene-eed, plus co2-grenswaarde-werkgebonden-mobiliteit en rapportage-werkgebonden-personenmobiliteit. Poort 8 (weespagina's) is PASS: elke pagina heeft een inkomende statische link. NIET GEDRAAID: de productiecontrole, want dat vraagt een push en een deploy.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "zelfvergelijking-reparatie"
+      ],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 2
+    },
+    {
+      "id": "kans-subsidies-sde",
+      "wat": "Publicatiekans: een pSEO-pagina over SDE++ — weerlegd, want de regeling heeft al een pagina.",
+      "soort": "publicatiekans",
+      "stand": "Inhoudelijk afgewezen met bewijs",
+      "bewijs": "DEZE KANS BESTOND NIET. De ketenrun van 2026-12-08 publiceerde /subsidies/sde en zette daarmee een TWEEDE pagina over SDE++ naast het bestaande /subsidies/sde-plus-plus — de pSEO-route kwam van de afkorting, de bestaande pagina van de registersleutel. Poort 8 ving het op als weespagina. De route van een regeling met een eigen inhoudsbestand valt nu samen met die pagina, dus weigert P3_KANNIBALISATIE de kandidaat met URL_BESTAAT en is het bestand door het manifest opgeruimd.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "zelfvergelijking-reparatie"
+      ],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 3
+    },
+    {
+      "id": "kans-bloemendaal",
+      "wat": "Publicatiekans: /regios/noord-holland/bloemendaal — de enige gemeente zonder pagina die alle acht poorten haalt.",
+      "soort": "publicatiekans",
+      "stand": "Inhoudelijk afgewezen met bewijs",
+      "bewijs": "de acht pSEO-poorten keuren deze kandidaat goed (gemeten 2026-12-08), maar bouw-routes registreert een gemeentepagina op de BEWIJSscore en Bloemendaal haalt die drempel niet: geen gerealiseerd project, geen bedrijventerrein, geen CBS-vestigingscijfer dat de drempel haalt. Dat is een inhoudelijk oordeel over lokaal bewijs en niet een poort die te streng staat; publiceren zou een pagina zonder lokaal verhaal opleveren.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "kans-subsidie-lokaal",
+      "wat": "Publicatiekans: een pagina over provinciale en gemeentelijke subsidieregelingen.",
+      "soort": "publicatiekans",
+      "stand": "Inhoudelijk afgewezen met bewijs",
+      "bewijs": "de regeling 'lokaal' draagt geen loketstand (NIET_GEMETEN), geen bedragen en geen budget. Een pagina die een regeling belooft zonder die drie, belooft iets wat zij niet kan onderbouwen. Vastgelegd in verslag 16 (2026-12-07) en onveranderd op 2026-12-08.",
+      "opdracht": "docs/strategisch-dossier/15-opdracht-autonome-run.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "capaciteitskaart-seo",
+      "wat": "Afhankelijkheid: de netcapaciteitskaart op een SEO-pagina gebruiken.",
+      "soort": "afhankelijkheid",
+      "stand": "Extern geblokkeerd",
+      "bewijs": "PER_GEBRUIKSVORM.SEO_PAGINA staat voor deze bron op GEWEIGERD, met de voorwaarde 'geen cijfer, geen kleur, geen status en geen wachtrij'. Dat is een gebruiksrecht en §2 van de elfde opdracht houdt juridische gebruiksrechten expliciet buiten de verleende toestemming.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-07"
+    },
+    {
+      "id": "zusterrotatie",
+      "wat": "De zustergroep in de paginagenerator laten roteren, zodat elk familielid door anderen wordt genoemd en geen pagina wees blijft.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "genereer-kandidaten.mjs nam de eerste zes zusters van een vaste ordening; wie op plek zeven of later stond werd door niemand genoemd. Gemeten 2026-12-08: poort 8 meldde drie verplichtingenpagina's als wees in een familie van elf. Met de rotatie (ieder noemt de zes NA zichzelf, cyclisch) is poort 8 PASS en bleven de drie grenswaarden van INTERNE_LINKS gelijk: laagste 6, mediaan 14, hoogste 72 over 828 gegenereerde pagina's.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "bron-3dbag-dakvorm",
+      "wat": "§3: de werkelijke dakvorm per pand uit de 3DBAG (b3_dak_type, b3_opp_dak_schuin, b3_opp_dak_plat), zodat het dakvlak niet langer als plat dak hoeft te worden gelezen.",
+      "soort": "databron",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "de 3DBAG-API gaf HTTP 200 in 0,92 s (gemeten 8 december 2026), maar de laag antwoordt PER PAND en er staan 292.307 panden binnen een terreingrens. Wat zo'n bevraging per pand kost in tijd en in bytes is NIET GEMETEN; de bulk-tegels zijn een alternatief en ook niet gemeten. Zolang dat niet is gedaan, heet het dakvlak dakvlak_m2_plat en staat de aanname erbij.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "bron-3dbag-dakoppervlak"
+      ],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 6
+    },
+    {
+      "id": "kans-landelijke-dakanalyse",
+      "wat": "Publicatiekans: een landelijke analyse van het dakvlak op Nederlandse bedrijventerreinen — een Authority-product uit §7 met citeerbare eigen cijfers.",
+      "soort": "publicatiekans",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "de cijfers bestaan sinds 8 december 2026 en zijn van deze repository zelf: 292.307 panden en 26.415 ha dakvlak op 3.586 bedrijventerreinen, mediaan 39 panden en 30.257 m² dakvlak per terrein, 2.937 terreinen met minstens één pand van vóór 1992, en een gebruiksmix waarin 39.295 panden binnen een terreingrens een woonfunctie dragen. Er is nog GEEN pagina en geen poortoordeel; §7 vraagt citeerbare feiten, methodologie, bronvermelding en een actualisatiedatum, en die zijn alle vier beschikbaar.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "bron-3dbag-dakoppervlak"
+      ],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 3
+    },
+    {
+      "id": "publicatiestabiliteit-terreinen",
+      "wat": "De terreinselectie mag geen gepubliceerde URL laten vallen: wat op INDEX staat, houdt zijn plek.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "GEMETEN REGRESSIE op 8 december 2026: de gretige selectie koos na de nieuwe secties een ANDERE verzameling — 406 → 542 met 241 erbij en 105 ERAF, en die 105 waren al gepubliceerd. §10 van de elfde opdracht beschermt bestaande URL's. kies-terreinen.mjs zaait nu met de routes die al op INDEX staan; die gaan vóór in de ordening. Nagemeten: 406 → 1.107 met 0 verdwenen. Een al gepubliceerde route die de drempel niet meer haalt, blijft staan met HERBEOORDELING_VEREIST en de meting erbij; vandaag zijn dat 0 routes.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08"
+    },
+    {
+      "id": "nulmeting-vullen",
+      "wat": "Nieuwe pagina's een NA_DE_NULMETING-record geven zonder de historische nulmeting aan te raken.",
+      "soort": "werkstroom",
+      "stand": "Operationeel",
+      "bewijs": "cta-nulmeting.mjs --vul voegt records toe voor pagina's die op de nulmetingscommit niet bestonden, en eist de uitgepakte boom als bewijs. Gedraaid op 8 december 2026: 398 records toegevoegd. Nagemeten tegen de gecommitte versie: 873 bestaande records, 0 gewijzigd, 0 verdwenen. De diff toont wel 919 verschoven regels — het bestand wordt op url gesorteerd herschreven — maar geen enkel record is van inhoud veranderd.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 1
+    },
+    {
+      "id": "rapportage-leest-nieuwe-lagen",
+      "wat": "§3 en §11: de rapportagegenerator gebruikt de terreingrens en het dakvlak werkelijk.",
+      "soort": "werkstroom",
+      "stand": "Geïmplementeerd",
+      "bewijs": "vier velden in het terreinprofiel stonden op ONTBREEKT met één grond — de grens was niet geïmporteerd: geografische_begrenzing, vastgoedvoorraad, bouwjaren en dakpotentieel. Zij worden nu een FEIT zodra de twee lagen worden meegegeven; test/index.test.mjs meet beide kanten (zonder laag ontbreken ze met de keten in de reden, met laag zijn ze een feit met bron) en is 83 van 83 groen. terreinkansenVoorGemeente() telt dakvlak en grensmaten op over de terreinen van een gemeente, en engine.mjs leest de twee lagen en geeft ze mee; 2.231 van 2.231 rapporttoetsen groen. DE GRENDEL OP kWp BLIJFT: M2_PER_KWP is een aanname, dus staat er geen kWp op terreinniveau. NIET GEMETEN: een productierapportage van een terreinpagina door de volle commerciële keten.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "afhankelijk_van": [
+        "bron-terreingrenzen",
+        "bron-3dbag-dakoppervlak"
+      ],
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 2
+    }
+  ]
+}
