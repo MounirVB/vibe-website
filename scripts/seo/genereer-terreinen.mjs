@@ -104,6 +104,7 @@ import {
    terreinpagina een pure functie van het IBIS-register, en pas dan kan een
    selectie erop worden vastgezet. */
 import { PROPOSITIES } from './lib/conversiepropositie.mjs';
+import { dakRegels, dakBron } from './lib/dakvlakken.mjs';
 
 /* ── DE GEMEENTECONTEXT, EN WAAROM ZIJ ER BIJ MOET ──────────────────────────
    §3 van de opdracht somt op wat een terreinpagina moet dragen, en vier van die
@@ -479,6 +480,53 @@ function sectiePanden(panden, grens, r, naam) {
         url: 'https://service.pdok.nl/lv/bag/wfs/v2_0',
         opgehaald: pandenBronDatum(),
       },
+    ],
+  });
+}
+
+/* ============================================================================
+   HET GEMETEN DAK — UIT DE 3DBAG, PER TERREIN
+   ----------------------------------------------------------------------------
+   DE PANDENSECTIE ZEGT ZELF WAT HIER ONTBRAK. Haar noot luidt: "Het dakvlak is
+   de som van de pandvoetafdrukken en geldt dus voor een plat dak; de werkelijke
+   dakvorm per pand staat in 3DBAG en is in deze laag niet meegenomen." Deze
+   sectie is die ontbrekende laag.
+
+   WAAROM ZIJ ER OOK OM EEN TWEEDE REDEN IS. Gemeten op 8 december 2026 staan
+   804 van de 3.646 terreinen op INDEX; van de 2.842 afgewezen terreinen valt
+   2.617 op TEKSTOVERLAP met een andere terreinpagina en niet op een ontbrekend
+   gegeven. De grens en de panden staan al op de pagina en de overlap blijft.
+   Van de 292 afgewezen paren waarvan BEIDE terreinen een dakmeting hebben,
+   verschillen bij ALLE 292 vijf of zes van de zes dakvelden. Deze sectie geeft
+   die pagina's dus eigen inhoud, zonder dat er één drempel wordt verlaagd.
+
+   DE DEKKING STAAT IN DE EERSTE REGEL EN NIET IN DE NOOT. De 3DBAG dekt niet
+   elk BAG-pand; wie de getallen leest zonder te weten over hoeveel panden zij
+   gaan, leest ze verkeerd. `bruikbaar()` in lib/dakvlakken.mjs weigert een
+   terrein met een dekking onder de helft, met een afgekapte bevraging of zonder
+   gemeten pand — dan is er geen blok en geen streepje.
+
+   GEEN kWp OP DEZE PAGINA. Dezelfde regel als bij de pandensectie: de omrekening
+   van vierkante meters naar vermogen hangt af van de paneelmaat en de
+   dakconstructie, en die aanname hoort in de rapportage te staan waar zij
+   genoemd kan worden. Hier staat het OPPERVLAK. */
+function sectieDak(dak, r, naam) {
+  const { regels, dekking } = dakRegels(dak);
+  if (regels.length < 4) return null;
+
+  const bron = dakBron();
+  return specs({
+    kop: `Het gemeten dak op ${naam}`,
+    rijen: regels,
+    noot: 'De dakvorm komt uit de 3DBAG, die de BAG-panden combineert met het Actueel '
+      + 'Hoogtebestand. Elk getal hierboven geldt voor de panden die 3DBAG voor dit terrein '
+      + `levert${dekking !== null ? ` — ${Math.round(dekking * 100)} % van de BAG-panden binnen deze grens` : ''}`
+      + '; de panden die ontbreken dragen ook dak, en dat dak staat hier dus NIET bij. Wat dit '
+      + 'oppervlak aan zonvermogen kan dragen, hangt af van de paneelmaat en de dakconstructie: '
+      + 'die omrekening staat in de rapportage, met de aanname erbij, en niet op deze pagina.',
+    bronnen: [
+      ...bronnenVoor(r),
+      ...(bron ? [{ naam: bron.naam, url: bron.url, opgehaald: bron.opgehaald }] : []),
     ],
   });
 }
@@ -910,6 +958,7 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
       sectieOmvang(r, naam),
       sectieVorm(t.grens, r, naam),
       sectiePanden(t.panden, t.grens, r, naam),
+      sectieDak(t.dak, r, naam),
       sectieGemeente(g, ctx, naam, ctxBronnen),
       sectieVormGevolg(t.grens, r, naam),
       sectiePandenGevolg(t.panden, t.grens, naam),
