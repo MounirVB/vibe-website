@@ -471,6 +471,9 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
             kruimelLabel: j.kruimel_label || j.og_titel || j.h1,
             h1: j.h1,
             lead: normaliseerHrefs(j.lead, motor),
+            /* Zie de kop van artikelkop() in lib/sjabloon.mjs: dit is de
+               kennis-helft van het afbouwpad dat poort 10 zelf noemt. */
+            bronnen: j.lead_bronnen || null,
             feiten: [
               j.gepubliceerd ? { label: 'Gepubliceerd', waarde: datumNl(j.gepubliceerd) } : null,
               j.gewijzigd && j.gewijzigd !== j.gepubliceerd ? { label: 'Bijgewerkt', waarde: datumNl(j.gewijzigd) } : null,

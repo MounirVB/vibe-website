@@ -1,7 +1,7 @@
 {
   "_toelichting": "Administratie van de vorige generatorrun. Nodig om een bestand op te ruimen zodra zijn route van INDEX naar PENDING gaat.",
   "_gegenereerd": "2026-12-08",
-  "aantal": 1226,
+  "aantal": 1227,
   "bestanden": [
     "bedrijventerreinen/aa-en-hunze/bloemakkers-uitbreiding.html",
     "bedrijventerreinen/aalsmeer/floraholland-aalsmeer.html",
@@ -813,6 +813,7 @@
     "kennis/batterijdegradatie.html",
     "kennis/batterijveiligheid.html",
     "kennis/businesscase-batterij.html",
+    "kennis/dakvlak-op-bedrijventerreinen.html",
     "kennis/ems-energiemanagementsysteem.html",
     "kennis/energiehandel-en-flexibiliteit.html",
     "kennis/energieprestatie-meten.html",

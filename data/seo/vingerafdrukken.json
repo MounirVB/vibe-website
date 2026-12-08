@@ -5,7 +5,7 @@
     "scripts/seo/herstel-bestaand.mjs — de handgeschreven wortelpaginas"
   ],
   "_samenvoegen": "Elke schrijver werkt uitsluitend zijn EIGEN routes bij en laat de rest staan. Een route die uit de site verdwijnt blijft daarom achter; dat is onschadelijk, want sitemap.mjs zoekt alleen INDEX-routes op.",
-  "aantal": 2128,
+  "aantal": 2129,
   "routes": {
     "": {
       "hash": "d2cac0761d19380d",
@@ -6708,7 +6708,7 @@
       "gewijzigd": "2026-12-07"
     },
     "kennis": {
-      "hash": "1636ab1cb6ffe6c8",
+      "hash": "afaa18c395df5dbf",
       "gewijzigd": "2026-12-08"
     },
     "kennis/batterij-dimensioneren": {
@@ -6726,6 +6726,10 @@
     "kennis/businesscase-batterij": {
       "hash": "57214d147c4aeca7",
       "gewijzigd": "2026-12-07"
+    },
+    "kennis/dakvlak-op-bedrijventerreinen": {
+      "hash": "d93888538f789149",
+      "gewijzigd": "2026-12-08"
     },
     "kennis/ems-energiemanagementsysteem": {
       "hash": "a9a63e79594ac6e4",

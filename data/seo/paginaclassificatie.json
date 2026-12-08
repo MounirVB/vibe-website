@@ -377,11 +377,11 @@
     "geografie_plaats": "Niveau \"plaats\" betekent: de pagina gaat over een plaats die geen eigen gemeente is. \"naam\" noemt dan de gemeente waarin die plaats ligt volgens data/geo/plaatsresolutie.json, zodat de naam controleerbaar blijft; \"plaats\" noemt de plaats zoals de pagina hem noemt."
   },
   "samenvatting": {
-    "aantal_paginas": 1277,
+    "aantal_paginas": 1278,
     "per_paginatype": {
       "gemeente": 1141,
       "kennis": 39,
-      "overig": 18,
+      "overig": 19,
       "project": 16,
       "sector": 16,
       "oplossing": 12,
@@ -408,7 +408,7 @@
       "noodstroom": 2,
       "warmtepomp": 1
     },
-    "zonder_product": 17,
+    "zonder_product": 18,
     "per_rapportagetype": {
       "gebiedsrapportage": 1155,
       "netcongestieanalyse": 22,
@@ -424,7 +424,7 @@
       "vve-analyse": 2,
       "bedrijventerreinrapportage": 1
     },
-    "zonder_rapportagetype": 25,
+    "zonder_rapportagetype": 26,
     "per_vastgoedcontext": {
       "gebied": 1158,
       "complex": 7,
@@ -438,10 +438,10 @@
       "vve": 1,
       "winkelcentrum": 1
     },
-    "zonder_vastgoedcontext": 93,
+    "zonder_vastgoedcontext": 94,
     "per_geografieniveau": {
       "gemeente": 1155,
-      "land": 90,
+      "land": 91,
       "geen": 18,
       "provincie": 12,
       "plaats": 2
@@ -449,7 +449,8 @@
     "per_publicatiestatus": {
       "bestaand-zonder-conversieweg": 825,
       "bestaand-te-verbeteren": 427,
-      "bestaand": 25
+      "bestaand": 25,
+      "onbekend": 1
     },
     "zonder_conversieweg": 19,
     "zonder_conversieweg_urls": [
@@ -83968,6 +83969,75 @@
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, /energieadvies, maar zonder enige context over de pagina",
       "vingerafdruk": "910299994e09b2bf"
+    },
+    {
+      "url": "/kennis/dakvlak-op-bedrijventerreinen",
+      "bestand": "kennis/dakvlak-op-bedrijventerreinen.html",
+      "titel": "Dakvlak op bedrijventerreinen: 26.415 ha | Vibe Energy",
+      "h1": "Hoeveel dak ligt er op de bedrijventerreinen van Nederland?",
+      "beschrijving": "Hoeveel dak ligt er op Nederlandse bedrijventerreinen? Wij hebben het geteld: 292.307 panden binnen 3.586 terreingrenzen, 26.415 hectare dakvlak. Met de methode erbij.",
+      "paginatype": "overig",
+      "paginatype_grond": "geen routebesluit en geen regel van toepassing",
+      "intentie_primair": "hoeveel dakvlak er op Nederlandse bedrijventerreinen ligt — een eigen landelijke telling uit IBIS en de BAG",
+      "intentie_secundair": [],
+      "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [],
+      "product_herkomst": {},
+      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94",
+          "tekst": "Plan een adviesgesprek"
+        },
+        {
+          "href": "/sectoren/bedrijventerreinen",
+          "tekst": "Energie op bedrijventerreinen"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": null,
+      "cta_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
+      "cta_secundair": null,
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "GENERIEK",
+      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94, maar zonder enige context over de pagina",
+      "conversiestatus_gewenst": "NIET_GEWENST",
+      "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
+      "implementatiestatus": "NIET_VAN_TOEPASSING",
+      "implementatiestatus_grond": "deze pagina hoort geen conversieweg te hebben, dus er is niets aan te sluiten",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": null,
+      "rapportagetype_entiteit": null,
+      "modules": [],
+      "modules_grond": "geen rapportagetype, dus geen modules",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/kennis/dakvlak-op-bedrijventerreinen",
+      "canonical_klopt": true,
+      "datavereisten": [],
+      "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "b5071e28695e8201"
     },
     {
       "url": "/kennis/ems-energiemanagementsysteem",

@@ -41,7 +41,7 @@
       "wat": "§12: één persistente uitvoeringslijst met de acht standen, die zelf de volgende werkzaamheid selecteert.",
       "soort": "werkstroom",
       "stand": "Operationeel",
-      "bewijs": "dit bestand (44 onderdelen), scripts/uitvoering/lijst.mjs als lezer en scripts/uitvoering/test/uitvoeringslijst.test.mjs als poort: 8 van 8 toetsen groen op 2026-12-08. De poort weigert een negende stand, een kring in de afhankelijkheden, een verwijzing naar een onbestaand onderdeel en een regel zonder bewijs.",
+      "bewijs": "dit bestand (45 onderdelen), scripts/uitvoering/lijst.mjs als lezer en scripts/uitvoering/test/uitvoeringslijst.test.mjs als poort: 8 van 8 toetsen groen op 2026-12-08. De poort weigert een negende stand, een kring in de afhankelijkheden, een verwijzing naar een onbestaand onderdeel en een regel zonder bewijs.",
       "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
       "gemeten_op": "2026-12-08",
       "prioriteit": 2
@@ -264,8 +264,8 @@
       "id": "authority-en-geo",
       "wat": "§7: alle eerder ontwikkelde informatieproducten inventariseren en de geschikte publiceren, met citeerbare feiten, methodologie, bronvermelding en actualisatiedatum.",
       "soort": "werkstroom",
-      "stand": "Nog te onderzoeken",
-      "bewijs": "NIET GEMETEN in deze sessie en ook niet in de vorige run — verslag 16 noemt deze post met zoveel woorden 'NIET GEMETEN IN DEZE RONDE'. Er is dus geen inventaris en geen uitspraak over welke van de negen genoemde producttypen al bestaan.",
+      "stand": "Geïmplementeerd",
+      "bewijs": "DE INVENTARIS IS ER NU, en zij was de ontbrekende stap. `node scripts/authority/maak-producten.mjs` draait offline op eigen registers en levert ZES producten met samen 502 bestanden: transportvormen (39 vormen, 7 netbeheerders, 28 aanvraagbaar), gemeentelijke-energieprofielen (342 profielen, 11.464.503 panden, 23.965.175 kWp zon), subsidie-en-wetgevingsmonitor (13 verplichtingen), wetgevingsmonitor (13), collectieve-energieprojecten (10 publicaties uit 205 treffers) en netcongestiemonitor (GESLOTEN — licentiepoort dicht, geen enkele waarde). POORT = GROEN (G1–G3, Q1–Q10), EINDOORDEEL = PASS. WAAROM ZE NIET GEPUBLICEERD ZIJN: de uitgiftepoort kent twee standen en zegt dat zelf — \"De stand van een product op deze machine. PUBLIEK bestaat hier niet.\" INTERN betekent: mag gebouwd en naar uitvoer/authority/ geschreven worden. Publiceren op de website vraagt dus per bron een rechtenbesluit, en §1 van de elfde opdracht zegt dat het overkoepelende besluit geen toestemming geeft om bronrechten te omzeilen. Dat is een gemeten grens, geen nalatigheid. WAT ER WEL IS GEPUBLICEERD: een eigen landelijke analyse uit twee bronnen die publicatie TOESTAAN — IBIS (CC-0 1.0, publiek, met peiljaar) en de BAG via PDOK (CC0 1.0, credit Kadaster). Zie kans-landelijke-dakanalyse.",
       "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
       "gemeten_op": "2026-12-08",
       "prioriteit": 4
@@ -412,8 +412,8 @@
       "id": "kans-landelijke-dakanalyse",
       "wat": "Publicatiekans: een landelijke analyse van het dakvlak op Nederlandse bedrijventerreinen — een Authority-product uit §7 met citeerbare eigen cijfers.",
       "soort": "publicatiekans",
-      "stand": "Nog te onderzoeken",
-      "bewijs": "de cijfers bestaan sinds 8 december 2026 en zijn van deze repository zelf: 292.307 panden en 26.415 ha dakvlak op 3.586 bedrijventerreinen, mediaan 39 panden en 30.257 m² dakvlak per terrein, 2.937 terreinen met minstens één pand van vóór 1992, en een gebruiksmix waarin 39.295 panden binnen een terreingrens een woonfunctie dragen. Er is nog GEEN pagina en geen poortoordeel; §7 vraagt citeerbare feiten, methodologie, bronvermelding en een actualisatiedatum, en die zijn alle vier beschikbaar.",
+      "stand": "Gepubliceerd",
+      "bewijs": "/kennis/dakvlak-op-bedrijventerreinen staat op INDEX na de ketenrun van 8 december 2026, met EINDOORDEEL POORT = PASS over de twintig sitepoorten. Het is een Authority-product in de zin van §7: citeerbare feiten (292.307 panden, 26.415 ha dakvlak, mediaan 39 panden en 30.257 m2 per terrein, 99.499 panden van voor 1992, bebouwingsgraad mediaan 28,9 procent), een eigen sectie over de methodologie in vijf stappen, elf claims met bron-URL en ophaaldatum, vijf FAQ-vragen met bronregel, en een actualisatiedatum. DRIE DINGEN DIE DE PAGINA MET OPZET NIET ZEGT: geen kWp (de omrekening rust op een aanname), geen uitspraak over een individueel pand, en geen sectorverdeling — de 39.295 woonfuncties binnen de terreingrenzen staan er juist expliciet bij. TWEE POORTEN HEBBEN DE PAGINA ONDERWEG GEWEIGERD en dat was terecht: poort 8 (weespagina) tot de kennishub haar aanhaalde, en poort 10 tot de lead en de FAQ hun bronregel kregen. Daarvoor is artikelkop() uitgebreid met een `bronnen`-veld — de kennis-helft van het afbouwpad dat poort 10 zelf noemt; de ratel staat nog op 54.",
       "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
       "afhankelijk_van": [
         "bron-3dbag-dakoppervlak"
@@ -461,6 +461,19 @@
       "stand": "In uitvoering",
       "bewijs": "zes commits op impl/fase1-rapportengine-20261129, gepusht, PR #91 open tegen main. De procedure is gemeten en niet aangenomen: main draagt branchbeveiliging met enforce_admins true, strict true en drie verplichte checks, dus een directe push naar main is uitgesloten en de weg loopt via de PR. Stand van de checks op het moment van schrijven: \"Geheimen, kwetsbaarheden en publicatiecontract\" PASS, \"Release 2 — typecheck, tests en invarianten\" FAIL op de stap Eenheidstoetsen, de twee overige nog bezig. De eerste faalreden is lokaal gereproduceerd en gerepareerd: de Indexing-API-scanner sloeg aan op twee bestanden die de verboden scope juist VERBIEDEN (een grendel die zijn eigen uitleg verbiedt). Voor de 804 terreinroutes is de vereiste verantwoording in publicatiebesluit.json geschreven: 804 unieke, gemeten redenen; het publicatiecontract gaat van 9/10 FAIL naar 10/10 PASS.",
       "opdracht": "docs/strategisch-dossier/19-opdracht-hervatten-volledige-uitvoering.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 1
+    },
+    {
+      "id": "ci-poorten-sluitend",
+      "wat": "De drie CI-jobs van de kwaliteitspoort groen krijgen, zodat PR #91 kan mergen.",
+      "soort": "afhankelijkheid",
+      "stand": "In uitvoering",
+      "bewijs": "VIER GATEN, ALLE VIER IN DE PROEFOPZET EN NIET IN DE SITE, en alle vier gemeten op 8 december 2026. (1) De Indexing-API-scanner sloeg aan op de twee bestanden die de verboden Search-Console-scope juist VERBIEDEN; opgelost met een per-regel-uitzondering voor twee vaste contractpaden. (2) De lastmod-poort bouwt een proefrepo en kopieerde de map `aanvraag/` niet, waardoor elke conversieknop op elke gegenereerde pagina daar een dode link was en poort 7 1.205 keer rood werd — terwijl dezelfde poort in de werkboom nul dode links meldt. (3) Diezelfde poort eiste letterlijk 431 INDEX-routes; het zijn er 1.261. Het getal komt nu uit het routeregister van de proefrepo. (4) Job 1b draaide de centrale suite zonder `npm ci` in `api/`, waardoor 41 api-toetsen faalden op \"Cannot find package express\". En een vijfde, in de publicatiemachine zelf: TOEGESTAAN_GEGENEREERD miste paginaclassificatie.json, conversie-integratie.json en vijf van de elf paginafamilies, waardoor de integratietoets afbrak op \"bestanden gewijzigd die dit platform niet mag aanraken\".",
+      "opdracht": "docs/strategisch-dossier/19-opdracht-hervatten-volledige-uitvoering.md",
+      "afhankelijk_van": [
+        "release-naar-productie"
+      ],
       "gemeten_op": "2026-12-08",
       "prioriteit": 1
     }

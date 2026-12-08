@@ -194,6 +194,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      # DE API-AFHANKELIJKHEDEN, EN WAAROM ZE HIER STAAN.
+      # `scripts/toets.mjs` ontdekt ALLE .test.mjs in de boom, en `api/test/`
+      # hoort daarbij: 41 toetsbestanden die `express` importeren. Die
+      # dependency staat in `api/package.json` en niet in de wortel, dus zonder
+      # deze stap faalt de suite in CI op
+      # `ERR_MODULE_NOT_FOUND: Cannot find package 'express'` — gemeten op
+      # 8 december 2026, 41 rode bestanden terwijl dezelfde suite lokaal groen
+      # is omdat daar `api/node_modules` staat.
+      #
+      # `npm ci` en niet `npm install`: ci respecteert de lockfile en faalt als
+      # package.json en de lockfile uit elkaar lopen.
+      - name: De api-afhankelijkheden uit de lockfile
+        working-directory: api
+        run: npm ci
 
       - name: De centrale suite
         # Ontdekt zijn eigen bestanden; een nieuwe laag met toetsen komt er

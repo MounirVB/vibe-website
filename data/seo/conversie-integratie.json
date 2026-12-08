@@ -2,7 +2,7 @@
  "gedraaid": "geschreven",
  "modus": "aansluiten",
  "telling": {
-  "UITGEZONDERD": 25,
+  "UITGEZONDERD": 26,
   "AANGESLOTEN": 1222,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
@@ -10,8 +10,8 @@
  },
  "campagne": null,
  "afspraakknoppen": {
-  "paginas": 31,
-  "knoppen": 41
+  "paginas": 32,
+  "knoppen": 42
  },
  "paginas": [
   {
@@ -9054,6 +9054,15 @@
    "tekst": "Vraag de batterijverkenning aan",
    "primaire_knoppen": 1,
    "aangesloten_knoppen": 1
+  },
+  {
+   "url": "/kennis/dakvlak-op-bedrijventerreinen",
+   "uitkomst": "UITGEZONDERD",
+   "paginatype": "overig",
+   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
+   "boekingsknoppen": 1,
+   "boekingsherkomst": "GEZET",
+   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&amp;utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94"
   },
   {
    "url": "/kennis/ems-energiemanagementsysteem",
