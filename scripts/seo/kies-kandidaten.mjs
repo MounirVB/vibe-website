@@ -101,38 +101,54 @@ export const EIGEN_WEG = Object.freeze(['bedrijventerrein']);
    overruled. Zie het blok bij BATCHSTAND in pseo/pilot.mjs. */
 export const BUITEN_DEZE_WEG = Object.freeze(['gemeente', 'gemeente_product']);
 
-/* ══ EEN GEPUBLICEERDE PAGINA WORDT NIET OPNIEUW BEOORDEELD ═════════════════
-   GEMETEN OP 7 DECEMBER 2026, en dit is de belangrijkste eigenschap van dit
-   register. De acht poorten van `besluit.mjs` beoordelen een KANDIDAAT tegen
-   het bestaande corpus. Zodra die kandidaat is gepubliceerd, zit hij ZELF in
-   dat corpus, en dan slaan drie poorten om naar een zelfverwijzing:
+/* ══ EEN GEPUBLICEERDE PAGINA WORDT WÉL OPNIEUW BEOORDEELD — MAAR NIET TEGEN
+   ══ ZICHZELF ═══════════════════════════════════════════════════════════════
+   HET DEFECT, GEMETEN OP 7 DECEMBER 2026. De acht poorten beoordelen een
+   KANDIDAAT tegen het bestaande corpus. Zodra die kandidaat is gepubliceerd,
+   zit hij ZELF in dat corpus, en dan slaan drie poorten om naar een
+   zelfverwijzing:
 
      P2_EIGEN_INHOUD   "0 van de 6 feiten komen nergens in de 870 bestaande
                         pagina's voor; de drempel is 3" — de feiten staan op de
                         pagina die hij zelf is.
      P3_KANNIBALISATIE "URL_BESTAAT met <zijn eigen route>".
-     P6_UNICITEIT      overlap met zichzelf.
+     P6_UNICITEIT      overlap met zichzelf, gemeten op jaccard 0,5849.
 
-   Gevolg zonder deze regel, en het is echt gebeurd: één ketenrun publiceerde
-   acht pagina's, de volgende run beoordeelde ze opnieuw, vijf vielen om op hun
-   eigen inhoud, hun route ging naar PENDING en `genereer.mjs` ruimde de
-   bestanden op. Een publicatie die zichzelf ongedaan maakt.
+   Gevolg: één ketenrun publiceerde acht pagina's, de volgende beoordeelde ze
+   opnieuw, vijf vielen om op hun eigen inhoud, hun route ging naar PENDING en
+   `genereer.mjs` ruimde de bestanden op. Een publicatie die zichzelf ongedaan
+   maakt. De selectie verschoof over vier runs 8 → 3 → 7 → 3 zonder dat er één
+   gegeven was veranderd.
 
-   Dit register is daarom een PUBLICATIEVERSLAG en geen herbeoordeling. Wat er
-   één keer op INDEX is gezet, blijft dat — tenzij de kandidaat uit de
-   registers verdwijnt, en dan valt hij hier ook weg. Dat is niet het uitzetten
-   van een poort: de poorten hebben hun oordeel gegeven op het moment dat het
-   iets betekende, namelijk vóór publicatie, en dat oordeel staat met zijn
-   volledige uitspraak in dit bestand.
+   DE OPLOSSING VAN 7 DECEMBER WAS EEN NOODGREEP, en §6 van
+   docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md corrigeert
+   haar: toen werd dit register `_bevroren` verklaard — een publicatieverslag
+   dat de keten niet meer aanraakt — zodat de poorten er niet meer overheen
+   konden. Dat hield de pagina's vast, maar het stelde de kwaliteitscontrole
+   ook permanent buiten werking. §6 zegt letterlijk: "Gebruik _bevroren niet
+   als permanente vrijstelling van inhoudelijke kwaliteitscontrole."
 
-   HET IS OOK GEEN EEUWIGE VRIJBRIEF. Verdwijnt de entiteit uit zijn
-   bronregister, dan is er geen kandidaat meer en wordt de route niet opnieuw
-   geregistreerd; `genereer.mjs` ruimt het bestand dan op via het
-   manifest. En de twintig sitepoorten van `audit.mjs` blijven elke ketenrun
-   over de gepubliceerde pagina lopen — poort 11 meet haar overlap, poort 10
-   haar bronregels, poort 8 haar inkomende links. De kwaliteitscontrole ná
-   publicatie gebeurt daar, en niet door de kandidaatpoorten opnieuw te
-   draaien op een vraag die zij niet meer kunnen beantwoorden. */
+   WAT ER SINDS 8 DECEMBER 2026 GEBEURT. `eigenPaginas()` in pseo/overlap.mjs
+   sluit de eigen canonieke url uit bij P2, P3 en P6 — en alleen die, en alleen
+   voor routes die in de registers staan die DEZE motor zelf schrijft. Een
+   gepubliceerde pagina wordt dus elke run opnieuw volledig beoordeeld tegen
+   alle ANDERE pagina's, en komt er gewoon weer door. Gemeten: 15 van de 1.134
+   kandidaten, waaronder alle acht die al gepubliceerd waren.
+
+   WAT ER GEBEURT ALS ZO'N PAGINA WÉL OMVALT. Dan is er iets echts aan de hand
+   — §6 noemt zes gevallen: brondata wijzigt, informatie veroudert, bronrechten
+   veranderen, nieuwe kannibalisatie ontstaat, conversiefunctionaliteit raakt
+   beschadigd, of er is een feitelijke fout. De route blijft dan op INDEX,
+   want §10 zegt "Bescherm bestaande rankings, URL's en productiefunctionaliteit"
+   en een pagina offline halen is een onomkeerbare stap. Maar zij krijgt
+   `HERBEOORDELING_VEREIST` met de poort en de reden erbij, en staat zo in het
+   verslag en in de uitvoeringslijst. Stil doorlaten en stil verwijderen zijn
+   beide uitgesloten.
+
+   EN DE TWINTIG SITEPOORTEN VAN `audit.mjs` BLIJVEN LOPEN over elke
+   gepubliceerde pagina — poort 11 meet haar overlap tegen de andere
+   gepubliceerde pagina's, poort 10 haar bronregels, poort 8 haar inkomende
+   links. Dat was 7 december het enige vangnet; nu is het de tweede laag. */
 export function kies({ nu = new Date('2026-12-05T12:00:00Z'), alGepubliceerd = null } = {}) {
   const alPubliek = alGepubliceerd || (() => {
     const bestaand = leesSelectie();
@@ -179,8 +195,22 @@ export function kies({ nu = new Date('2026-12-05T12:00:00Z'), alGepubliceerd = n
     }
 
     if (!alleOk && alPubliek.has(route)) {
-      /* Deze pagina staat al op INDEX uit een eerdere ronde. Zie het blok
-         hierboven: de poorten vergelijken hem nu met zichzelf. */
+      /* DEZE PAGINA STAAT AL OP INDEX EN VALT TÓCH OM. Sinds 8 december 2026
+         kan dat niet meer door zelfvergelijking komen: `eigenPaginas()` sluit
+         de eigen url uit bij P2, P3 en P6. Er is dus iets ECHTS aan de hand,
+         en §6 van de elfde opdracht noemt de zes gevallen waarin dat kan.
+
+         DE ROUTE BLIJFT OP INDEX en de pagina gaat niet stil offline: §10 zegt
+         "Bescherm bestaande rankings, URL's en productiefunctionaliteit", en
+         een live pagina verwijderen is een onomkeerbare stap die een mens
+         neemt. Maar de weigering wordt voluit vastgelegd, zodat zij in het
+         verslag en in de uitvoeringslijst staat in plaats van te verdwijnen.
+
+         DE TEGENPROEF OP DE UITSLUITING ZELF staat eronder: noemt de reden
+         nog de EIGEN route, dan werkt de uitsluiting niet en is dit geen
+         inhoudelijk signaal maar een defect. Dan zegt het veld dat ook. */
+      const noemtZichzelf = String(eerste.waarom).includes(`/${route}`)
+        || String(eerste.waarom).includes(` ${route}`);
       gekozen.push({
         route,
         familie: k.familie,
@@ -191,14 +221,19 @@ export function kies({ nu = new Date('2026-12-05T12:00:00Z'), alGepubliceerd = n
         registerrij: k.registerrij || null,
         feiten: (k.feiten || []).length,
         bronnen: (k.bronnen || []).length,
-        status_besluit: 'EERDER_VRIJGEGEVEN',
-        eerder_vrijgegeven: true,
-        poortuitspraak_nu: `${eerste.poort}: ${String(eerste.waarom).slice(0, 220)}`,
-        waarom_toch_index: 'deze pagina is in een eerdere ronde door alle acht poorten gekomen en '
-          + 'gepubliceerd; de poort die nu weigert, vergelijkt hem met het corpus waarin hij zelf '
-          + 'zit. Zie het blok EEN GEPUBLICEERDE PAGINA WORDT NIET OPNIEUW BEOORDEELD in '
-          + 'scripts/seo/kies-kandidaten.mjs. De twintig sitepoorten van audit.mjs blijven wel '
-          + 'elke ketenrun over deze pagina lopen.',
+        status_besluit: 'HERBEOORDELING_VEREIST',
+        herbeoordeling_vereist: true,
+        poortuitspraak_nu: `${eerste.poort}: ${String(eerste.waarom).slice(0, 400)}`,
+        waarom_toch_index: noemtZichzelf
+          ? 'DEFECT: de weigering noemt de eigen route, dus de uitsluiting van de eigen pagina '
+            + 'werkt hier niet. Zie eigenPaginas() in scripts/seo/pseo/overlap.mjs; dit is geen '
+            + 'inhoudelijk signaal maar een fout in de meting.'
+          : 'deze pagina is in een eerdere ronde door alle acht poorten gekomen en gepubliceerd, '
+            + 'en de zelfvergelijking is uitgesloten. De weigering hierboven is dus een ECHT '
+            + 'signaal uit een van de zes gevallen van §6 (brondata, veroudering, bronrechten, '
+            + 'nieuwe kannibalisatie, conversieweg, feitelijke fout). De route blijft op INDEX '
+            + 'omdat offline halen een onomkeerbare stap is die een mens neemt; de pagina staat '
+            + 'als HERBEOORDELING_VEREIST in het verslag.',
       });
       continue;
     }
@@ -313,13 +348,27 @@ if (isCli) {
 
   const r = kies();
 
-  /* DE INVOERVINGERAFDRUK HANGT NIET AAN HET AANTAL GEPUBLICEERDE PAGINA'S, en
-     dat is met een meting gecorrigeerd. Een eerste versie nam het aantal
-     INDEX-routes mee; dat getal verandert juist DOOR deze publicatie, dus de
-     vingerafdruk week na elke run af en de selectie werd elke run herzien — met
-     de zelfverwijzing uit het blok hierboven als gevolg. De vingerafdruk is nu
-     het aantal KANDIDATEN, en dat hangt alleen aan de bronregisters. */
-  const invoer = `${r.gemeten.kandidaten}`;
+  /* DE VINGERAFDRUK IS DE UITKOMST ZELF, EN NIET EEN TELLING VAN DE INVOER.
+     Twee eerdere versies waren een proxy: eerst `kandidaten @ INDEX-routes` —
+     dat tweede getal verandert juist DOOR deze publicatie, dus week de
+     vingerafdruk na elke run af — en daarna alleen het aantal kandidaten. Die
+     tweede is te grof: verandert de INHOUD van een bron zonder dat het aantal
+     entiteiten verandert, dan blijft de oude selectie staan en is er geen
+     herbeoordeling, terwijl §6 van de elfde opdracht er juist een vraagt bij
+     gewijzigde brondata.
+
+     DE POORTEN ZIJN OP DIT PUNT AL GEDRAAID, dus de uitkomst vergelijken is
+     gratis. Er wordt geschreven zodra de SELECTIE verschilt, en anders niet —
+     dan blijft het bestand byte-identiek, inclusief `_gemeten_op`, en is de
+     ketenstap idempotent. Dat laatste is meetbaar: tweemaal draaien hoort geen
+     enkel bestand te veranderen. */
+  const uitkomstVan = (j) => JSON.stringify({
+    kandidaten: (j?.kandidaten || []).map((k) => ({
+      route: k.route, staat: k.staat, status_besluit: k.status_besluit || null,
+      waarom: k.waarom || null, poortuitspraak_nu: k.poortuitspraak_nu || null,
+    })),
+    gemeten: j?.gemeten || null,
+  });
 
   const uit = {
     _wat: 'Per pSEO-kandidaat het publicatiebesluit, met de uitspraak van alle acht poorten erachter.',
@@ -331,14 +380,19 @@ if (isCli) {
       gemeente: 'gerenderd door genereer.mjs op de bewijsscore; §2 van de negende opdracht behoudt bestaande URL\'s',
       gemeente_product: 'zelfde grond als gemeente',
     },
-    _bevroren: true,
-    _bevroren_waarom: 'dit bestand is het publicatieverslag van de pSEO-kandidaten, niet een '
-      + 'herberekening per build. De ketenstap laat het staan; alleen --forceer schrijft erover. '
-      + 'Zie het blok EEN BEVROREN REGISTER in scripts/seo/kies-kandidaten.mjs.',
-    _invoer: invoer,
-    _invoer_waarom: 'aantal kandidaten @ aantal bestaande INDEX-routes. Verandert dit niet, dan '
-      + 'blijft de bestaande selectie staan — zie het blok over de kringverwijzing in '
-      + 'scripts/seo/kies-kandidaten.mjs.',
+    _bevroren: false,
+    _bevroren_waarom: 'STOND OP TRUE TOT 8 DECEMBER 2026 en is opgeheven. De bevriezing was de '
+      + 'noodgreep tegen zelfvergelijking: een gepubliceerde pagina keurde zichzelf af omdat zij '
+      + 'in het corpus zat. Sinds eigenPaginas() in scripts/seo/pseo/overlap.mjs de eigen '
+      + 'canonieke url uitsluit bij P2, P3 en P6, is die noodgreep niet meer nodig — en §6 van '
+      + 'docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md verbiedt haar met zoveel '
+      + 'woorden: "Gebruik _bevroren niet als permanente vrijstelling van inhoudelijke '
+      + 'kwaliteitscontrole." Elke ketenrun beoordeelt nu elke kandidaat opnieuw, inclusief de '
+      + 'gepubliceerde; valt er een om, dan staat hij als HERBEOORDELING_VEREIST in dit bestand.',
+    _invoer: `${r.gemeten.kandidaten}`,
+    _invoer_waarom: 'het aantal beoordeelde kandidaten, als leesbaar kenmerk. Het is GEEN '
+      + 'vingerafdruk meer: of er wordt geschreven, hangt af van de UITKOMST van de poorten en '
+      + 'niet van dit getal. Zie het blok bij uitkomstVan() in scripts/seo/kies-kandidaten.mjs.',
     _gemeten_op: process.env.ROUTES_DATUM || new Date().toISOString().slice(0, 10),
     gemeten: r.gemeten,
     kandidaten: [...r.gekozen, ...r.afgewezen].sort((a, b) => a.route.localeCompare(b.route)),
@@ -375,14 +429,21 @@ if (isCli) {
      de classificatie draagt ze dan niet, en pas dan is
      `--forceer` een eerlijk oordeel. Die drie stappen staan in
      docs/strategisch-dossier/16-verslag-autonome-run.md. */
-  if (schrijf && bestaand && bestaand._bevroren && !forceer) {
+  if (schrijf && bestaand && bestaand._bevroren === true && !forceer) {
+    /* EEN BESTAND DAT ZICHZELF NOG BEVROREN NOEMT, WORDT GERESPECTEERD MAAR
+       GEMELD. `_bevroren` wordt sinds 8 december 2026 als `false` geschreven;
+       staat er nog `true`, dan is dit bestand van vóór die wijziging en zegt
+       deze melding wat eraan te doen is. */
     const n = (bestaand.kandidaten || []).filter((k) => k.staat === 'INDEX').length;
-    console.log(`\n  BEVROREN: het register draagt _bevroren en is het publicatieverslag. `
-      + `${n} kandidaat(en) op INDEX. Overschrijven met --forceer.`);
-  } else if (schrijf && bestaand && bestaand._invoer === invoer && !forceer) {
-    console.log(`\n  ONGEWIJZIGD: de invoer is dezelfde (${invoer}), dus de bestaande selectie van `
-      + `${(bestaand.kandidaten || []).filter((k) => k.staat === 'INDEX').length} kandidaten blijft `
-      + 'staan. Overschrijven met --forceer.');
+    console.log(`\n  BEVROREN (OUD BESTAND): het register draagt nog _bevroren: true. `
+      + `${n} kandidaat(en) op INDEX. §6 van de elfde opdracht heft die bevriezing op; `
+      + 'schrijf eenmalig met --forceer, daarna beoordeelt elke run opnieuw.');
+  } else if (schrijf && bestaand && uitkomstVan(bestaand) === uitkomstVan(uit) && !forceer) {
+    const herb = (uit.kandidaten || []).filter((k) => k.herbeoordeling_vereist).length;
+    console.log(`\n  ONGEWIJZIGD: de poorten geven exact dezelfde uitkomst als het bestaande `
+      + `register (${(uit.kandidaten || []).filter((k) => k.staat === 'INDEX').length} op INDEX`
+      + `${herb ? `, waarvan ${herb} met HERBEOORDELING_VEREIST` : ''}), dus blijft het bestand `
+      + 'byte-identiek staan.');
   } else if (schrijf) {
     writeFileSync(SELECTIEPAD, `${JSON.stringify(uit, null, 2)}\n`);
     console.log(`\n  GESCHREVEN: ${SELECTIEPAD}`);

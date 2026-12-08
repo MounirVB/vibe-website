@@ -895,6 +895,54 @@ function geografieVoor(bestand, p, gemeenten, provincies, plaatsen) {
     return { niveau: 'geen', naam: null, plaats: null, bron: null, grond: `slug "${slug}" staat niet in provincies.json` };
   }
 
+  /* ══ EEN TERREINPAGINA LIGT IN EEN GEMEENTE, EN DAT STOND ER NIET ═════════
+     GEMETEN OP 8 DECEMBER 2026 op /bedrijventerreinen/emmen/bargermeer. De
+     classificatie zei `niveau: land, naam: Nederland, bron: schema.org
+     areaServed op de pagina zelf` — de terugval, want er was geen padregel voor
+     deze familie. Gevolg in de commerciële keten, en dat is waar het pijn doet:
+     de conversieknop kreeg `intentie=zakelijke energie-infrastructuur in
+     NEDERLAND` en GEEN `gebied`-parameter, terwijl de gemeentepagina van
+     dezelfde gemeente `gebied=Emmen` meegeeft. Een bezoeker die op een
+     terreinpagina klikt, kwam dus bij een aanvraagformulier dat niet wist uit
+     welk gebied hij kwam.
+
+     §11 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt
+     de keten "Website → CTA → dynamische kwalificatie → persoonlijke
+     rapportage" per familie te controleren. Dit is wat die controle vond.
+
+     DE GEMEENTE KOMT UIT DE SLUG IN HET PAD, net als bij regios/: de route is
+     `bedrijventerreinen/<gemeenteslug>/<terrein>` en `genereer-terreinen.mjs`
+     bouwt die slug uit data/geo/gemeenten.json. Staat de slug daar niet, dan is
+     dat een eigen uitkomst met de reden erbij en niet een stille terugval naar
+     Nederland.
+
+     WAAROM NIVEAU `gemeente` EN NIET `terrein`. De rapportage die deze pagina
+     belooft is een GEBIEDSrapportage, en de rapportagemotor is op gemeentecode
+     gesleuteld: een rapportage over één terrein bestaat niet. `gebied=<gemeente>`
+     levert dus de rapportage die werkelijk gemaakt kan worden, en `van=<route>`
+     houdt bij vanaf welk terrein de bezoeker kwam. Zou hier `terrein` staan met
+     de terreinnaam, dan droeg de knop een gebied dat de motor niet kan
+     opzoeken. */
+  if (delen[0] === 'bedrijventerreinen' && delen.length === 3) {
+    const slug = delen[1];
+    const g = gemeenten.find((x) => x.slug === slug);
+    if (g) {
+      return {
+        niveau: 'gemeente',
+        naam: g.naam,
+        plaats: null,
+        bron: 'data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>',
+      };
+    }
+    return {
+      niveau: 'geen',
+      naam: null,
+      plaats: null,
+      bron: null,
+      grond: `gemeenteslug "${slug}" uit het terreinpad staat niet in gemeenten.json`,
+    };
+  }
+
   /* Projectpagina's noemen hun plaats in de titel. plaatsresolutie.json zegt
      in welke gemeente die plaats ligt; die gemeente is de controleerbare
      naam. Langste plaatsnaam eerst, zodat "Hengelo" niet voor een langere

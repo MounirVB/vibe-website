@@ -78,7 +78,10 @@ import {
 } from './lib/sjabloon.mjs';
 import { href, url } from './lib/paden.mjs';
 import { dienst, faq as faqLd } from './lib/schema.mjs';
-import { alleTerreinen, bronVoorTerreinen, onderscheidendeVelden } from './lib/terreinen.mjs';
+import {
+  alleTerreinen, bronVoorTerreinen, onderscheidendeVelden, vormWoord, VORMGRENZEN,
+  bebouwingsgraad, laadPanden,
+} from './lib/terreinen.mjs';
 /* ══ DE CTA KOMT UIT PROPOSITIES EN NIET UIT conversieVoor() ════════════════
    GEMETEN KRINGVERWIJZING, en zij maakte de hele publicatie onstabiel.
 
@@ -129,6 +132,17 @@ const pos = (v) => typeof v === 'number' && v > 0;
 const PLAATSHOUDER = new Set(['X', 'Y', '']);
 const echt = (v) => v !== null && v !== undefined
   && !(typeof v === 'string' && PLAATSHOUDER.has(v.trim()));
+
+/* Een geheel getal met Nederlandse duizendpunten. */
+const getal = (v) => new Intl.NumberFormat('nl-NL').format(v);
+
+/* DE OPHAALDATUM VAN DE PANDENLAAG, uit de laag zelf. Een datum hier
+   opschrijven zou verouderen zodra de laag wordt ververst, en dan staat er een
+   bronregel die niet klopt met wat er is gemeten. */
+function pandenBronDatum() {
+  const laag = laadPanden();
+  return laag.ok ? laag.laag.bron_datum : null;
+}
 
 /* Een hectaregetal met één decimaal en een Nederlandse komma. IBIS levert
    200.0074; "200,0 ha" is wat een lezer kan gebruiken, en de volle precisie
@@ -291,6 +305,226 @@ function sectieOmvang(r, naam) {
     rijen: regels,
     noot: `Een regel die hier niet staat, draagt het register voor dit terrein niet.`,
     bronnen: bronnenVoor(r),
+  });
+}
+
+/* ============================================================================
+   DE VORM EN LIGGING VAN HET TERREIN — UIT DE TERREINGRENS
+   ----------------------------------------------------------------------------
+   §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt de
+   terreingrenzen te ontsluiten EN te integreren. Deze sectie is die integratie
+   aan de paginakant: zij vertelt wat de kaart zegt en het register niet kan
+   zeggen.
+
+   WAT DE KAART TOEVOEGT. Het register noemt hectares. De kaart zegt of die
+   hectares in één blok liggen of in losse stukken, of het terrein compact is of
+   een lint, en hoe de kaartoppervlakte zich verhoudt tot de administratieve
+   bruto-oppervlakte. Alle drie verschillen per terrein en geen ervan is uit een
+   andere kolom af te leiden — dus is dit eigen inhoud en geen opvulling.
+
+   HET VERSCHIL TUSSEN KAART EN REGISTER WORDT GENOEMD EN NIET WEGGEPOETST.
+   Beide getallen zijn van IBIS en zij meten iets anders: `HA_BRUTO` is de
+   administratieve bruto-oppervlakte, de kaartoppervlakte is wat de ingetekende
+   grens omsluit. Waar zij meer dan een tiende van elkaar verschillen, staat dat
+   er met die uitleg bij. Een pagina die één van de twee kiest en de andere
+   verzwijgt, zou een nauwkeurigheid voorwenden die de bron niet heeft.
+
+   ZONDER GRENS GEEN SECTIE. Vijf van de 3.646 terreinen dragen in de bron geen
+   geometrie; hun pagina laat dit blok weg in plaats van streepjes te tonen. */
+function sectieVorm(grens, r, naam) {
+  if (!grens) return null;
+  const regels = [];
+  const woord = vormWoord(grens.compactheid);
+
+  regels.push(['Oppervlak volgens de ingetekende grens', ha(grens.oppervlakte_ha)]);
+  if (Number.isFinite(grens.ha_kaart_vs_register) && Math.abs(grens.ha_kaart_vs_register) >= 0.1) {
+    regels.push(['Verschil met het bruto-oppervlak uit het register',
+      `${grens.ha_kaart_vs_register > 0 ? '+' : ''}${ha(grens.ha_kaart_vs_register)}`]);
+  }
+  regels.push(['Omtrek van de grens', `${new Intl.NumberFormat('nl-NL').format(grens.omtrek_m)} m`]);
+  if (grens.aantal_vlakken > 1) {
+    regels.push(['Losse delen', `${grens.aantal_vlakken} — het terrein ligt niet in één blok`]);
+  }
+  if (grens.gaten > 0) {
+    regels.push(['Uitgesneden stukken binnen de grens', String(grens.gaten)]);
+  }
+  if (woord) {
+    regels.push(['Vorm', `${woord} (compactheid ${String(grens.compactheid).replace('.', ',')} op `
+      + `een schaal waarop 1,0 een cirkel is)`]);
+  }
+  if (regels.length < 3) return null;
+
+  return specs({
+    kop: `De vorm van ${naam} op de kaart`,
+    rijen: regels,
+    noot: 'De oppervlakte, de omtrek en de vorm zijn gerekend op de ingetekende terreingrens uit '
+      + 'dezelfde IBIS-laag; de veelhoek zelf staat niet op deze pagina. Het bruto-oppervlak uit '
+      + 'het register meet de administratieve omvang en de grens meet het ingetekende vlak — waar '
+      + 'die twee verschillen, staat dat verschil erbij.',
+    bronnen: bronnenVoor(r),
+  });
+}
+
+/* WAT DE VORM BETEKENT VOOR EEN ENERGIEPLAN, en alleen wanneer de kaart iets
+   zegt wat gevolgen heeft. Geen alinea bij een gewoon blokvormig terrein: dan
+   valt er niets te melden en zou de tekst op elke pagina hetzelfde staan. */
+function sectieVormGevolg(grens, r, naam) {
+  if (!grens) return null;
+  const langgerekt = grens.compactheid !== null && grens.compactheid < VORMGRENZEN.langgerekt_onder;
+  const losseDelen = grens.aantal_vlakken > 2;
+  if (!langgerekt && !losseDelen) return null;
+
+  const delen = [];
+  if (langgerekt) {
+    delen.push(`<p>${esc(naam)} is langgerekt: de omtrek is groot ten opzichte van het oppervlak `
+      + `(compactheid ${String(grens.compactheid).replace('.', ',')}; het middelste kwart van de `
+      + `Nederlandse terreinen zit tussen ${String(VORMGRENZEN.langgerekt_onder).replace('.', ',')} `
+      + `en ${String(VORMGRENZEN.compact_boven).replace('.', ',')}). Voor een gezamenlijke `
+      + 'energievoorziening telt dat: de afstand tussen de verste twee aansluitingen bepaalt de '
+      + 'kabellengte van een onderling net, en bij een lint loopt die snel op. Een opstelling per '
+      + 'cluster is dan vaak goedkoper dan één centrale.</p>');
+  }
+  if (losseDelen) {
+    delen.push(`<p>Het terrein bestaat uit ${grens.aantal_vlakken} losse delen. Een energiehub of `
+      + 'een gedeelde batterij werkt per deel, niet per terrein: wat tussen de delen ligt — een '
+      + 'weg, een watergang, andere bestemming — moet worden overgestoken en dat is een '
+      + 'vergunningsvraag en geen technische.</p>');
+  }
+
+  /* DE BRONREGEL HOORT IN DEZE SECTIE, en dat is met poort 10 gevonden. Deze
+     alinea's noemen een compactheid en een aantal vlakken, en poort 10 van
+     audit.mjs zoekt binnen elke `<section>` met een cijfer een zichtbare
+     `data-bron`-alinea. `noot` rendert gewone tekst en telt dus niet. Gemeten
+     gevolg zonder deze regel: elke terreinpagina blokkerend rood, 1.107 keer
+     dezelfde bevinding. */
+  return tekstsectie({
+    kop: 'Wat de vorm betekent voor een gezamenlijke voorziening',
+    prose: `${delen.join('')}<p>Dit volgt uit de ingetekende terreingrens. Wat het voor úw `
+      + 'aansluiting betekent, hangt af van de plek van uw pand op het terrein; dat staat in de '
+      + 'gebiedsrapportage.</p>',
+    bronnen: bronnenVoor(r),
+  });
+}
+
+/* ============================================================================
+   DE PANDEN OP HET TERREIN — DAKVLAK, BOUWJAAR EN GEBRUIKSMIX
+   ----------------------------------------------------------------------------
+   §3 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md vraagt
+   het dakoppervlak per terrein en de sectormix per terrein. Beide staan hier,
+   uit één bron die per pand antwoordt: de BAG-pandenlaag van PDOK, toegewezen
+   aan het terrein waarin het zwaartepunt van het pand ligt. Zie de kop van
+   scripts/seo/haal-panden.mjs.
+
+   DIT IS HET MEEST ONDERSCHEIDENDE BLOK OP DE PAGINA, en dat is geen smaak maar
+   meetkunde: een terrein van 11 ha met 14 panden uit 1968 en een
+   bebouwingsgraad van 31 % is een andere plek dan een terrein van 11 ha met 3
+   panden uit 2019 en 58 % bebouwing, en geen van die getallen staat in het
+   IBIS-register.
+
+   GEEN kWp OP DEZE PAGINA, en dat is een grendel die blijft staan. Met het
+   gemeten dakvlak en de gemeten bebouwingsgraad zou een kWp-getal binnen
+   handbereik lijken, maar de omrekening gebruikt `M2_PER_KWP = 5` uit
+   module-gebied.mjs en die noemt zichzelf "een AANNAME over de maat van een
+   module, geen meting". Het dakvlak staat er dus als dakvlak; de omrekening
+   gebeurt in de rapportage, mét die aanname erbij. */
+function sectiePanden(panden, grens, r, naam) {
+  if (!panden || !panden.panden) return null;
+  const regels = [];
+  const graad = bebouwingsgraad(panden, grens);
+
+  regels.push(['Panden binnen de terreingrens', `${getal(panden.panden)}`
+    + (panden.panden_in_gebruik !== panden.panden
+      ? ` — waarvan ${getal(panden.panden_in_gebruik)} met de status 'in gebruik'` : '')]);
+  regels.push(['Gezamenlijk dakvlak (plat gerekend)',
+    `${getal(Math.round(panden.dakvlak_m2_plat))} m² — ${ha(panden.dakvlak_m2_plat / 10000)}`]);
+  if (graad !== null) {
+    regels.push(['Bebouwingsgraad', `${(graad * 100).toFixed(1).replace('.', ',')} % van het `
+      + 'oppervlak binnen de grens is bebouwd']);
+  }
+  if (panden.grondvlak_grootste_m2) {
+    regels.push(['Grootste pand', `${getal(panden.grondvlak_grootste_m2)} m² grondvlak`]);
+  }
+  if (panden.bouwjaar_oudste && panden.bouwjaar_nieuwste) {
+    regels.push(['Bouwjaren', panden.bouwjaar_oudste === panden.bouwjaar_nieuwste
+      ? String(panden.bouwjaar_oudste)
+      : `${panden.bouwjaar_oudste} tot ${panden.bouwjaar_nieuwste}, mediaan `
+        + `${panden.bouwjaar_mediaan}`]);
+  }
+  if (panden.panden_voor_1992 > 0) {
+    regels.push(['Panden van vóór 1992', `${getal(panden.panden_voor_1992)} — gebouwd vóór de `
+      + 'eerste landelijke isolatie-eis in het Bouwbesluit']);
+  }
+  if (panden.verblijfsobjecten) {
+    regels.push(['Verblijfsobjecten (bedrijfseenheden)', getal(panden.verblijfsobjecten)]);
+  }
+  const mix = Object.entries(panden.gebruiksmix || {}).filter(([k]) => k !== 'onbekend').slice(0, 4);
+  if (mix.length) {
+    regels.push(['Gebruiksfuncties van de panden',
+      mix.map(([k, v]) => `${k} ${getal(v)}×`).join(' · ')]);
+  }
+  if (regels.length < 3) return null;
+
+  return specs({
+    kop: `De bebouwing op ${naam}`,
+    rijen: regels,
+    noot: 'Geteld uit de BAG: elk pand hoort bij het terrein waarin zijn zwaartepunt ligt. Het '
+      + 'dakvlak is de som van de pandvoetafdrukken en geldt dus voor een plat dak; de werkelijke '
+      + 'dakvorm per pand staat in 3DBAG en is in deze laag niet meegenomen. Wat dit dakvlak aan '
+      + 'zonvermogen kan dragen, hangt af van de paneelmaat en de dakconstructie, en dat staat in '
+      + 'de gebiedsrapportage en niet op deze pagina.',
+    bronnen: [
+      ...bronnenVoor(r),
+      {
+        naam: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK',
+        url: 'https://service.pdok.nl/lv/bag/wfs/v2_0',
+        opgehaald: pandenBronDatum(),
+      },
+    ],
+  });
+}
+
+/* WAT DE BEBOUWING BETEKENT, en alleen wanneer de getallen iets zeggen dat
+   gevolgen heeft. Geen alinea bij een terrein zonder opvallende stand: dan zou
+   dezelfde tekst op elke pagina staan en is zij gedeelde in plaats van eigen
+   inhoud. */
+function sectiePandenGevolg(panden, grens, naam) {
+  if (!panden || !panden.panden) return null;
+  const graad = bebouwingsgraad(panden, grens);
+  const oud = panden.panden_voor_1992;
+  const deelOud = panden.panden ? oud / panden.panden : 0;
+  const delen = [];
+
+  if (panden.dakvlak_m2_plat >= 20000) {
+    delen.push(`<p>Op ${esc(naam)} ligt samen ${esc(ha(panden.dakvlak_m2_plat / 10000))} dakvlak. `
+      + 'Dat is de belangrijkste onbenutte vierkante meter van een bedrijventerrein: hij draagt '
+      + 'geen huur, kost geen grond en is in bezit van de bedrijven die er al zitten. Wat er aan '
+      + 'zonvermogen op past en wat de dakconstructie toelaat, is per pand een eigen vraag.</p>');
+  }
+  if (deelOud >= 0.5 && oud >= 3) {
+    delen.push(`<p>${esc(getal(oud))} van de ${esc(getal(panden.panden))} panden zijn gebouwd vóór `
+      + '1992, het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit. Bij een hal uit '
+      + 'die tijd zijn twee dingen vaker een vraag dan bij nieuwbouw: of het dak het gewicht van '
+      + 'panelen draagt, en of de warmtevraag niet eerst met isolatie omlaag moet voordat een '
+      + 'warmtepomp iets oplevert.</p>');
+  }
+  if (graad !== null && graad < 0.2 && panden.panden >= 3) {
+    delen.push(`<p>De bebouwingsgraad is ${(graad * 100).toFixed(1).replace('.', ',')} procent: het `
+      + 'grootste deel van het terrein is niet bebouwd. Dat verandert waar de ruimte zit — '
+      + 'carports, veldopstellingen en een batterij op een eigen plek zijn hier eerder mogelijk '
+      + 'dan op een vol gebouwd terrein, en dat is een vergunningsvraag bij de gemeente.</p>');
+  }
+  if (!delen.length) return null;
+
+  return tekstsectie({
+    kop: 'Wat de bebouwing betekent voor een energieplan',
+    prose: `${delen.join('')}<p>Dit volgt uit de BAG-panden binnen de terreingrens. Wat het voor `
+      + 'úw pand betekent, hangt af van uw dak, uw aansluiting en uw verbruik; dat staat in de '
+      + 'rapportage.</p>',
+    bronnen: [{
+      naam: 'Basisregistratie Adressen en Gebouwen (BAG) via PDOK',
+      url: 'https://service.pdok.nl/lv/bag/wfs/v2_0',
+      opgehaald: pandenBronDatum(),
+    }],
   });
 }
 
@@ -674,7 +908,11 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
 
     const secties = [
       sectieOmvang(r, naam),
+      sectieVorm(t.grens, r, naam),
+      sectiePanden(t.panden, t.grens, r, naam),
       sectieGemeente(g, ctx, naam, ctxBronnen),
+      sectieVormGevolg(t.grens, r, naam),
+      sectiePandenGevolg(t.panden, t.grens, naam),
       sectieRuimte(r, naam, g.naam),
       sectieVeroudering(r, naam),
       sectieMilieucategorie(r, naam),
