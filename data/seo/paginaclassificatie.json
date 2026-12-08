@@ -380,8 +380,8 @@
     "aantal_paginas": 1278,
     "per_paginatype": {
       "gemeente": 1141,
-      "kennis": 39,
-      "overig": 19,
+      "kennis": 40,
+      "overig": 18,
       "project": 16,
       "sector": 16,
       "oplossing": 12,
@@ -410,7 +410,7 @@
     },
     "zonder_product": 18,
     "per_rapportagetype": {
-      "gebiedsrapportage": 1155,
+      "gebiedsrapportage": 1156,
       "netcongestieanalyse": 22,
       "vastgoedenergieanalyse": 17,
       "zonpotentieel": 15,
@@ -424,9 +424,9 @@
       "vve-analyse": 2,
       "bedrijventerreinrapportage": 1
     },
-    "zonder_rapportagetype": 26,
+    "zonder_rapportagetype": 25,
     "per_vastgoedcontext": {
-      "gebied": 1158,
+      "gebied": 1159,
       "complex": 7,
       "bedrijfspand": 6,
       "logistiek": 3,
@@ -438,7 +438,7 @@
       "vve": 1,
       "winkelcentrum": 1
     },
-    "zonder_vastgoedcontext": 94,
+    "zonder_vastgoedcontext": 93,
     "per_geografieniveau": {
       "gemeente": 1155,
       "land": 91,
@@ -447,9 +447,9 @@
       "plaats": 2
     },
     "per_publicatiestatus": {
-      "bestaand-zonder-conversieweg": 825,
+      "bestaand-zonder-conversieweg": 826,
       "bestaand-te-verbeteren": 427,
-      "bestaand": 26
+      "bestaand": 25
     },
     "zonder_conversieweg": 19,
     "zonder_conversieweg_urls": [
@@ -83975,8 +83975,8 @@
       "titel": "Dakvlak op bedrijventerreinen: 26.415 ha | Vibe Energy",
       "h1": "Hoeveel dak ligt er op de bedrijventerreinen van Nederland?",
       "beschrijving": "Hoeveel dak ligt er op Nederlandse bedrijventerreinen? Wij hebben het geteld: 292.307 panden binnen 3.586 terreingrenzen, 26.415 hectare dakvlak. Met de methode erbij.",
-      "paginatype": "overig",
-      "paginatype_grond": "geen routebesluit en geen regel van toepassing",
+      "paginatype": "kennis",
+      "paginatype_grond": "h1 over het dakvlak op 3.586 bedrijventerreinen — een som over een terreingrens, dus een gebiedsvraag; bedrijventerreinrapportage staat UIT op G5_BELOFTE",
       "intentie_primair": "hoeveel dakvlak er op Nederlandse bedrijventerreinen ligt — een eigen landelijke telling uit IBIS en de BAG",
       "intentie_secundair": [],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
@@ -83992,16 +83992,16 @@
         "bron": "schema.org areaServed op de pagina zelf",
         "grond": null
       },
-      "vastgoedcontext": null,
-      "vastgoedcontext_label": null,
-      "vastgoedcontext_entiteit": null,
+      "vastgoedcontext": "gebied",
+      "vastgoedcontext_label": "Gebiedsrapportage",
+      "vastgoedcontext_entiteit": "gebied",
       "cta_oorspronkelijk": [],
       "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94",
-          "tekst": "Plan een adviesgesprek"
+          "href": "/aanvraag?van=kennis%2Fdakvlak-op-bedrijventerreinen&p=gebiedsadvies&type=gebied&intentie=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94&paginatype=kennis&rapportagetype=gebiedsrapportage",
+          "tekst": "Vraag de gebiedsrapportage aan"
         },
         {
           "href": "/sectoren/bedrijventerreinen",
@@ -84009,34 +84009,55 @@
         }
       ],
       "cta_actueel_formulier": false,
-      "cta_gewenst": null,
-      "cta_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
-      "cta_secundair": null,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=kennis%2Fdakvlak-op-bedrijventerreinen&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype gebiedsrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
       "conversiestatus_oorspronkelijk": "GEEN_WEG",
       "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
-      "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94, maar zonder enige context over de pagina",
-      "conversiestatus_gewenst": "NIET_GEWENST",
-      "conversiestatus_gewenst_grond": "zonder rapportagetype is er geen aanvraag om te doen; een knop zou een product beloven dat deze pagina niet heeft",
-      "implementatiestatus": "NIET_VAN_TOEPASSING",
-      "implementatiestatus_grond": "deze pagina hoort geen conversieweg te hebben, dus er is niets aan te sluiten",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=gebiedsrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
       "productiestatus": "NIET_GEMETEN",
       "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
       "conversieweg": true,
-      "rapportagetype": null,
-      "rapportagetype_entiteit": null,
-      "modules": [],
-      "modules_grond": "geen rapportagetype, dus geen modules",
+      "rapportagetype": "gebiedsrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "netbeheerder",
+        "kansen",
+        "subsidies",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van gebiedsrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
       "indexeerbaar": true,
       "robots": "index, follow",
       "doorverwijzing_naar": null,
       "canonical": "https://www.vibeenergy.nl/kennis/dakvlak-op-bedrijventerreinen",
       "canonical_klopt": true,
-      "datavereisten": [],
-      "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
-      "publicatiestatus": "bestaand",
-      "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "b5071e28695e8201"
+      "datavereisten": [
+        "gemeente"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "d6bebe3d4340ca54"
     },
     {
       "url": "/kennis/ems-energiemanagementsysteem",

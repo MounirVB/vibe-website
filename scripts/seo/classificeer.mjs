@@ -463,6 +463,27 @@ const ROUTEBESLUITEN = {
     'knop "Laat uw laadplein doorrekenen"; de beschrijving gaat over verdeelstrategie en fasebalans'],
   'kennis/netaansluiting-aanvragen': ['kennis', 'netcongestieanalyse', null,
     'h1 "Een netaansluiting aanvragen of verzwaren"; knop "Laat uw aanvraag onderbouwen"'],
+  /* DE LANDELIJKE DAKANALYSE — EEN GEBIEDSVRAAG EN GEEN PANDVRAAG.
+     Deze pagina viel zonder rij op `paginatype: overig` met
+     `rapportagetype: null`, en dan levert `conversieVoor()` null: een
+     gepubliceerde pagina buiten de conversielaag. Dat is precies de val die
+     het blok boven de pSEO-families beschrijft, en zij werd op 8 december 2026
+     door `conversie.test.mjs` gevonden — de dag dat de pagina live ging.
+
+     `gebiedsrapportage` EN NIET `zonpotentieel`, en dat is een inhoudelijke
+     keuze met een grond. De pagina zegt met opzet NIETS over een individueel
+     pand en NIETS over kWp; haar hele onderwerp is de som over een
+     terreingrens. Een zonpotentieelrapport is per object en zou dus een
+     andere vraag beantwoorden dan de pagina stelt.
+
+     EN NIET `bedrijventerreinrapportage`, hoe goed die naam hier ook past: die
+     vlag staat in data/seo/vlaggen.json UIT op G5_BELOFTE. Zou deze rij hem
+     toch gebruiken, dan belooft de pagina een afbakening die de motor niet
+     levert. Gaat die vlag aan, dan hoort deze rij mee te veranderen — net als
+     de afleiding voor de 804 terreinpagina's. */
+  'kennis/dakvlak-op-bedrijventerreinen': ['kennis', 'gebiedsrapportage', 'gebied',
+    'h1 over het dakvlak op 3.586 bedrijventerreinen — een som over een terreingrens, dus een '
+    + 'gebiedsvraag; bedrijventerreinrapportage staat UIT op G5_BELOFTE'],
   'kennis/netcongestie-uitgelegd': ['kennis', 'netcongestieanalyse', null,
     'h1 "Netcongestie: waar in het net de grens werkelijk zit"'],
   'kennis/normen-en-keuringen': ['kennis', null, null,
