@@ -344,6 +344,21 @@ jobs:
         # aangesloten knoppen met exitcode 0 en zonder melding.
         run: node scripts/seo/classificeer.mjs --controle
 
+      - name: Conversiedekking — de acht velden van §5 over alle indexeerbare routes
+        # §5 van de dertiende opdracht vraagt ALLE indexeerbare routes te
+        # controleren op acht velden, en noemt ze bij naam. Die acht zaten over
+        # vijf lagen verdeeld — classificatie, conversie, integratie, de
+        # aanvraagpagina en de CRM-adapter — en juist DAARTUSSEN zat het gat:
+        # een parameter die de pagina meestuurt en die aan de andere kant door
+        # niemand wordt gelezen, is in geen van die lagen een bevinding.
+        #
+        # Deze poort faalt óók op een route die in GEEN van de vijf uitkomsten
+        # van data/seo/conversie-integratie.json staat. Dat is de regel waar §5
+        # om vraagt: "Voorkom dat nieuwe pagina's buiten de conversielaag
+        # worden gepubliceerd" — een nieuwe pagina staat er per definitie niet
+        # in en valt dus op.
+        run: node scripts/seo/conversiedekking.mjs
+
       - name: Authority Engine — de keten draait offline
         # Oogst → filter → vertaal → toets → schrijf, uit de fixtures. Nul
         # netwerkverzoeken. Deze laag had negen modules, 142 toetsen en geen
