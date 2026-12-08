@@ -3,7 +3,7 @@
  "modus": "aansluiten",
  "telling": {
   "UITGEZONDERD": 25,
-  "AANGESLOTEN": 817,
+  "AANGESLOTEN": 818,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
   "ONGEWIJZIGD": 2
@@ -9435,6 +9435,17 @@
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20energiebesparingsplicht%20voor%20de%20activiteit&amp;paginatype=kennis&amp;product=zon&amp;rapportagetype=vastgoedenergieanalyse",
    "naar": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&p=pandadvies&intentie=Energiebesparingsplicht%20voor%20de%20activiteit%3A%202%20criteria%20uit%20d&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "tekst": "Vraag de vastgoedenergieanalyse aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/verplichtingen/informatieplicht-energiebesparing",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "vastgoedenergieanalyse",
+   "aan": true,
+   "van": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20informatieplicht%20energiebesparing&amp;paginatype=kennis&amp;product=ems&amp;rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&p=pandadvies&intentie=Informatieplicht%20energiebesparing%3A%202%20criteria%20uit%20de%20regelin&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2

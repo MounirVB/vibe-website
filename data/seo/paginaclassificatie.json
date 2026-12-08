@@ -377,10 +377,10 @@
     "geografie_plaats": "Niveau \"plaats\" betekent: de pagina gaat over een plaats die geen eigen gemeente is. \"naam\" noemt dan de gemeente waarin die plaats ligt volgens data/geo/plaatsresolutie.json, zodat de naam controleerbaar blijft; \"plaats\" noemt de plaats zoals de pagina hem noemt."
   },
   "samenvatting": {
-    "aantal_paginas": 872,
+    "aantal_paginas": 873,
     "per_paginatype": {
       "gemeente": 743,
-      "kennis": 32,
+      "kennis": 33,
       "overig": 18,
       "project": 16,
       "sector": 16,
@@ -408,13 +408,13 @@
       "noodstroom": 2,
       "warmtepomp": 1
     },
-    "zonder_product": 12,
+    "zonder_product": 13,
     "per_rapportagetype": {
       "gebiedsrapportage": 757,
       "netcongestieanalyse": 22,
       "zonpotentieel": 15,
       "ems-verkenning": 11,
-      "vastgoedenergieanalyse": 10,
+      "vastgoedenergieanalyse": 11,
       "laadpleinanalyse": 7,
       "batterijverkenning": 6,
       "subsidieverkenning": 5,
@@ -438,9 +438,9 @@
       "vve": 1,
       "winkelcentrum": 1
     },
-    "zonder_vastgoedcontext": 86,
+    "zonder_vastgoedcontext": 87,
     "per_geografieniveau": {
-      "land": 477,
+      "land": 478,
       "gemeente": 363,
       "geen": 18,
       "provincie": 12,
@@ -448,7 +448,7 @@
     },
     "per_publicatiestatus": {
       "bestaand-te-verbeteren": 427,
-      "bestaand-zonder-conversieweg": 420,
+      "bestaand-zonder-conversieweg": 421,
       "bestaand": 25
     },
     "zonder_conversieweg": 19,
@@ -96697,6 +96697,101 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "c4373dce73f93889"
+    },
+    {
+      "url": "/verplichtingen/informatieplicht-energiebesparing",
+      "bestand": "verplichtingen/informatieplicht-energiebesparing.html",
+      "titel": "Informatieplicht energiebesparing: 2 criteria uit de regeling zelf | V",
+      "h1": "Informatieplicht energiebesparing — waar de grens volgens Besluit activiteiten leefomgeving artikel 5.15a precies ligt",
+      "beschrijving": "Uit de regeling: Wie een energiebesparingsplicht heeft, verstrekt eenmaal per vier jaar aan het bevoegd gezag een overzicht van de getroffen maatregelen en he",
+      "paginatype": "kennis",
+      "paginatype_grond": "pad verplichtingen/<verplichting> en h1 \"Informatieplicht energiebesparing — waar de grens volgens Besluit activiteiten leefomgeving artikel 5.15a precies ligt\" — één wettelijke verplichting met de grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting",
+      "intentie_primair": "Informatieplicht energiebesparing: 2 criteria uit de regeling zelf | V",
+      "intentie_secundair": [],
+      "intentie_bron": "de titel van de pagina; deze route staat niet in nationaal-doel.json",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "product": [],
+      "product_herkomst": {},
+      "product_grond": "geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org",
+      "geografie": {
+        "niveau": "land",
+        "naam": "Nederland",
+        "plaats": null,
+        "bron": "schema.org areaServed op de pagina zelf",
+        "grond": null
+      },
+      "vastgoedcontext": null,
+      "vastgoedcontext_label": null,
+      "vastgoedcontext_entiteit": null,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&p=pandadvies&intentie=Informatieplicht%20energiebesparing%3A%202%20criteria%20uit%20de%20regelin&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+          "tekst": "Vraag de vastgoedenergieanalyse aan"
+        },
+        {
+          "href": "/kennis",
+          "tekst": "Kennisbank"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor uw pand aan",
+        "href": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&p=pandadvies",
+        "propositie": "pandadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype vastgoedenergieanalyse vraagt pand-gegevens, en de propositie \"pandadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"pand\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=vastgoedenergieanalyse naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"pandadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "vastgoedenergieanalyse",
+      "rapportagetype_entiteit": "pand",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebouwkenmerken",
+        "dak",
+        "kansen",
+        "subsidies",
+        "netbeheerder",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van vastgoedenergieanalyse, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/verplichtingen/informatieplicht-energiebesparing",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "straat",
+        "huisnummer",
+        "postcode",
+        "plaats",
+        "vastgoedtype"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
+      "vingerafdruk": "5f51cb84dbcabd68"
     },
     {
       "url": "/verplichtingen/laadpunt-bestaand-gebouw",

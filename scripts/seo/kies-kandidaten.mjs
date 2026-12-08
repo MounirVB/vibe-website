@@ -55,6 +55,32 @@ import { interneLinksVoor, INTERNE_LINKS } from './pseo/publicatiegereed.mjs';
 
 const ONDERGRENS_LINKS = INTERNE_LINKS.ondergrens;
 
+/* DE VASTE LINKS DIE DE RENDERER GARANDEERT, per familie. Deze twee tabellen
+   zijn een KOPIE van `OMHOOG` en `KRUIMELOUDER` in genereer-kandidaten.mjs, en
+   dat is bewust: die module importeert `leesSelectie()` uit dit bestand, dus
+   een import de andere kant op zou een cirkel geven. `test/kandidaatselectie.test.mjs`
+   legt de twee naast elkaar en wordt rood zodra zij uiteenlopen — dan is dit
+   voorfilter strenger of soepeler geworden dan de pagina die het nabootst. */
+export const OMHOOG_PER_FAMILIE = Object.freeze({
+  netbeheerder: ['netcongestie', 'kennis/netaansluiting-aanvragen', 'systeem-energieopslag'],
+  transportvorm: ['kennis/netaansluiting-aanvragen', 'systeem-energieopslag', 'kennis/peak-shaving'],
+  verplichting: ['verduurzaming-bedrijfspanden', 'systeem-zonnepanelen', 'kennis/ems-energiemanagementsysteem'],
+  initiatief: ['energy-hubs', 'netcongestie'],
+  subsidieregeling: ['subsidies', 'kennis/subsidiemechanismen'],
+});
+
+export const KRUIMELOUDER_ROUTE = Object.freeze({
+  netbeheerder: 'netcongestie',
+  transportvorm: 'netcongestie',
+  verplichting: 'kennis',
+  initiatief: 'kennis',
+  woonplaats: 'regios',
+  vastgoedtype: 'sectoren',
+  subsidieregeling: 'subsidies',
+  provincie: 'regios',
+  netbeheerder_gemeente: 'netcongestie',
+});
+
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = resolve(HIER, '..', '..');
 export const SELECTIEPAD = resolve(WORTEL, 'data', 'seo', 'kandidaatselectie.json');
@@ -209,10 +235,32 @@ export function kies({ nu = new Date('2026-12-05T12:00:00Z'), alGepubliceerd = n
        pSEO-routes zelf tellen niet mee — die zijn juist wat hier wordt
        besloten — dus dit is een ondergrens: de zustergroep in de renderer
        voegt er nog aan toe. */
-    const nLinks = (interneLinksVoor(k) || [])
+    const uitFunctie = new Set((interneLinksVoor(k) || [])
       .map((l) => String(typeof l === 'string' ? l : (l.route || l.url || '')).replace(/^\//, ''))
-      .filter((r) => r && indexRoutes.has(r))
-      .length;
+      .filter((r) => r && indexRoutes.has(r)));
+
+    /* DE GEGARANDEERDE LINKS VAN DE RENDERER TELLEN MEE, en dat is een
+       correctie op een te streng voorfilter. `genereer-kandidaten.mjs` zet per
+       familie een groep "Breder kijken" met twee of drie vaste routes, plus de
+       kruimelouder. Die links bestaan zeker — zij hangen niet aan de selectie —
+       maar `interneLinksVoor()` kent ze niet.
+
+       Gemeten gevolg van ze weglaten: /verplichtingen/informatieplicht-
+       energiebesparing haalde alle acht poorten en viel af op 4 links, terwijl
+       zijn gerenderde pagina er met de groep erbij 7 draagt. Een voorfilter dat
+       strenger is dan de poort die het nabootst, weigert pagina's die de poort
+       zou doorlaten — en dat is net zo fout als te soepel zijn.
+
+       De ZUSTERS tellen nog steeds niet mee: hoeveel zusters er zijn, hangt
+       wél aan de selectie, en dat zou de kringverwijzing terugbrengen. Dit
+       blijft dus een ondergrens. */
+    for (const o of (OMHOOG_PER_FAMILIE[k.familie] || [])) {
+      if (indexRoutes.has(o)) uitFunctie.add(o);
+    }
+    const ouderroute = KRUIMELOUDER_ROUTE[k.familie];
+    if (ouderroute && indexRoutes.has(ouderroute)) uitFunctie.add(ouderroute);
+
+    const nLinks = uitFunctie.size;
     if (nLinks < ONDERGRENS_LINKS) {
       afgewezen.push({
         route, familie: k.familie, staat: 'PENDING',

@@ -13,7 +13,7 @@
    ========================================================================== */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -483,9 +483,35 @@ test('de pilot keurt niet alles goed — dan zouden er geen poorten zijn', () =>
   assert.ok(t.kandidaten >= 30, `maar ${t.kandidaten} kandidaten; de opdracht vraagt er minstens 30`);
   assert.ok(t.door > 0, 'geen enkele kandidaat komt door — dan meet de engine niets');
   assert.ok(t.door < t.kandidaten, 'alles goedgekeurd: de poorten doen niets');
+  /* ══ MEER DAN ÉÉN FAMILIE, GETELD OVER ALLES WAT DE ENGINE OOIT GOEDKEURDE
+     Hier stond deze assertie op de HUIDIGE doorgelatenen, en dat werkte zolang
+     de engine niets publiceerde. Sinds 8 december 2026 staan acht van zijn
+     winnaars live, en een gepubliceerde kandidaat wijst zichzelf af: zijn
+     feiten zitten dan in het corpus waartegen P2 hem meet. Wat er overblijft
+     zijn de kandidaten uit families die nog NIET aan de beurt waren — gemeten
+     drie, alle drie transportvormen — en dan meldt deze toets "alles komt uit
+     één familie" terwijl de engine juist drie families heeft goedgekeurd.
+
+     De eigenschap die telt is: de engine keurt niet maar één soort goed. Die
+     wordt nu gemeten over de huidige winnaars PLUS het publicatieverslag in
+     data/seo/kandidaatselectie.json, want dat register bewaart per
+     gepubliceerde kandidaat zijn familie en zijn volledige poortoordeel van
+     vóór publicatie. Zou de engine ooit werkelijk op één familie vastlopen,
+     dan telt dit nog steeds één en wordt het rood. */
+  const families = new Set(
+    Object.entries(t.per_familie).filter(([, v]) => v.door > 0).map(([f]) => f)
+  );
+  const selectiepad = join(WORTEL, 'data', 'seo', 'kandidaatselectie.json');
+  if (existsSync(selectiepad)) {
+    const sel = JSON.parse(readFileSync(selectiepad, 'utf8'));
+    for (const k of sel.kandidaten || []) {
+      if (k.staat === 'INDEX' && k.familie) families.add(k.familie);
+    }
+  }
   assert.ok(
-    Object.values(t.per_familie).filter((v) => v.door > 0).length >= 2,
-    'alles komt uit één familie'
+    families.size >= 2,
+    `alles komt uit één familie (${[...families].join(', ') || 'geen'}). Geteld over de huidige `
+    + 'doorgelatenen plus het publicatieverslag; een engine die maar één soort goedkeurt, meet niets.'
   );
 });
 
