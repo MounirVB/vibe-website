@@ -20,14 +20,14 @@ bij de eerste regel die niet AFGEROND is.**
 | **Netbeheerders** | **GEPUBLICEERD** | 1 live (`/netbeheerders/enexis`) | 6 overige netbeheerders vallen om op P2 of P6; gemeten per kandidaat in `data/seo/kandidaatselectie.json` |
 | **Transportvormen** | **GEPUBLICEERD** | 2 live (`congestieverzachter`, `gto-liander`) | 37 overige vormen, met per vorm de poort die weigert |
 | **Wettelijke verplichtingen** | **GEPUBLICEERD** | 4 live | `informatieplicht-energiebesparing` haalt alle poorten maar rendert 4 interne links tegen een ondergrens van 6 |
-| **Subsidieregelingen** | AFGEROND voor deze databron | 3 live (SPRILA, Flex-e, EIA) | 4 regelingen in `data/subsidies/regelingen.json` zonder eigen pagina: SDE++, DUMAVA, SVVE, lokale regelingen |
+| **Subsidieregelingen** | **AFGEROND voor deze databron** | **6 live** (SPRILA, Flex-e, EIA, SVVE, DUMAVA, SDE++) | alleen `lokaal` resteert, en die wordt NIET gepubliceerd: loketstand NIET_GEMETEN, geen bedragen, geen budget |
 | **Sectoren** | BESTOND AL | 16 live | geen openstaande kans gemeten |
 | **Vastgoedtypen** | GEBLOKKEERD | 0 | registeradvies UITSTELLEN; geen directiebesluit dat dit omdraait |
 | **Energie-initiatieven** | GEBLOKKEERD | 0 | registeradvies AFWIJZEN; geen directiebesluit dat dit omdraait |
 | **Steden en dorpen (woonplaats)** | GEBLOKKEERD | 0 | geen rij in het entiteitregister, dus de zoekvraag is nooit gemeten. Dat is een reden om te weigeren, niet om te gokken |
 | **Netbeheerder × gemeente** | GEBLOKKEERD | 0 | registeradvies AFWIJZEN; 342 kandidaten vallen op P1 |
 | **Authority en GEO** | NIET GEMETEN IN DEZE RONDE | — | de Authority-producten zijn in deze sessie niet geïnventariseerd |
-| **Automatische contentgeneratie** | **OPERATIONEEL** | 818 van de 852 live pagina's zonder eigen bronbestand | — |
+| **Automatische contentgeneratie** | **OPERATIONEEL** | 821 van de 855 live pagina's zonder eigen bronbestand | — |
 | **Automatische publicatie** | **OPERATIONEEL MET EEN POORT** | twee bevroren besluitregisters, 20 sitepoorten | — |
 | **Automatische actualisatie** | NIET GEPLAND | `scripts/sync/` draait met de hand | kostenbesluit; zie §8 van `14-verslag-landelijke-pseo.md` |
 | **Conversie en CRM** | **GEVALIDEERD** | elke nieuwe pagina draagt een CTA met attributie | — |
@@ -39,13 +39,30 @@ bij de eerste regel die niet AFGEROND is.**
 
 | | vóór | na |
 |---|---|---|
-| INDEX-routes | 845 | **852** |
+| INDEX-routes | 845 | **855** |
 | waarvan bedrijventerrein | 406 | 406 |
+| waarvan gemeente | 337 | 337 |
 | waarvan pSEO-kandidaat | 0 | **7** |
-| automatisch gegenereerd | 811 | **818** |
+| waarvan subsidie | 3 | **6** |
+| automatisch gegenereerd | 811 | **821** |
 
-De zeven nieuwe pagina's: één netbeheerder, twee transportvormen en vier wettelijke
-verplichtingen. Elk met het volledige poortoordeel in `data/seo/kandidaatselectie.json`.
+De tien nieuwe pagina's: één netbeheerder, twee transportvormen, vier wettelijke verplichtingen en
+drie subsidieregelingen. De eerste zeven met hun volledige poortoordeel in
+`data/seo/kandidaatselectie.json`; de drie subsidiepagina's via de inhoudsmachine, uit de gemeten
+rijen van `data/subsidies/regelingen.json`.
+
+**Nagemeten op productie** — `https://www.vibeenergy.nl`, niet op de werkboom:
+
+| meting | uitkomst |
+|---|---|
+| de tien nieuwe URL's | **10 van 10 geeft 200** |
+| `/verplichtingen/label-c-kantoor` | 621 woorden, 4 bronregels, 9 interne links, geen pilotvlag, CTA → 200 |
+| `/subsidies/svve` | 938 woorden, 7 bronregels, 9 interne links, CTA `Vraag de VvE-analyse aan` → 200 |
+| sitemap-nationaal | 7 regels voor de drie pSEO-families, 6 voor subsidies |
+| robots.txt | noemt **857** sitemap-URL's, zelf bijgewerkt |
+| `/kennis` → verplichtingen | 4 links |
+| `/netcongestie` → transportvormen en netbeheerders | 3 links |
+| regressie op het bestaande | `/`, `/contact`, `/energieadvies`, `/aanvraag`, `/subsidies`, `/regios`, `/kennis`, `/netcongestie`, `/sectoren/bedrijventerreinen`, `/bedrijventerreinen/emmen/bargermeer` — alle 200; api `/health` ok |
 
 ---
 
