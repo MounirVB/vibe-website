@@ -55,6 +55,7 @@
    met "op basis van de gemeten kwaliteit".
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -134,6 +135,38 @@ export function tekstVanMain(html) {
    de selectie STRENGER (zij kiest onder 0,58 in plaats van onder 0,59) en
    levert dus eerder minder pagina's dan meer. De poortdrempel is niet
    aangeraakt; §10 van de elfde opdracht verbiedt dat ook. */
+/* ──── 0,02 BLIJFT 0,02, EN DE OMWEG DAARHEEN HOORT HIER TE STAAN ──────────
+   Op 9 december 2026 viel poort 11 — een VERPLICHTE poort — op de gebouwde
+   boom: `bedrijventerreinen/veendam/beneden-dwarsdiep` tegen
+   `bedrijventerreinen/veendam/dallen-i-ind-weg-meihuizenweg`, jaccard 0,6036
+   tegen een drempel van 0,60.
+
+   IK HEB EERST DE MARGE VERHOOGD, EN DAT WAS DE VERKEERDE HENDEL. Gemeten:
+
+     marge 0,02   1.144 gekozen   hoogste in de selectie 0,6042
+     marge 0,03   1.107 gekozen   hoogste in de selectie 0,6042
+     marge 0,04   1.093 gekozen   hoogste in de selectie 0,5963
+     marge 0,05   1.093 gekozen   hoogste in de selectie 0,5963
+     marge 0,06   1.093 gekozen   hoogste in de selectie 0,5963
+
+   Vanaf 0,04 verandert er niets meer: de set loopt op een vast punt vast en het
+   overtredende paar blijft erin zitten. Een hendel die bij drie standen
+   hetzelfde resultaat geeft, is niet de hendel die het probleem bedient.
+
+   DE WERKELIJKE OORZAAK STOND IN `alPubliek` — zie het blok daar. Die lijst las
+   de VORIGE selectie, dus beschermde zij elke route die een eerdere lokale
+   ronde had gekozen tegen afwijzing op overlap. Het Veendam-paar was daardoor
+   onaantastbaar terwijl maar één van de twee werkelijk live stond. Met de
+   uitgerolde branch als bron verdwijnt die zelfbevestiging, en dan levert
+   dezelfde marge van 0,02 MEER pagina's met dezelfde overlapbovengrens:
+
+     marge 0,02   1.139 gekozen   hoogste in de selectie 0,5944
+     marge 0,03     988 gekozen   hoogste in de selectie 0,5944
+     marge 0,04     883 gekozen   hoogste in de selectie 0,5946
+
+   De marge gaat daarom terug naar de 0,02 / 0,03 die op 8 december 2026 is
+   gemeten. Zij staat nog steeds op haar eigen grond — de rest tussen deze
+   selectie en poort 11 — en niet op het Veendam-paar, dat een ander gebrek was. */
 export const MARGE = Object.freeze({ jaccard: 0.02, dekking: 0.03 });
 
 export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = null } = {}) {
@@ -290,14 +323,66 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
      Dat is op 8 december 2026 één keer werkelijk nodig geweest: de marge ging
      omhoog en de tussenstand van 1.107 routes zou anders als gepubliceerd zijn
      vastgehouden — inclusief elf paren die poort 11 juist afkeurde. */
+  /* ════════════════════════════════════════════════════════════════════════════
+     "AL PUBLIEK" BETEKENT LIVE, EN NIET "STOND IN MIJN VORIGE SELECTIE"
+     ----------------------------------------------------------------------------
+     Hier werd de VORIGE `terreinselectie.json` gelezen, en elke route die daar
+     op INDEX stond kreeg de bescherming uit `kiesUit()`: een al gepubliceerde
+     route die de drempel niet meer haalt, blijft staan, want offline halen is
+     een onomkeerbare stap die een mens neemt.
+
+     DIE BESCHERMING WAS TE RUIM, EN DAT IS GEMETEN. Op 9 december 2026 koos de
+     selectie 1.093 terreinen en poort 11 — een VERPLICHTE poort — viel erop:
+     `bedrijventerreinen/veendam/beneden-dwarsdiep` en
+     `bedrijventerreinen/veendam/dallen-i-ind-weg-meihuizenweg` haalden jaccard
+     0,6036 tegen een drempel van 0,60. Beide waren tegen rejectie beschermd,
+     want beide stonden in de vorige selectie.
+
+     Maar alleen de EERSTE staat werkelijk live: op
+     `release/productie-20261207` is beneden-dwarsdiep INDEX en
+     dallen-i PENDING. De tweede was een lokale keuze van een uur eerder die
+     nooit is uitgerold. Haar "offline halen" is dus geen onomkeerbare stap maar
+     simpelweg: niet publiceren.
+
+     EEN LOKALE SELECTIE KON ZICHZELF DUS ONAANTASTBAAR MAKEN. Eén ronde kiezen
+     volstond om een route voorgoed aan de overlapdrempel te laten ontsnappen —
+     precies het soort zelfbevestiging dat een poort moet uitsluiten.
+
+     DE BRON IS NU DE UITGEROLDE BRANCH, dezelfde die
+     `intelligence/ops/publicatiecontract.mjs` gebruikt en die in
+     `data/seo/productiebranch.json` met zijn meting staat. Is die ref hier niet
+     op te halen (verse checkout, geen netwerk), dan valt deze lijst terug op de
+     vorige selectie MET een regel op stderr — stil terugvallen zou de oude,
+     te ruime bescherming in stilte herstellen. */
   const alPubliek = (() => {
-    const bestaand = leesSelectie();
     const uit = new Map();
-    let i = 0;
-    for (const t of bestaand?.terreinen || []) {
-      if (t.staat === 'INDEX') uit.set(t.route, i++);
+    const uitRegister = (ruw) => {
+      const j = JSON.parse(ruw);
+      let i = 0;
+      for (const r of j.routes || []) {
+        if (r.staat === 'INDEX' && String(r.route).startsWith('bedrijventerreinen/')) {
+          uit.set(r.route, i++);
+        }
+      }
+    };
+    try {
+      const reg = JSON.parse(readFileSync(resolve(WORTEL, 'data', 'seo', 'productiebranch.json'), 'utf8'));
+      const ref = process.env.SEO_LIVE_REF || `origin/${reg.branch}`;
+      uitRegister(execFileSync('git', ['show', `${ref}:data/seo/routes.json`], {
+        cwd: WORTEL, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+      }));
+      return uit;
+    } catch (e) {
+      process.stderr.write(`(de uitgerolde branch is hier niet te lezen — ${String(e.message).split('\n')[0]}; `
+        + 'de bescherming van al gepubliceerde routes valt terug op de vorige selectie, '
+        + 'en die is ruimer)\n');
+      const bestaand = leesSelectie();
+      let i = 0;
+      for (const t of bestaand?.terreinen || []) {
+        if (t.staat === 'INDEX') uit.set(t.route, i++);
+      }
+      return uit;
     }
-    return uit;
   })();
 
   const kiesUit = (lijst, sets, woorden, links) => {
