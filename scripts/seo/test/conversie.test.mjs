@@ -36,6 +36,11 @@ import {
   PARAMETERALIASSEN, ATTRIBUTIEPARAMETERS, toegestaneParameters, MAXLENGTE,
   VERBODEN_BELOFTEN, VERBODEN_PARAMETERS, PRODUCTWOORDEN, BESTEMMING,
 } from '../conversie.mjs';
+/* DE NAAMVERGELIJKING KOMT UIT DE MODULE DIE HET TERREIN WERKELIJK OPZOEKT.
+   Een eigen kopie hier zou precies het verschil verbergen dat deze toetsen
+   moeten vinden: de parameter hoeft niet byte voor byte gelijk te zijn aan de
+   registernaam, hij moet HETZELFDE TERREIN aanwijzen. */
+import { normaliseerNaam } from '../../rapport/module-terrein.mjs';
 
 /* ============================================================================
    TWEE FUNCTIES MET DE NAAM conversieVoor, EN DAT IS GEEN TIKFOUT
@@ -78,6 +83,14 @@ const REISVELDEN = [
   'vastgoedtype', 'rol', 'straat', 'huisnummer', 'toevoeging', 'postcode',
   'plaats', 'gemeente', 'vbo_id', 'pand_id', 'doelstelling', 'kwalificatie',
   'intentie', 'herkomst_url',
+  /* `bedrijventerrein` STOND HIER NIET, en de reis verzamelde hem al sinds
+     5 december 2026 (`body.bedrijventerrein = terrein` in aanvraag.js, bij
+     precies dit vastgoedtype). Dat ontbreken bleef onzichtbaar zolang de vlag
+     `bedrijventerreinrapportage` UIT stond: G2/G3 slaat elke uitstaande vlag
+     over. Zodra die vlag aanging, viel de poort — en dat is wat zij hoort te
+     doen. De controletoets hieronder dwingt af dat de naam hier ook werkelijk
+     in de reis voorkomt. */
+  'bedrijventerrein',
 ];
 
 const AANVRAAGJS = readFileSync(join(WORTEL, 'aanvraag', 'aanvraag.js'), 'utf8');
@@ -209,8 +222,23 @@ test('G6 — de modules van een actieve vlag zijn een deelverzameling van wat er
   const metingen = VL._gemeten_leveringen;
   for (const [sleutel, vlag] of Object.entries(VL.vlaggen)) {
     if (!vlag.aan) continue;
-    const meting = metingen[vlag.entiteit];
-    assert.ok(meting, `${sleutel} staat AAN maar voor entiteit '${vlag.entiteit}' is geen levering vastgelegd`);
+    /* ══ EERST OP RAPPORTAGETYPE, DAN OP ENTITEIT ════════════════════════════
+       DEZE POORT WAS OP ENTITEIT GESLEUTELD, en dat is precies het onderscheid
+       dat zij niet kan maken. `VASTGOEDTYPEN` geeft `gebied` en
+       `bedrijventerrein` beide entiteit `gebied`, dus legde zij de modulelijst
+       van een bedrijventerreinrapportage tegen een run van `--type gebied` —
+       en die levert de terreinmodule met recht niet, want de engine filtert
+       haar met `alleenBij`. Gemeten gevolg op 8 december 2026: "module
+       'terrein' werd in de gemeten gebied-run niet GEREED", over een module
+       die in een gebiedsrun hoort te ontbreken.
+
+       Een sleutel op de NAAM VAN DE VLAG is zo fijn als het onderscheid dat
+       gemaakt moet worden, en hij valt terug op de entiteit zodra er geen
+       eigen run is vastgelegd. Zo hoeft niet elke vlag een eigen run te
+       dragen, en kan een vlag die dat wél nodig heeft er een krijgen. */
+    const meting = metingen[sleutel] ?? metingen[vlag.entiteit];
+    assert.ok(meting,
+      `${sleutel} staat AAN maar er is geen levering vastgelegd — niet onder '${sleutel}' en niet onder entiteit '${vlag.entiteit}'`);
     assert.equal(meting.status, 'GEREED',
       `${sleutel} staat AAN terwijl de gemeten levering voor '${vlag.entiteit}' ${meting.status} is`);
     const gereed = new Set(meting.gereed);
@@ -555,6 +583,65 @@ test('gebied= draagt alleen een gemeentenaam, en type= alleen een bestaand vastg
         `${c.url}: type=${c.parameters.type} is geen vastgoedtype`);
     }
   }
+});
+
+/* ============================================================================
+   DE TERREINNAAM UIT DE LANDINGSPAGINA — §3 VAN DE DERTIENDE OPDRACHT
+   ----------------------------------------------------------------------------
+   "Gebruik de exacte terreinidentificatie vanuit de landingspagina en niet
+   uitsluitend de gemeentenaam" en "De bezoeker mag niet opnieuw hoeven
+   invoeren wat de landingspagina al weet."
+
+   VIER DINGEN MOETEN SAMEN KLOPPEN, en de fout zit per definitie tussen twee
+   van de vier: de classificatie moet de registernaam dragen, de knop moet hem
+   meesturen, de reis moet hem lezen, en de parameter mag NIET op een reis
+   terechtkomen die hem meteen weggooit.
+   ========================================================================== */
+test('elke terreinpagina draagt de registernaam, en alleen een terreinpagina', () => {
+  const metTerrein = ALLE.filter((c) => Object.hasOwn(c.parameters, 'bedrijventerrein'));
+  assert.ok(metTerrein.length > 0, 'geen enkele pagina draagt een terreinnaam; dan toetst dit niets');
+
+  for (const c of metTerrein) {
+    const p = pagina(c.url);
+    assert.equal(c.parameters.type, 'bedrijventerrein',
+      `${c.url}: een terreinnaam zonder type=bedrijventerrein wordt door toonTerreinveld() meteen gewist`);
+    /* GELIJK NA NORMALISATIE, EN NIET BYTE VOOR BYTE. `kort()` in conversie.mjs
+       trimt en perst witruimte samen; het IBIS-register draagt namen met een
+       dubbele spatie erin ("BUITENHAVEN  (INCL. GRASLAAN)"). Dat is geen
+       afwijking die iets kost: `kiesTerrein()` zoekt op `normaliseerNaam()`, en
+       die perst dezelfde witruimte samen. Deze poort moet daarom meten of de
+       parameter HETZELFDE TERREIN aanwijst — een byte-vergelijking zou een
+       reparatie eisen die de keten niet nodig heeft. */
+    assert.equal(normaliseerNaam(c.parameters.bedrijventerrein), normaliseerNaam(p.geografie.terrein),
+      `${c.url}: de parameter wijst een ander terrein aan dan de registernaam in de classificatie`);
+    assert.ok(p.geografie.terrein_rin, `${c.url}: geen rin bij de terreinnaam, dus geen herkomst`);
+    /* DE GEMEENTE BLIJFT ERNAAST STAAN. Zou de terreinnaam in `gebied=`
+       belanden, dan zoekt de motor een gemeente die niet bestaat. */
+    assert.equal(c.parameters.gebied, p.geografie.naam);
+    assert.notEqual(c.parameters.gebied, c.parameters.bedrijventerrein);
+  }
+
+  /* EN DE KEERZIJDE: elke pagina die een terreinnaam KAN dragen, draagt hem. */
+  const terreinpaginas = paginas.filter((p) => p.geografie?.terrein);
+  assert.ok(terreinpaginas.length > 0);
+  for (const p of terreinpaginas) {
+    const c = ALLE.find((x) => x.url === p.url);
+    if (!c) continue;   // een pagina zonder conversieweg is elders al verantwoord
+    assert.equal(normaliseerNaam(c.parameters.bedrijventerrein), normaliseerNaam(p.geografie.terrein),
+      `${p.url}: de classificatie kent het terrein en de knop stuurt het niet mee`);
+  }
+});
+
+test('de kop van een terreinpagina noemt het terrein en niet de gemeente', () => {
+  const p = paginas.find((x) => x.geografie?.terrein && x.rapportagetype === 'bedrijventerreinrapportage');
+  assert.ok(p, 'geen terreinpagina met dat rapportagetype gevonden');
+  const c = conversieVoor(p);
+  assert.ok(c.kop.includes(p.geografie.terrein),
+    `de kop "${c.kop}" noemt het terrein ${p.geografie.terrein} niet`);
+  /* MAAR DE PARAMETER BLIJFT DE GEMEENTE, en dat onderscheid is de hele reden
+     dat de kop een eigen regel heeft: een kop is tekst voor een lezer, een
+     parameter is een sleutel voor de motor. */
+  assert.equal(c.parameters.gebied, p.geografie.naam);
 });
 
 test('campagneattributie komt van de aanroeper en wordt nooit verzonnen', () => {

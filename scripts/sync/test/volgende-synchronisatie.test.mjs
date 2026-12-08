@@ -27,7 +27,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { volgendeGeplandeSynchronisatie, PLANGROND } from '../../rapport/actualisatie.mjs';
-import { beginstaat, bronsleutels, bron } from '../../rapport/integratiebeheer.mjs';
+import { beginstaat, bronsleutels, bron, GROND } from '../../rapport/integratiebeheer.mjs';
 
 const NU = Date.parse('2026-12-04T12:00:00Z');
 const DAG = 24 * 60 * 60 * 1000;
@@ -37,7 +37,28 @@ const DAG = 24 * 60 * 60 * 1000;
    een getal meten dat de bron niet heeft. */
 const MET_KLOK_30 = 'pvgis';
 const MET_KLOK_365 = 'cbs';
-const ZONDER_KLOK = 'ibis';
+/* ══ DE KLOKLOZE BRON WORDT GEKOZEN EN NIET GENOEMD ═══════════════════════════
+   Hier stond `const ZONDER_KLOK = 'ibis'`. Op 8 december 2026 kreeg IBIS een
+   klok — de bron voedt sinds die dag de terreinmodule uit een bestand in de
+   repository en draagt een horizon van 365 dagen op GROND.GEMETEN_IN_REGISTER —
+   en deze toets viel: zij kreeg een MOMENT (2027-11-29) waar zij `null`
+   verwachtte. Dat is geen defect maar het verdwijnen van het voorbeeld.
+
+   Het voorbeeld komt daarom uit het register zelf: de eerste bron met
+   `actualisatie.grond === GEEN_KLOK` en zonder vaste status. Zo verschuift de
+   toets mee wanneer een bron een klok krijgt, en wordt zij rood op het enige
+   dat werkelijk een bevinding is: dat er GEEN klokloze bron meer over is om
+   deze regel op te meten. */
+const ZONDER_KLOK = (() => {
+  const kandidaten = bronsleutels()
+    .filter((s) => bron(s).actualisatie?.grond === GROND.GEEN_KLOK && !bron(s).vaste_status);
+  if (!kandidaten.length) {
+    throw new Error('geen enkele bron draagt GROND.GEEN_KLOK zonder vaste status; '
+      + 'dan is deze regel van volgendeGeplandeSynchronisatie() niet meer te meten '
+      + 'en hoort deze toets te worden herzien in plaats van verwijderd');
+  }
+  return kandidaten[0];
+})();
 const VAST_UIT = 'tennet';
 
 function staatMet(velden = {}) {
@@ -93,7 +114,7 @@ describe('de vijf gronden zonder moment zijn vijf verschillende redenen', () => 
       staatMet({ [ZONDER_KLOK]: { laatste_ok: NU - 5 * DAG } }),
       { nu: NU, omgeving: {} },
     );
-    /* `ibis` heeft geen adapter, dus de statusregel vuurt eerder dan de
+    /* Een bron zonder adapter laat de statusregel eerder vuren dan de
        klokregel; dat is de gedocumenteerde orde. Wat hier wordt vastgelegd is
        dat hij GEEN moment krijgt en WEL een reden. */
     const r = u.per_bron[ZONDER_KLOK];

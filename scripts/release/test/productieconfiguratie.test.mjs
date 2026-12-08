@@ -703,6 +703,7 @@ describe('een conversievlag staat niet uit op een vervallen grond', () => {
       { soort: 'LIJST_ZONDER_TREFFER', pad: 'bestaat/niet.json', lijst: 'paginas', veld: 'x', waarde: 'y' },
       { soort: 'UITVOER_MIST', module: 'scripts/rapport/contracten.mjs', uitvoer: 'BESTAAT_NIET', een_van: ['x'] },
       { soort: 'UITVOER_VELD', module: 'scripts/rapport/contracten.mjs', uitvoer: 'BESTAAT_NIET', veldpad: ['a'], gelijk: null },
+      { soort: 'UITVOER_VELD_LEEG', module: 'scripts/rapport/contracten.mjs', uitvoer: 'BESTAAT_NIET', veldpad: ['a'] },
       { soort: 'EEN_SOORT_DIE_NIET_BESTAAT' },
     ]) {
       const uit = await meetBlokkade(meting);
@@ -722,6 +723,55 @@ describe('een conversievlag staat niet uit op een vervallen grond', () => {
       gelijk: undefined,
     });
     assert.equal(uit.stand, null);
+  });
+
+  /* ════════════════════════════════════════════════════════════════════════
+     UITVOER_VELD_LEEG — DE SOORT DIE ER KWAM OMDAT EEN POST HET VERKEERDE VELD
+     MEETTE
+     ------------------------------------------------------------------------
+     De blokkadepost "een terreinbron met een afbakening" meette
+     `BRONREGISTER.ibis.adapter === null`. Dat veld kan niet veranderen — IBIS
+     loopt via een bestand in de repository en niet via een adapterfunctie —
+     dus bleef de post staan terwijl de bron wél een module ging voeden. Wat
+     hij BEDOELDE is `modules`: voedt deze bron een module, ja of nee. Dat is
+     een leegte-vraag, en `UITVOER_VELD` kan haar niet stellen: `{} === {}` is
+     in JavaScript onwaar, dus zou zij ALTIJD "vervallen" melden — een valse
+     bevinding, en die is hier duurder dan een gemiste.
+     ══════════════════════════════════════════════════════════════════════ */
+  test('UITVOER_VELD_LEEG meet een leegte, en in beide richtingen', async () => {
+    const leeg = await meetBlokkade({
+      soort: 'UITVOER_VELD_LEEG',
+      module: 'scripts/rapport/integratiebeheer.mjs',
+      uitvoer: 'BRONREGISTER',
+      veldpad: ['ahn', 'modules'],
+    });
+    assert.equal(leeg.stand, true, 'ahn voedt geen module; die blokkade staat dus nog');
+    assert.match(leeg.waarom, /leeg/);
+
+    const gevuld = await meetBlokkade({
+      soort: 'UITVOER_VELD_LEEG',
+      module: 'scripts/rapport/integratiebeheer.mjs',
+      uitvoer: 'BRONREGISTER',
+      veldpad: ['ibis', 'modules'],
+    });
+    assert.equal(gevuld.stand, false, 'ibis voedt sinds 8 december 2026 module terrein');
+    assert.match(gevuld.waarom, /terrein/);
+  });
+
+  test('UITVOER_VELD_LEEG op iets dat geen lijst of object is, is NIET GEMETEN', async () => {
+    /* `adapter` is `null`. Zou die als "leeg" doorgaan, dan was de oude fout
+       precies terug: een veld dat niets zegt over de vraag, gelezen als
+       antwoord. */
+    for (const veldpad of [['ibis', 'adapter'], ['ibis', 'naam'], ['ibis', 'bestaat_niet']]) {
+      const uit = await meetBlokkade({
+        soort: 'UITVOER_VELD_LEEG',
+        module: 'scripts/rapport/integratiebeheer.mjs',
+        uitvoer: 'BRONREGISTER',
+        veldpad,
+      });
+      assert.equal(uit.stand, null, `${veldpad.join('.')} gaf ${uit.stand} in plaats van NIET GEMETEN`);
+      assert.ok(uit.waarom.length > 0);
+    }
   });
 
   test('een lege lijst is NIET GEMETEN — nul items is geen uitspraak', async () => {

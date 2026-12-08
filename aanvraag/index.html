@@ -98,20 +98,40 @@
 
          WAT ER WEL EN NIET WORDT BELOOFD, en dat staat er met opzet letterlijk
          onder. `bedrijventerrein` is in scripts/rapport/contracten.mjs een
-         vastgoedtype met `entiteit: 'gebied'`: de rapportage wordt opgemaakt
-         over de GEMEENTE. Het terreinregister waarschuwt zelf dat een
-         gemeentegetal geen terreingetal is — gemiddeld een factor elf mis. Dit
-         veld voegt dus geen rekenlaag toe en doet ook niet alsof: het noteert
-         WELK terrein u bedoelt, zodat de opvolging daarover gaat. Een veld dat
-         meer zou suggereren, zou een belofte zijn.
+         vastgoedtype met `entiteit: 'gebied'`: het grootste deel van de
+         rapportage wordt opgemaakt over de GEMEENTE.
+
+         DE TEKST HIERONDER IS OP 8 DECEMBER 2026 HERSCHREVEN, en de oude was
+         niet voorzichtig maar ONWAAR GEWORDEN. Er stond: "De rapportage wordt
+         opgemaakt over de hele gemeente. Over een afzonderlijk terrein rekenen
+         wij niet." Dat klopte tot deze ronde precies: er was geen terreinlaag.
+         §3 van de dertiende opdracht heeft die er wél gezet —
+         scripts/rapport/module-terrein.mjs levert een eigen hoofdstuk over DIT
+         terrein, met het IBIS-register, de terreingrens, de panden binnen die
+         grens en, waar het dakvlak gemeten is, vier oppervlakken met hun
+         hardheid erbij. Gemeten op 8 december 2026: 3.646 terreinen in het
+         register, 3.641 met grens en panden, 907 met een dakmeting.
+
+         EN WAT ER NOG NIET IS, STAAT ER OOK. Het hoofdstuk draagt zelf een
+         blok "wat op terreinniveau niet te zeggen is": geen bedrijfssectoren,
+         geen netbeheerder per terrein, geen netcongestie per terrein. Die
+         staan op gemeenteniveau in het gebiedshoofdstuk, en het document zegt
+         waar. Een veld dat méér zou suggereren dan de motor levert, zou een
+         belofte zijn; een veld dat MINDER zegt dan de motor levert, laat de
+         bezoeker zijn eigen rapportage mislopen.
          ==================================================================== -->
     <div class="aa-veld is-verborgen" id="terreinveld">
       <label for="bedrijventerrein">Welk bedrijventerrein? <span class="aa-optioneel">optioneel</span></label>
       <input id="bedrijventerrein" name="bedrijventerrein" type="text" maxlength="120"
              autocomplete="off" placeholder="Kleefse Waard">
-      <p class="aa-hint">De rapportage wordt opgemaakt over de hele gemeente. Over een
-      afzonderlijk terrein rekenen wij niet — een gemeentegetal is geen terreingetal. De naam
-      van het terrein gaat wel mee, zodat het gesprek daarna daarover gaat.</p>
+      <!-- Gevuld door `toonTerreinveld()` wanneer de verwijzende pagina de
+           terreinnaam al meestuurde. Leeg betekent: u heeft dit zelf getypt. -->
+      <p class="aa-hint" id="terrein-hint"></p>
+      <p class="aa-hint">Noemt u het terrein, dan krijgt de rapportage een eigen hoofdstuk over
+      dít terrein: wat het register erover zegt, de terreingrens, de panden binnen die grens en —
+      waar het dakvlak gemeten is — het bruikbare dakoppervlak. Laat u het leeg, dan gaat de
+      rapportage over de hele gemeente. Een gemeentegetal is geen terreingetal, en het document
+      houdt die twee uit elkaar.</p>
     </div>
 
     <!-- ====================================================================

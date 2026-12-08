@@ -1034,7 +1034,21 @@ export const MODULEVOLGORDE = [
      zegt waar het op de labelladder staat. Ertussen een andere module zetten
      maakt van twee helften van hetzelfde gesprek twee losse bladen. */
   'labelverdeling',
-  'gebied', 'kansen', 'subsidies', 'infrastructuur', 'wetgeving',
+  'gebied',
+  /* `terrein` DIRECT NA `gebied`, EN DAT IS GEEN SMAAK.
+     De gebiedsmodule zegt wat er over de GEMEENTE bekend is; deze zegt wat er
+     over DIT TERREIN bekend is, en eindigt met wat er op terreinniveau juist
+     NIET te zeggen valt. Die twee horen naast elkaar te staan: wie de
+     terreincijfers leest, moet de gemeentelijke context er direct boven
+     hebben, want een deel van wat de bezoeker wil weten (netbeheerder,
+     congestie) bestaat alleen op dat grovere niveau.
+
+     ZIJ DRAAIT ALLEEN BIJ HET VASTGOEDTYPE `bedrijventerrein`, via de nieuwe
+     filter `alleenBij` in engine.mjs. Zonder die filter kregen `gebied` en
+     `bedrijventerrein` exact dezelfde elf modules — gemeten op 8 december
+     2026 — en was de vlag `bedrijventerreinrapportage` terecht uit. */
+  'terrein',
+  'kansen', 'subsidies', 'infrastructuur', 'wetgeving',
   'initiatieven', 'netbeheerder', 'praktijkcases', 'vervolgstappen',
 ];
 

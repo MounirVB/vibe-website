@@ -37,6 +37,9 @@ import {
 } from './capaciteit/index.mjs';
 import { bestandenUitVoorraad } from './capaciteit/voorraad.mjs';
 import { vulGebiedsaggregatie, FEITSLEUTEL as GEBIEDSAGGREGATIE } from './module-gebied.mjs';
+/* HET TERREINBLAD. Zijn feitenstap staat hier om dezelfde reden als die van de
+   gebiedsaggregatie: wat in `feiten` landt, landt in het rapportnummer. */
+import { vulTerrein, FEITSLEUTEL as TERREINFEIT } from './module-terrein.mjs';
 /* NAAD 2 van de gebiedsprofielenlaag: een vooraf berekend profiel in plaats
    van per rapportage tellen. Beide synchroon en zonder netwerk. */
 import { maakGebied } from './gebieden/entiteiten.mjs';
@@ -959,6 +962,31 @@ export async function verzamelFeiten(aanvraag, bronnen = lokaleBronnen()) {
     feiten[TERREINKANSEN] = terreinkansen(feiten, gem);
   }
 
+  /* 1c-quinquies · HET TERREIN ZELF, en alleen bij het vastgoedtype dat erover
+     gaat.
+     --------------------------------------------------------------------------
+     Dit is de feitenstap van `module-terrein.mjs`. Hij staat HIER en niet in
+     die module, om dezelfde reden als bij de gebiedsaggregatie: wat in
+     `feiten` komt, komt in `dataversie()` en dus in het rapportnummer. Een
+     laag die een module zelf inleest, verandert dat nummer NIET — en dan zou
+     een rapportage met een nieuwe dakmeting hetzelfde nummer houden als een
+     met de oude.
+
+     DE VOORWAARDE IS HET TYPE EN NIET DE ENTITEIT. `VASTGOEDTYPEN` geeft
+     `gebied` en `bedrijventerrein` beide entiteit `gebied`; zou dit op de
+     entiteit hangen, dan zou een gewone gebiedsrapportage de terreinlaag ook
+     meekrijgen en zou haar rapportnummer veranderen zonder dat er iets in het
+     document staat. */
+  if (type === 'bedrijventerrein') {
+    try {
+      await vulTerrein(feiten);
+    } catch (e) {
+      /* EEN MISLUKTE TERREINLAAG LAAT GEEN RAPPORTAGE OMVALLEN, en de module
+         zegt dan zelf dat zij leeg is met deze reden erbij. */
+      feiten[TERREINFEIT] = { ok: false, waarom: `de terreinlaag is niet gelezen: ${e.message}` };
+    }
+  }
+
   /* 1d · lokale bronnen */
   feiten.netbeheerder = B.netbeheerder(gem.gemeentecode, bronnen.netbeheerders);
   feiten.projecten = B.projecten(
@@ -1338,6 +1366,31 @@ export function stelSamen(feiten, { uit = [], generatiedatum, niveau2 = null } =
     if ((m.nietBij || []).includes(type)) continue;
     if ((m.nietBijEntiteit || []).includes(ctx.entiteit)) continue;
     if (m.alleenBijEntiteit && !m.alleenBijEntiteit.includes(ctx.entiteit)) continue;
+    /* ══ `alleenBij` — DE VIERDE FILTER, EN HIJ ONTBRAK OM ÉÉN REDEN ═════════
+       GEMETEN OP 8 DECEMBER 2026: `--type gebied --gemeente Arnhem` en
+       `--type bedrijventerrein --gemeente Arnhem` gaven een IDENTIEKE
+       modulelijst — samenvatting, locatieprofiel, gebied, kansen, subsidies,
+       infrastructuur, wetgeving, initiatieven, netbeheerder, praktijkcases,
+       vervolgstappen. Elf namen, twee keer hetzelfde document met een andere
+       omslag.
+
+       DE OORZAAK ZAT HIER EN NIET IN DE MODULES. `VASTGOEDTYPEN` in
+       contracten.mjs geeft `gebied` en `bedrijventerrein` beide
+       `entiteit: 'gebied'`, en deze lus filterde uitsluitend op ENTITEIT. Er
+       was een `nietBij` per TYPE (en die wordt door nul modules gebruikt),
+       maar geen `alleenBij`: een module die ALLEEN bij één vastgoedtype hoort,
+       was niet uit te drukken. Daarmee was de vlag
+       `bedrijventerreinrapportage` in data/seo/vlaggen.json terecht UIT op
+       G5_BELOFTE — "een rapportage die zich bedrijventerreinrapportage noemt
+       maar een gebiedsrapportage met een andere omslag is, belooft een
+       afbakening die er niet is".
+
+       `alleenBij` is de symmetrische tegenhanger van `alleenBijEntiteit` die
+       er al stond. Hij voegt geen nieuw begrip toe: het vastgoedtype staat al
+       in `type` en wordt al door `nietBij` gelezen. §3 van de dertiende
+       opdracht vraagt het type bedrijventerrein werkelijk onderscheidend te
+       maken, en zonder deze regel kan geen enkele module dat zijn. */
+    if (m.alleenBij && !m.alleenBij.includes(type)) continue;
     /* De KERNVLAG reist mee met de module. De renderer moet hem kunnen lezen
        zonder de modulelijst te kennen, en het rapportobject gaat straks naar
        het CRM — daar is dezelfde scheiding bruikbaar. */

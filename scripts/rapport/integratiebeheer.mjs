@@ -459,25 +459,50 @@ export const BRONREGISTER = {
   },
 
   ibis: {
+    /* data/bedrijventerreinen/ibis-kenmerken.json — door `module-terrein.mjs`
+       ingelezen via de feitenstap `vulTerrein()` in engine.mjs. */
+    levert_uit_bestand: true,
     naam: 'IBIS Bedrijventerreinen',
     register: 'B', register_b: ['B11'], klasse: 'A',
     endpoint: null,   // register B noemt ArcGIS REST en WFS, zonder volledige URL
-    adapter: null,
+    adapter: null,    // het haalscript schrijft het bestand; de engine leest het
     doel: DOEL.KLANTRAPPORT,
-    opslag: OPSLAG.IN_REPOSITORY,   // 3.335 features peiljaar 2024 staan in data/bewijs/
+    opslag: OPSLAG.IN_REPOSITORY,
     kosten: '€ 0',
     secretnaam: null,
-    actualisatie: { dagen: null, grond: GROND.GEEN_KLOK },
-    modules: {},
-    /* IBIS MAG WEL — CC-0 volgens het registerrecord van het Interprovinciaal
-       Overleg — en zit in geen enkele module. Dat is openstaand werk en geen
-       weigering, en daarom staat hij niet op het verantwoordingsblad: er stond
-       eerder letterlijk "weggelaten omdat het vrij te gebruiken is". */
-    gevolg: GEVOLG.GEEN,
+    /* PEILJAAR EN GEEN KLOK IS HIER NIET HETZELFDE. Elke IBIS-rij draagt zijn
+       eigen `jaar`, en de module drukt dat peiljaar af bij elk getal dat eruit
+       komt. De bron wordt één keer per peiljaar vernieuwd — vaker ophalen
+       levert hetzelfde bestand en zou wél elke terreinrapportage
+       invalideren. */
+    actualisatie: { dagen: 365, grond: GROND.GEMETEN_IN_REGISTER },
+    /* DE BRON ZIT NU IN ÉÉN MODULE, en tot 8 december 2026 in geen enkele.
+       Hier stond: "IBIS MAG WEL — CC-0 volgens het registerrecord van het
+       Interprovinciaal Overleg — en zit in geen enkele module. Dat is
+       openstaand werk en geen weigering." Dat werk is gedaan: §3 van de
+       dertiende opdracht vroeg het rapportagetype `bedrijventerrein` werkelijk
+       onderscheidend te maken, en `terrein` is de module die dat doet.
+
+       EN DIT VELD IS DE GROND VAN ÉÉN VLAG. De blokkadepost van
+       `bedrijventerreinrapportage` in data/seo/vlaggen.json meet LETTERLIJK
+       `BRONREGISTER.ibis.adapter === null` met een lege modulelijst ernaast.
+       Dat `adapter` blijft null — er is geen adapterfunctie, de engine leest
+       het bestand — en dus moet die post op zijn eigen meting worden
+       herwogen in plaats van op dit commentaar. Zie
+       `scripts/release/productieconfiguratie.mjs --blokkades`. */
+    modules: { terrein: GEVOLG.MODULE_LEEG },
+    gevolg: GEVOLG.MODULE_LEEG,
     cascade: [],
-    bij_activering: 'een gebiedskenmerk "ligt op bedrijventerrein X", altijd met het peiljaar erbij',
-    fallback: null,
-    val: 'de bulkbestanden lopen achter op de dienst; het peiljaar hoort bij elk getal. IBIS mist banencijfers.',
+    fallback: {
+      gebouwd: true,
+      wat: 'zonder dit bestand is er geen terrein om te kiezen en wordt de terreinmodule LEEG '
+        + 'met de reden erbij; `minimumset: false`, dus het rapport blijft staan',
+      gevolg: 'een bedrijventerreinrapportage valt terug op precies de gebiedsrapportage die zij '
+        + 'tot 8 december 2026 al was — dat is de staat die de vlag uit hield',
+    },
+    val: 'de bulkbestanden lopen achter op de dienst; het peiljaar hoort bij elk getal. IBIS mist '
+      + 'banencijfers. En `ha_netto: 0` betekent in dit register ONBEKEND en niet nul — '
+      + 'val V6 in module-terrein.mjs.',
   },
 
   ahn: {

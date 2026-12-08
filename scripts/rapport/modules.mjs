@@ -36,6 +36,7 @@ import { subsidiesModule } from './module-subsidies.mjs';
 import { wetgevingModule } from './module-wetgeving.mjs';
 import { initiatievenModule } from './module-initiatieven.mjs';
 import { gebiedModule } from './module-gebied.mjs';
+import { terreinModule } from './module-terrein.mjs';
 import { rapportblok as capaciteitsblok, machineleesbareStand } from './capaciteit/index.mjs';
 /* DE ZONBEREKENING KOMT UIT ÉÉN KERN. Deze module had haar eigen constanten
    (`BENUTTING`, `KWP_PER_M2`, `OOST_WEST_FACTOR`), de managementsamenvatting
@@ -1397,6 +1398,21 @@ export const MODULES = ordenNaarVolgorde([
   /* Alleen bij een gebied: bij een pand telt deze module de panden van de
      hele gemeente en dat is niet waar de lezer om vroeg. */
   { sleutel: 'gebied', fn: gebiedModule, minimumset: false, kern: true, alleenBijEntiteit: ['gebied'] },
+  /* ══ HET TERREINBLAD — ALLEEN BIJ HET VASTGOEDTYPE bedrijventerrein ════════
+     `alleenBij` EN NIET `alleenBijEntiteit`, en dat onderscheid is de hele
+     reden dat deze module bestaat. VASTGOEDTYPEN geeft `gebied` en
+     `bedrijventerrein` beide entiteit `gebied`, dus met een entiteitsfilter
+     zou dit blad ook in een gewone gebiedsrapportage belanden — en dan was het
+     verschil tussen die twee documenten er nog niet.
+
+     Gemeten op 8 december 2026, vóór deze regel: beide typen gaven een
+     IDENTIEKE modulelijst van elf namen. Dat was de grond waarop de vlag
+     `bedrijventerreinrapportage` in data/seo/vlaggen.json UIT stond.
+
+     KERN EN GEEN BIJLAGE. Voor wie een terreinrapportage aanvraagt IS dit het
+     onderwerp; naar de technische bijlage verwijzen zou het document terugzetten
+     tot een gebiedsrapportage met een andere omslag. */
+  { sleutel: 'terrein', fn: terreinModule, minimumset: false, kern: true, alleenBij: ['bedrijventerrein'] },
   /* `na: metKansenmatrix` voegt de Opportunity Matrix als figuur toe en laat de
      module zelf ongemoeid. `fn` blijft met opzet de geïmporteerde
      `kansenModule` — zie de toelichting bij `metKansenmatrix()`: een wikkel om

@@ -760,7 +760,26 @@
   function toonTerreinveld() {
     var aan = el('#vastgoedtype').value === 'bedrijventerrein';
     el('#terreinveld').classList.toggle('is-verborgen', !aan);
-    if (!aan) el('#bedrijventerrein').value = '';
+    if (!aan) { el('#bedrijventerrein').value = ''; el('#terrein-hint').textContent = ''; return; }
+    /* ══ WAT DE LANDINGSPAGINA AL WEET, VRAGEN WIJ NIET OPNIEUW ══════════════
+       §3 van de dertiende opdracht: "Gebruik de exacte terreinidentificatie
+       vanuit de landingspagina en niet uitsluitend de gemeentenaam" en "De
+       bezoeker mag niet opnieuw hoeven invoeren wat de landingspagina al
+       weet." Een terreinpagina kent haar eigen terrein bij naam; die naam komt
+       mee in de parameter `bedrijventerrein`.
+
+       ALLEEN ALS HET VELD LEEG IS. Wie zelf iets intypt en dan van type wisselt
+       en terugwisselt, zou zijn eigen invoer verliezen aan de URL. En de hint
+       staat erbij: een voorgevuld veld zonder uitleg leest als een veld dat de
+       bezoeker zelf heeft ingevuld, en dan durft hij het niet te wijzigen. Het
+       BLIJFT een voorstel — `kiesTerrein()` in scripts/rapport/module-terrein.mjs
+       weigert een naam die niet in het register staat, en zegt dan welke
+       terreinen die gemeente wél heeft. */
+    if (staat.voorgesteldTerrein && !el('#bedrijventerrein').value) {
+      el('#bedrijventerrein').value = staat.voorgesteldTerrein;
+      el('#terrein-hint').textContent =
+        'Overgenomen van de pagina waar u vandaan kwam. Klopt dat niet? Wijzigt u het gerust.';
+    }
   }
 
   /* ---------------------------------------------------- het objectlijstveld
@@ -1450,7 +1469,7 @@
 
   try {
     var zp = new URLSearchParams(location.search);
-    ['van', 'rapportagetype', 'type', 'rol', 'gebied', 'campagne'].forEach(function (k) {
+    ['van', 'rapportagetype', 'type', 'rol', 'gebied', 'bedrijventerrein', 'campagne'].forEach(function (k) {
       var v = zp.get(k);
       if (!v) return;
       if (k === 'van') {
@@ -1508,6 +1527,23 @@
       }
       if (k === 'rol') staat.voorgesteldeRol = geldigeWaarde(ROLLEN, v.slice(0, 40));
       if (k === 'gebied') { staat.soort = 'gebied'; el('#gemeente').value = v.slice(0, 80); }
+      /* DE TERREINNAAM UIT DE LANDINGSPAGINA, en de parameter heet zoals het
+         AANVRAAGVELD heet. `bedrijventerrein` staat in AANVRAAGVELDEN
+         (scripts/rapport/contracten.mjs), dus is hier niets te vertalen en komt
+         er geen tweede spelling bij — zie `PARAMETERALIASSEN` in
+         scripts/seo/conversie.mjs, waar een alias uitsluitend bestaat voor de
+         drie parameters die ANDERS heten dan hun veld.
+
+         120 EN NIET 80, want dat is de `maxlength` van het invoerveld in
+         aanvraag/index.html. Een grens die strakker staat dan het veld eronder,
+         kapt een terreinnaam af die de bezoeker zelf wél had mogen intypen.
+
+         DIT ZET DE ROUTE NIET. Een terreinnaam zonder `type=bedrijventerrein`
+         is geen keuze van een rapportagetype; `toonTerreinveld()` toont het
+         veld pas bij dat GEKOZEN type en maakt het leeg zodra het verdwijnt.
+         Zou deze tak `staat.soort` zetten, dan zou een losse parameter de reis
+         naar de gebiedsroute duwen zonder dat enige pagina dat belooft. */
+      if (k === 'bedrijventerrein') staat.voorgesteldTerrein = v.slice(0, 120);
       /* DE CAMPAGNE WORDT HIER GEKEURD EN NIET ALLEEN DOORGEGEVEN. `valideer()`
          laat uitsluitend `[\w.-]{1,80}` door en verwijdert de rest STIL — en
          een veld dat stil wordt verwijderd, is een attributie die je kwijt bent

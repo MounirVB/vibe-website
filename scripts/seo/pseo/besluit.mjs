@@ -517,18 +517,40 @@ export function p5Conversieweg(k, opties = {}) {
     };
   }
 
-  let d;
-  try {
-    d = dekkingVoor(k.rapportagetype_entiteit, opties.dekkingspad);
-  } catch {
-    d = null;
+  /* ══ EERST OP RAPPORTAGETYPE, DAN OP ENTITEIT ═══════════════════════════════
+     DEZE POORT WAS OP ENTITEIT GESLEUTELD, en dat is precies het onderscheid
+     dat zij niet kan maken: `VASTGOEDTYPEN` geeft `gebied` en
+     `bedrijventerrein` beide `entiteit: 'gebied'`. Gemeten op 8 december 2026,
+     toen de terreinmodule er kwam: "de vlag belooft … terrein, maar terrein
+     werd niet GEREED in de gemeten rapportage" — over een hoofdstuk dat in een
+     run van `--type gebied` met recht ontbreekt, want de engine filtert het met
+     `alleenBij`. De poort weigerde dus een kandidaat op het bewijs van een
+     ander document.
+
+     Een sleutel op de naam van het RAPPORTAGETYPE is zo fijn als het
+     onderscheid dat gemaakt moet worden; staat die er niet, dan blijft de
+     entiteit de grond. Zo hoeft niet elk type een eigen meetgeval te dragen,
+     en kan een type dat het nodig heeft er een krijgen (zie MEETGEVALLEN in
+     dekking.mjs). */
+  let d = null;
+  let dekkingVia = null;
+  for (const [sleutel, soort] of [[k.rapportagetype, 'rapportagetype'], [k.rapportagetype_entiteit, 'entiteit']]) {
+    if (!sleutel || d) continue;
+    try {
+      const kandidaat = dekkingVoor(sleutel, opties.dekkingspad);
+      if (kandidaat) { d = kandidaat; dekkingVia = soort; }
+    } catch { /* een onleesbaar dekkingsbestand is hieronder 'niet gemeten' */ }
   }
   if (!d || d.status !== 'GEREED') {
     return {
       ok: false,
-      waarom: 'zonder gemeten GEREED-rapportage voor deze entiteit is niet na te rekenen of de '
-        + 'modules die de vlag belooft ook geleverd worden',
-      meting: { rapportagetype: k.rapportagetype, dekking: d ? d.status : 'niet gemeten' },
+      waarom: 'zonder gemeten GEREED-rapportage voor dit rapportagetype of zijn entiteit is niet '
+        + 'na te rekenen of de modules die de vlag belooft ook geleverd worden',
+      meting: {
+        rapportagetype: k.rapportagetype,
+        gezocht_op: [k.rapportagetype, k.rapportagetype_entiteit].filter(Boolean),
+        dekking: d ? d.status : 'niet gemeten',
+      },
     };
   }
   const ontbreekt = (vlag.modules || []).filter((m) => !d.gereed.includes(m));
@@ -536,8 +558,9 @@ export function p5Conversieweg(k, opties = {}) {
     return {
       ok: false,
       waarom: `de vlag belooft de modules ${vlag.modules.join(', ')}, maar ${ontbreekt.join(', ')} `
-        + 'werd niet GEREED in de gemeten rapportage',
-      meting: { rapportagetype: k.rapportagetype, ontbreekt },
+        + `werd niet GEREED in de gemeten rapportage (gevonden op ${dekkingVia}, meetgeval `
+        + `${d.meetgeval || 'onbekend'})`,
+      meting: { rapportagetype: k.rapportagetype, ontbreekt, dekking_via: dekkingVia, meetgeval: d.meetgeval || null },
     };
   }
 

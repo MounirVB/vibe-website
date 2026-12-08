@@ -870,6 +870,22 @@ export function testprijzen({ pad = PRIJSREGISTER } = {}) {
      UITVOER_VELD     de UITVOER van een module draagt op dit veldpad deze
                       waarde. Hiermee is "adapter is null" te meten in plaats
                       van op te schrijven.
+     UITVOER_VELD_LEEG  de UITVOER van een module draagt op dit veldpad een
+                      LEGE lijst of een leeg object. Deze soort is er op
+                      8 december 2026 bij gekomen, en de post die hem nodig had
+                      legt precies uit waarom: "een terreinbron met een
+                      afbakening" meette `BRONREGISTER.ibis.adapter === null`.
+                      Dat veld KAN niet veranderen — IBIS loopt via een bestand
+                      in de repository en niet via een adapterfunctie, dus
+                      blijft `adapter` null ook nadat de bron een module voedt.
+                      Een meting op een veld dat de reparatie niet raakt, houdt
+                      een vlag dicht op een waarheid die niets meer zegt. Wat
+                      de post BEDOELDE is `modules`: voedt deze bron een
+                      module, ja of nee. Dat is een leegte-vraag en geen
+                      gelijkheidsvraag, en `UITVOER_VELD` kan haar niet stellen
+                      ({} === {} is onwaar in JavaScript, dus zou zij altijd
+                      "vervallen" melden — een VALSE bevinding, en die is hier
+                      duurder dan een gemiste).
 
    DRIETALLIG, en de derde stand is hier niet theoretisch: een post MAG
    `meting: null` dragen met een `waarom_niet_meetbaar` erbij. Eén van de zeven
@@ -1004,6 +1020,29 @@ export async function meetBlokkade(meting, { wortel = WORTEL } = {}) {
           waarom: gelijk
             ? `${meting.uitvoer}.${pad} is ${JSON.stringify(meting.gelijk)}`
             : `${meting.uitvoer}.${pad} is ${JSON.stringify(w)} en niet ${JSON.stringify(meting.gelijk)}`,
+        };
+      }
+      case 'UITVOER_VELD_LEEG': {
+        const mod = await import(`file://${join(wortel, meting.module)}`);
+        if (!(meting.uitvoer in mod)) {
+          return { stand: null, waarom: `${meting.module} voert '${meting.uitvoer}' niet uit` };
+        }
+        const pad = (meting.veldpad ?? []).join('.');
+        const w = waardeOpPad(mod[meting.uitvoer], meting.veldpad ?? []);
+        /* DRIE KEER NIET GEMETEN, en alle drie om dezelfde reden: een leegte is
+           alleen een leegte wanneer er iets IS om leeg te zijn. */
+        if (w === undefined) {
+          return { stand: null, waarom: `${meting.uitvoer}.${pad} bestaat niet; dan is er niets om leeg te zijn` };
+        }
+        if (w === null || typeof w !== 'object') {
+          return { stand: null, waarom: `${meting.uitvoer}.${pad} is ${JSON.stringify(w)} en dus geen lijst of object` };
+        }
+        const leden = Array.isArray(w) ? w.map(String) : Object.keys(w);
+        return {
+          stand: leden.length === 0,
+          waarom: leden.length === 0
+            ? `${meting.uitvoer}.${pad} is leeg`
+            : `${meting.uitvoer}.${pad} draagt ${leden.length} lid(eren): ${leden.join(', ')}`,
         };
       }
       default:

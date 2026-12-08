@@ -240,6 +240,34 @@ try {
     r.dispatchEvent(new Event('change', {bubbles:true})); return true; })()`);
   meld('vastgoedtype en rol zijn gekozen', true, `${TYPE} · ${ROL}`);
 
+  /* ══ WAT DE LANDINGSPAGINA AL WEET, WORDT NIET OPNIEUW GEVRAAGD ═══════════
+     §3 van docs/strategisch-dossier/20-opdracht-blokkades-oplossen.md: "Gebruik
+     de exacte terreinidentificatie vanuit de landingspagina" en "De bezoeker
+     mag niet opnieuw hoeven invoeren wat de landingspagina al weet." De 804
+     terreinpagina's sturen `bedrijventerrein=<registernaam>` mee; het veld moet
+     daarmee gevuld staan ZODRA het type is gekozen, met een hint waar die
+     waarde vandaan komt.
+
+     DE STAP HANGT AAN DE QUERY EN NIET AAN HET TYPE ALLEEN: zonder
+     `bedrijventerrein=` in de URL is er niets voor te vullen, en dan hoort het
+     veld LEEG te zijn — dat is de andere helft van de meting en geen
+     overslaan. */
+  if (TYPE === 'bedrijventerrein') {
+    const uitQuery = new URLSearchParams(QUERY.replace(/^\?/, '')).get('bedrijventerrein');
+    const veld = await draai('(() => { const e = document.querySelector("#bedrijventerrein"); return e ? e.value : null; })()');
+    const hint = await draai('((document.querySelector("#terrein-hint")||{}).textContent||"").trim()');
+    const zichtbaar = await draai('(() => { const v = document.querySelector("#terreinveld"); return !!v && !v.classList.contains("is-verborgen"); })()');
+    meld('het terreinveld staat open bij dit vastgoedtype', zichtbaar === true);
+    if (uitQuery) {
+      meld('de terreinnaam uit de landingspagina is voorgevuld', veld === uitQuery,
+        `veld="${veld}" (verwacht "${uitQuery}")`);
+      meld('de bezoeker ziet waar die waarde vandaan komt', hint.length > 0, hint);
+    } else {
+      meld('zonder terreinnaam in de URL blijft het veld leeg', veld === '',
+        `veld="${veld}" — een voorgevulde waarde zonder bron is een verzinsel`);
+    }
+  }
+
   /* ------------------------------------- de optionele kwalificatiestap (§10)
      TWEE UITGANGEN, en de reis moet ze beide kunnen. Met KWAL=overslaan
      wordt de overslaanknop gebruikt; standaard worden de vragen beantwoord.

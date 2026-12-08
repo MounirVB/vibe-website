@@ -187,7 +187,17 @@ export const RAPPORTAGETYPEN = witteLijst({
   bedrijventerreinrapportage: {
     label: 'Bedrijventerreinrapportage',
     entiteit: 'gebied',
-    modules: ['samenvatting', 'locatieprofiel', 'netbeheerder', 'oplossingen', 'praktijkcases', 'vervolgstappen'],
+    /* DE LIJST IS OP 8 DECEMBER 2026 DE GEMETEN LIJST GEWORDEN. Hier stond
+       `[samenvatting, locatieprofiel, netbeheerder, oplossingen, praktijkcases,
+       vervolgstappen]` — zes namen, en `oplossingen` zat erbij terwijl de
+       engine die module voor entiteit `gebied` niet levert. Gemeten met
+       `--type bedrijventerrein --gemeente Bronckhorst --terrein "Molenenk
+       1979" --geen-pdf`: twaalf modules, waarvan elf GEREED en `initiatieven`
+       LEEG. Dit register noemt wat de bezoeker KRIJGT, dus staat de lege er
+       niet in — en `terrein` wél, want dat is het hoofdstuk dat dit type
+       onderscheidt van een gebiedsrapportage. */
+    modules: ['samenvatting', 'locatieprofiel', 'gebied', 'terrein', 'kansen', 'subsidies',
+      'infrastructuur', 'wetgeving', 'netbeheerder', 'praktijkcases', 'vervolgstappen'],
     /* DE NAAM IS GECORRIGEERD EN DE MARKERING IS DAARDOOR VERVALLEN. Hier
        stond `terreinnaam (niet in AANVRAAGVELDEN)`, en dat was op 6 december
        2026 nog letterlijk waar en inhoudelijk onjuist: de aanvraagreis
@@ -871,9 +881,35 @@ function regelBesluit(bestand, p, tekst, producten, geo) {
       + 'grens uit de regeling; rapportagetype uit FAMILIE_RAPPORTAGETYPE.verplichting'];
   }
   if (delen[0] === 'bedrijventerreinen' && delen.length === 3) {
-    return ['gemeente', 'gebiedsrapportage', 'gebied',
-      `pad bedrijventerreinen/<gemeente>/<terrein> en h1 "${p.h1}" — één bedrijventerrein `
-      + 'als gebied, met de gemeente als bovenliggend gebied'];
+    /* ══ HET TYPE IS OP 8 DECEMBER 2026 VERZET, EN DE OUDE GROND IS VERVALLEN ══
+       Hier stond `['gemeente', 'gebiedsrapportage', 'gebied', …]` met als
+       grond: "`gebiedsrapportage` en niet `bedrijventerreinrapportage`: die
+       laatste vlag staat in data/seo/vlaggen.json UIT op G5_BELOFTE — er is
+       geen terreinmodule en geen terreingrens, dus een rapportage die zich zo
+       noemt belooft een afbakening die er niet is."
+
+       DIE TWEE ONTBREKENDE DINGEN ZIJN ER NU, en dat is gemeten en niet
+       aangenomen: `scripts/rapport/module-terrein.mjs` levert een hoofdstuk
+       over één terrein, met het IBIS-register, de terreingrens uit
+       data/bedrijventerreinen/terreingrenzen.json, de panden binnen die grens
+       en — waar gemeten — vier gescheiden oppervlakken. De engine laat de
+       module alleen bij dit vastgoedtype draaien (`alleenBij`), dus de
+       modulelijst van de twee typen loopt werkelijk uiteen.
+
+       `vastgoedcontext: 'bedrijventerrein'` EN NIET MEER `'gebied'`. Dit veld
+       wordt de parameter `type=`, en die kiest het vastgoedtype in de
+       aanvraagreis. Met `gebied` kwam de bezoeker op een gemeentevraag en
+       bleef het terreinveld verborgen — dan is de terreinnaam die deze pagina
+       meestuurt nergens te laten landen. `bedrijventerrein` staat in
+       `TYPEN_GEBIED` in aanvraag/aanvraag.js en in VASTGOEDTYPEN met
+       `in_aanvraagreis` waar, dus is dit voorstel over te nemen.
+
+       WAT DE PAGINA BELOOFT, HANGT NOG AAN DE VLAG en niet aan deze regel:
+       staat `bedrijventerreinrapportage` uit, dan valt `conversieVoor()` terug
+       op een propositie en bewaart hij dit type in `rapportagetype=`. */
+    return ['gemeente', 'bedrijventerreinrapportage', 'bedrijventerrein',
+      `pad bedrijventerreinen/<gemeente>/<terrein> en h1 "${p.h1}" — één bedrijventerrein, `
+      + 'met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij'];
   }
   if (/^project-/.test(delen[0]) && delen.length === 1) {
     /* Een projectpagina is bewijs. Zijn conversieproduct is het rapportage-
@@ -900,7 +936,55 @@ function regelBesluit(bestand, p, tekst, producten, geo) {
   return ['overig', null, null, 'geen routebesluit en geen regel van toepassing'];
 }
 
-function geografieVoor(bestand, p, gemeenten, provincies, plaatsen) {
+/* ============================================================================
+   ROUTE → HET EXACTE TERREIN, UIT TWEE BESTANDEN DIE AL BESTONDEN
+   ----------------------------------------------------------------------------
+   §3 van de dertiende opdracht: "Gebruik de exacte terreinidentificatie vanuit
+   de landingspagina en niet uitsluitend de gemeentenaam." De pagina WEET welk
+   terrein zij beschrijft — zij is eruit gegenereerd — maar de classificatie
+   droeg daar niets van, en de conversieknop dus ook niet.
+
+   TWEE BESTANDEN, EN GEEN DERDE WAARHEID:
+     data/seo/terreinselectie.json     route → rin, voor alle 3.646 terreinen
+     data/bedrijventerreinen/ibis-kenmerken.json   rin → de REGISTERNAAM
+
+   DE NAAM EN NIET DE RIN GAAT MEE IN DE URL, en dat is een keuze met een
+   meting eronder. `kiesTerrein()` in scripts/rapport/module-terrein.mjs zoekt
+   op genormaliseerde naam binnen de gemeente, en weigert mét kandidatenlijst
+   zodra een naam op meer dan één terrein past. Gemeten op 8 december 2026: van
+   de 3.646 terreinen zitten er 6 in zo'n botsing (drie paren, in de gemeenten
+   1966, 1978 en 0715). Die zes krijgen dus een eerlijke VRAAG en geen gok, en
+   de overige 3.640 een exacte treffer. Een RIN in een zichtbaar tekstveld zou
+   voor de bezoeker niets betekenen; een extra aanvraagveld voor de RIN zou een
+   vijfde schakel aan de keten toevoegen voor die zes gevallen.
+
+   BEIDE BESTANDEN ZIJN OPTIONEEL. Ontbreekt er één, dan draagt de pagina geen
+   terreinnaam en staat dat zo in `geografie.terrein_grond` — nooit geraden, en
+   nooit stil.
+   ========================================================================== */
+export function terreinenPerRoute(wortel = WORTEL) {
+  const uit = new Map();
+  const selectiepad = join(wortel, 'data', 'seo', 'terreinselectie.json');
+  const ibispad = join(wortel, 'data', 'bedrijventerreinen', 'ibis-kenmerken.json');
+  if (!existsSync(selectiepad) || !existsSync(ibispad)) return uit;
+  try {
+    const selectie = JSON.parse(readFileSync(selectiepad, 'utf8'));
+    const ibis = JSON.parse(readFileSync(ibispad, 'utf8'));
+    const naamPerRin = new Map();
+    for (const rijen of Object.values(ibis.per_gemeente ?? {})) {
+      for (const r of rijen) if (r?.rin != null) naamPerRin.set(String(r.rin), r.naam ?? null);
+    }
+    for (const t of selectie.terreinen ?? []) {
+      if (!t?.route || t.rin == null) continue;
+      const naam = naamPerRin.get(String(t.rin));
+      if (!naam) continue;   // een route zonder registernaam draagt niets, en zegt dat
+      uit.set(t.route, { naam, rin: String(t.rin) });
+    }
+  } catch { return new Map(); }
+  return uit;
+}
+
+function geografieVoor(bestand, p, gemeenten, provincies, plaatsen, terreinen = new Map()) {
   const delen = bestand.split('/');
 
   if (delen[0] === 'regios' && delen.length === 3) {
@@ -938,14 +1022,30 @@ function geografieVoor(bestand, p, gemeenten, provincies, plaatsen) {
      Nederland.
 
      WAAROM NIVEAU `gemeente` EN NIET `terrein`. De rapportage die deze pagina
-     belooft is een GEBIEDSrapportage, en de rapportagemotor is op gemeentecode
-     gesleuteld: een rapportage over één terrein bestaat niet. `gebied=<gemeente>`
-     levert dus de rapportage die werkelijk gemaakt kan worden, en `van=<route>`
-     houdt bij vanaf welk terrein de bezoeker kwam. Zou hier `terrein` staan met
-     de terreinnaam, dan droeg de knop een gebied dat de motor niet kan
-     opzoeken. */
+     belooft wordt OPGEMAAKT over de gemeente: de rapportagemotor is op
+     gemeentecode gesleuteld, en `gebied=<gemeente>` levert dus de rapportage
+     die werkelijk gemaakt kan worden. `van=<route>` houdt bij vanaf welk
+     terrein de bezoeker kwam.
+
+     EN DAARNAAST REIST NU HET TERREIN ZELF MEE — dat ontbrak, en de oude grond
+     hier is op 8 december 2026 achterhaald. Er stond: "Zou hier `terrein`
+     staan met de terreinnaam, dan droeg de knop een gebied dat de motor niet
+     kan opzoeken." Dat was waar zolang er geen terreinlaag bestond. §3 van de
+     dertiende opdracht heeft die er gezet: `vulTerrein()` zoekt het terrein op
+     met de gemeentecode ÉN de naam uit de aanvraag, en de terreinmodule maakt
+     er een eigen hoofdstuk van.
+
+     DE TWEE BLIJVEN GESCHEIDEN, en dat is precies wat de oude grond goed zag:
+     `niveau` en `naam` houden de GEMEENTE — dat is het gebied waarover de
+     rapportage wordt opgemaakt en wat in `gebied=` komt. Het terrein staat in
+     een EIGEN veld, en vult in de aanvraagreis een eigen veld. Zou de
+     terreinnaam in `geografie.naam` landen, dan zou `gebied=Bargermeer` de
+     gemeentezoekopdracht laten mislukken — een gemeente met die naam bestaat
+     niet. */
   if (delen[0] === 'bedrijventerreinen' && delen.length === 3) {
     const slug = delen[1];
+    const route = bestand.replace(/\.html$/, '');
+    const t = terreinen.get(route) ?? null;
     const g = gemeenten.find((x) => x.slug === slug);
     if (g) {
       return {
@@ -953,6 +1053,12 @@ function geografieVoor(bestand, p, gemeenten, provincies, plaatsen) {
         naam: g.naam,
         plaats: null,
         bron: 'data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>',
+        terrein: t ? t.naam : null,
+        terrein_rin: t ? t.rin : null,
+        terrein_bron: t
+          ? 'data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)'
+          : null,
+        terrein_grond: t ? null : `route "${route}" staat niet in terreinselectie.json, of zijn rin niet in het IBIS-register`,
       };
     }
     return {
@@ -1227,6 +1333,7 @@ export function classificeerAlles(wortel = WORTEL) {
   const gemeenten = leesJson('data/geo/gemeenten.json').gemeenten;
   const provincies = leesJson('data/geo/provincies.json').provincies;
   const plaatsen = leesJson('data/geo/plaatsresolutie.json').resoluties;
+  const terreinen = terreinenPerRoute(wortel);
   const doel = leesJson('data/seo/nationaal-doel.json');
   const bezitPerRoute = new Map(
     [...doel.bestaand, ...doel.nieuw].filter((r) => r.bezit).map((r) => [r.route, r.bezit]),
@@ -1239,7 +1346,7 @@ export function classificeerAlles(wortel = WORTEL) {
     const velden = paginavelden(p);
     const tekst = alleTekst(velden);
     const { producten, herkomst: productherkomst } = productenVoor(velden);
-    const geo = geografieVoor(bestand, p, gemeenten, provincies, plaatsen);
+    const geo = geografieVoor(bestand, p, gemeenten, provincies, plaatsen, terreinen);
 
     const route = url === '/' ? '' : url.replace(/^\//, '');
     const besluit = ROUTEBESLUITEN[route] ?? regelBesluit(bestand, p, tekst, producten, geo);
@@ -1320,7 +1427,22 @@ export function classificeerAlles(wortel = WORTEL) {
       product_grond: producten.length
         ? 'per product staat in product_herkomst het paginaveld waarin het signaal gevonden is'
         : 'geen van de twaalf productsignalen komt voor in titel, h1, beschrijving, og-velden, pad, knopteksten of schema.org',
-      geografie: { niveau: geo.niveau, naam: geo.naam, plaats: geo.plaats ?? null, bron: geo.bron ?? null, grond: geo.grond ?? null },
+      /* DE VELDEN STAAN HIER ÉÉN VOOR ÉÉN, en dat is geen omslachtigheid maar
+         een grens: wat `geografieVoor()` teruggeeft is niet automatisch wat in
+         het register komt. Precies die grens kostte in deze ronde een halve
+         meting — de terreinnaam werd netjes afgeleid en viel hier stil weg,
+         omdat alleen de vijf bekende sleutels werden overgenomen. */
+      geografie: {
+        niveau: geo.niveau,
+        naam: geo.naam,
+        plaats: geo.plaats ?? null,
+        bron: geo.bron ?? null,
+        grond: geo.grond ?? null,
+        terrein: geo.terrein ?? null,
+        terrein_rin: geo.terrein_rin ?? null,
+        terrein_bron: geo.terrein_bron ?? null,
+        terrein_grond: geo.terrein_grond ?? null,
+      },
       vastgoedcontext,
       vastgoedcontext_label: vastgoedcontext ? VASTGOEDTYPEN[vastgoedcontext].label : null,
       vastgoedcontext_entiteit: vastgoedcontext ? VASTGOEDTYPEN[vastgoedcontext].entiteit : null,

@@ -139,7 +139,16 @@ export const WORTEL = join(HIER, '..', '..', '..');
    ========================================================================== */
 export const BATCHSTAND = Object.freeze({
   kandidaten: 90,
-  door_alle_poorten: 13,
+  /* 13 → 14 OP 8 DECEMBER 2026, en de stijging komt van één familie met een
+     naam erbij. De vlag `bedrijventerreinrapportage` is aangezet — de
+     terreinmodule levert een eigen hoofdstuk, dus belooft het type geen
+     afbakening meer die er niet is — en daarmee weigert P5_CONVERSIEWEG de
+     bedrijventerreinkandidaten niet langer. Gemeten per familie: verplichting
+     9 van 13, transportvorm 2 van 39, netbeheerder 1 van 7, woonplaats 1 van 3
+     en bedrijventerrein 1 van 3 (was 0 van 3). Een stijging die uit een
+     AANGEZETTE vlag komt, leest anders dan een stijging door een verzwakte
+     poort: P5 is niet veranderd, de vlag eronder wel. */
+  door_alle_poorten: 14,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -347,7 +356,13 @@ export const BATCHSTAND = Object.freeze({
      meer goedkeuren. Zie het lange blok hierboven over de zelfverwijzing. Hun
      uitslag van vóór publicatie staat voluit in
      data/seo/kandidaatselectie.json. */
-  alle_twaalf_publicatiegereed: 13,
+  /* 13 → 14 OP 8 DECEMBER 2026, en dit getal loopt gelijk op met
+     `door_alle_poorten` omdat ALLE veertien doorgekomen kandidaten in de
+     publicatiegerede vorm ook alle twaalf §24-controles halen. De veertiende
+     is de bedrijventerreinkandidaat die P5 niet langer weigert; hij draagt in
+     deze vorm een canonical, JSON-LD en zijn interne links, en komt daarmee
+     door dezelfde twaalf als de dertien die er al stonden. */
+  alle_twaalf_publicatiegereed: 14,
   gemeten_op: '2026-12-08',
   gemeten_met: 'node --test scripts/seo/pseo/test/publicatiegereed.test.mjs, dat elk getal hier '
     + 'opnieuw narekent op de standaardsteekproef met peildatum 2026-12-03.',
@@ -467,7 +482,15 @@ export const HERBEOORDELING_PROFIELEN = Object.freeze({
 
 export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
   kandidaten: 1471,
-  door_alle_poorten: 13,
+  /* 13 → 14 OP 8 DECEMBER 2026, om dezelfde reden als bij `BATCHSTAND` en met
+     een eigen naam erbij: de veertiende is /bedrijventerreinen/aa-en-hunze. De
+     vlag `bedrijventerreinrapportage` staat aan, dus weigert P5_CONVERSIEWEG
+     deze familie niet langer. In de steekproef van 90 valt die plek op een
+     ander terrein (almere, groningen of stadskanaal) — in de volle run claimt
+     het eerste terrein in de lijst hem, en de rest valt op P6_UNICITEIT tegen
+     die eerste. Dat is de poort die zijn werk doet, niet een verschil tussen
+     de twee runs. */
+  door_alle_poorten: 14,
   /* 1407 -> 727 OP 7 DECEMBER 2026, EN HET VERSCHIL IS EXACT TE VERANTWOORDEN.
      §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md geeft
      de registerrijen `Bedrijventerrein (IBIS)` en `Gemeente` vrij. P1 weigerde

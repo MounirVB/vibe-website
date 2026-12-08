@@ -23,6 +23,9 @@ import {
   p5Conversieweg, p6Uniciteit,
 } from '../besluit.mjs';
 import { ADVIES } from '../entiteiten.mjs';
+/* DE VLAGGENSTAND KOMT UIT HET REGISTER EN NIET UIT EEN DATUM IN EEN
+   TOETSNAAM — zie de toelichting bij de bedrijventerreintoets onderaan. */
+import { vlaggen } from '../../conversie.mjs';
 import { dekkingVoor } from '../dekking.mjs';
 import { alleKandidaten } from '../kandidaten.mjs';
 import {
@@ -343,14 +346,31 @@ test('en een rapportagetype met een AANGEZETTE vlag komt er wél door de convers
   assert.equal(uit.ok, true, `netcongestieanalyse hoort door P5 te komen: ${uit.waarom}`);
 });
 
-test('bedrijventerreinrapportage komt er niet door — er is geen veld voor een terreinnaam', () => {
+test('bedrijventerreinrapportage volgt zijn eigen vlag en niet een vastgelegde stand', () => {
+  /* ══ DEZE TOETS PINDE EEN TOESTAND EN NIET DE REGEL ═══════════════════════
+     Zij heette "komt er niet door — er is geen veld voor een terreinnaam" en
+     eiste `/staat UIT/`. Twee dingen daarin zijn achterhaald. Het VELD bestaat
+     sinds 6 december 2026 (`bedrijventerrein` in AANVRAAGVELDEN, en de reis
+     verzamelt het), en de VLAG staat sinds 8 december 2026 aan: de
+     terreinmodule levert een eigen hoofdstuk, dus belooft de naam niet langer
+     een afbakening die er niet is.
+
+     De REGEL die P5 bewaakt is onveranderd: een kandidaat komt door als zijn
+     vlag aan staat en wordt geweigerd als zij uit staat. Die regel is hier nu
+     tegen de vlag zelf gelegd in plaats van tegen een datum. Gaat de vlag ooit
+     weer uit, dan verschuift deze toets mee in plaats van rood te worden —
+     en de twee toetsen hierboven dekken beide uitkomsten al met een vlag die
+     met opzet uit staat (portefeuillescan) en een die aan staat
+     (netcongestieanalyse). */
   const k = goedeKandidaat({
     _stam: 'bdt', rapportagetype: 'bedrijventerreinrapportage', rapportagetype_entiteit: 'gebied',
     subjectmodule: 'gebied',
   });
   const uit = p5Conversieweg(k);
-  assert.equal(uit.ok, false);
-  assert.match(uit.waarom, /staat UIT/);
+  const aan = vlaggen().vlaggen.bedrijventerreinrapportage?.aan === true;
+  assert.equal(uit.ok, aan,
+    `de vlag staat ${aan ? 'AAN' : 'UIT'} en P5 zegt ${uit.ok ? 'door' : 'geweigerd'}: ${uit.waarom}`);
+  if (!aan) assert.match(uit.waarom, /staat UIT/);
 });
 
 test('een rapportagetype van de VERKEERDE entiteit komt er niet door', () => {
@@ -546,7 +566,25 @@ test('de pilot keurt niet alles goed — dan zouden er geen poorten zijn', () =>
    niemand weigert, dan is deze toets rood tot iemand hem hier opschrijft mét de
    reden — precies zoals het hoort. Gaat een poort uit de lijst wél weigeren,
    dan is de toets óók rood, want dan is de reden hierboven niet meer waar. */
-const POORTEN_ZONDER_WEIGERING = ['P1_VRAAGBEWIJS', 'P7_BRONRECHTEN'];
+/* P5_CONVERSIEWEG IS OP 8 DECEMBER 2026 STIL GEWORDEN, en de lijst hierboven
+   zegt zelf wat er dan hoort te gebeuren: opschrijven mét de reden.
+
+   DE REDEN. P5 weigerde in de pilot precies één soort kandidaat: de
+   bedrijventerreinfamilie, omdat de vlag `bedrijventerreinrapportage` UIT
+   stond. Die vlag staat sinds 8 december 2026 AAN — de terreinmodule levert
+   een eigen hoofdstuk, dus belooft de naam niet langer een afbakening die er
+   niet is — en daarmee heeft de poort in deze kandidatenlijst niets meer te
+   weigeren. Gemeten dezelfde dag: P2 19, P3 29, P4 3, P6 41, P8 6, en
+   P1/P5/P7 nul.
+
+   DAT HIJ WERKELIJK KAN WEIGEREN, BLIJFT AANGETOOND, en met twee toetsen
+   hierboven in dit bestand: `portefeuillescan` (vlag uit) wordt geweigerd met
+   /staat UIT/, `netcongestieanalyse` (vlag aan) komt door, en een
+   rapportagetype van de verkeerde entiteit wordt ook geweigerd. Zonder die
+   tegenproeven zou 'P5 weigert niemand' niet te onderscheiden zijn van 'P5 is
+   uitgezet'. Gaat er een vlag weer uit en weigert P5 weer, dan wordt deze
+   toets rood — en dan hoort deze regel er weer af. */
+const POORTEN_ZONDER_WEIGERING = ['P1_VRAAGBEWIJS', 'P5_CONVERSIEWEG', 'P7_BRONRECHTEN'];
 
 test('elke poort weigert in de pilot minstens één kandidaat, op een benoemde lijst na', () => {
   const t = telling(beslisAlles(alleKandidaten()));

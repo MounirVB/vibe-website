@@ -323,11 +323,24 @@ test('elke familie declareert een rapportagetype dat in vlaggen.json bestaat', (
   }
 });
 
-test('de bedrijventerreinfamilie declareert MET OPZET een type waarvan de vlag uit staat', () => {
+test('de bedrijventerreinfamilie declareert het type dat bij haar onderwerp hoort', () => {
+  /* ══ DEZE TOETS PINDE EEN VLAGSTAND, EN ZIJ ZEI DAT ZELF ══════════════════
+     Zij heette "declareert MET OPZET een type waarvan de vlag uit staat" en
+     eiste `vlagVoor(decl.type).aan === false`, met als foutmelding "de vlag
+     staat weer aan; dan is deze familie geen weigeringsgeval meer". Dat is
+     precies wat er op 8 december 2026 gebeurde: de terreinmodule levert een
+     eigen hoofdstuk, de vlag ging aan, en de toets viel — niet op een fout
+     maar op het verdwijnen van de toestand die zij als voorbeeld nam.
+
+     WAT HIER WERKELIJK TE TOETSEN VALT is de DECLARATIE: deze familie gaat
+     over één bedrijventerrein, dus hoort zij het terreintype te noemen en geen
+     ander. De vlagstand zelf wordt door conversie.test.mjs en door P5 in
+     besluit.mjs gemeten, met tegenproeven aan beide kanten; hij hoort niet
+     óók hier vastgelegd te worden. */
   const decl = FAMILIE_RAPPORTAGETYPE.bedrijventerrein;
   assert.equal(decl.type, 'bedrijventerreinrapportage');
-  assert.equal(vlagVoor(decl.type).aan, false,
-    'de vlag staat weer aan; dan is deze familie geen weigeringsgeval meer');
+  assert.ok(vlagVoor(decl.type), 'de vlag van dit type bestaat niet in vlaggen.json');
+  assert.ok(decl.waarom && decl.waarom.length > 40, 'de declaratie draagt geen reden');
 });
 
 test('elke subjectmodule is een bestaande modulesleutel uit modules.mjs', () => {
@@ -427,26 +440,37 @@ test('geen enkele pagina noemt een rapportagetype waarvan de vlag uit staat', ()
   const uit = Object.entries(JSON.parse(
     readFileSync(join(WORTEL, 'data', 'seo', 'vlaggen.json'), 'utf8')
   ).vlaggen).filter(([, v]) => v.aan !== true).map(([k]) => k);
-  /* DE DREMPEL IS 3 EN WAS 4. Op 30 november 2026 is `netcongestieanalyse`
-     aangezet: het AANBIEDEN van die analyse is iets anders dan het
-     HERPUBLICEREN van de brongegevens, en de belofte is waarmaakbaar gemeten.
-     Uit blijven: bedrijventerreinrapportage, portefeuillescan en
-     appartementenrapportage.
+  /* ══ DE DREMPEL WAS EEN GETAL, EN ELKE REPARATIE DUWDE HAAR OMLAAG ════════
+     Hier stond `uit.length >= 3`, en eerder `>= 4`. Beide keren was dat getal
+     de stand van dát moment: 30 november 2026 ging `netcongestieanalyse` aan
+     (4 → 3), 8 december 2026 `bedrijventerreinrapportage` (3 → 2). Een
+     drempel die bij elke aangezette vlag opnieuw moet worden verlaagd, meet
+     de kalender en niet de dekking — en in de tussentijd is zij rood op werk
+     dat juist is gedaan.
 
-     De drempel staat er om te voorkomen dat deze toets stil leegloopt wanneer
-     ALLE vlaggen aan gaan — dan zou de lus hieronder niets meer controleren. */
-  assert.ok(uit.length >= 3, `er staan maar ${uit.length} vlaggen uit; dan toetst de lus hieronder bijna niets`);
-  assert.ok(!uit.includes('netcongestieanalyse'),
-    'netcongestieanalyse staat weer uit — dan hoort de drempel hierboven terug naar 4 en moet '
-    + 'de reden opnieuw worden gewogen');
+     WAT DE DREMPEL MOEST VOORKOMEN is dat deze lus STIL leegloopt wanneer
+     alle vlaggen aan staan. Dat is nu rechtstreeks gemeten: er wordt geteld
+     hoeveel (pagina × uitstaand type)-paren werkelijk langs `noemtProduct()`
+     zijn gegaan, en nul paren is een bevinding met die reden erbij in plaats
+     van een groene toets die niets deed.
+
+     DE UITSTAANDE VLAGGEN WORDEN GELEZEN EN NIET OPGESOMD, want een lijst
+     hier zou dezelfde fout zijn in een andere vorm. Gemeten op 8 december
+     2026 stonden er twee uit: portefeuillescan en appartementenrapportage. */
+  let paren = 0;
   for (const b of DOORGEKOMEN) {
     const conv = b.besluit.conversie;
     const tekst = `${conv.kop} ${conv.tekst} ${conv.ctaTekst}`;
     for (const type of uit) {
+      paren += 1;
       assert.equal(noemtProduct(tekst, type), false,
         `${b.kandidaat.url}: de conversietekst noemt '${type}' terwijl die vlag uit staat`);
     }
   }
+  assert.ok(paren > 0,
+    `deze lus heeft nul paren gekeurd (${DOORGEKOMEN.length} doorgekomen pagina's × ${uit.length} `
+    + 'uitstaande vlaggen). Staan alle vlaggen aan, dan is er niets te verbieden en hoort deze '
+    + 'toets te worden herzien in plaats van stil groen te blijven');
 });
 
 test('de belofte op elke pilotpagina volgt de gemeten uitgifte', () => {
