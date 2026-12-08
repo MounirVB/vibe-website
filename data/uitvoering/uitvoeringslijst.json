@@ -486,6 +486,16 @@
       "opdracht": "docs/strategisch-dossier/19-opdracht-hervatten-volledige-uitvoering.md",
       "gemeten_op": "2026-12-08",
       "prioriteit": 1
+    },
+    {
+      "id": "vlag-bedrijventerreinrapportage-hermeten",
+      "wat": "De vlag `bedrijventerreinrapportage` staat UIT op een blokkadepost, en de GROND van die post is op 8 december 2026 weerlegd. De post hoort te worden hermeten en het bronregister bijgewerkt; of de vlag daarna AAN kan, hangt op een tweede, nog geldige grond.",
+      "soort": "afhankelijkheid",
+      "stand": "Nog te onderzoeken",
+      "bewijs": "WAT DE POST BEWEERT: \"BRONREGISTER.ibis draagt `adapter: null` en een lege modulelijst, dus voedt deze bron geen enkele module\" (gemeten 2026-12-06, met een automatische meting op veldpad ibis.adapter). WAT IK OP 8 DECEMBER 2026 MAT: het rapport van `--type bedrijventerrein --gemeente Arnhem` noemt \"IBIS Bedrijventerreinen (Interprovinciaal Overleg)\" in zijn EIGEN bronnenlijst, en rapport.json draagt drie IBIS-vermeldingen. De bron voedt dus wel. De gevolgtrekking van de post is daarmee weerlegd; de post meet de REGISTERWAARDE en niet de werkelijkheid, en dat is dezelfde vorm als de meetvallen die deze dag vijf keer eerder zijn gevonden. WAT WEL NOG GELDT, en daarom gaat de vlag hier NIET aan: de belofte. Gemeten met dezelfde CLI geven `--type gebied --gemeente Arnhem` en `--type bedrijventerrein --gemeente Arnhem` een IDENTIEKE modulelijst — samenvatting, locatieprofiel, gebied, kansen, subsidies, infrastructuur, wetgeving, initiatieven (LEEG), netbeheerder, praktijkcases, vervolgstappen. Een rapportage die zich bedrijventerreinrapportage noemt maar dezelfde modules levert, belooft een afbakening die er niet is; dat is precies wat de `reden` van de vlag zegt, en die staat dus overeind. EEN MEETGRENS HOORT ERBIJ: scripts/rapport/cli.mjs kan GEEN terreinnaam meegeven. `--type bedrijventerrein` zet alleen vastgoedtype en gemeente, terwijl het veld `bedrijventerrein` sinds 2026-12-06 in AANVRAAGVELDEN staat en api/rapport/aanvraag.js het bij precies dit vastgoedtype bewaart. Of de modulelijst MET een terreinnaam wel verschilt, is in deze sessie dus NIET GEMETEN — dat vraagt eerst een vlag op die CLI. WAT DEZE POST VRAAGT: (1) BRONREGISTER.ibis bijwerken naar wat er werkelijk is — het endpoint is gemeten (wfsUrl() in scripts/seo/haal-terreingrenzen.mjs), de laag staat in data/bedrijventerreinen/ en de vier velden in HANGT_AAN_DE_TERREINGRENS dragen een feit; (2) de blokkadepost hermeten of laten vervallen met de datum erbij, zodat `productieconfiguratie.mjs --blokkades` weer iets meet; (3) een terreinvlag op de rapportage-CLI, zodat de beloftevraag echt te meten is. WAAROM NIET IN DEZE RONDE: BRONREGISTER wordt door tweeendertig modules gelezen, waaronder de nalevingspoort van de scheduler en sync/graaf, die ibis nu onder \"zonder adapter\" telt. Een wijziging daar raakt die lagen tegelijk, en het eindresultaat zou de commerciele belofte van 804 LIVE pagina’s veranderen. Dat is een ronde met een eigen meting, geen bijzaak van deze.",
+      "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 2
     }
   ]
 }
