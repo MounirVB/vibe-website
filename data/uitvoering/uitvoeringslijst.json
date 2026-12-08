@@ -41,7 +41,7 @@
       "wat": "§12: één persistente uitvoeringslijst met de acht standen, die zelf de volgende werkzaamheid selecteert.",
       "soort": "werkstroom",
       "stand": "Operationeel",
-      "bewijs": "dit bestand (43 onderdelen), scripts/uitvoering/lijst.mjs als lezer en scripts/uitvoering/test/uitvoeringslijst.test.mjs als poort: 8 van 8 toetsen groen op 2026-12-08. De poort weigert een negende stand, een kring in de afhankelijkheden, een verwijzing naar een onbestaand onderdeel en een regel zonder bewijs.",
+      "bewijs": "dit bestand (44 onderdelen), scripts/uitvoering/lijst.mjs als lezer en scripts/uitvoering/test/uitvoeringslijst.test.mjs als poort: 8 van 8 toetsen groen op 2026-12-08. De poort weigert een negende stand, een kring in de afhankelijkheden, een verwijzing naar een onbestaand onderdeel en een regel zonder bewijs.",
       "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
       "gemeten_op": "2026-12-08",
       "prioriteit": 2
@@ -397,10 +397,10 @@
     },
     {
       "id": "bron-3dbag-dakvorm",
-      "wat": "§3: de werkelijke dakvorm per pand uit de 3DBAG (b3_dak_type, b3_opp_dak_schuin, b3_opp_dak_plat), zodat het dakvlak niet langer als plat dak hoeft te worden gelezen.",
+      "wat": "De volledige 3DBAG-dakanalyse: werkelijk dakoppervlak (plat + schuin), glasdak en kas, dakhoogte, en een ONDERGRENS voor PV-geschikt oppervlak per bedrijventerrein.",
       "soort": "databron",
-      "stand": "Nog te onderzoeken",
-      "bewijs": "de 3DBAG-API gaf HTTP 200 in 0,92 s (gemeten 8 december 2026), maar de laag antwoordt PER PAND en er staan 292.307 panden binnen een terreingrens. Wat zo'n bevraging per pand kost in tijd en in bytes is NIET GEMETEN; de bulk-tegels zijn een alternatief en ook niet gemeten. Zolang dat niet is gedaan, heet het dakvlak dakvlak_m2_plat en staat de aanname erbij.",
+      "stand": "Extern geblokkeerd",
+      "bewijs": "DE CODE STAAT EN IS GEVALIDEERD; DE BRON ANTWOORDT WISSELVALLIG. scripts/seo/haal-dakvlakken.mjs leest per terrein de 3DBAG-API, berekent het LoD0-grondvlak zelf om het pand aan een terrein toe te wijzen en aggregeert b3_opp_dak_plat, b3_opp_dak_schuin, b3_opp_grond, b3_dak_type, b3_is_glas_dak, b3_kas_warenhuis en de dakhoogte. De rekenkant is nagemeten: voor pand NL.IMBAG.Pand.0983100000027538 geeft de schoenveterformule over LoD0 17.654,9 m2 tegen het attribuut b3_opp_grond 17.654,21 m2 — 0,004 % verschil. DE BLOKKADE, gemeten op 8 december 2026: dezelfde bevraging gaf achtereenvolgens 50, 0 en 25 features; zes pogingen op drie bbox-varianten gaven alle nul; tien terreinen in een rij gaven nul panden. Elke respons is HTTP 200 met een plausibele numberMatched (225 voor Trade Port Noord, 5.531 voor een vierkant in Amsterdam) en een LEGE featurelijst. Dat is geen notatiefout: de bbox-notatie en de encodering zijn alle drie uitgesloten door herhaald meten. De bulkroute is ook geprobeerd: data.3dbag.nl geeft HTTP 403 op de wortel. WAT ER KLAARSTAAT: de lus herhaalt een leeg blad driemaal, stopt op numberMatched in plaats van op een korter blad, en markeert een terrein dat niet aan numberMatched komt als `volledig: false`. Hervatten kost één commando: node scripts/seo/haal-dakvlakken.mjs --schrijf --hervat",
       "opdracht": "docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md",
       "afhankelijk_van": [
         "bron-3dbag-dakoppervlak"
@@ -453,6 +453,16 @@
       ],
       "gemeten_op": "2026-12-08",
       "prioriteit": 2
+    },
+    {
+      "id": "release-naar-productie",
+      "wat": "§1 en §2 van de twaalfde opdracht: de wijzigingen in commits borgen en de 1.260 routes via de bestaande veilige productieprocedure op vibeenergy.nl publiceren.",
+      "soort": "werkstroom",
+      "stand": "In uitvoering",
+      "bewijs": "zes commits op impl/fase1-rapportengine-20261129, gepusht, PR #91 open tegen main. De procedure is gemeten en niet aangenomen: main draagt branchbeveiliging met enforce_admins true, strict true en drie verplichte checks, dus een directe push naar main is uitgesloten en de weg loopt via de PR. Stand van de checks op het moment van schrijven: \"Geheimen, kwetsbaarheden en publicatiecontract\" PASS, \"Release 2 — typecheck, tests en invarianten\" FAIL op de stap Eenheidstoetsen, de twee overige nog bezig. De eerste faalreden is lokaal gereproduceerd en gerepareerd: de Indexing-API-scanner sloeg aan op twee bestanden die de verboden scope juist VERBIEDEN (een grendel die zijn eigen uitleg verbiedt). Voor de 804 terreinroutes is de vereiste verantwoording in publicatiebesluit.json geschreven: 804 unieke, gemeten redenen; het publicatiecontract gaat van 9/10 FAIL naar 10/10 PASS.",
+      "opdracht": "docs/strategisch-dossier/19-opdracht-hervatten-volledige-uitvoering.md",
+      "gemeten_op": "2026-12-08",
+      "prioriteit": 1
     }
   ]
 }
