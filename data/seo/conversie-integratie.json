@@ -2,16 +2,16 @@
  "gedraaid": "geschreven",
  "modus": "aansluiten",
  "telling": {
-  "UITGEZONDERD": 26,
-  "AANGESLOTEN": 1222,
+  "UITGEZONDERD": 25,
+  "AANGESLOTEN": 1223,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4,
   "ONGEWIJZIGD": 2
  },
  "campagne": null,
  "afspraakknoppen": {
-  "paginas": 32,
-  "knoppen": 42
+  "paginas": 31,
+  "knoppen": 41
  },
  "paginas": [
   {
@@ -9057,12 +9057,14 @@
   },
   {
    "url": "/kennis/dakvlak-op-bedrijventerreinen",
-   "uitkomst": "UITGEZONDERD",
-   "paginatype": "overig",
-   "waarom": "de conversiecomponent geeft voor deze pagina bewust geen weg",
-   "boekingsknoppen": 1,
-   "boekingsherkomst": "GEZET",
-   "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=kennis%2Fdakvlak-op-bedrijventerreinen&amp;utm_term=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94"
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "gebiedsrapportage",
+   "aan": true,
+   "van": "/contact",
+   "naar": "/aanvraag?van=kennis%2Fdakvlak-op-bedrijventerreinen&p=gebiedsadvies&type=gebied&intentie=hoeveel%20dakvlak%20er%20op%20Nederlandse%20bedrijventerreinen%20ligt%20%E2%80%94&paginatype=kennis&rapportagetype=gebiedsrapportage",
+   "tekst": "Vraag de gebiedsrapportage aan",
+   "primaire_knoppen": 1,
+   "aangesloten_knoppen": 1
   },
   {
    "url": "/kennis/ems-energiemanagementsysteem",

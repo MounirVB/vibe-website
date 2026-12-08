@@ -408,7 +408,13 @@ noemt, en elk met het BEWIJS waarop die stand rust. `scripts/uitvoering/lijst.mj
 kiest de volgende werkzaamheid; een eigen poort (8 toetsen) weigert een negende stand, een kring in
 de afhankelijkheden, een verwijzing naar een onbestaand onderdeel en een regel zonder bewijs.
 
-| stand | aantal |
+De tabel hieronder is een **momentopname van 8 december 2026, aan het eind van de run die dit
+verslag beschrijft, en zij is inmiddels achterhaald** — de lijst is diezelfde dag verder gelopen.
+Zij staat er omdat een verslag de stand hoort te dragen waarop zijn conclusies rusten, niet omdat
+zij nog actueel is. De HUIDIGE stand komt uit `node scripts/uitvoering/lijst.mjs`; dat is de enige
+plek waar hij klopt, en het is met opzet geen getal in dit document.
+
+| stand | aantal — momentopname van 8 december 2026, inmiddels achterhaald |
 |---|---|
 | Nog te onderzoeken | 6 |
 | In uitvoering | 6 |

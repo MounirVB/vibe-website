@@ -295,10 +295,30 @@ describe('llms.txt bestaat en elke bewering erin is tegen de bron gelegd', () =>
       [`${tel('gemeente')} gemeenten`, 'gemeenten'],
       [`${tel('toepassing')} knelpunten`, 'knelpunten'],
     ];
-    /* De getallen die llms.txt in WOORDEN schrijft, met hun bron ernaast.
-       'twaalf provincies' en 'zeventien technische artikelen' staan als woord
-       in de tekst, dus het woord wordt vergeleken en niet het cijfer. */
-    const WOORD = { 10: 'tien', 12: 'twaalf', 17: 'zeventien', 19: 'negentien', 337: '337' };
+    /* ══ HIER STOND EEN TABEL MET WOORDVORMEN, EN DIE WAS ZELF HET PROBLEEM ══
+       `const WOORD = { 10: 'tien', 12: 'twaalf', 17: 'zeventien', 19:
+       'negentien', 337: '337' }` — en elke keer dat de site groeide, faalde
+       deze toets niet op een VEROUDERD AANTAL in llms.txt maar op een
+       ONTBREKENDE RIJ in zijn eigen tabel. Gemeten op 8 december 2026: er kwam
+       één kennispagina bij, het register telde 20, en de melding was "het
+       aantal technische artikelen is 20; dat getal heeft in deze toets geen
+       woordvorm. Werk de tabel bij." Dat is een meetinstrument dat de groei
+       tegenhoudt die het hoort te volgen — dezelfde vorm als de 431 in
+       qa-lastmod en de 822 in INTERNE_LINKS.
+
+       WAT DE EIGENSCHAP WERKELIJK IS: het AANTAL in llms.txt klopt met het
+       register. Of dat aantal als woord of als cijfer in de tekst staat, is
+       stijl en geen eigenschap — de oude tabel bewees dat zelf door 337 als
+       '337' op te voeren naast 'zeventien'. Beide vormen worden daarom
+       geaccepteerd, en de woordenlijst dekt alleen wat een Nederlandse tekst
+       hier redelijkerwijs uitschrijft (tot twintig). Daarboven telt het cijfer,
+       en bij een getal zonder woordvorm blijft het cijfer afdoende — dus kan
+       deze toets niet meer op zijn eigen tabel stuklopen. */
+    const WOORDEN = [
+      'nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien',
+      'elf', 'twaalf', 'dertien', 'veertien', 'vijftien', 'zestien', 'zeventien', 'achttien',
+      'negentien', 'twintig',
+    ];
     const inWoorden = [
       [tel('provincie'), 'provincies'],
       [tel('kennis'), 'technische artikelen'],
@@ -306,12 +326,13 @@ describe('llms.txt bestaat en elke bewering erin is tegen de bron gelegd', () =>
       [tel('gemeente'), 'gemeenten'],
     ];
     for (const [n, wat] of inWoorden) {
-      const woord = WOORD[n];
-      assert.ok(woord, `het aantal ${wat} is ${n}; dat getal heeft in deze toets geen woordvorm. Werk de tabel bij.`);
+      const woord = WOORDEN[n] ?? null;
+      const vormen = [String(n), ...(woord ? [woord] : [])];
       assert.ok(
-        vlak.includes(`${woord} ${wat}`),
-        `llms.txt zegt niet "${woord} ${wat}". Het register telt ${n}. Een samenvatting met een verouderd\n`
-        + 'aantal is een onbewezen claim over de eigen site.'
+        vormen.some((v) => vlak.includes(`${v} ${wat}`)),
+        `llms.txt noemt ${n} ${wat} niet — gezocht op ${vormen.map((v) => `"${v} ${wat}"`).join(' en ')}.\n`
+        + 'Het register telt dit aantal. Een samenvatting met een verouderd aantal is een\n'
+        + 'onbewezen claim over de eigen site.'
       );
     }
     assert.ok(beweringen.length > 0);
