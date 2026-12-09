@@ -1478,7 +1478,7 @@
   "_fase": "volledig (geen --fase opgegeven)",
   "publicatiebatches": {
     "_toelichting": "VOORSTEL en geen vrijgave. bouw-routes.mjs leest alleen `vrijgegeven` en `vastgehouden`; dit blok verandert geen enkele route. Geschreven door scripts/seo/gemeente-batches.mjs uit de uitslagen van gemeente-inhoud.mjs en gemeentepoort.mjs — niet met de hand bijwerken.",
-    "_gemeten_op": "2026-12-08",
+    "_gemeten_op": "2026-12-09",
     "_ordening": "Batch 1 is de elf gemeenten met een opgeleverd project. Batch 2 tot 4 volgen de gemeten onderscheidingsgraad uit gemeente-inhoud.mjs, hoogste eerst, in drie gelijke delen.",
     "_activeren": "node scripts/seo/gemeente-batches.mjs --activeer <n> --bevestig. LET OP: alle vrijgegeven gemeenten staan nu in `vrijgegeven`, dus activeren van een deel HAALT de rest weg en verwijdert hun pagina bij de volgende ketenrun.",
     "geweigerd": [],
@@ -1677,8 +1677,8 @@
         "grond": "Gemeenten met een opgeleverd project. Zij dragen naam, plaats, jaar, sector en een link naar de projectpagina — bewijs dat geen enkele andere gemeentepagina kan hebben. Klein genoeg om de deployketen met de hand na te lopen.",
         "aantal": 11,
         "graad_bereik": [
-          11.792,
-          17.866
+          11.806,
+          17.883
         ],
         "routes": [
           "regios/gelderland/arnhem",
@@ -1700,8 +1700,8 @@
         "grond": "De hoogste gemeten onderscheidingsgraad van de gemeenten zonder eigen werk.",
         "aantal": 109,
         "graad_bereik": [
-          10.661,
-          16.826
+          10.663,
+          16.838
         ],
         "routes": [
           "regios/drenthe/assen",
@@ -1758,6 +1758,7 @@
           "regios/noord-brabant/eindhoven",
           "regios/noord-brabant/geertruidenberg",
           "regios/noord-brabant/halderberge",
+          "regios/noord-brabant/heusden",
           "regios/noord-brabant/land-van-cuijk",
           "regios/noord-brabant/meierijstad",
           "regios/noord-brabant/oisterwijk",
@@ -1776,7 +1777,6 @@
           "regios/noord-holland/velsen",
           "regios/noord-holland/zaanstad",
           "regios/overijssel/almelo",
-          "regios/overijssel/borne",
           "regios/overijssel/deventer",
           "regios/overijssel/enschede",
           "regios/overijssel/haaksbergen",
@@ -1821,12 +1821,11 @@
         "grond": "Het middendeel van de rangorde.",
         "aantal": 109,
         "graad_bereik": [
-          8.687,
-          10.658
+          8.693,
+          10.661
         ],
         "routes": [
           "regios/drenthe/meppel",
-          "regios/drenthe/tynaarlo",
           "regios/drenthe/westerveld",
           "regios/flevoland/lelystad",
           "regios/fryslan/ameland",
@@ -1875,7 +1874,6 @@
           "regios/noord-brabant/goirle",
           "regios/noord-brabant/heeze-leende",
           "regios/noord-brabant/helmond",
-          "regios/noord-brabant/heusden",
           "regios/noord-brabant/loon-op-zand",
           "regios/noord-brabant/maashorst",
           "regios/noord-brabant/moerdijk",
@@ -1895,6 +1893,7 @@
           "regios/noord-holland/huizen",
           "regios/noord-holland/texel",
           "regios/noord-holland/zandvoort",
+          "regios/overijssel/borne",
           "regios/overijssel/dalfsen",
           "regios/overijssel/dinkelland",
           "regios/overijssel/losser",
@@ -1933,6 +1932,7 @@
           "regios/zuid-holland/papendrecht",
           "regios/zuid-holland/schiedam",
           "regios/zuid-holland/teylingen",
+          "regios/zuid-holland/waddinxveen",
           "regios/zuid-holland/zoetermeer"
         ]
       },
@@ -1943,12 +1943,13 @@
         "aantal": 108,
         "graad_bereik": [
           6.561,
-          8.685
+          8.689
         ],
         "routes": [
           "regios/drenthe/aa-en-hunze",
           "regios/drenthe/borger-odoorn",
           "regios/drenthe/midden-drenthe",
+          "regios/drenthe/tynaarlo",
           "regios/flevoland/urk",
           "regios/fryslan/dantumadiel",
           "regios/fryslan/leeuwarden",
@@ -2052,7 +2053,6 @@
           "regios/zuid-holland/sliedrecht",
           "regios/zuid-holland/vlaardingen",
           "regios/zuid-holland/voorschoten",
-          "regios/zuid-holland/waddinxveen",
           "regios/zuid-holland/zoeterwoude"
         ]
       }
