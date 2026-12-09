@@ -256,7 +256,19 @@ jobs:
             "repos/${GH_REPO}/actions/workflows/uitgifte.yml/runs?per_page=50" \
             > ronden.json || echo '{}' > ronden.json
 
-          node --input-type=module -e '
+          # NIET `node -e '...'`, EN DAT IS EEN GEMETEN REDEN.
+          # Een script dat als `-e '...'` meegaat, staat in een
+          # shell-string met ENKELE quotes. Elke apostrof in de tekst
+          # sluit die string dan af. Gemeten op 9 december 2026: stap 3
+          # viel met "SyntaxError: Invalid or unexpected token" op een
+          # Nederlandse regel met 'werkt zonder dat iemand meekijkt'
+          # ertussen. `node --check` op het uitgepakte script zag dat
+          # NIET, want daar was het geldige JS — de fout zat in de
+          # shell-laag eromheen.
+          # Een heredoc met een GEQUOTEERDE afsluiter (<<'JS') doet geen
+          # enkele shell-substitutie, dus apostrofs, $ en backticks zijn
+          # er gewoon tekst.
+          cat > toezicht-ronden.mjs <<'JS'
             import { readFileSync, appendFileSync } from "node:fs";
 
             const uit = (k, v) => appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
@@ -344,7 +356,8 @@ jobs:
 
             uit("detail_b64", Buffer.from(detail, "utf8").toString("base64"));
             console.log(detail);
-          '
+          JS
+          node toezicht-ronden.mjs
 
       # ------------------------------------------------------------
       # 3. MELDEN — ÉÉN ISSUE PER SOORT, BIJGEWERKT IN PLAATS VAN NIEUW
@@ -372,7 +385,7 @@ jobs:
           # in de shell kan belanden. En dit commentaar zegt dat in
           # WOORDEN, want Actions vouwt zo'n expressie ook binnen een
           # commentaar uit — de werkstroompoort viel daar terecht op.
-          node --input-type=module -e '
+          cat > toezicht-melden.mjs <<'JS'
             import { execFileSync } from "node:child_process";
 
             const repo = process.env.GH_REPO;
@@ -555,4 +568,5 @@ jobs:
               process.exit(1);
             }
             console.log("\nToezicht: token en cadans zijn in orde.");
-          '
+          JS
+          node toezicht-melden.mjs
