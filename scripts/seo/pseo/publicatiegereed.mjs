@@ -882,12 +882,32 @@ export const INTERNE_LINKS = Object.freeze({
      draagkracht die in geen open bron staat). Zij draagt er nu zeven, en de
      laagste gemeten waarde staat weer op 6 — op 50 routes. */
   gemeten_op: '2026-12-08',
+  /* ──── HERMETEN OP 9 DECEMBER 2026 — 1.227 -> 1.562 GEGENEREERDE PAGINA'S ──
+     Er zijn 335 terreinpagina's bijgekomen (de 3DBAG-daklaag gaf de pagina's
+     eigen inhoud, waardoor meer terreinen onder de ongewijzigde overlapdrempel
+     kwamen). Van de vijf vastgelegde getallen zijn er TWEE verschoven:
+
+       gegenereerd_aantal   1.227 -> 1.562
+       gegenereerd_hoogste     76 -> 81   (regios/noord-holland/haarlemmermeer
+                                           in plaats van .../land-van-cuijk —
+                                           die gemeente heeft nu meer
+                                           terreinpagina's om naar te linken)
+
+     WAT NIET IS VERSCHOVEN, en dat is het getal dat telt: `gegenereerd_laagste`
+     blijft 6 en is daarmee nog steeds gelijk aan `ondergrens`. De nieuwe
+     pagina's liggen dus niet onder de vloer; 49 pagina's staan er precies op.
+     De route die het laagste getal draagt is wel een andere — op dat getal
+     staan er 49, en de eerste in de ordening is nu
+     bedrijventerreinen/alphen-chaam/baarleseweg-noord.
+
+     `bestaand_aantal` 34 en `bestaand_hoogste` 1 zijn ongewijzigd: deze ronde
+     raakte geen met de hand geschreven pagina. De mediaan blijft 12. */
   gegenereerd_laagste: 6,
-  gegenereerd_laagste_route: 'bedrijventerreinen/alblasserdam/nedstaal-en-klein-nieuwland',
+  gegenereerd_laagste_route: 'bedrijventerreinen/alphen-chaam/baarleseweg-noord',
   gegenereerd_mediaan: 12,
-  gegenereerd_hoogste: 76,
-  gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
-  gegenereerd_aantal: 1227,
+  gegenereerd_hoogste: 81,
+  gegenereerd_hoogste_route: 'regios/noord-holland/haarlemmermeer',
+  gegenereerd_aantal: 1562,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.
