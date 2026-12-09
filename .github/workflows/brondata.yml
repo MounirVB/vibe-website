@@ -142,6 +142,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
 
       - name: De stand vóór deze ronde
         # EEN SCHONE BOOM IS DE VOORWAARDE. Staat er bij het begin al iets
@@ -156,6 +158,35 @@ jobs:
             exit 1
           fi
           echo "boom schoon bij aanvang"
+
+      - name: De api-afhankelijkheden uit de lockfile
+        # WAAROM DEZE STAP ER MOET ZIJN, EN HET IS EEN GEMETEN REDEN.
+        # Deze werkstroom had GEEN installatiestap. De scheduler draait de
+        # afgeleide laag `opvolging`, en die komt via
+        # scripts/sync/scheduler/opvolgronde.mjs uit bij
+        # api/rapport/intern-niveaus.js — en dat bestand importeert `express`.
+        # Zonder api/node_modules valt de laag om, en daarmee de hele cyclus.
+        #
+        # GEMETEN OP 9 DECEMBER 2026, ronde 48343492031:
+        #   ROOD  laag 'opvolging': Cannot find package 'express' imported
+        #         from /home/runner/work/vibe-website/vibe-website/api/rapport/intern-niveaus.js
+        #
+        # Dat die regel er nu staat, is zelf het resultaat van een reparatie:
+        # ronde 48305952361 meldde alleen "afgeleide laag mislukt: opvolging"
+        # zonder reden, en drie lokale ronden gaven juist PASS omdat
+        # api/node_modules hier wél bestaat. De storing was dus eigen aan de
+        # runner en onvindbaar tot scripts/sync/cli.mjs de reden ging afdrukken.
+        #
+        # `npm ci` en niet `npm install`: ci eerbiedigt de lockfile en faalt
+        # als die niet klopt. Dezelfde stap en dezelfde lockfile als Release 1b
+        # in poort.yml, zodat beide werkstromen hetzelfde installeren.
+        #
+        # NA de schone-boomcontrole, met opzet: die controle hoort de
+        # ONGEREPTE checkout te zien. api/node_modules staat in .gitignore, dus
+        # deze stap maakt de boom niet vuil — de volgorde is er voor de
+        # zekerheid, niet uit noodzaak.
+        working-directory: api
+        run: npm ci
 
       - name: De bronnen bevragen
         # `--echt` zet het netwerk aan; zonder die vlag is dit een drooglopende
