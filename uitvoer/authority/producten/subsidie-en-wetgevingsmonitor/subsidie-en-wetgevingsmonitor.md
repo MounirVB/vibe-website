@@ -2,7 +2,7 @@
 
 Wat een regeling eist, met het artikel en de toestandsdatum erbij — en welke subsidiebedragen er op de meetdatum gepubliceerd stonden.
 
-Peildatum 2026-12-08. Stand: INTERN. Dit product is intern. Openbaar maken is niet toegestaan zolang rvo_subsidies op publiek: false staat.
+Peildatum 2026-12-09. Stand: INTERN. Dit product is intern. Openbaar maken is niet toegestaan zolang rvo_subsidies op publiek: false staat.
 
 > Dit is geen juridisch advies en geen beoordeling van naleving. Hieronder staat wat een officiële regeling eist, met het artikel en de datum van de versie die wij hebben gelezen. Of een eis een onderneming raakt en of eraan is tegemoetgekomen, beoordeelt het bevoegd gezag.
 >
@@ -17,7 +17,7 @@ Peildatum 2026-12-08. Stand: INTERN. Dit product is intern. Openbaar maken is ni
 - **Verplichtingen in het register** 13 verplichtingen
   - Bron: Verplichtingenregister wetgeving-2026-11-30 · gemeten 2026-11-30 · 6 soorten; elke verplichting draagt een regeling, een artikel en een toestandsdatum
 - **Verplichtingen die op de peildatum gelden** 11 verplichtingen
-  - Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · peildatum 2026-12-08 · herkomst AFGELEID
+  - Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · peildatum 2026-12-09 · herkomst AFGELEID
   - Let op: Dit zegt dat de regeling geldt, niet dat zij een bepaald gebouw of een bepaalde onderneming raakt. Dat laatste hangt af van gegevens die hier niet staan.
 - **Verplichtingen die later ingaan** 2 verplichtingen
   - Bron: Verplichtingenregister wetgeving-2026-11-30, ingangsdatum per verplichting · gemeten 2026-11-30 · CO2-grenswaarde werkgebonden personenmobiliteit in 2050 op 2050-01-01; Energiebeheersysteem bij meer dan 85 TJ (herziene EED) op 2027-10-11 · herkomst AFGELEID
@@ -29,15 +29,15 @@ Peildatum 2026-12-08. Stand: INTERN. Dit product is intern. Openbaar maken is ni
 
 ## Actualiteit
 
-De wetteksten zijn opgehaald op 2026-11-30 bij de KOOP-repository; per verplichting staat de toestandsdatum erbij, en elke toestand die als grondslag dient loopt door tot 9999-12-31. De meting is actueel: de wetteksten zijn 8 dagen geleden opgehaald (2026-11-30). De subsidiebedragen zijn gemeten op 2026-11-29 en gelden volgens de bron tot en met 2026-12-18. Twee verschillende meetmomenten, dus twee data in dit product.
+De wetteksten zijn opgehaald op 2026-11-30 bij de KOOP-repository; per verplichting staat de toestandsdatum erbij, en elke toestand die als grondslag dient loopt door tot 9999-12-31. De meting is actueel: de wetteksten zijn 9 dagen geleden opgehaald (2026-11-30). De subsidiebedragen zijn gemeten op 2026-11-29 en gelden volgens de bron tot en met 2026-12-18. Twee verschillende meetmomenten, dus twee data in dit product.
 
 ## Wat eraan komt
 
-- **2026-12-18** (over 10 dagen) SPRILA: einde van de gemeten geldigheid van de bedragen — RVO — SPRILA (gemeten 29 november 2026)
-- **2027-10-11** (over 307 dagen) Energiebeheersysteem bij meer dan 85 TJ (herziene EED) gaat in — Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie, artikel 11, eerste en tweede lid
-- **2027-12-01** (over 358 dagen) Informatieplicht energiebesparing: eerstvolgende uiterste datum — RVO, pagina Informatieplicht energiebesparing, gecontroleerd op 6 november 2026. Dezelfde datum volgt uit de vierjaarstermijn in de wettekst, maar wij nemen hem over van de uitvoerder en niet uit eigen rekenwerk.
-- **2027-12-01** (over 358 dagen) Onderzoeksplicht energiebesparing: eerstvolgende uiterste datum — RVO, pagina Energiebesparingsplicht, gecontroleerd op 6 november 2026: de nieuwe rapportages voor informatieplicht en onderzoeksplicht moeten uiterlijk 1 december 2027 worden ingediend.
-- **2050-01-01** (over 8.425 dagen) CO2-grenswaarde werkgebonden personenmobiliteit in 2050 gaat in — Besluit activiteiten leefomgeving, artikel 18.12, eerste lid
+- **2026-12-18** (over 9 dagen) SPRILA: einde van de gemeten geldigheid van de bedragen — RVO — SPRILA (gemeten 29 november 2026)
+- **2027-10-11** (over 306 dagen) Energiebeheersysteem bij meer dan 85 TJ (herziene EED) gaat in — Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie, artikel 11, eerste en tweede lid
+- **2027-12-01** (over 357 dagen) Informatieplicht energiebesparing: eerstvolgende uiterste datum — RVO, pagina Informatieplicht energiebesparing, gecontroleerd op 6 november 2026. Dezelfde datum volgt uit de vierjaarstermijn in de wettekst, maar wij nemen hem over van de uitvoerder en niet uit eigen rekenwerk.
+- **2027-12-01** (over 357 dagen) Onderzoeksplicht energiebesparing: eerstvolgende uiterste datum — RVO, pagina Energiebesparingsplicht, gecontroleerd op 6 november 2026: de nieuwe rapportages voor informatieplicht en onderzoeksplicht moeten uiterlijk 1 december 2027 worden ingediend.
+- **2050-01-01** (over 8.424 dagen) CO2-grenswaarde werkgebonden personenmobiliteit in 2050 gaat in — Besluit activiteiten leefomgeving, artikel 18.12, eerste lid
 
 ## Verplichtingen per soort
 

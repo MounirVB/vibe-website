@@ -2,7 +2,7 @@
 
 Openbaar bekendgemaakte energy hubs, warmteprogramma's en regionale programma's van ANDERE organisaties, afgeleid uit officiële bekendmakingen. Een steekproef met de noemer erbij, geen landelijk register.
 
-Peildatum 2026-12-08. Stand: INTERN. Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
+Peildatum 2026-12-09. Stand: INTERN. Elke bron van dit product staat in RECHTEN op publiek: true. Het product wordt tóch uitsluitend naar uitvoer/authority/ geschreven: die map wordt niet geserveerd (railpack.json sluit `uitvoer` en `uitvoer/**` uit) en publiceren is in deze ronde niet toegestaan.
 
 > Dit product gaat over initiatieven van ANDERE organisaties. Vibe Energy is bij geen van deze bekendmakingen betrokken; het register toetst dat bij het laden.
 >

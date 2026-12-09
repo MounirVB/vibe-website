@@ -2,7 +2,7 @@
 
 Wat een onderneming kan aanvragen wanneer er geen gewone transportcapaciteit is — per vorm, per netbeheerder, met de voorwaarde die de netbeheerder zelf publiceert.
 
-Peildatum 2026-12-08. Stand: INTERN. Dit product is intern. Openbaar maken is niet toegestaan zolang transportvormenregister op publiek: false staat.
+Peildatum 2026-12-09. Stand: INTERN. Dit product is intern. Openbaar maken is niet toegestaan zolang transportvormenregister op publiek: false staat.
 
 > Dit is geen aanvraag en geen toezegging. Wat hier staat, is wat een netbeheerder op zijn eigen pagina publiceert, met de datum waarop wij die pagina hebben gelezen.
 >
@@ -23,14 +23,14 @@ Peildatum 2026-12-08. Stand: INTERN. Dit product is intern. Openbaar maken is ni
   - Bron: Transportvormenregister 1.0.0 · gemeten 2026-11-30
   - Let op: Dit is een landelijke regeling. Landelijk is GEEN lokale beschikbaarheid: hieruit volgt niet dat er op dit adres transportcapaciteit of een vergoeding te krijgen is.
 - **Gemeenten waarover de gebiedstoets is gedraaid** 342 gemeenten
-  - Bron: CBS Gebiedsindelingen (data/geo/gemeenten.json) en het netbeheerderregister · gemeten 2026-12-08 · 10 daarvan leveren geen aanwijsbare netbeheerder op · herkomst AFGELEID
+  - Bron: CBS Gebiedsindelingen (data/geo/gemeenten.json) en het netbeheerderregister · gemeten 2026-12-09 · 10 daarvan leveren geen aanwijsbare netbeheerder op · herkomst AFGELEID
   - Let op: Voor 10 van de 342 gemeenten wijst het bewijsregister geen netbeheerder aan die als DE netbeheerder genoemd mag worden (zekerheid VERDEELD). Die gemeenten tellen bij geen enkele vorm mee. Dat is een onbepaalbaarheid en geen nul.
 - **Vormen waarvan de meting of de brondatum te oud is** 3 vormen
-  - Bron: Eigen beoordeling van Vibe Energy op de ophaaldata in het register · gemeten 2026-12-08 · grenzen: 180 dagen sinds de laatste ophaling, 365 dagen voor de datum op de bron zelf · herkomst AFGELEID
+  - Bron: Eigen beoordeling van Vibe Energy op de ophaaldata in het register · gemeten 2026-12-09 · grenzen: 180 dagen sinds de laatste ophaling, 365 dagen voor de datum op de bron zelf · herkomst AFGELEID
 
 ## Actualiteit
 
-Elke vorm draagt de datum waarop zijn pagina is opgehaald. Op 2026-12-08 zijn 3 van de 39 vormen verouderd volgens de grenzen van 180 dagen (ophaling) en 365 dagen (datum op de bron zelf). Die twee grenzen zijn een keuze van Vibe Energy: netbeheerders publiceren geen actualiteitsbelofte.
+Elke vorm draagt de datum waarop zijn pagina is opgehaald. Op 2026-12-09 zijn 3 van de 39 vormen verouderd volgens de grenzen van 180 dagen (ophaling) en 365 dagen (datum op de bron zelf). Die twee grenzen zijn een keuze van Vibe Energy: netbeheerders publiceren geen actualiteitsbelofte.
 
 ## Vormen per status
 
