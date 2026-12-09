@@ -1,0 +1,558 @@
+# ============================================================
+#  VIBE ENERGY — TOEZICHT OP DE AUTONOME UITGIFTE
+#  ------------------------------------------------------------
+#  WAAROM DIT BESTAAT, EN HET IS EEN GEMETEN REDEN.
+#
+#  Op 9 december 2026 stonden er drie MISLUKTE geplande uitgifteronden
+#  in de geschiedenis — 8 december 03:08, 8 december 19:45 en 9 december
+#  00:16 UTC — en niemand wist dat. Alle drie stopten op dezelfde regel:
+#  "HALF geconfigureerd. Ontbrekend: UITGIFTE_TOKEN". Die oorzaak was
+#  goedaardig (het secret kwam er pas om 05:41 die ochtend, dus de drie
+#  ronden liepen vóór hun eigen voorwaarde), maar het PATROON is dat
+#  niet: een geplande werkstroom die faalt, faalt in stilte.
+#
+#  Dat is de gevaarlijke stand voor dit platform. De uitgifte is
+#  fail-closed op elk niveau, dus een storing uit zich nooit als een
+#  verkeerde publicatie — zij uit zich als NIETS. En niets ziet er
+#  precies zo uit als een rustige week zonder nieuws.
+#
+#  ------------------------------------------------------------
+#  DRIE DINGEN DIE ONZICHTBAAR KAPOT KUNNEN
+#
+#   1 HET TOKEN VERLOOPT. UITGIFTE_TOKEN is een fijnmazige PAT met een
+#     einddatum van maximaal 90 dagen. Op de dag na het verlopen stopt
+#     stap 1 van uitgifte.yml, en de keten staat stil tot een mens het
+#     merkt. Een waarschuwing moet dus VOOR die datum komen, niet erna.
+#
+#   2 EEN RONDE FAALT. Welke stap dan ook: de machinepoort onbereikbaar,
+#     een rode verplichte check, een gestrande fase tussen PR_GEMERGED en
+#     LIVE_GEVERIFIEERD. Dat moet een melding worden.
+#
+#   3 ER DRAAIT HELEMAAL GEEN RONDE MEER. Dit is de stilste van de drie
+#     en de makkelijkste om te missen. `schedule` draait bij GitHub
+#     UITSLUITEND vanaf de default-branch, en GitHub zet een cron op een
+#     repository zonder activiteit zelf stil. Dan is er geen rode ronde
+#     om te zien — er is geen ronde. Deze werkstroom meet daarom ook de
+#     LEEFTIJD van de laatste geplande ronde.
+#
+#  ------------------------------------------------------------
+#  WAAROM DE MELDING EEN ISSUE IS EN GEEN E-MAIL
+#
+#  Een e-mail vraagt een credential, een afzender en een
+#  bezorgbewijs — en in deze repository is al gemeten dat een 200 van
+#  Resend geen bezorging bewijst. Een issue heeft niets van dat alles
+#  nodig: GITHUB_TOKEN kan het, de eigenaar krijgt hem automatisch
+#  binnen omdat hij de repository volgt, en hij blijft staan tot iemand
+#  hem sluit. Dat laatste is het punt. Een melding die wegscrollt is
+#  geen toezicht.
+#
+#  ÉÉN ISSUE PER SOORT PROBLEEM, en hij wordt BIJGEWERKT in plaats van
+#  opnieuw geopend. Anders levert een token dat drie weken bijna
+#  verloopt eenentwintig issues op, en dan leest niemand ze meer.
+#
+#  ------------------------------------------------------------
+#  DEZE REPOSITORY IS PUBLIEK
+#
+#  Daarom: geen enkel geheim in een `run:`-regel, geen `set -x`, en
+#  niets uit een API-antwoord via `${{ }}` in een shellscript — dat
+#  wordt als TEKST in het script gezet voordat de shell het ziet. Alles
+#  gaat met `jq` uit een bestand in een variabele.
+#
+#  HET TOKEN WORDT HIER GEBRUIKT OM ZIJN EIGEN EINDDATUM TE LEZEN EN
+#  VOOR NIETS ANDERS. De einddatum zelf is geen geheim; de token is dat
+#  wel, en die komt nergens in de uitvoer. Wat in het issue belandt is
+#  een datum en een aantal dagen.
+# ============================================================
+name: Toezicht uitgifte
+
+on:
+  workflow_dispatch:
+
+  # ÉÉN KEER PER DAG IS GENOEG EN TWEE KEER IS RUIS.
+  # Alle drie de storingen hierboven zijn traag: een token verloopt op
+  # een dag, een stilgezette cron blijft stil. 06:10 UTC is vóór de
+  # eerste uitgifteronde van de dag (07:40 UTC), zodat een verlopen
+  # token wordt gemeld voordat de ronde erop valt.
+  #
+  # ALLE DAGEN, ook het weekend. De uitgifte draait op werkdagen, maar
+  # een token verloopt op zaterdag net zo goed, en dan is de melding op
+  # maandagochtend twee dagen oud.
+  schedule:
+    - cron: '10 6 * * *'
+
+# issues: write is de enige uitbreiding, en die geeft geen toegang tot
+# code, secrets of de releasetak.
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: toezicht-uitgifte
+  cancel-in-progress: false
+
+env:
+  # Waarschuwen vanaf 14 dagen: ruim genoeg om een nieuwe fijnmazige PAT
+  # met de hand aan te maken en te zetten, ook als er een week vakantie
+  # tussen zit. Alarm vanaf 3 dagen.
+  WAARSCHUWING_DAGEN: '14'
+  ALARM_DAGEN: '3'
+  # Hoe oud mag de laatste GEPLANDE ronde zijn voordat het verdacht is?
+  # De cron draait ma-vr twee keer per dag. Een gat van 96 uur overleeft
+  # een normaal weekend (vrijdagmiddag -> maandagochtend is ~66 uur) en
+  # ook een weekend met een feestdag erachter.
+  #
+  # EN HET MOET RUIM ZIJN, WANT GITHUB IS NIET PUNCTUEEL. Gemeten op
+  # 9 december 2026 over 41 geplande ronden: de cron staat op 07:40 en
+  # 13:40 UTC, maar de ronden begonnen onder meer om 00:16, 03:08, 04:58,
+  # 09:25, 11:58, 16:23, 19:45, 20:59 en 21:36 UTC. Dat is geen afwijkende
+  # cron — main en de werkboom dragen exact dezelfde twee regels — maar
+  # een vertraging van uren die bij GitHub over middernacht heen rolt
+  # (13:40 + ~10,5 uur = 00:16). Een krappe grens zou daarom vooral de
+  # traagheid van GitHub melden en niet de gezondheid van deze keten.
+  MAX_RONDE_LEEFTIJD_UREN: '96'
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  toezicht:
+    name: Toezicht — token, ronden en cadans
+    runs-on: ubuntu-latest
+    steps:
+      # ------------------------------------------------------------
+      # 1. VERLOOPT HET TOKEN BINNENKORT?
+      # ------------------------------------------------------------
+      # GitHub geeft bij elk geauthenticeerd verzoek met een token dat
+      # een einddatum heeft de kop `github-authentication-token-expiration`
+      # terug. Dat is de enige manier om die datum te weten te komen:
+      # er is geen endpoint dat hem voor je opvraagt.
+      #
+      # DRIE UITKOMSTEN, EN ALLE DRIE WORDEN GEMELD:
+      #   · een datum        -> reken de dagen uit
+      #   · geen kop         -> het token heeft GEEN einddatum. Dat is
+      #                         geen opluchting maar een eigen bevinding:
+      #                         de instructie was maximaal 90 dagen.
+      #   · 401/403          -> het token is al ongeldig of ingetrokken.
+      - name: 1 — Einddatum van UITGIFTE_TOKEN
+        id: token
+        env:
+          UITGIFTE_TOKEN: ${{ secrets.UITGIFTE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${UITGIFTE_TOKEN:-}" ]; then
+            {
+              echo "staat=ontbreekt"
+              echo "dagen=-1"
+              echo "einddatum=onbekend"
+            } >> "${GITHUB_OUTPUT}"
+            echo "UITGIFTE_TOKEN is niet gezet in deze repository."
+            exit 0
+          fi
+
+          # -s zodat de body wegvalt; alleen de koppen zijn hier nodig.
+          # Het token gaat via een header-bestand de curl in en komt zo
+          # niet in de procesargumenten en niet in een log.
+          printf 'Authorization: Bearer %s\n' "${UITGIFTE_TOKEN}" > kop.txt
+          status=$(curl -sS -o /dev/null -D koppen.txt -w '%{http_code}' \
+            -H @kop.txt \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            https://api.github.com/rate_limit || echo '000')
+          rm -f kop.txt
+
+          echo "api-status: ${status}"
+
+          if [ "${status}" = "401" ] || [ "${status}" = "403" ]; then
+            {
+              echo "staat=ongeldig"
+              echo "dagen=-1"
+              echo "einddatum=onbekend"
+            } >> "${GITHUB_OUTPUT}"
+            echo "Het token wordt door GitHub geweigerd (status ${status})."
+            exit 0
+          fi
+
+          if [ "${status}" != "200" ]; then
+            {
+              echo "staat=niet_gemeten"
+              echo "dagen=-1"
+              echo "einddatum=onbekend"
+            } >> "${GITHUB_OUTPUT}"
+            echo "Niet gemeten: GitHub antwoordde met ${status}. Dit is geen uitspraak over het token."
+            exit 0
+          fi
+
+          # Koppen zijn case-insensitive; grep dus met -i. De waarde ziet
+          # eruit als '2027-03-09 12:00:00 UTC'.
+          eind=$(grep -i '^github-authentication-token-expiration:' koppen.txt \
+                 | head -1 | cut -d: -f2- | tr -d '\r' | sed 's/^ *//' || true)
+          rm -f koppen.txt
+
+          if [ -z "${eind}" ]; then
+            {
+              echo "staat=geen_einddatum"
+              echo "dagen=-1"
+              echo "einddatum=geen"
+            } >> "${GITHUB_OUTPUT}"
+            echo "Het token is geldig maar heeft GEEN einddatum."
+            exit 0
+          fi
+
+          # `date -d` leest '2027-03-09 12:00:00 UTC' rechtstreeks.
+          if ! eind_s=$(date -u -d "${eind}" +%s 2>/dev/null); then
+            {
+              echo "staat=einddatum_onleesbaar"
+              echo "dagen=-1"
+              printf 'einddatum=%s\n' "${eind}"
+            } >> "${GITHUB_OUTPUT}"
+            echo "De einddatum is niet te lezen als datum: ${eind}"
+            exit 0
+          fi
+
+          nu_s=$(date -u +%s)
+          dagen=$(( (eind_s - nu_s) / 86400 ))
+          echo "einddatum: ${eind} — resterend: ${dagen} dagen"
+
+          if [ "${dagen}" -lt 0 ]; then
+            staat=verlopen
+          elif [ "${dagen}" -le "${ALARM_DAGEN}" ]; then
+            staat=alarm
+          elif [ "${dagen}" -le "${WAARSCHUWING_DAGEN}" ]; then
+            staat=waarschuwing
+          else
+            staat=ruim
+          fi
+
+          {
+            echo "staat=${staat}"
+            echo "dagen=${dagen}"
+            printf 'einddatum=%s\n' "${eind}"
+          } >> "${GITHUB_OUTPUT}"
+
+      # ------------------------------------------------------------
+      # 2. ZIJN ER MISLUKTE RONDEN, EN DRAAIT DE CADANS NOG?
+      # ------------------------------------------------------------
+      # Twee metingen uit één API-aanroep. Let op het onderscheid:
+      # alleen `schedule`-ronden zeggen iets over de AUTONOME keten. Een
+      # mislukte `workflow_dispatch` is iemand die aan het proberen is.
+      - name: 2 — Ronden en cadans van uitgifte.yml
+        id: ronden
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # GEEN --paginate, EN DAT IS EEN GEMETEN KEUZE.
+          # `gh api --paginate` plakt bij een antwoord dat GEEN array is
+          # de pagina's achter elkaar: {...}{...}. Dat is geen geldige
+          # JSON. Gemeten op 9 december 2026 gaf precies deze aanroep met
+          # --paginate een bestand waar JSON.parse op afknapte
+          # ("Unexpected non-whitespace character at position 795442"),
+          # en dan valt dit toezicht voor altijd terug op niet_gemeten —
+          # een blinde waakhond die groen lijkt. Eén pagina van 50 is één
+          # geldig object, en 50 ronden dekt bij twee ronden per werkdag
+          # ruim vijf weken.
+          gh api \
+            "repos/${GH_REPO}/actions/workflows/uitgifte.yml/runs?per_page=50" \
+            > ronden.json || echo '{}' > ronden.json
+
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync } from "node:fs";
+
+            const uit = (k, v) => appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
+            let ronden = [];
+            try {
+              ronden = JSON.parse(readFileSync("ronden.json", "utf8")).workflow_runs ?? [];
+            } catch {
+              /* valt hieronder op aantal=0 en wordt als NIET GEMETEN gemeld */
+            }
+
+            if (ronden.length === 0) {
+              uit("staat", "niet_gemeten");
+              uit("mislukt", "0");
+              uit("leeftijd_uren", "-1");
+              uit("detail", "de ronden van uitgifte.yml zijn niet opgehaald");
+              console.log("NIET GEMETEN: geen ronden opgehaald.");
+              process.exit(0);
+            }
+
+            const gepland = ronden.filter((r) => r.event === "schedule");
+            const nu = Date.now();
+
+            /* MISLUKT SINDS DE LAATSTE GESLAAGDE RONDE, en niet "mislukt in
+               de laatste 24 uur". Dat laatste klinkt redelijker maar meet
+               het verkeerde: een ronde die vandaag faalde en waarvan de
+               oorzaak vanmiddag is verholpen, blijft dan een etmaal lang
+               een probleem melden, terwijl een keten die al drie weken
+               stuk is na 24 uur schoon lijkt.
+               "Sinds de laatste keer dat het wél werkte" is de vraag die
+               telt, en hij zelfcorrigeert: zodra er één geplande ronde
+               slaagt, is de lijst leeg en sluit het issue zichzelf. */
+            const laatsteGeslaagd = gepland.find((r) => r.conclusion === "success");
+            const sinds = laatsteGeslaagd === undefined
+              ? gepland
+              : gepland.filter((r) => Date.parse(r.created_at) > Date.parse(laatsteGeslaagd.created_at));
+            const mislukt = sinds.filter(
+              (r) => r.conclusion !== null && r.conclusion !== "success" && r.conclusion !== "skipped",
+            );
+
+            /* Leeftijd van de laatste geplande ronde, ongeacht uitkomst.
+               Een afwezige ronde is het signaal, niet een rode ronde. */
+            const laatste = gepland[0];
+            const leeftijdUren =
+              laatste === undefined
+                ? -1
+                : Math.floor((nu - Date.parse(laatste.created_at)) / 3600000);
+
+            /* TOON MAXIMAAL TIEN RONDEN, EN ZEG HET ALS ER MEER ZIJN.
+               Een issue met veertig regels wordt niet gelezen. Een issue
+               dat veertig mislukkingen als tien toont ZONDER dat te
+               melden, liegt. Dus: tien plus een expliciete telling. */
+            const TOON = 10;
+            const regels = mislukt
+              .slice(0, TOON)
+              .map((r) => `- ronde [${r.id}](${r.html_url}) van ${r.created_at}: **${r.conclusion}**`);
+            if (mislukt.length > TOON) {
+              regels.push(`- … en nog ${mislukt.length - TOON} mislukte ronden (niet getoond)`);
+            }
+
+            uit("mislukt", String(mislukt.length));
+            uit("leeftijd_uren", String(leeftijdUren));
+            uit("laatste_ronde", laatste === undefined ? "geen" : laatste.created_at);
+            uit("ooit_geslaagd", laatsteGeslaagd === undefined ? "nee" : "ja");
+
+            const maxUren = Number(process.env.MAX_RONDE_LEEFTIJD_UREN);
+            const teOud = leeftijdUren < 0 || leeftijdUren > maxUren;
+
+            /* `nooit_geslaagd` is een EIGEN staat en geen zwaardere vorm van
+               `mislukt`. Een keten die stuk is gegaan, heeft bewezen dat hij
+               kan werken; een keten die nog nooit een geplande ronde heeft
+               afgemaakt, heeft dat niet. Dat vraagt een ander bericht. */
+            if (laatsteGeslaagd === undefined && mislukt.length > 0) uit("staat", "nooit_geslaagd");
+            else if (mislukt.length > 0 && teOud) uit("staat", "mislukt_en_stil");
+            else if (mislukt.length > 0) uit("staat", "mislukt");
+            else if (teOud) uit("staat", "stil");
+            else uit("staat", "gezond");
+
+            const detail =
+              (regels.length > 0
+                ? regels.join("\n")
+                : "- geen mislukte geplande ronde sinds de laatste geslaagde") +
+              `\n- laatste GESLAAGDE geplande ronde: ${laatsteGeslaagd === undefined ? "**NOOIT**" : laatsteGeslaagd.created_at}` +
+              `\n- laatste geplande ronde: ${laatste === undefined ? "GEEN" : laatste.created_at} (${leeftijdUren} uur oud, grens ${maxUren})` +
+              `\n- geplande ronden in de laatste 50 ronden: ${gepland.length}, waarvan mislukt sinds de laatste geslaagde: ${mislukt.length}`;
+
+            uit("detail_b64", Buffer.from(detail, "utf8").toString("base64"));
+            console.log(detail);
+          '
+
+      # ------------------------------------------------------------
+      # 3. MELDEN — ÉÉN ISSUE PER SOORT, BIJGEWERKT IN PLAATS VAN NIEUW
+      # ------------------------------------------------------------
+      # `if: always()` zodat een storing in stap 1 of 2 niet ook de
+      # melding wegneemt. Een toezichthouder die stilvalt bij de eerste
+      # tegenslag is geen toezichthouder.
+      - name: 3 — Issue openen, bijwerken of sluiten
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN_STAAT: ${{ steps.token.outputs.staat }}
+          TOKEN_DAGEN: ${{ steps.token.outputs.dagen }}
+          TOKEN_EIND: ${{ steps.token.outputs.einddatum }}
+          RONDE_STAAT: ${{ steps.ronden.outputs.staat }}
+          RONDE_DETAIL_B64: ${{ steps.ronden.outputs.detail_b64 }}
+          RONDE_MISLUKT: ${{ steps.ronden.outputs.mislukt }}
+          RONDE_LEEFTIJD: ${{ steps.ronden.outputs.leeftijd_uren }}
+        run: |
+          set -euo pipefail
+
+          # GEEN ENKELE WAARDE HIERBOVEN WORDT ALS ACTIONS-EXPRESSIE IN DIT
+          # SCRIPT GEZET; ze komen allemaal uit env, en het vrije tekstveld
+          # (RONDE_DETAIL_B64) is base64 zodat er geen `$(` of backtick
+          # in de shell kan belanden. En dit commentaar zegt dat in
+          # WOORDEN, want Actions vouwt zo'n expressie ook binnen een
+          # commentaar uit — de werkstroompoort viel daar terecht op.
+          node --input-type=module -e '
+            import { execFileSync } from "node:child_process";
+
+            const repo = process.env.GH_REPO;
+            const gh = (args, invoer) =>
+              execFileSync("gh", args, {
+                encoding: "utf8",
+                input: invoer,
+                maxBuffer: 20 * 1024 * 1024,
+              });
+
+            const tokenStaat = process.env.TOKEN_STAAT ?? "niet_gemeten";
+            const tokenDagen = Number(process.env.TOKEN_DAGEN ?? "-1");
+            const tokenEind = process.env.TOKEN_EIND ?? "onbekend";
+            const rondeStaat = process.env.RONDE_STAAT ?? "niet_gemeten";
+            const rondeDetail = Buffer.from(
+              process.env.RONDE_DETAIL_B64 ?? "",
+              "base64",
+            ).toString("utf8");
+
+            /* De twee merkers. Het issue wordt OPGEZOCHT op zijn merker en
+               niet op zijn titel, want een titel draagt een aantal dagen en
+               verandert dus elke dag. */
+            const SOORTEN = [
+              {
+                merker: "<!-- toezicht:uitgifte-token -->",
+                titel:
+                  tokenStaat === "verlopen"
+                    ? "UITGIFTE_TOKEN is VERLOPEN — de autonome uitgifte staat stil"
+                    : tokenStaat === "ontbreekt"
+                      ? "UITGIFTE_TOKEN ontbreekt — de autonome uitgifte staat stil"
+                      : tokenStaat === "ongeldig"
+                        ? "UITGIFTE_TOKEN wordt geweigerd door GitHub"
+                        : `UITGIFTE_TOKEN verloopt over ${tokenDagen} dagen`,
+                probleem: ["verlopen", "ontbreekt", "ongeldig", "alarm", "waarschuwing", "geen_einddatum"].includes(
+                  tokenStaat,
+                ),
+                lijf: () => {
+                  const r = [
+                    `**Gemeten staat:** \`${tokenStaat}\``,
+                    `**Einddatum volgens GitHub:** ${tokenEind}`,
+                    tokenDagen >= 0 ? `**Resterend:** ${tokenDagen} dagen` : "",
+                    "",
+                  ];
+                  if (tokenStaat === "geen_einddatum") {
+                    r.push(
+                      "Het token werkt, maar GitHub geeft er geen einddatum bij. Een fijnmazige PAT",
+                      "zonder einddatum wijkt af van de instructie (maximaal 90 dagen) en kan niet",
+                      "bewaakt worden. Maak hem opnieuw aan MET einddatum.",
+                    );
+                  } else if (tokenStaat === "ontbreekt") {
+                    r.push(
+                      "Er staat geen `UITGIFTE_TOKEN` in de secrets van deze repository. `uitgifte.yml`",
+                      "stopt daarop in stap 1 — fail-closed, dus er gebeurt niets verkeerds, maar er",
+                      "gebeurt ook niets.",
+                    );
+                  } else {
+                    r.push(
+                      "Zonder geldig token stopt `uitgifte.yml` in stap 1 en publiceert het platform",
+                      "niets meer. De keten faalt veilig, dus dit is NIET te zien aan de site — alleen",
+                      "hieraan.",
+                    );
+                  }
+                  r.push(
+                    "",
+                    "**Wat te doen:** maak een nieuwe fijnmazige PAT op *alleen* `MounirVB/vibe-website`,",
+                    "looptijd maximaal 90 dagen, met uitsluitend Contents RW, Pull requests RW, Checks R",
+                    "en Metadata R. Zet hem daarna met:",
+                    "",
+                    "```",
+                    "gh secret set UITGIFTE_TOKEN --repo MounirVB/vibe-website",
+                    "```",
+                    "",
+                    "De exacte instructies staan in `docs/EEN-ACTIE-VOOR-DE-DIRECTIE.md`.",
+                  );
+                  return r.filter((x) => x !== "").join("\n");
+                },
+              },
+              {
+                merker: "<!-- toezicht:uitgifte-ronden -->",
+                titel:
+                  rondeStaat === "stil"
+                    ? "Geen geplande uitgifteronde meer — de cadans is stilgevallen"
+                    : rondeStaat === "mislukt_en_stil"
+                      ? "Uitgifteronden mislukken EN de cadans is stilgevallen"
+                      : rondeStaat === "nooit_geslaagd"
+                        ? "Geen enkele GEPLANDE uitgifteronde is ooit geslaagd"
+                        : rondeStaat === "niet_gemeten"
+                          ? "Toezicht kon de uitgifteronden niet meten"
+                          : "Mislukte geplande uitgifteronde(n)",
+                probleem: ["mislukt", "stil", "mislukt_en_stil", "nooit_geslaagd", "niet_gemeten"].includes(
+                  rondeStaat,
+                ),
+                lijf: () => {
+                  const r = [`**Gemeten staat:** \`${rondeStaat}\``, "", rondeDetail, ""];
+                  if (rondeStaat === "nooit_geslaagd") {
+                    r.push(
+                      "De handmatige (droge) ronden slagen wél. Dat is een belangrijk onderscheid: de",
+                      "werkstroom zelf werkt, maar hij heeft nog nooit op zijn EIGEN cadans een ronde",
+                      "afgemaakt — en juist dat is wat 'werkt zonder dat iemand meekijkt' betekent.",
+                      "",
+                      "Kijk eerst naar de oudste mislukking in de lijst hierboven: als alle ronden op",
+                      "dezelfde stap vallen, is er één oorzaak en niet veertig.",
+                    );
+                  }
+                  if (rondeStaat.includes("stil")) {
+                    r.push(
+                      "Een `schedule` draait bij GitHub **uitsluitend vanaf de default-branch**, en GitHub",
+                      "zet een cron op een repository zonder activiteit zelf stil. Controleer dus beide:",
+                      "staat `.github/workflows/uitgifte.yml` nog op `main`, en is de werkstroom niet",
+                      "gedeactiveerd in het Actions-tabblad.",
+                    );
+                  }
+                  if (rondeStaat === "niet_gemeten") {
+                    r.push(
+                      "Dit is géén uitspraak dat er iets stuk is. De API-aanroep leverde niets op; de",
+                      "staat van de keten is hier dus ONBEKEND en niet groen.",
+                    );
+                  }
+                  return r.join("\n");
+                },
+              },
+            ];
+
+            const openstaand = JSON.parse(
+              gh([
+                "issue", "list", "--repo", repo, "--state", "open",
+                "--limit", "50", "--json", "number,title,body",
+              ]),
+            );
+
+            let problemen = 0;
+            for (const s of SOORTEN) {
+              const bestaand = openstaand.find((i) => (i.body ?? "").includes(s.merker));
+
+              if (!s.probleem) {
+                /* Opgelost: sluiten met de meting erbij, zodat er een spoor
+                   is van WANNEER het weer goed was. */
+                if (bestaand !== undefined) {
+                  gh([
+                    "issue", "comment", String(bestaand.number), "--repo", repo,
+                    "--body-file", "-",
+                  ], `Opgelost volgens het toezicht van ${new Date().toISOString()}.\n\n${s.lijf()}`);
+                  gh(["issue", "close", String(bestaand.number), "--repo", repo]);
+                  console.log(`issue #${bestaand.number} gesloten (opgelost)`);
+                }
+                continue;
+              }
+
+              problemen += 1;
+              const lijf = [
+                s.merker,
+                "",
+                s.lijf(),
+                "",
+                "---",
+                `Automatisch bijgehouden door \`.github/workflows/toezicht.yml\`. Laatste meting: ${new Date().toISOString()}.`,
+                "Dit issue wordt BIJGEWERKT zolang het probleem bestaat en automatisch gesloten zodra de meting weer goed is.",
+              ].join("\n");
+
+              if (bestaand === undefined) {
+                const uit = gh([
+                  "issue", "create", "--repo", repo,
+                  "--title", s.titel, "--body-file", "-",
+                ], lijf);
+                console.log(`issue aangemaakt: ${uit.trim()}`);
+              } else {
+                gh([
+                  "issue", "edit", String(bestaand.number), "--repo", repo,
+                  "--title", s.titel, "--body-file", "-",
+                ], lijf);
+                console.log(`issue #${bestaand.number} bijgewerkt`);
+              }
+            }
+
+            /* ROOD ALS ER EEN PROBLEEM IS. Het issue is de melding die
+               blijft staan; de rode ronde is de melding die nu opvalt.
+               Beide, want ze falen op verschillende manieren. */
+            if (problemen > 0) {
+              console.log(`\n${problemen} probleem/problemen gemeld.`);
+              process.exit(1);
+            }
+            console.log("\nToezicht: token en cadans zijn in orde.");
+          '

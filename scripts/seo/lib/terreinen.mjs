@@ -40,6 +40,9 @@ import { fileURLToPath } from 'node:url';
 import {
   laadTerreinregister, terreinenVoorGemeente, verrijk, KANSREGELS,
 } from '../../rapport/bedrijventerreinen/index.mjs';
+/* DE DAKLAAG WOONT IN EEN EIGEN MODULE naast deze; zie de kop daarvan voor
+   waarom zij niet bij laadGrenzen() en laadPanden() hieronder staat. */
+import { laadDakvlakken } from './dakvlakken.mjs';
 
 export const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -445,6 +448,11 @@ export function alleTerreinen({ register = null, gemeenten } = {}) {
   if (!reg.ok) throw new Error(`het terreinregister is niet leesbaar: ${reg.waarom || 'geen reden'}`);
   const grenzen = laadGrenzen();
   const panden = laadPanden();
+  /* DE DAKLAAG KOMT UIT EEN EIGEN MODULE, en de reden staat in de kop daarvan:
+     zij draagt een DEKKING die per terrein verschilt en bij elk getal genoemd
+     moet worden. Een ontbrekende laag is geen fout — dan draagt elk terrein
+     `dak: null` en laat zijn pagina het dakblok weg. */
+  const dakvlakken = laadDakvlakken();
 
   const perCode = new Map(gemeenten.map((g) => [g.gemeentecode, g]));
   const uit = [];
@@ -478,6 +486,7 @@ export function alleTerreinen({ register = null, gemeenten } = {}) {
         peiljaar: rij.jaar,
         grens: grenzen.perRin.get(String(rij.rin)) || null,
         panden: panden.perRin.get(String(rij.rin)) || null,
+        dak: dakvlakken.perRin.get(String(rij.rin)) || null,
       });
     }
   }

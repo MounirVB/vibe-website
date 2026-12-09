@@ -880,14 +880,43 @@ export const INTERNE_LINKS = Object.freeze({
      doorlopen waar deze pagina ophoudt: transportvermogen-versus-aansluitwaarde
      (dakvlak zegt niets over de aansluiting) en normen-en-keuringen (de
      draagkracht die in geen open bron staat). Zij draagt er nu zeven, en de
-     laagste gemeten waarde staat weer op 6 — op 50 routes. */
-  gemeten_op: '2026-12-08',
+     laagste gemeten waarde staat weer op 6 — op 50 routes.
+
+     1.227 -> 1.562 OP 9 DECEMBER 2026, DOOR DE 335 NIEUWE TERREINPAGINA'S.
+     Hermeten met exact de meting van de toets zelf (regel 686-718 van
+     publicatiegereed.test.mjs: dezelfde routes.json, dezelfde indexRoutes(),
+     dezelfde bestandVan() en tel()) over alle INDEX-routes:
+
+       gegenereerd_aantal   1227 -> 1562
+       gegenereerd_hoogste    76 -> 81   (regios/noord-holland/haarlemmermeer)
+       gegenereerd_laagste     6 -> 6    (nu op 49 routes in plaats van 50)
+       gegenereerd_mediaan    12 -> 12   ongewijzigd
+       bestaand_aantal        34 -> 34   ongewijzigd
+       bestaand_hoogste        1 -> 1    ongewijzigd
+
+     De som klopt: 1.562 gegenereerd + 34 bestaand = 1.596 INDEX-routes, en
+     geen van die 1.596 mist een bestand op schijf. De ondergrens van 6 is
+     NIET aangeraakt — de laagste gemeten waarde is nog steeds 6 en dus is er
+     niets te verlagen, wat §3 van het definitieve besluit ook verbiedt.
+
+     DE HOOGSTE VERHUISDE VAN LAND VAN CUIJK NAAR HAARLEMMERMEER, en dat is
+     geen toeval: een gemeentepagina haalt haar terreinpagina's aan, dus de
+     gemeente met de meeste nieuw vrijgegeven terreinen klimt naar boven.
+
+     WAAROM DIT BLOK ÉÉN KEER IS TERUGGEVALLEN. Deze zes getallen stonden op
+     8 december al op de nieuwe waarden en kwamen weer op 1227/76 terecht bij
+     het terugmergen van main in deze tak — de conflictoplossing nam de
+     oude kant. De toets ving dat in Release 1b op met "1562 !== 1227". Dat is
+     deze toets die precies doet waarvoor hij bestaat: een hard getal dat
+     meeverhuist met de werkelijkheid in plaats van een telling die zichzelf
+     bevestigt. */
+  gemeten_op: '2026-12-09',
   gegenereerd_laagste: 6,
-  gegenereerd_laagste_route: 'bedrijventerreinen/alblasserdam/nedstaal-en-klein-nieuwland',
+  gegenereerd_laagste_route: 'bedrijventerreinen/alphen-chaam/baarleseweg-noord',
   gegenereerd_mediaan: 12,
-  gegenereerd_hoogste: 76,
-  gegenereerd_hoogste_route: 'regios/noord-brabant/land-van-cuijk',
-  gegenereerd_aantal: 1227,
+  gegenereerd_hoogste: 81,
+  gegenereerd_hoogste_route: 'regios/noord-holland/haarlemmermeer',
+  gegenereerd_aantal: 1562,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

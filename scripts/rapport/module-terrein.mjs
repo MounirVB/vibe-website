@@ -267,14 +267,55 @@ function registerblok(t) {
     zet('Nog uitgeefbaar', `${r.ha_uitgeefbaar.toLocaleString('nl-NL', { maximumFractionDigits: 2 })} ha`);
   }
   zet('Status in het register', r.status);
-  zet('Type', r.type);
-  zet('Startjaar', isGetal(r.start_jaar) && r.start_jaar > 1800 ? r.start_jaar : null);
   zet('Hoogste milieucategorie', r.max_milieucategorie);
-  zet('Parkmanagement', r.parkmanagement === true ? 'ja' : r.parkmanagement === false ? 'nee' : null);
-  zet('Terreinbeheer', r.terreinbeheer);
+  /* VEROUDERING BLIJFT IN DE KERN, en dat is geen inconsistentie met de
+     verhuizing hieronder: een terrein dat in het register als verouderd staat,
+     is voor de lezer van dit document een AANLEIDING en geen administratie. De
+     oorzaak hoort bij die aanleiding en gaat dus mee. */
   if (r.verouderd === true) {
     zet('Als verouderd aangemerkt', r.oorzaak_veroudering ? `ja — ${r.oorzaak_veroudering}` : 'ja');
   }
+  if (!regels.length) return null;
+  return { soort: 'kenmerken', kop: 'Wat het register over dit terrein zegt', regels };
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   DE REGISTERADMINISTRATIE — NAAR DE TECHNISCHE BIJLAGE
+   ----------------------------------------------------------------------------
+   §6 van de veertiende opdracht: "Behoud de inhoudelijke volledigheid van de
+   terreinspecifieke rapportage, maar voorkom onnodig lange commerciële
+   documenten. Gebruik een compacte commerciële hoofdrapportage met een
+   technische bijlage waar noodzakelijk."
+
+   GEMETEN GROND. Met browsermeting (dus niet geschat) staat de
+   terreinrapportage op 13 inhoudsbladen tegen een band van 5-8, met 2.705 mm
+   inhoud; de poort §30 zegt letterlijk "642 mm hoort naar de technische
+   bijlage". De terreinmodule is daarvan de grootste sectie met 841 mm.
+
+   WAT HIER HEEN GAAT, EN WAAROM PRECIES DIT. Type, startjaar, parkmanagement,
+   terreinbeheer en de vijf herstructureringsvelden zijn ADMINISTRATIE van het
+   register: zij beschrijven hoe de provincie het terrein boekhoudt, niet wat
+   een eigenaar op dit terrein met zijn energie kan. §30 noemt detailtabellen
+   bij naam als bijlagemateriaal.
+
+   WAT HIER NOOIT HEEN MAG, en dat staat als regel in render.mjs: een
+   bronvermelding, een voorbehoud of een beperking. Er verhuist dus geen enkele
+   `herkomst`, geen enkele `bron` en geen enkel voorbehoud — alleen rijen die
+   een FEIT dragen dat detail is. En er verdwijnt niets: wat hier staat, staat
+   in de bijlage voluit met dezelfde bron en dezelfde herkomstklasse. */
+function registerbijlageblok(t) {
+  const r = t.ibis;
+  const regels = [];
+  const zet = (label, waarde) => {
+    if (waarde === null || waarde === undefined || waarde === '') return;
+    regels.push({
+      label, waarde: String(waarde), herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT, bron: BRON.ibis,
+    });
+  };
+  zet('Type', r.type);
+  zet('Startjaar', isGetal(r.start_jaar) && r.start_jaar > 1800 ? r.start_jaar : null);
+  zet('Parkmanagement', r.parkmanagement === true ? 'ja' : r.parkmanagement === false ? 'nee' : null);
+  zet('Terreinbeheer', r.terreinbeheer);
   for (const [veld, label] of [
     ['ha_revitalisering', 'Revitalisering voorzien'],
     ['ha_zware_revitalisering', 'Zware revitalisering voorzien'],
@@ -285,7 +326,11 @@ function registerblok(t) {
     if (isGetal(r[veld]) && r[veld] > 0) zet(label, `${r[veld].toLocaleString('nl-NL', { maximumFractionDigits: 2 })} ha`);
   }
   if (!regels.length) return null;
-  return { soort: 'kenmerken', kop: 'Wat het register over dit terrein zegt', regels };
+  return {
+    soort: 'kenmerken',
+    kop: 'Wat het register verder over dit terrein administreert',
+    regels,
+  };
 }
 
 function grensblok(t) {
@@ -357,8 +402,10 @@ function pandenblok(t) {
   }
   if (isGetal(p.verblijfsobjecten)) zet('Verblijfsobjecten (bedrijfseenheden)', getal(p.verblijfsobjecten));
   if (isGetal(p.grondvlak_m2)) zet('Gezamenlijk grondvlak', ha(p.grondvlak_m2));
-  if (isGetal(p.grondvlak_mediaan_m2)) zet('Grondvlak van het middelste pand', `${getal(p.grondvlak_mediaan_m2)} m²`);
-  if (isGetal(p.grondvlak_grootste_m2)) zet('Grootste pand', `${getal(p.grondvlak_grootste_m2)} m²`);
+  /* DE MEDIAAN EN HET GROOTSTE PAND STAAN IN DE BIJLAGE. Zij beschrijven de
+     SPREIDING van de bebouwing — nuttig voor een adviseur die een opstelling
+     ontwerpt, en geen getal waarop een eigenaar een besluit neemt. Zie
+     `pandenbijlageblok()`. */
   if (isGetal(p.bouwjaar_oudste) && isGetal(p.bouwjaar_nieuwste)) {
     zet('Bouwjaren', `${p.bouwjaar_oudste} tot ${p.bouwjaar_nieuwste}, middelste ${p.bouwjaar_mediaan}`);
   }
@@ -376,6 +423,25 @@ function pandenblok(t) {
   }
   if (!regels.length) return null;
   return { soort: 'kenmerken', kop: 'De panden op dit terrein', regels };
+}
+
+/** De spreiding van de bebouwing: detail voor de bijlage, geen besluitgetal. */
+function pandenbijlageblok(t) {
+  const p = t.panden;
+  if (!p || !p.panden) return null;
+  const regels = [];
+  const zet = (label, waarde) => {
+    if (waarde === null || waarde === undefined) return;
+    regels.push({ label, waarde: String(waarde), herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT, bron: BRON.bag });
+  };
+  if (isGetal(p.grondvlak_mediaan_m2)) zet('Grondvlak van het middelste pand', `${getal(p.grondvlak_mediaan_m2)} m²`);
+  if (isGetal(p.grondvlak_grootste_m2)) zet('Grootste pand', `${getal(p.grondvlak_grootste_m2)} m²`);
+  if (!regels.length) return null;
+  return {
+    soort: 'kenmerken',
+    kop: 'De spreiding van de bebouwing binnen de grens',
+    regels,
+  };
 }
 
 function functieblok(t) {
@@ -499,66 +565,48 @@ function dakblok(t) {
  * Elk met de gemeten reden erbij, en met de plek waar het getal wél staat.
  */
 function grenzenblok() {
+  /* ══ DIT BLOK IS KORTER GEWORDEN EN NIET VERPLAATST ══════════════════════
+     §6 van de veertiende opdracht vraagt een compacte commerciële rapportage.
+     Dit blok was met 258 mm het grootste van deze module — en het mag NIET
+     naar de bijlage: `render.mjs` stelt de regel "WAT ER NOOIT NAAR DE BIJLAGE
+     MAG: een bronvermelding, een voorbehoud of een beperking", en dit zijn
+     beperkingen. Een lezer die de grenzen van zijn document pas in een bijlage
+     vindt, leest een document dat zijn eigen grenzen verzwijgt.
+
+     ER IS DUS GEEN REGEL WEGGEHAALD EN GEEN GROND WEGGELATEN: alle zeven
+     posten staan er nog, elk met de gemeten reden en met de plek waar het
+     getal wél staat. Wat eraf is, is omhaal. */
+  const eigen = 'eigen beoordeling van Vibe Energy';
+  const af = (label, waarde, herkomst = HERKOMSTKLASSE.AFGELEID, bron = eigen) => ({
+    label, waarde, herkomst, bron,
+  });
   return {
     soort: 'kenmerken',
     kop: 'Wat op terreinniveau NIET te zeggen is, en waar het wel staat',
     regels: [
-      {
-        label: 'Bedrijfssectoren',
-        waarde: 'niet op terreinniveau — de sectorcijfers van het CBS (81575NED) zijn '
-          + 'GEMEENTELIJK, en het handelsregister van de KvK mag hiervoor niet worden gebruikt. '
-          + 'Wat er wél staat is de verdeling van GEBOUWFUNCTIES hierboven, en dat is iets anders.',
-        herkomst: HERKOMSTKLASSE.AFGELEID,
-        bron: 'eigen beoordeling van Vibe Energy',
-      },
-      {
-        label: 'Netbeheerder',
-        waarde: 'per netbeheerdergebied, toegerekend aan de GEMEENTE. De terreingrens is er '
-          + 'sinds 8 december 2026, maar de netbeheerderlaag kent geen grens om die tegen te '
-          + 'leggen. Het gemeentelijke antwoord staat in het blad over de netbeheerder.',
-        herkomst: HERKOMSTKLASSE.AFGELEID,
-        bron: 'eigen beoordeling van Vibe Energy',
-      },
-      {
-        label: 'Netcongestie',
-        waarde: 'niet te koppelen: de capaciteitskaart is per postcode (PC6) gesleuteld en geen '
-          + 'van de 56 IBIS-attributen is een postcode. Er is dus geen sleutel om dit terrein aan '
-          + 'een netvlak te verbinden.',
-        herkomst: HERKOMSTKLASSE.AFGELEID,
-        bron: 'eigen beoordeling van Vibe Energy',
-      },
-      {
-        label: 'Energie-infrastructuur op het terrein',
-        waarde: 'IBIS draagt wel infrastructuurvelden, maar die gaan over VERVOER — externe '
-          + 'bereikbaarheid, spoor- en waterontsluiting. Over elektriciteit, gas of warmte op het '
-          + 'terrein zegt het register niets.',
-        herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT,
-        bron: BRON.ibis,
-      },
-      {
-        label: 'Lokale initiatieven en energy hubs',
-        waarde: 'geen van de vastgelegde initiatieven draagt een terreinaanduiding, en van energy '
-          + 'hubs is er geen register. Wat er is, staat op gemeentelijk niveau in het blad over de '
-          + 'initiatieven.',
-        herkomst: HERKOMSTKLASSE.AFGELEID,
-        bron: 'eigen beoordeling van Vibe Energy',
-      },
-      {
-        label: 'Wat er al staat: zon, batterij, laden, EMS',
-        waarde: 'er is geen open bron die per terrein zegt wat er al is geïnstalleerd. Het '
-          + 'opgestelde zonvermogen van het CBS (85005NED) is per gemeente; batterijen, '
-          + 'laadpunten en energiemanagement staan in geen register en zijn opnamegegevens.',
-        herkomst: HERKOMSTKLASSE.AFGELEID,
-        bron: 'eigen beoordeling van Vibe Energy',
-      },
-      {
-        label: 'Energieverbruik en aansluitwaarde van het terrein',
-        waarde: 'staat in geen open bron. De 56 IBIS-attributen dragen hectares, jaartallen, '
-          + 'letters en namen — geen kWh en geen kVA. Een verbruiksgetal hier zou een schatting '
-          + 'zijn die als meting leest.',
-        herkomst: HERKOMSTKLASSE.VASTGESTELD_FEIT,
-        bron: BRON.ibis,
-      },
+      af('Bedrijfssectoren',
+        'de CBS-sectorcijfers (81575NED) zijn GEMEENTELIJK en het KvK-handelsregister mag '
+        + 'hiervoor niet. De gebouwfuncties hierboven zijn iets anders.'),
+      af('Netbeheerder',
+        'per netbeheerdergebied, toegerekend aan de GEMEENTE: die laag kent geen grens om de '
+        + 'terreingrens tegen te leggen. Zie het blad over de netbeheerder.'),
+      af('Netcongestie',
+        'de capaciteitskaart is per postcode (PC6) gesleuteld, en geen van de 56 IBIS-attributen '
+        + 'is een postcode. Er is dus geen sleutel.'),
+      af('Energie-infrastructuur op het terrein',
+        'de infrastructuurvelden van IBIS gaan over VERVOER — bereikbaarheid, spoor, water. Over '
+        + 'stroom, gas of warmte zegt het register niets.',
+        HERKOMSTKLASSE.VASTGESTELD_FEIT, BRON.ibis),
+      af('Lokale initiatieven en energy hubs',
+        'geen vastgelegd initiatief draagt een terreinaanduiding en van energy hubs is er geen '
+        + 'register. Zie het blad over de initiatieven.'),
+      af('Wat er al staat: zon, batterij, laden, EMS',
+        'geen open bron zegt dit per terrein. Het zonvermogen van het CBS (85005NED) is per '
+        + 'gemeente; de rest is opname en geen register.'),
+      af('Energieverbruik en aansluitwaarde',
+        'de 56 IBIS-attributen dragen hectares, jaartallen, letters en namen — geen kWh en geen '
+        + 'kVA. Een getal hier zou een schatting zijn die als meting leest.',
+        HERKOMSTKLASSE.VASTGESTELD_FEIT, BRON.ibis),
     ],
   };
 }
@@ -624,6 +672,32 @@ export function terreinModule(feiten, ctx = {}) {
     grenzenblok(),
   ].filter(Boolean);
 
+  /* ══ DE TECHNISCHE BIJLAGE — §6 VAN DE VEERTIENDE OPDRACHT ════════════════
+     "Gebruik een compacte commerciële hoofdrapportage met een technische
+     bijlage waar noodzakelijk." Gemeten met browsermeting: 13 inhoudsbladen
+     tegen een band van 5-8, en de poort §30 zegt "642 mm hoort naar de
+     technische bijlage". Deze module was met 841 mm de grootste sectie.
+
+     WAT ER HEEN GAAT zijn twee detailtabellen: de registeradministratie (type,
+     startjaar, parkmanagement, terreinbeheer en de vijf
+     herstructureringsvelden) en de spreiding van de bebouwing (het middelste en
+     het grootste pand). Beide dragen FEITEN die een adviseur gebruikt en geen
+     getal waarop een eigenaar besluit.
+
+     WAT ER NIET HEEN GAAT, en dat is de regel van render.mjs: geen
+     bronvermelding, geen voorbehoud en geen beperking. Het blok "Wat op
+     terreinniveau NIET te zeggen is" blijft dus in de KERN staan — het is de
+     beperking van dit document, en een lezer die dat pas in een bijlage vindt,
+     leest een document dat zijn eigen grenzen verzwijgt.
+
+     ZONDER INHOUD GEEN BIJLAGE. Draagt dit terrein geen van beide tabellen,
+     dan is er niets apart te bieden en levert deze module geen `bijlage` — dat
+     is wat render.mjs van een module verwacht. */
+  const bijlageblokken = [
+    registerbijlageblok(t),
+    pandenbijlageblok(t),
+  ].filter(Boolean);
+
   /* DE BRONNEN ZIJN DIE DIE EEN WAARDE HEBBEN GELEVERD, en niet alle vier. Het
      contract zegt het zo, en een creditregel voor een bron die niets heeft
      bijgedragen is een onware vermelding. */
@@ -638,6 +712,7 @@ export function terreinModule(feiten, ctx = {}) {
     sleutel: SLEUTEL,
     status: MODULESTATUS.GEREED,
     blokken,
+    ...(bijlageblokken.length ? { bijlage: { blokken: bijlageblokken } } : {}),
     bronnen: [...new Set(bronnen)],
     kpi: {
       terrein: t.ibis.naam,
