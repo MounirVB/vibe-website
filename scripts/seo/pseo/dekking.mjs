@@ -100,6 +100,38 @@ export const MEETGEVALLEN = Object.freeze([
       + 'ONVOLDOENDE_DATA te geven; dat is de ondergrens waar de poort op rust',
     aanvraag: { vastgoedtype: 'bedrijfspand', synthetisch: true },
   },
+  /* ══ HET VIJFDE GEVAL — EN DE SLEUTEL IS GEEN ENTITEIT ════════════════════
+     `VASTGOEDTYPEN` geeft `gebied` en `bedrijventerrein` beide
+     `entiteit: 'gebied'`. Zou dit geval op `entiteit: 'gebied'` worden
+     weggeschreven, dan overschrijft het de gebiedsmeting of wordt het erdoor
+     overschreven — en in beide gevallen legt poort P5 de modulelijst van het
+     ene type tegen de run van het andere. GEMETEN GEVOLG op 8 december 2026:
+     "de vlag belooft … terrein, maar terrein werd niet GEREED in de gemeten
+     rapportage", over een hoofdstuk dat in een gebiedsrun met recht ontbreekt
+     (de engine filtert het met `alleenBij`).
+
+     De sleutel is daarom de naam van het RAPPORTAGETYPE. Dat is geen nieuw
+     begrip in dit bestand: `pand-onvolledig` is ook geen entiteit maar een
+     meetgeval. `besluit.mjs` zoekt eerst op rapportagetype en valt terug op de
+     entiteit.
+
+     EN DE TERREINNAAM STAAT ERIN, want zonder naam is de terreinmodule LEEG
+     met een kandidatenlijst: gemeente Bronckhorst heeft 15 bedrijventerreinen
+     en kiezen zonder opgave zou een gok zijn. Molenenk 1979 is een bestaand
+     terrein in het IBIS-register (rin 1004, peiljaar 2024) — dezelfde regel
+     als bij de adressen hierboven: een verzonnen naam bewijst niets. */
+  {
+    sleutel: 'bedrijventerrein-bronckhorst-molenenk',
+    entiteit: 'gebied',
+    dekkingssleutel: 'bedrijventerreinrapportage',
+    waarom: 'de bedrijventerreinrapportage is sinds 8 december 2026 een EIGEN document en geen '
+      + 'gebiedsrapportage met een andere omslag: de terreinmodule draait uitsluitend bij dit '
+      + 'vastgoedtype. Een meting op de gebiedsentiteit kan dat verschil niet zien',
+    aanvraag: {
+      vastgoedtype: 'bedrijventerrein', gemeente: 'Bronckhorst', bedrijventerrein: 'Molenenk 1979',
+      rol: 'ondernemer', synthetisch: true,
+    },
+  },
 ]);
 
 /* ------------------------------------------------------------------- lezen */
@@ -169,8 +201,12 @@ export async function meet({ gevallen = MEETGEVALLEN, momentopnameMap = MOMENTOP
          de vraag of er inhoud is. Dat scheelt een browserstart per geval. */
       const pad = bewaarMomentopname(null);
       const modules = rapport.modules || [];
-      per[g.entiteit] = {
+      /* DE SLEUTEL IS DE ENTITEIT, TENZIJ HET MEETGEVAL ER ZELF EEN DRAAGT.
+         Twee gevallen met dezelfde entiteit zouden elkaar anders overschrijven
+         — zie het blok bij het vijfde meetgeval. */
+      per[g.dekkingssleutel ?? g.entiteit] = {
         meetgeval: g.sleutel,
+        sleutelsoort: g.dekkingssleutel ? 'rapportagetype' : 'entiteit',
         waarom_dit_geval: g.waarom,
         aanvraag: g.aanvraag,
         status: rapport.status,

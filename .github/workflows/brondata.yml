@@ -91,6 +91,21 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  # DE KWALITEITSPOORT ZELF STARTEN, EN WAAROM DAT RECHT HIER STAAT.
+  # Een pull request die met de ingebouwde GITHUB_TOKEN wordt geopend, start
+  # geen `on: pull_request`-werkstromen — GitHub belet zo dat een werkstroom
+  # zichzelf eindeloos start. Maar `workflow_dispatch` is volgens de
+  # documentatie juist de uitzondering op die regel, en poort.yml draagt die
+  # trigger al. Met `actions: write` kan deze werkstroom de poort dus zelf op
+  # de eigen branch starten, en dan draaien de drie VERPLICHTE checks op de
+  # commit van deze PR.
+  #
+  # OF DAT WERKELIJK ZO IS, IS HIER DE METING. De stap hieronder dispatcht en
+  # kijkt daarna of er een run is bijgekomen; hij MELDT de uitkomst en laat de
+  # werkstroom niet vallen. Werkt het, dan is `UITGIFTE_TOKEN` voor diezelfde
+  # reden niet meer nodig in uitgifte.yml — en dat is de enige reden dat die
+  # credential daar bestaat (zie de kop van uitgifte.yml).
+  actions: write
 
 jobs:
   actualiseren:
@@ -101,6 +116,25 @@ jobs:
     env:
       NODE_VERSION: '24'
       DROOG: ${{ (github.event_name == 'workflow_dispatch' && inputs.droog) && 'ja' || 'nee' }}
+      # DE SYNCHRONISATIEVLAG KOMT UIT EEN REPOSITORY-VARIABELE, EN ZIJ STOND
+      # HIER NIET. Gemeten op 9 december 2026, de eerste droge ronde nadat deze
+      # werkstroom op de default branch stond (run 48190569623): stap 5 viel met
+      #
+      #   SLOT  VLAG_UIT — de vlag 'automatische_synchronisatie' staat UIT.
+      #         Zet VLAG_AUTOMATISCHE_SYNCHRONISATIE=aan om hem te activeren.
+      #
+      # De keten liep tot daar foutloos — checkout, Node, de stand vóór de ronde
+      # — dus was dit het enige dat haar tegenhield. Het was GEEN ontbrekende
+      # credential; dat was de verwachting en zij was onjuist.
+      #
+      # WAAROM EEN VARIABELE EN GEEN VASTE WAARDE. `scripts/vlaggen.mjs` noemt
+      # deze vlag PUBLIEK met standaard `false`, en de reden staat erbij: haar
+      # aanzetten zet verkeer naar bronnen van derden aan. Dat hoort een
+      # zichtbare schakelaar te zijn die een mens kan omzetten zonder een commit,
+      # en geen regel die in een werkstroombestand verstopt zit. De terugval is
+      # daarom 'uit': een kloon of een fork synchroniseert niets tenzij iemand de
+      # variabele zet.
+      VLAG_AUTOMATISCHE_SYNCHRONISATIE: ${{ vars.VLAG_AUTOMATISCHE_SYNCHRONISATIE || 'uit' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -281,10 +315,40 @@ jobs:
             --title "Brondata — actualisatie van $(date -u +%F)" \
             --body-file "${RUNNER_TEMP}/pr.md")"
           echo "PULL REQUEST: ${url}"
+
+          # ══ DE KWALITEITSPOORT ZELF STARTEN, EN METEN OF DAT LUKT ══════════
+          # Dit is de meting die bepaalt of `UITGIFTE_TOKEN` nog ergens voor
+          # nodig is. Een PR van GITHUB_TOKEN start geen pull_request-runs;
+          # `workflow_dispatch` hoort daarop de uitzondering te zijn. Hieronder
+          # wordt eerst geteld hoeveel runs van poort.yml er op deze branch
+          # zijn, dan gedispatcht, en daarna opnieuw geteld.
+          #
+          # HIJ LAAT DE WERKSTROOM NIET VALLEN. Lukt het niet, dan is de PR nog
+          # steeds geopend en staat in de samenvatting WAT er niet lukte; dat
+          # is informatie en geen reden om het werk weg te gooien.
+          voor_runs="$(gh run list --workflow=poort.yml --branch "${tak}" --json databaseId --jq 'length' 2>/dev/null || echo 0)"
+          dispatch_ok="nee"
+          if gh workflow run poort.yml --ref "${tak}" >/dev/null 2>&1; then
+            dispatch_ok="ja"
+          fi
+          sleep 20
+          na_runs="$(gh run list --workflow=poort.yml --branch "${tak}" --json databaseId --jq 'length' 2>/dev/null || echo 0)"
+          echo "KWALITEITSPOORT: dispatch=${dispatch_ok} · runs op ${tak}: ${voor_runs} -> ${na_runs}"
+
           {
             echo "### Brondata — pull request geopend"
             echo ""
             echo "${url}"
+            echo ""
+            echo "**Kwaliteitspoort gestart:** dispatch=${dispatch_ok}, runs op deze branch"
+            echo "${voor_runs} → ${na_runs}."
+            if [ "${na_runs}" -gt "${voor_runs}" ]; then
+              echo "Een \`workflow_dispatch\` met de ingebouwde GITHUB_TOKEN start dus WEL een run."
+              echo "Daarmee is er voor het starten van de checks geen eigen credential nodig."
+            else
+              echo "Er is GEEN run bijgekomen. De drie vereiste checks draaien dus niet van"
+              echo "zichzelf op deze PR; laat ze draaien vóór een merge."
+            fi
             echo ""
             cat "${RUNNER_TEMP}/pr.md"
           } >> "${GITHUB_STEP_SUMMARY}"

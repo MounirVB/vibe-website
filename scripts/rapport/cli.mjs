@@ -4,6 +4,8 @@
    ----------------------------------------------------------------------------
    node scripts/rapport/cli.mjs --type bedrijfspand --adres "Utrechtseweg 310 Arnhem"
    node scripts/rapport/cli.mjs --type gebied --gemeente Arnhem
+   node scripts/rapport/cli.mjs --type bedrijventerrein --gemeente Apeldoorn \
+        --terrein "Molenenk 1979"
    node scripts/rapport/cli.mjs --voorbeelden            # de voorbeeldenset van §33
    node scripts/rapport/cli.mjs --niveauovergangen       # §33: één object op drie niveaus
    node scripts/rapport/cli.mjs --niveaudocumenten       # het DOCUMENT van niveau 2 en 3
@@ -973,6 +975,21 @@ async function hoofd() {
           gebiedsoort: vlag('gebiedsoort') || undefined,
           gebiedscode: vlag('gebiedscode') ? String(vlag('gebiedscode')) : undefined,
           plaats: vlag('plaats') || undefined,
+          /* ══ `--terrein` — WELK BEDRIJVENTERREIN ═══════════════════════════
+             GEMETEN GAT, 8 december 2026. `bedrijventerrein` staat sinds
+             6 december in AANVRAAGVELDEN, api/rapport/aanvraag.js neemt het
+             over bij precies dit vastgoedtype en leadmapping.js zet het in de
+             lead met een eigen signaal — maar via deze CLI was het niet te
+             zetten. Gevolg: `--type bedrijventerrein --gemeente Arnhem` kon
+             alleen ZONDER terrein, en dat is precies de aanvraag waarvan de
+             terreinmodule zegt "deze gemeente heeft vijftien
+             bedrijventerreinen en de aanvraag noemt er geen".
+
+             Daarmee was de vraag of een terreinrapportage werkelijk van een
+             gebiedsrapportage verschilt, met de hand niet na te meten — en
+             een route die alleen via de API bereikbaar is, is geen route die
+             iemand kan toetsen. */
+          bedrijventerrein: vlag('terrein') || undefined,
           straat: vlag('straat') || undefined,
           huisnummer: vlag('huisnummer') || undefined,
           postcode: vlag('postcode') || undefined,

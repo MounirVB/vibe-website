@@ -110,12 +110,43 @@ jobs:
         # hoort `git status` leeg te zijn. Is hij dat niet, dan wijkt de
         # gecommitte uitvoer af van wat de generator maakt en zou een
         # deploy iets anders opleveren dan de review liet zien.
+        # DE DIAGNOSE WAS ONBRUIKBAAR, EN DAT IS OP 8 DECEMBER 2026 GEMETEN.
+        # De stap echode `git status --porcelain` integraal. Bij 1.814
+        # gewijzigde bestanden is dat 1.814 regels, GitHub kapt het logboek af
+        # halverwege een bestandsnaam, en de `git diff --stat` die er daarna
+        # hoorde te staan haalt de uitvoer niet meer. Gevolg: een rode poort
+        # die precies niets zegt over WAT er anders is — en het verschil was
+        # juist het hele punt, want dezelfde commit is op deze machine
+        # byte-identiek reproduceerbaar en in CI niet.
+        #
+        # Wat er nu staat: een telling per map (dat is de VORM van het
+        # probleem), en de werkelijke INHOUD van het verschil voor ten hoogste
+        # twee bestanden, elk op dertig regels afgekapt. Dat past in een
+        # logboek en zegt in één oogopslag of het om een datum, een ordening of
+        # een getal gaat.
         run: |
+          set -uo pipefail
           gewijzigd="$(git status --porcelain -- . ':(exclude)intelligence')"
           if [ -n "$gewijzigd" ]; then
             echo "::error::De generatorketen wijzigde bestanden. De gecommitte uitvoer loopt uit de pas."
-            echo "$gewijzigd"
-            git diff --stat -- . ':(exclude)intelligence'
+            aantal="$(printf '%s\n' "${gewijzigd}" | wc -l | tr -d ' ')"
+            echo "GEWIJZIGD: ${aantal} bestand(en)"
+            echo ""
+            echo "PER MAP:"
+            printf '%s\n' "${gewijzigd}" | awk '{print $2}' | awk -F/ '{print $1}' \
+              | sort | uniq -c | sort -rn | head -20
+            echo ""
+            echo "DE EERSTE TWINTIG BESTANDEN:"
+            printf '%s\n' "${gewijzigd}" | head -20
+            echo ""
+            echo "HET WERKELIJKE VERSCHIL, ten hoogste twee bestanden van elk dertig regels:"
+            for pad in $(printf '%s\n' "${gewijzigd}" | awk '{print $2}' | head -2); do
+              echo "───── ${pad}"
+              git diff --unified=1 -- "${pad}" | head -30
+              echo ""
+            done
+            echo "DE SAMENVATTING VAN GIT:"
+            git diff --shortstat -- . ':(exclude)intelligence'
             exit 1
           fi
           echo "git status is leeg: de gecommitte uitvoer klopt met de generator."
@@ -312,6 +343,21 @@ jobs:
         # staat. Gemeten val: één generatorrun wiste 393 van de 395
         # aangesloten knoppen met exitcode 0 en zonder melding.
         run: node scripts/seo/classificeer.mjs --controle
+
+      - name: Conversiedekking — de acht velden van §5 over alle indexeerbare routes
+        # §5 van de dertiende opdracht vraagt ALLE indexeerbare routes te
+        # controleren op acht velden, en noemt ze bij naam. Die acht zaten over
+        # vijf lagen verdeeld — classificatie, conversie, integratie, de
+        # aanvraagpagina en de CRM-adapter — en juist DAARTUSSEN zat het gat:
+        # een parameter die de pagina meestuurt en die aan de andere kant door
+        # niemand wordt gelezen, is in geen van die lagen een bevinding.
+        #
+        # Deze poort faalt óók op een route die in GEEN van de vijf uitkomsten
+        # van data/seo/conversie-integratie.json staat. Dat is de regel waar §5
+        # om vraagt: "Voorkom dat nieuwe pagina's buiten de conversielaag
+        # worden gepubliceerd" — een nieuwe pagina staat er per definitie niet
+        # in en valt dus op.
+        run: node scripts/seo/conversiedekking.mjs
 
       - name: Authority Engine — de keten draait offline
         # Oogst → filter → vertaal → toets → schrijf, uit de fixtures. Nul

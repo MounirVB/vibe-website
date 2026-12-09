@@ -99,6 +99,30 @@ export const TOEGESTAAN_GEGENEREERD = [
      omdat de nepgenerator in de oudere toetsen die bestanden niet schreef. */
   /^data\/seo\/paginaclassificatie\.json$/,
   /^data\/seo\/conversie-integratie\.json$/,
+  /* EN NOG DE TWEE SELECTIEREGISTERS — DERDE KEER DEZELFDE LES.
+     Gemeten op 9 december 2026: `publicatie-live-verificatie.test.ts` brak de
+     keten af op "onverwacht: data/seo/terreinselectie.json". Dat is
+     gegenereerde uitvoer van ketenstap `kies-terreinen --schrijf`
+     (`writeFileSync(SELECTIEPAD)`), en zijn tweelingbroer
+     `data/seo/kandidaatselectie.json` komt uit `kies-kandidaten --schrijf` op
+     precies dezelfde manier.
+
+     WAAROM TERREINSELECTIE MEEVERANDERT EN DUS HIER HOORT: `kies-terreinen`
+     weigert een route op TEKSTOVERLAP met de rest van het corpus. Een nieuw
+     artikel voegt een pagina aan dat corpus toe, dus de overlapmeting valt
+     anders uit en de selectie kan één terrein anders kiezen. Dat is de
+     selectie die zijn werk doet, niet een platform dat buiten zijn boekje
+     gaat.
+
+     KANDIDAATSELECTIE STAAT ERBIJ ZONDER DAT DE TOETS HEM NOEMDE, en dat is
+     met opzet. De poort meldt maar vijf paden (`onverwacht.slice(0, 5)`), en
+     dit bestand veranderde in die ronde niet omdat de kandidaatselectie sinds
+     8 december reproduceerbaar is. Zodra de corpusomvang wél doorwerkt, zou
+     hij de volgende publicatie breken — en dan was dit de VIERDE keer dat
+     deze allowlist één pad te kort bleek. Eén regel nu is goedkoper dan een
+     mislukte publicatie later. */
+  /^data\/seo\/terreinselectie\.json$/,
+  /^data\/seo\/kandidaatselectie\.json$/,
   /^sitemap(-[a-z0-9-]+)?\.xml$/,
   /^robots\.txt$/,
   /^nieuws\.html$/,

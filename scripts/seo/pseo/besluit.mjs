@@ -368,9 +368,43 @@ export function p2EigenInhoud(k, opties = {}) {
   if (nieuw.length < drempel) {
     return {
       ok: false,
-      waarom: `${nieuw.length} van de ${k.feiten.length} feiten komen nergens in de `
-        + `${corpusNu} bestaande pagina's voor; de drempel is ${drempel}. Minder dan dat is `
-        + `geen onderwerp maar een herschikking van wat er al staat${eigenNoot}`,
+      /* ══ DE CORPUSOMVANG STAAT IN `meting` EN NIET IN DEZE TEKST ════════════
+         Hier stond "...komen nergens in de ${corpusNu} bestaande pagina's
+         voor...", en dat getal maakte dit BESLUIT onreproduceerbaar.
+
+         GEMETEN OP 9 DECEMBER 2026, in CI op PR #93: de poort "de
+         generatorketen wijzigde bestanden" viel op twee bestanden, en het
+         verschil in `data/seo/kandidaatselectie.json` was precies dit getal —
+         1.567 bij mij, 1.613 in CI — plus het `_gemeten_op` dat daardoor
+         meeliep.
+
+         DE OORZAAK IS DE STAPVOLGORDE VAN bouw.mjs. `corpusOmvang()` leest
+         data/seo/paginaclassificatie.json, en `classificeer` draait NA
+         `kies-kandidaten`. Dit getal is dus altijd de corpusomvang van de
+         VORIGE ketenrun, en na een publicatieronde klopt het pas bij de
+         tweede bouw. Dat is dezelfde oscillatie als die in qa-nieuws.mjs, en
+         zij kostte hier een CI-ronde van ruim een uur per publicatie.
+
+         WAAR HET GETAL WEL EN NIET BLIJFT, en ik heb dat nagemeten in plaats
+         van aangenomen. Het staat in `meting.corpus` hieronder, en die `meting`
+         gaat WEL naar elke aanroeper in het geheugen — `beslis()` geeft haar
+         terug — maar NIET naar data/seo/kandidaatselectie.json: dat bestand
+         bewaart per kandidaat alleen `route`, `familie`, `staat`, `waarom` en
+         `haalt_alle_poorten`. Nagemeten op 9 december 2026.
+
+         De corpusomvang is dus niet langer in dat grootboek te vinden, en dat
+         is de prijs van reproduceerbaarheid: een getal dat per definitie
+         verandert zodra de site groeit, hoort niet in een bestand dat
+         byte-identiek moet blijven. Wie het wil weten, leest het uit de
+         uitvoer van de ketenrun of uit `beslis()` zelf; daar is staleness
+         onmogelijk.
+
+         Wat in `waarom` blijft staan is wat het besluit DRAAGT — hoeveel eigen
+         feiten er zijn en wat de drempel is — en dat verandert niet met de
+         omvang van de site. */
+      waarom: `${nieuw.length} van de ${k.feiten.length} feiten komen nergens in de bestaande `
+        + `pagina's voor; de drempel is ${drempel}. Minder dan dat is geen onderwerp maar een `
+        + `herschikking van wat er al staat${eigenNoot}`,
       meting: {
         eigen_feiten: nieuw.length, feiten_totaal: k.feiten.length, drempel,
         corpus: corpusNu, eigen_uitgezonderd: [...eigen],
@@ -517,18 +551,40 @@ export function p5Conversieweg(k, opties = {}) {
     };
   }
 
-  let d;
-  try {
-    d = dekkingVoor(k.rapportagetype_entiteit, opties.dekkingspad);
-  } catch {
-    d = null;
+  /* ══ EERST OP RAPPORTAGETYPE, DAN OP ENTITEIT ═══════════════════════════════
+     DEZE POORT WAS OP ENTITEIT GESLEUTELD, en dat is precies het onderscheid
+     dat zij niet kan maken: `VASTGOEDTYPEN` geeft `gebied` en
+     `bedrijventerrein` beide `entiteit: 'gebied'`. Gemeten op 8 december 2026,
+     toen de terreinmodule er kwam: "de vlag belooft … terrein, maar terrein
+     werd niet GEREED in de gemeten rapportage" — over een hoofdstuk dat in een
+     run van `--type gebied` met recht ontbreekt, want de engine filtert het met
+     `alleenBij`. De poort weigerde dus een kandidaat op het bewijs van een
+     ander document.
+
+     Een sleutel op de naam van het RAPPORTAGETYPE is zo fijn als het
+     onderscheid dat gemaakt moet worden; staat die er niet, dan blijft de
+     entiteit de grond. Zo hoeft niet elk type een eigen meetgeval te dragen,
+     en kan een type dat het nodig heeft er een krijgen (zie MEETGEVALLEN in
+     dekking.mjs). */
+  let d = null;
+  let dekkingVia = null;
+  for (const [sleutel, soort] of [[k.rapportagetype, 'rapportagetype'], [k.rapportagetype_entiteit, 'entiteit']]) {
+    if (!sleutel || d) continue;
+    try {
+      const kandidaat = dekkingVoor(sleutel, opties.dekkingspad);
+      if (kandidaat) { d = kandidaat; dekkingVia = soort; }
+    } catch { /* een onleesbaar dekkingsbestand is hieronder 'niet gemeten' */ }
   }
   if (!d || d.status !== 'GEREED') {
     return {
       ok: false,
-      waarom: 'zonder gemeten GEREED-rapportage voor deze entiteit is niet na te rekenen of de '
-        + 'modules die de vlag belooft ook geleverd worden',
-      meting: { rapportagetype: k.rapportagetype, dekking: d ? d.status : 'niet gemeten' },
+      waarom: 'zonder gemeten GEREED-rapportage voor dit rapportagetype of zijn entiteit is niet '
+        + 'na te rekenen of de modules die de vlag belooft ook geleverd worden',
+      meting: {
+        rapportagetype: k.rapportagetype,
+        gezocht_op: [k.rapportagetype, k.rapportagetype_entiteit].filter(Boolean),
+        dekking: d ? d.status : 'niet gemeten',
+      },
     };
   }
   const ontbreekt = (vlag.modules || []).filter((m) => !d.gereed.includes(m));
@@ -536,8 +592,9 @@ export function p5Conversieweg(k, opties = {}) {
     return {
       ok: false,
       waarom: `de vlag belooft de modules ${vlag.modules.join(', ')}, maar ${ontbreekt.join(', ')} `
-        + 'werd niet GEREED in de gemeten rapportage',
-      meting: { rapportagetype: k.rapportagetype, ontbreekt },
+        + `werd niet GEREED in de gemeten rapportage (gevonden op ${dekkingVia}, meetgeval `
+        + `${d.meetgeval || 'onbekend'})`,
+      meting: { rapportagetype: k.rapportagetype, ontbreekt, dekking_via: dekkingVia, meetgeval: d.meetgeval || null },
     };
   }
 

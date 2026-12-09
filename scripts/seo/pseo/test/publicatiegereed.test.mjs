@@ -998,11 +998,29 @@ test('DE VOLLEDIGE HERBEOORDELING IS MOGELIJK, EN HAAR VERSCHIL MET DE STEEKPROE
       + 'over de kwaliteit zelf en niet alleen over de onderlinge mededinging.');
   }
 
+  /* ══ TWEE EXTRA KANDIDATEN, ELK MET EEN EIGEN REDEN ══════════════════════
+     Hier stond alleen `/regios/noord-holland/bloemendaal`. Op 8 december 2026
+     kwam er één bij, en de oude foutmelding vroeg daar zelf een reden bij.
+
+     /regios/noord-holland/bloemendaal — de gemeentekandidaat die het
+     directiebesluit van 7 december 2026 heeft geopend. De steekproef kiest
+     vier gemeenten en deze zit er niet bij.
+
+     /bedrijventerreinen/aa-en-hunze — de vlag `bedrijventerreinrapportage`
+     staat sinds 8 december 2026 aan, dus weigert P5_CONVERSIEWEG deze familie
+     niet langer. Van de 3.646 terreinen claimt het EERSTE in de lijst de plek
+     en vallen de rest op P6_UNICITEIT tegen die eerste; de steekproef van
+     negentig kent aa-en-hunze niet en laat een van haar eigen drie terreinen
+     doorkomen. Dat is precies de onderlinge mededinging die deze toets meet,
+     en de keerzijde staat in de lus hierboven: de terreinkandidaat die de
+     steekproef WEL goedkeurt, valt in de volle run om op een poort die een
+     andere kandidaat bij naam noemt. */
   const extra = volledig.filter((u) => !steekproef.includes(u));
-  assert.deepEqual(extra, ['/regios/noord-holland/bloemendaal'],
+  assert.deepEqual(extra, ['/bedrijventerreinen/aa-en-hunze', '/regios/noord-holland/bloemendaal'],
     `de volledige run levert ${extra.length} kandidaat(en) die de steekproef niet ziet: `
-    + `${extra.join(', ')}. Verwacht is precies de gemeentekandidaat die het directiebesluit van `
-    + '7 december 2026 heeft geopend; staat er iets anders, dan hoort daar een eigen reden bij.');
+    + `${extra.join(', ')}. Verwacht zijn de gemeentekandidaat uit het directiebesluit van `
+    + '7 december 2026 en het eerste bedrijventerrein; staat er iets anders, dan hoort daar '
+    + 'een eigen reden bij.');
   assert.equal(volledig.length, steekproef.length - gemist.length + extra.length);
 });
 

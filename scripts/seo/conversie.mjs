@@ -162,7 +162,17 @@ export const ATTRIBUTIEPARAMETERS = {
  * dan luidt de parameter in de aanvraag anders dan in de URL; de naadtoets in
  * test/conversie.test.mjs meet daarom de langste sleutel tegen die 60.
  */
-export const MAXLENGTE = { intentie: 60, campagne: 60, gebied: 80 };
+/* `bedrijventerrein` op 120 EN NIET OP 80: dat is de `maxlength` van het
+   invoerveld in aanvraag/index.html en de afkapgrens in aanvraag/aanvraag.js.
+   Een grens die hier strakker staat dan daar, levert een naam die de
+   terreinmodule niet meer in het register terugvindt — en dan krijgt de
+   bezoeker een kandidatenlijst voor een terrein dat de pagina exact kende.
+   Gemeten over de 3.646 registernamen: de langste is 52 tekens
+   ("HARINGHAVEN EN VISSERSHAVEN E.O. (NIET KADEGEBONDEN)"), dus deze grens
+   bijt vandaag nergens — en op 80 zou zij dat ook niet doen. Zij staat op 120
+   omdat dat de grens IS die het veld eronder stelt, en niet omdat de langste
+   naam erom vraagt. */
+export const MAXLENGTE = { intentie: 60, campagne: 60, gebied: 80, bedrijventerrein: 120 };
 
 /** Elke parameternaam die deze engine mag uitgeven. */
 export function toegestaneParameters() {
@@ -393,6 +403,24 @@ export function parametersVoor(p, { propositie, rapportagetype, campagne = null 
   if (geo.naam && (geo.niveau === 'gemeente' || geo.niveau === 'plaats')) {
     prm.gebied = kort(geo.naam, MAXLENGTE.gebied);
   }
+  /* HET TERREIN NAAST DE GEMEENTE, EN NIET IN PLAATS ERVAN. §3 van de
+     dertiende opdracht: "Gebruik de exacte terreinidentificatie vanuit de
+     landingspagina en niet uitsluitend de gemeentenaam" en "De bezoeker mag
+     niet opnieuw hoeven invoeren wat de landingspagina al weet."
+
+     De parameter heet zoals het AANVRAAGVELD heet, dus staat hij in categorie
+     1 en heeft hij geen alias nodig: `bedrijventerrein` zit in AANVRAAGVELDEN.
+     `aanvraag/aanvraag.js` leest hem en vult er het terreinveld mee voor, met
+     een hint erbij dat de waarde van de verwijzende pagina komt.
+
+     ALLEEN BIJ HET TYPE DAT HEM KAN GEBRUIKEN. `toonTerreinveld()` maakt het
+     veld leeg zodra het gekozen vastgoedtype iets anders is; een terreinnaam
+     op een pandreis is dus geen voorvulling maar ruis in `page_url`. De
+     voorwaarde staat op `prm.type` en niet op `p.vastgoedcontext`, want dat is
+     precies het veld dat hierboven is gekeurd op `in_aanvraagreis`. */
+  if (geo.terrein && prm.type === 'bedrijventerrein') {
+    prm.bedrijventerrein = kort(geo.terrein, MAXLENGTE.bedrijventerrein);
+  }
 
   /* 3 · twee AANVRAAGVELDEN onder hun eigen naam */
   if (p.intentie_primair) prm.intentie = kort(p.intentie_primair, MAXLENGTE.intentie);
@@ -426,6 +454,17 @@ function gebiedsnaam(p) {
 function kopVoor(p, { aan, entiteit }) {
   const naam = gebiedsnaam(p);
   const overGebied = entiteit === 'gebied';
+  /* OP EEN TERREINPAGINA NOEMT DE KOP HET TERREIN, en niet de gemeente
+     eromheen. `gebiedsnaam()` blijft met opzet de GEMEENTE geven: die naam
+     gaat in `gebied=` en moet een gemeente zijn die de motor kan opzoeken.
+     Alleen de KOP mag fijner zijn dan de parameter, want hij is tekst voor een
+     lezer en geen sleutel. Zonder deze regel stond er "Een rapportage over
+     Emmen" boven een knop die "Vraag de rapportage over dit bedrijventerrein
+     aan" heet — twee onderwerpen in één blok. */
+  const terrein = p.geografie?.terrein || null;
+  if (aan && terrein && p.rapportagetype === 'bedrijventerreinrapportage') {
+    return `Een rapportage over ${terrein}`;
+  }
   if (aan) {
     if (overGebied) return naam ? `Een rapportage over ${naam}` : 'Een rapportage over dit gebied';
     return 'Een rapportage over uw pand';

@@ -108,12 +108,39 @@ describe('beide uitkomstfuncties starten de aanlevering', () => {
     return JS.slice(i, i + 1600);
   };
 
+  /* ════════════════════════════════════════════════════════════════════════
+     DEZE TOETS EISTE ÉÉN SPELLING, EN DE REPARATIE KOOS EEN ANDERE
+     ------------------------------------------------------------------------
+     Hier stond `/startUpload\(\s*j\.documenten\s*\)/`. Dat was de vorm tot de
+     uitgiftelink naar de API-origin werd verlegd: `j.documenten` is een
+     ORIGIN-RELATIEF pad (`/r/<id>?t=&s=`) en wordt door de statische host niet
+     bediend, dus gaat het sinds die ronde door `uitgifteUrl()`. De aanroep
+     heet daardoor `startUpload(documentenUrl)` met
+     `var documentenUrl = uitgifteUrl(j.documenten)` erboven — dezelfde bron,
+     een andere spelling, en een rode poort op een werkende keten.
+
+     WAT DE POORT MOET BEWAKEN is het INVARIANT: het pad komt uit het
+     serverantwoord en wordt hier niet opgebouwd. Dat is nu wat er staat —
+     `j.documenten` moet in de functie voorkomen EN naar `startUpload()` leiden,
+     rechtstreeks of via de uitgiftehulp. De tegenproef eronder ("geen
+     letterlijk pad") was er al en blijft de andere helft.
+     ══════════════════════════════════════════════════════════════════════ */
   for (const functie of ['toonKlaar', 'toonLeeg']) {
     test(`${functie}() roept startUpload() aan met het pad uit het antwoord`, () => {
       const lichaam = lichaamVan(functie);
       assert.ok(lichaam, `${functie}() bestaat niet`);
-      assert.match(lichaam, /startUpload\(\s*j\.documenten\s*\)/,
-        `${functie}() start de aanlevering niet met het pad uit het serverantwoord`);
+      assert.match(lichaam, /\bj\.documenten\b/,
+        `${functie}() leest het documentenpad niet uit het serverantwoord`);
+      assert.match(lichaam, /startUpload\(\s*(j\.documenten|uitgifteUrl\(\s*j\.documenten\s*\)|[A-Za-z_$][\w$]*)\s*\)/,
+        `${functie}() start de aanlevering niet`);
+      /* En de naad ertussen: wordt er een variabele meegegeven, dan moet die
+         uit `j.documenten` komen en niet uit iets anders in de functie. */
+      const naam = lichaam.match(/startUpload\(\s*([A-Za-z_$][\w$]*)\s*\)/)?.[1];
+      if (naam && naam !== 'j') {
+        const toekenning = new RegExp(`\\b${naam}\\s*=\\s*[^;]*j\\.documenten`);
+        assert.match(lichaam, toekenning,
+          `${functie}() geeft '${naam}' aan startUpload() mee, en die komt niet uit j.documenten`);
+      }
     });
   }
 

@@ -211,9 +211,31 @@ describe('het vervolgblok draagt geen tweede lijst', () => {
     assert.match(kern, /niveaulabel/, 'startVervolg() leest het niveaulabel niet');
     /* HET PAD KOMT UIT HET ANTWOORD EN WORDT NIET OPGEBOUWD: het is
        ONDERTEKEND (`?t=&s=`). Een pad dat deze pagina zelf samenstelt, krijgt
-       403 — en dan ziet de bezoeker een weigering voor zijn eigen rapportage. */
-    assert.match(JS, /if\s*\(j\.vervolg\)\s*startVervolg\(j\.vervolg\)/,
-      'het vervolgpad wordt niet uit het statusantwoord gelezen');
+       403 — en dan ziet de bezoeker een weigering voor zijn eigen rapportage.
+
+       DE EIS WAS EEN LETTERLIJKE REGEL EN IS NU HET INVARIANT. Hier stond
+       `/if\s*\(j\.vervolg\)\s*startVervolg\(j\.vervolg\)/`. Sinds de
+       uitgiftelink naar de API-origin is verlegd, gaat `j.vervolg` eerst door
+       `uitgifteUrl()` — `j.vervolg` is origin-relatief en de statische host
+       bedient dat pad niet. De keten werkt, de regel luidt anders, en de poort
+       werd rood op de spelling. Wat zij moet bewaken is: de waarde komt uit
+       `j.vervolg` en wordt niet door deze pagina samengesteld. */
+    /* `(?<!function )` HOUDT DE DEFINITIE ERBUITEN. Zonder die uitsluiting las
+       deze poort `async function startVervolg(pad)` als een aanroep en eiste
+       zij dat de PARAMETERNAAM uit `j.vervolg` kwam — een eis die per definitie
+       niet te vervullen is. */
+    const aanroep = JS.match(/(?<!function )startVervolg\(\s*([^)]*?)\s*\)/g) ?? [];
+    assert.ok(aanroep.length > 0, 'startVervolg() wordt nergens aangeroepen');
+    assert.match(JS, /\bj\.vervolg\b/, 'het vervolgpad wordt niet uit het statusantwoord gelezen');
+    assert.equal(/startVervolg\(\s*['"`]/.test(JS), false,
+      'er wordt een letterlijk pad aan startVervolg() meegegeven');
+    /* Draagt de aanroep een variabele, dan moet die uit `j.vervolg` komen. */
+    for (const a of aanroep) {
+      const naam = a.match(/startVervolg\(\s*([A-Za-z_$][\w$]*)\s*\)/)?.[1];
+      if (!naam || naam === 'j' || /j\.vervolg/.test(a)) continue;
+      assert.match(JS, new RegExp(`\\b${naam}\\s*=\\s*[^;]*j\\.vervolg`),
+        `startVervolg() krijgt '${naam}' mee, en die komt niet uit j.vervolg`);
+    }
   });
 
   test('een mislukte vervolgroute blokkeert de geleverde rapportage niet', () => {

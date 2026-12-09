@@ -21,8 +21,11 @@ import {
   laad, bewaar, werkBijUitFeiten, noteer, FEITSLEUTELS, padVoor,
 } from '../rapport/integratiestaat.js';
 import {
-  BRONREGISTER, bronsleutels, statusVan, beginstaat,
+  BRONREGISTER, bronsleutels, statusVan, beginstaat, DOEL,
 } from '../../scripts/rapport/integratiebeheer.mjs';
+/* `RECHTEN` woont in bronnen.mjs en niet in integratiebeheer.mjs — die kop
+   zegt het zelf: "Geen rechten. RECHTEN in bronnen.mjs is de enige plek." */
+import { RECHTEN } from '../../scripts/rapport/bronnen.mjs';
 import { STATUS as BRONSTATUS } from '../../scripts/rapport/bronnen.mjs';
 
 let werkmap;
@@ -247,15 +250,68 @@ describe('de integratiestaat', () => {
     assert.ok(staat.rvo_subsidies?.laatste_ok);
   });
 
-  test('een bron die uit een bestand levert kan ACTIEF worden; IBIS niet', () => {
-    /* IBIS ligt óók in de repository maar wordt door geen module gelezen.
-       Die hoort op NIET_GECONFIGUREERD te blijven staan — anders meldt het
-       scherm dat er een bron werkt die niets doet. */
+  /* ════════════════════════════════════════════════════════════════════════
+     DEZE TOETS NOEMDE IBIS BIJ NAAM, EN DAARDOOR HIELD ZIJ EEN REPARATIE TEGEN
+     ------------------------------------------------------------------------
+     Hier stond `assert.notEqual(BRONREGISTER.ibis.levert_uit_bestand, true)`
+     met als grond: "IBIS ligt óók in de repository maar wordt door geen module
+     gelezen." Dat was waar tot 8 december 2026 en is het sindsdien niet meer:
+     `BRONREGISTER.ibis` voedt module `terrein`, en de toets viel — niet op een
+     fout, maar op het verdwijnen van de toestand die zij als voorbeeld had
+     gekozen.
+
+     WAT ZIJ BEDOELDE, MEET ZIJ NU RECHTSTREEKS: een bron die GEEN module voedt
+     hoort op NIET_GECONFIGUREERD te blijven, want een scherm dat "ingericht"
+     zegt over een bron die niets doet, stuurt de beheerder naar de verkeerde
+     regel. Het VOORBEELD komt uit het register zelf, dus kan de volgende
+     reparatie deze toets niet meer breken — zij verschuift mee.
+     ══════════════════════════════════════════════════════════════════════ */
+  test('alleen een bron die werkelijk levert kan uit NIET_GECONFIGUREERD komen', () => {
     assert.equal(BRONREGISTER.bestuurlijke_gebieden.levert_uit_bestand, true);
-    assert.notEqual(BRONREGISTER.ibis.levert_uit_bestand, true);
-    const staat = beginstaat();
-    staat.ibis = { laatste_ok: Date.now() };
-    assert.equal(statusVan('ibis', staat), 'NIET_GECONFIGUREERD');
+
+    const levert = (b) => Boolean(b.adapter) || b.levert_uit_bestand === true;
+    /* DRIE GRENDELS KOMEN IN `statusVan()` VÓÓR DE LEVERINGSVRAAG, en een bron
+       die daar al blijft hangen zegt niets over deze poort. Gemeten: `gsc`
+       draagt `secretnaam: RAPPORT_GSC_SLEUTEL` en levert WACHT_OP_SLEUTEL —
+       een juiste uitkomst, en niet de uitkomst die hier wordt getoetst. */
+    /* DE VOORWAARDEN ZIJN LETTERLIJK DIE VAN `statusVan()`, inclusief hun
+       WAARHEIDSVORM: `licentie_onbevestigd` draagt daar een REDEN als tekst en
+       geen `true`, en een vergelijking met `=== true` laat zo'n bron dus door.
+       Gemeten: `verrijkte_bag_utiliteit` draagt "license_id =
+       owms/terms/licentieonbekend, authority TNO" en levert WACHT_OP_LICENTIE. */
+    const rechtGeweigerd = (s, b) => b.doel === DOEL.KLANTRAPPORT
+      && RECHTEN[s] && RECHTEN[s].klantrapport === false;
+    const eerdereGrendel = (s, b) => Boolean(b.vaste_status) || Boolean(b.secretnaam)
+      || Boolean(b.licentie_onbevestigd) || rechtGeweigerd(s, b);
+    const zonderLevering = Object.entries(BRONREGISTER)
+      .filter(([s, b]) => !levert(b) && !eerdereGrendel(s, b));
+    assert.ok(zonderLevering.length > 0,
+      'zonder één bron zonder levering toetst deze poort niets; kies dan een ander voorbeeld '
+      + 'in plaats van deze regel weg te halen');
+
+    for (const [sleutel] of zonderLevering) {
+      const staat = beginstaat();
+      staat[sleutel] = { laatste_ok: Date.now() };
+      assert.equal(statusVan(sleutel, staat, { omgeving: {} }), 'NIET_GECONFIGUREERD',
+        `${sleutel} levert niets en hoort dus NIET_GECONFIGUREERD te blijven, ook met een laatste_ok`);
+    }
+
+    /* EN DE KEERZIJDE, want zonder haar zou de hele toets ook groen blijven
+       wanneer `statusVan()` iedereen NIET_GECONFIGUREERD noemt: een bron die
+       WEL levert moet er juist uit kunnen komen. */
+    const metLevering = Object.entries(BRONREGISTER)
+      .filter(([s, b]) => levert(b) && !eerdereGrendel(s, b));
+    assert.ok(metLevering.length > 0);
+    for (const [sleutel] of metLevering) {
+      assert.notEqual(statusVan(sleutel, {}, { omgeving: {} }), 'NIET_GECONFIGUREERD',
+        `${sleutel} levert wel, en hoort dus niet als niet-ingericht te lezen`);
+    }
+
+    /* IBIS STAAT HIER NOG, maar als de GEMETEN kant van de streep en niet als
+       een vastgepinde toestand: hij levert sinds 8 december 2026 module
+       `terrein` uit een bestand in de repository. */
+    assert.equal(BRONREGISTER.ibis.levert_uit_bestand, true);
+    assert.deepEqual(Object.keys(BRONREGISTER.ibis.modules), ['terrein']);
   });
 });
 

@@ -52,7 +52,34 @@ export const SELECTIEPAD = resolve(WORTEL, 'data', 'seo', 'terreinselectie.json'
 export const GRENZENPAD = resolve(WORTEL, 'data', 'bedrijventerreinen', 'terreingrenzen.json');
 export const PANDENPAD = resolve(WORTEL, 'data', 'bedrijventerreinen', 'panden.json');
 
-export const OPDRACHT = 'docs/strategisch-dossier/19-opdracht-hervatten-volledige-uitvoering.md';
+/* ══ DE OPDRACHT WAARONDER WORDT VRIJGEGEVEN, EN ZIJ IS VERSCHOVEN ══════════
+   Hier stond de negentiende opdracht met §2 erbij: "Valideer en publiceer de
+   huidige 1.260 indexeerbare routes daadwerkelijk op vibeenergy.nl." Die zin
+   dekt de 804 terreinen die op 8 december 2026 al waren vrijgegeven — zij
+   zaten in die 1.260.
+
+   ZIJ DEKT DE NIEUWE ROUTES NIET, en dat is precies het soort citaat dat na
+   verloop van tijd onjuist wordt zonder dat iemand het ziet. De 272 terreinen
+   die er op 9 december 2026 bij komen, zijn NIEUWE routes buiten die 1.260; ze
+   zijn mogelijk geworden doordat de 3DBAG-daklaag per terrein eigen inhoud
+   toevoegde, waardoor de tekstoverlap onder de ongewijzigde poortdrempel van
+   0,60 / 0,85 kwam.
+
+   DE GROND IS DAAROM DE DEFINITIEVE UITVOERINGSOPDRACHT van 9 december 2026,
+   §3: "Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer
+   duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten
+   deze ook daadwerkelijk worden gepubliceerd" — met in dezelfde paragraaf
+   "Verlaag geen kwaliteitscriteria om aantallen te behalen", en dat is hier
+   nagekomen: er is geen drempel aangeraakt.
+
+   EEN BESTAANDE REGEL WORDT NIET HERSCHREVEN. De 804 die er al staan, dragen
+   hun oorspronkelijke grond met de oorspronkelijke opdracht erin; dat is hun
+   besluit op dát moment en het hoort niet achteraf te worden bijgewerkt. */
+export const OPDRACHT = 'de definitieve uitvoeringsopdracht van 9 december 2026';
+export const OPDRACHTPARAGRAAF = '§3';
+export const OPDRACHTCITAAT = 'Er geldt geen kunstmatige bovengrens voor het aantal pagina\'s. '
+  + 'Wanneer duizenden pagina\'s aantoonbaar unieke en relevante waarde bieden, moeten deze ook '
+  + 'daadwerkelijk worden gepubliceerd.';
 
 const lees = (pad) => (existsSync(pad) ? JSON.parse(readFileSync(pad, 'utf8')) : null);
 const getal = (v) => new Intl.NumberFormat('nl-NL').format(v);
@@ -107,11 +134,9 @@ export function redenVoor(terrein, { grens = null, panden = null } = {}) {
       + ` / dekking ${String(terrein.hoogste_dekking).replace('.', ',')} tegen de andere gekozen terreinen`);
   }
 
-  return `${delen.join('; ')}. Vrijgegeven onder ${OPDRACHT}, §2: `
-    + '"Valideer en publiceer de huidige 1.260 indexeerbare routes daadwerkelijk op vibeenergy.nl '
-    + 'via de bestaande veilige productieprocedure." De selectie staat in '
-    + 'data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs '
-    + 'gekeurd.';
+  return `${delen.join('; ')}. Vrijgegeven onder ${OPDRACHT}, ${OPDRACHTPARAGRAAF}: `
+    + `"${OPDRACHTCITAAT}" De selectie staat in data/seo/terreinselectie.json en is door de `
+    + 'twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd.';
 }
 
 export function bouwVrijgave({ selectie, grenzen, panden, bestaand }) {

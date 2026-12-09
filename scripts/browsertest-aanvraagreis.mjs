@@ -240,6 +240,34 @@ try {
     r.dispatchEvent(new Event('change', {bubbles:true})); return true; })()`);
   meld('vastgoedtype en rol zijn gekozen', true, `${TYPE} · ${ROL}`);
 
+  /* ══ WAT DE LANDINGSPAGINA AL WEET, WORDT NIET OPNIEUW GEVRAAGD ═══════════
+     §3 van docs/strategisch-dossier/20-opdracht-blokkades-oplossen.md: "Gebruik
+     de exacte terreinidentificatie vanuit de landingspagina" en "De bezoeker
+     mag niet opnieuw hoeven invoeren wat de landingspagina al weet." De 804
+     terreinpagina's sturen `bedrijventerrein=<registernaam>` mee; het veld moet
+     daarmee gevuld staan ZODRA het type is gekozen, met een hint waar die
+     waarde vandaan komt.
+
+     DE STAP HANGT AAN DE QUERY EN NIET AAN HET TYPE ALLEEN: zonder
+     `bedrijventerrein=` in de URL is er niets voor te vullen, en dan hoort het
+     veld LEEG te zijn — dat is de andere helft van de meting en geen
+     overslaan. */
+  if (TYPE === 'bedrijventerrein') {
+    const uitQuery = new URLSearchParams(QUERY.replace(/^\?/, '')).get('bedrijventerrein');
+    const veld = await draai('(() => { const e = document.querySelector("#bedrijventerrein"); return e ? e.value : null; })()');
+    const hint = await draai('((document.querySelector("#terrein-hint")||{}).textContent||"").trim()');
+    const zichtbaar = await draai('(() => { const v = document.querySelector("#terreinveld"); return !!v && !v.classList.contains("is-verborgen"); })()');
+    meld('het terreinveld staat open bij dit vastgoedtype', zichtbaar === true);
+    if (uitQuery) {
+      meld('de terreinnaam uit de landingspagina is voorgevuld', veld === uitQuery,
+        `veld="${veld}" (verwacht "${uitQuery}")`);
+      meld('de bezoeker ziet waar die waarde vandaan komt', hint.length > 0, hint);
+    } else {
+      meld('zonder terreinnaam in de URL blijft het veld leeg', veld === '',
+        `veld="${veld}" — een voorgevulde waarde zonder bron is een verzinsel`);
+    }
+  }
+
   /* ------------------------------------- de optionele kwalificatiestap (§10)
      TWEE UITGANGEN, en de reis moet ze beide kunnen. Met KWAL=overslaan
      wordt de overslaanknop gebruikt; standaard worden de vragen beantwoord.
@@ -385,8 +413,28 @@ try {
       meld('zonder handtekening geen PDF', zonder.status === 404, `HTTP ${zonder.status}`);
     }
 
+    /* ══ TWEE EN NIET DRIE, EN DAT IS DE PAGINA EN NIET EEN GEBREK ═══════════
+       Hier stond `vervolg >= 3`, en die reis is op 8 december 2026 op
+       productie rood geworden met "2 stappen". Nagemeten in
+       `aanvraag/index.html`: het blok `.aa-vervolg` draagt precies TWEE
+       `<li>`, en de toelichting erboven legt uit waarom het twee zijn —
+       "Doorsturen" plus een tweede punt dat de SOORT RAPPORTAGE volgt (een
+       opname op locatie bij een pand, een collectieve analyse bij een gebied).
+       De dynamische vervolglijst `#vervolg-lijst` hangt in een ÁNDER blok
+       (`.aa-vervolgniveau`) en telt hier dus niet mee.
+
+       De drempel was een gepind aantal dat niet bij de pagina paste. Wat er nu
+       wordt gemeten is de eigenschap: er zijn er twee, en de tweede draagt
+       werkelijk type-afhankelijke tekst — want een lege kop zou betekenen dat
+       `zetVervolgtaal()` niet heeft gelopen, en dát is het defect dat deze
+       stap hoort te vinden. */
     const vervolg = await draai('document.querySelectorAll(".aa-vervolg li").length');
-    meld('de commerciële vervolgstappen staan er', vervolg >= 3, `${vervolg} stappen`);
+    const stapKop = await draai('((document.querySelector("#vervolg-stap-kop")||{}).textContent||"").trim()');
+    const stapTekst = await draai('((document.querySelector("#vervolg-stap")||{}).textContent||"").trim()');
+    meld('de twee commerciële vervolgstappen staan er, en de tweede volgt de soort rapportage',
+      vervolg === 2 && Boolean(stapKop) && Boolean(stapTekst),
+      `${vervolg} stappen · kop=${JSON.stringify(String(stapKop).slice(0, 40))} · `
+      + `tekst=${String(stapTekst).length} tekens`);
     await draai('document.querySelector(".aa-vervolg").scrollIntoView({block:"start"}); true');
     await wacht(400);
     await afdruk('vervolgstappen');

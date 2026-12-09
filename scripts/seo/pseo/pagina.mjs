@@ -141,9 +141,24 @@ export const CONVERSIEBLOK = Object.freeze({
      Het kleinste en het grootste AANDEEL bewogen niet: die liggen bij
      /verplichtingen/eed-energie-audit (52/403) en bij de twee
      netbeheerder×gemeente-pagina's (53/107). */
+  /* HERMETEN OP 8 DECEMBER 2026, voor de derde keer afgedwongen door de toets
+     eronder — en ook deze keer is het een ANDER blok en niet een groter. De
+     vlag `bedrijventerreinrapportage` is aangezet (de terreinmodule levert een
+     eigen hoofdstuk), dus dragen de drie bedrijventerreinkandidaten nu de
+     belofte van DAT type in plaats van de terugvalpropositie `gebiedsadvies`.
+     Die belofte is langer: zij noemt het register, de terreingrens, de panden
+     binnen die grens en het bruikbare dakoppervlak.
+
+     ALLEEN DE BOVENGRENS BEWOOG: 61 → 71. De drie pagina's op dat maximum zijn
+     precies /bedrijventerreinen/almere, /bedrijventerreinen/groningen en
+     /bedrijventerreinen/stadskanaal. De ondergrens blijft 48 (46 pagina's,
+     waaronder de vier netbeheerderspagina's), het kleinste aandeel blijft
+     /verplichtingen/eed-energie-audit 52/403, het grootste de twee
+     liander×gemeentepagina's 53/107, en alle drie de voorbeelden hieronder
+     reproduceren tot op de reeks. */
   /* de omvang van het blok zelf, in vijfwoordreeksen */
   shingles_min: 48,
-  shingles_max: 61,
+  shingles_max: 71,
   /* het aandeel van de hoofdtekst dat uit het blok komt, als breuk van twee
      gemeten getallen in plaats van als afgerond percentage */
   kleinste_aandeel: Object.freeze({
