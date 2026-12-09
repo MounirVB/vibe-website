@@ -2,7 +2,7 @@
 
 De vorm, de velden, de kanalen en de poort — zonder één waarde uit de bron. Dit product bestaat om te laten zien wat er klaarstaat en waarom het dicht blijft.
 
-Peildatum 2026-12-08. Stand: GESLOTEN. 2 van de 2 gevraagde gebruiksvormen staat op GEWEIGERD: SEO_PAGINA, COMMERCIELE_HERPUBLICATIE. Daarom draagt dit product geen enkele waarde uit de Capaciteitskaart.
+Peildatum 2026-12-09. Stand: GESLOTEN. 2 van de 2 gevraagde gebruiksvormen staat op GEWEIGERD: SEO_PAGINA, COMMERCIELE_HERPUBLICATIE. Daarom draagt dit product geen enkele waarde uit de Capaciteitskaart.
 
 > Dit product bevat geen enkele waarde uit de Capaciteitskaart. Dat is geen storing en geen lege staat: het is de uitkomst van een rechtenmeting.
 >

@@ -386,6 +386,29 @@ switch (opdracht) {
       for (const f of (u.fouten || [])) uit(`      FOUT  ${f.waarom || f}`);
     }
     for (const reden of (r.oordeel_waarom || [])) uit(`  ROOD  ${reden}`);
+    /* ══ DE REDEN VAN EEN AFGELEIDE LAAG MOET ERBIJ, EN DAT IS GEMETEN ══════
+       `oordeel_waarom` noemt alleen WELKE laag mislukte ("afgeleide laag
+       mislukt: opvolging"), niet waarom. De reden zit wél in het verslag, in
+       `lagen.<laag>.waarom`, en `lagen.mjs` logt hem ook ("opvolging:
+       MISLUKT — ..."), maar die `log` gaat niet naar stdout van deze CLI.
+
+       GEMETEN OP 9 DECEMBER 2026: brondata-ronde 48305952361 viel met
+       "ROOD afgeleide laag mislukt: opvolging" en dat was de ENIGE regel. De
+       bronnen waren wél gelukt (338 ibis, 342 bestuurlijke gebieden, 32
+       rvo_subsidies, 7 koop_sru, met echte externe verzoeken). Daarna is de
+       cyclus lokaal drie keer gedraaid — droog, ECHT met een bestaande
+       werkmap, en ECHT met een verse werkmap — en alle drie gaven PASS met
+       `lagen.opvolging.ok = true`. De storing is dus eigen aan de
+       GitHub-runner, en zonder deze regels is er niets om op te zoeken: de
+       uitvoer noemt een laag en houdt de reden voor zich.
+
+       Een poort die zegt DAT hij rood is maar niet WAAROM, kost een ronde per
+       poging. Dit zijn vier regels. */
+    for (const [naam, laag] of Object.entries(r.lagen || {})) {
+      if (!laag || laag.ok !== false) continue;
+      uit(`  ROOD  laag '${naam}': ${laag.waarom || '(geen reden meegegeven)'}`);
+      if (laag.fout) uit(`        fout: ${String(laag.fout).slice(0, 300)}`);
+    }
     break;
   }
 
