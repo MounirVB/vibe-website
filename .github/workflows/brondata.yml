@@ -169,7 +169,13 @@ jobs:
         #
         # GEMETEN OP 9 DECEMBER 2026, ronde 48343492031:
         #   ROOD  laag 'opvolging': Cannot find package 'express' imported
-        #         from /home/runner/work/vibe-website/vibe-website/api/rapport/intern-niveaus.js
+        #         from <werkmap van de runner>/api/rapport/intern-niveaus.js
+        #
+        # Het pad staat hier met opzet INGEKORT. De oorspronkelijke melding
+        # draagt het volledige absolute pad van de runnerwerkmap, en
+        # releasecontrole 7 ("geen lokale machinepaden") keurt zo'n absoluut
+        # gebruikerspad in de boom terecht af — zij viel er bij de eerste
+        # poging op, en dat is precies waarvoor die controle bestaat.
         #
         # Dat die regel er nu staat, is zelf het resultaat van een reparatie:
         # ronde 48305952361 meldde alleen "afgeleide laag mislukt: opvolging"
