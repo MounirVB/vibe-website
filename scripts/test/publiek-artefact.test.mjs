@@ -131,7 +131,16 @@ test('de publieke set draagt de pagina\'s en de huisstijllaag die een bezoeker n
       `'${moet}' zit niet in de publieke set.`,
       `set: ${lijst.length} bestand(en), waarvan ${wortelbestanden.length} in de wortel.`,
       `op schijf: ${existsSync(join(WORTEL, moet)) ? 'ja' : 'NEE'}.`,
-      `door git gevolgd: ${getrackteBestanden(WORTEL).includes(moet) ? 'ja' : 'NEE'}.`,
+      /* MET EEN OBJECT, EN DAT IS GEEN SMAAK. `getrackteBestanden` heeft de
+         vorm ({ wortel, pad }) en kreeg hier de wortel als STRING mee. Dan is
+         `pad` undefined, gaat er een onzinnige pathspec naar
+         `git ls-files -- <undefined>`, en komt er een LEGE lijst terug — dus
+         zei deze regel "door git gevolgd: NEE" voor élk bestand, of het
+         gevolgd werd of niet. Gemeten op 9 december 2026: de melding noemde
+         index.html ongevolgd terwijl `git ls-files index.html` hem op HEAD, op
+         main en op de releasetak wél teruggeeft. Een diagnose die altijd
+         hetzelfde antwoord geeft, is geen diagnose. */
+      `door git gevolgd: ${getrackteBestanden({ wortel: WORTEL, pad: moet }).includes(moet) ? 'ja' : 'NEE'}.`,
       `eerste wortelbestanden in de set: ${wortelbestanden.slice(0, 8).join(', ') || '(geen)'}.`,
       `laatste regel van de set: ${JSON.stringify(lijst[lijst.length - 1] ?? null)}.`,
     ].join('\n        ');

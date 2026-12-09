@@ -414,24 +414,68 @@ const waarde = (n) => {
   return i === -1 ? undefined : argv[i + 1];
 };
 
+/* ══ GEEN process.exit() NA EEN GROTE UITVOER, EN DAT IS EEN GEMETEN BUG ════
+   WAT ER GEBEURDE. `--lijst` schreef 2.033 regels met console.log en riep
+   daarna process.exit(0). Op een TTY is stdout synchroon en gaat dat goed; op
+   een PIPE is stdout bij Node ASYNCHROON, en process.exit() gooit weg wat nog
+   in de buffer staat. De lezer kreeg dan een lijst die ALFABETISCH AFGEKAPT
+   was — geen foutmelding, geen exitcode, gewoon minder regels.
+
+   HOE DAT ZICH VOORDEED. `scripts/test/publiek-artefact.test.mjs` draait deze
+   poort als subproces (dus een pipe) en viel in CI op "'index.html' zit niet
+   in de publieke set", met als diagnose: "set: 315 bestand(en) ... laatste
+   regel van de set: assets/systeem/s1-hero-640.webp". 315 van de 2.033, en
+   `index.html` komt alfabetisch ná `assets/`. In dezelfde CI-run gaf de poort
+   zelf PASS met 1.698 publieke bestanden — twee uitspraken die niet samen
+   konden, precies zoals het commentaar in die toets beschreef.
+
+   WAAROM DE VORIGE VERKLARING FOUT WAS. Het is toegeschreven aan
+   parallellisme, waarna CI op `--serieel` ging en de toets OPNIEUW viel. Dat
+   kon ook niet helpen: de race zit niet tussen toetsbestanden maar tussen
+   deze ene schrijfbeurt en deze ene exit. Daarom stond er in die toets al
+   "de verklaring was dus fout, en nu is er een meting in plaats van een
+   vermoeden" — die meting wees hierheen.
+
+   EN DEZE KEER IS HET NAGEMAAKT IN PLAATS VAN BEREDENEERD. De volledige
+   uitvoer is 88.605 bytes, ruim boven de 64 kB die een Linux-pipe buffert.
+   Met een TRAGE lezer (`| { sleep 3; cat; }`, zodat de pipe volloopt) gemeten
+   op 9 december 2026:
+
+     oude vorm (forEach + process.exit(0))      1368 van 2033 regels
+     nieuwe vorm (één write + process.exitCode) 2033 van 2033 regels
+
+   Beide twee keer gedraaid, beide keren hetzelfde getal. Zonder trage lezer
+   gaf de oude vorm hier wél 2033 — en dát is waarom deze bug zich alleen in
+   CI liet zien en in de werkboom nooit: daar leest de consument snel genoeg.
+   Het verschil tussen 1368 hier en 315 in CI is simpelweg hoe zwaar de
+   lezer belast was.
+
+   DE OPLOSSING IS TWEELEDIG. Eén schrijfbeurt in plaats van duizenden, en
+   `process.exitCode` in plaats van `process.exit()`, zodat Node zelf afsluit
+   NADAT stdout is geleegd. Beide zijn nodig: één grote write kan nog steeds
+   half zijn als je er meteen achteraan exit. */
 try {
   if (heeft('lijst')) {
-    splitsen().publiek.forEach((p) => console.log(p));
-    process.exit(0);
+    process.stdout.write(`${splitsen().publiek.join('\n')}\n`);
+    process.exitCode = 0;
   } else if (heeft('intern')) {
-    splitsen().intern.forEach((p) => console.log(p));
-    process.exit(0);
+    process.stdout.write(`${splitsen().intern.join('\n')}\n`);
+    process.exitCode = 0;
   } else if (heeft('railpack')) {
-    console.log(JSON.stringify(railpackExclude(), null, 2));
-    process.exit(0);
+    process.stdout.write(`${JSON.stringify(railpackExclude(), null, 2)}\n`);
+    process.exitCode = 0;
   } else if (heeft('bouw')) {
     const doel = waarde('bouw');
     if (!doel) throw new Error('gebruik: --bouw <map>');
-    process.exit(bouw(doel));
+    process.exitCode = bouw(doel);
   } else {
-    process.exit(controleer());
+    /* `controleer()` schrijft een rapport van tientallen regels en de LAATSTE
+       regel is de uitspraak die andere toetsen lezen ("EINDOORDEEL PUBLIEK
+       ARTEFACT = PASS"). Juist die regel verdwijnt het eerst bij een exit op
+       een pipe, dus ook hier geen process.exit(). */
+    process.exitCode = controleer();
   }
 } catch (e) {
   console.error(`PUBLIEK ARTEFACT AFGEBROKEN: ${e instanceof Error ? e.message : String(e)}`);
-  process.exit(1);
+  process.exitCode = 1;
 }
