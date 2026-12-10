@@ -115,6 +115,40 @@ for (const bestand of bestanden) {
       : "ontbreekt; dan erft de werkstroom de standaardrechten van de repository",
   );
 
+  /* ---------- 2b. geen onverpakte dubbele punt in een sleutelwaarde ----------
+     DEZELFDE KLASSE ALS WAARVOOR DEZE POORT IS GEMAAKT, en zij kostte op
+     10 december 2026 opnieuw een ronde. `.github/workflows/uitrol.yml` droeg
+
+       - name: 3 — De bron bepalen: main of de laatst goede stand
+
+     en een dubbele punt gevolgd door een spatie maakt in YAML een geneste
+     mapping. GitHub kon het bestand niet lezen en maakte bij elke push een
+     ronde met NUL jobs en conclusion failure, zonder één regel log — precies
+     het beeld uit de kop van dit bestand. De werkstroom had vanaf zijn eerste
+     commit nooit gedraaid, en dat was aan de buitenkant niet te zien.
+
+     HET VERKLIKKERTJE: de API noemde als `name` het PAD van het bestand in
+     plaats van de echte naam. GitHub valt op het pad terug zodra het de
+     `name`-sleutel niet kan parseren.
+
+     DIT IS GEEN YAML-PARSE, en dat blijft met opzet zo (zie de kop). Het is
+     één regelcontrole op de twee sleutels waar een vrije tekst in staat en een
+     dubbele punt dus waarschijnlijk is: `name` en `description`. Een waarde
+     die al tussen quotes staat, is in orde — dan is de dubbele punt tekst. */
+  const dubbelepunt = regels
+    .map((r, i) => [i + 1, r])
+    .filter(([, r]) => /^\s*(?:- )?(?:name|description):\s*[^'"\s][^'"]*:\s/.test(r));
+  toets(
+    `${bestand}: geen onverpakte dubbele punt in een name- of description-waarde`,
+    dubbelepunt.length === 0,
+    dubbelepunt.length === 0
+      ? "nul treffers"
+      : `${dubbelepunt.length} treffer(s) — ${dubbelepunt
+          .map(([n, r]) => `regel ${n}: ${r.trim().slice(0, 70)}`)
+          .join(" ;; ")}. Een ': ' in een onverpakte waarde maakt in YAML een geneste mapping; ` +
+        `GitHub weigert het bestand dan met nul jobs en zonder log. Zet de waarde tussen quotes.`,
+  );
+
   /* ---------- 3. geen secret in een echo ----------
      Een `echo` met een secret erin zet hem in het runlog, en dat log is
      op een publieke repository leesbaar voor iedereen. */

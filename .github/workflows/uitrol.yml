@@ -220,7 +220,16 @@ jobs:
             process.exitCode = 1;
           '
 
-      - name: 3 — De bron bepalen: main of de laatst goede stand
+      # DE NAAM STAAT TUSSEN QUOTES, EN DAT IS GEEN SMAAK.
+      # Deze regel droeg "De bron bepalen: main of ..." zonder quotes, en een
+      # dubbele punt gevolgd door een spatie maakt in YAML een geneste mapping.
+      # GitHub kon het bestand daardoor niet lezen en maakte bij elke push een
+      # ronde met NUL jobs en conclusion failure, zonder log. De werkstroom
+      # heeft dus vanaf zijn eerste commit nooit gedraaid.
+      # Te zien aan: de API noemde als `name` het PAD van het bestand in plaats
+      # van "Autonome productie-uitrol" — GitHub valt op het pad terug wanneer
+      # het de `name`-sleutel niet kan parseren.
+      - name: "3 — De bron bepalen: main of de laatst goede stand"
         id: bron
         env:
           ROLLBACK: ${{ (github.event_name == 'workflow_dispatch' && inputs.rollback) && 'ja' || 'nee' }}
