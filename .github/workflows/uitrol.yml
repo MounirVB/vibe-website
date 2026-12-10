@@ -1,0 +1,374 @@
+# ============================================================
+#  VIBE ENERGY — AUTONOME PRODUCTIE-UITROL
+#  ------------------------------------------------------------
+#  WAT DEZE WERKSTROOM SLUIT.
+#
+#  Tot nu toe was de keten autonoom tot aan een OPEN PULL REQUEST. Het
+#  mergen naar main en daarna de stap main -> release/productie-20261207
+#  waren menselijk werk, en `schonebranch.mjs` weigert met opzet te
+#  pushen ("dit script kent het woord push niet als actie").
+#
+#  Het directiebesluit van 10 december 2026 draait dat om: "Een open pull
+#  request is geen publicatie. Er mag geen structurele menselijke
+#  handeling meer nodig zijn om goedgekeurde content live te brengen."
+#  Deze werkstroom is die laatste schakel, en geen enkele poort gaat
+#  ervoor open.
+#
+#  ------------------------------------------------------------
+#  WAAROM DIT VEILIG KAN, EN HET IS GEEN VERTROUWENSKWESTIE
+#
+#  Vier van de waarborgen zitten NIET in dit bestand maar in GitHub en in
+#  het bouwscript, en daarom kan dit bestand ze niet per ongeluk omzeilen.
+#  Gemeten op 10 december 2026:
+#
+#   1 main draagt drie VERPLICHTE checks, `strict: true` en
+#     `enforce_admins: true`. Elke commit die main bereikt, heeft Release
+#     1, Release 2 en Geheimen groen doorlopen. Deze werkstroom kan geen
+#     commit uitrollen die dat niet heeft.
+#
+#   2 De releasetak draagt `allow_force_pushes: false`,
+#     `allow_deletions: false`, `required_linear_history: true` en
+#     `enforce_admins: true`. Een force-push of een rewind WEIGERT het
+#     platform, niet dit script. Daarom is terugdraaien hier altijd
+#     VOORUIT (zie ROLLBACK).
+#
+#   3 `schonebranch.mjs` doet zijn eigen negen §58-controles vóór er iets
+#     bestaat om te pushen: geen onbeoordeeld bestand, geen lokaal
+#     machinepad, geen brongegeven met `mag.publiek = false`, en elke
+#     voorouder draagt een boom die §45 toelaat. Faalt er één, dan is er
+#     geen commit en dus niets te pushen.
+#
+#   4 Stap 2 hieronder toetst de drie checks nog EEN keer op de commit
+#     zelf. Dubbelop met waarborg 1, en dat is met opzet: een
+#     branchbescherming die iemand morgen uitzet, mag geen stille
+#     publicatieweg openen.
+#
+#  ------------------------------------------------------------
+#  GEEN TWEE UITROLLEN NAAST ELKAAR
+#
+#  `concurrency` met `cancel-in-progress: false`. Twee gelijktijdige
+#  uitrollen zouden beide een boom bouwen op dezelfde ouder, en de
+#  tweede push zou dan weigeren (geen fast-forward) of — erger — een
+#  halve stand uitrollen. Een lopende uitrol wordt NOOIT afgebroken:
+#  afbreken tussen de push en de validatie laat precies de stand achter
+#  die niemand meer nameet.
+#
+#  ------------------------------------------------------------
+#  ROLLBACK IS VOORUIT, NOOIT TERUG
+#
+#  De releasetak is fast-forward-only, dus "de vorige commit
+#  terugzetten" kan niet. In plaats daarvan wordt de LAATST GOEDE boom
+#  opnieuw gebouwd als een NIEUWE releasecommit. De bron daarvoor staat
+#  al in de geschiedenis: elke releasecommit heet
+#  "release: schone boom van <sha>, <n> bestanden". Die <sha> van de
+#  vorige releasecommit IS de laatst goede stand van main.
+#
+#  EN ROLLBACK GEBEURT ALLEEN BIJ EEN AANTOONBARE REGRESSIE. Landt de
+#  deploy niet binnen de tijd, dan is er publiek NIETS veranderd — Railway
+#  blijft de vorige deploy serveren — en dan faalt deze werkstroom hard
+#  zonder te rollen. Rollen bij een trage deploy zou een probleem
+#  verzinnen en er een tweede bij maken.
+# ============================================================
+name: Autonome productie-uitrol
+
+on:
+  # ELKE COMMIT OP MAIN IS EEN GOEDGEKEURDE COMMIT (waarborg 1), dus elke
+  # merge van een groene pull request rolt vanzelf uit. Dat is precies wat
+  # "een open pull request is geen publicatie" betekent.
+  push:
+    branches: [main]
+
+  # Met de hand, voor een herstel-uitrol of een gerichte rollback.
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: "Rol terug naar de laatst goede stand in plaats van main uit te rollen"
+        type: boolean
+        required: false
+        default: false
+
+# contents: write is het enige schrijfrecht, en het is nodig om de
+# releasetak vooruit te zetten. Geen packages, geen issues, geen
+# pull-requestrechten: deze werkstroom opent niets en merget niets.
+permissions:
+  contents: write
+
+concurrency:
+  group: productie-uitrol
+  cancel-in-progress: false
+
+env:
+  RELEASETAK: release/productie-20261207
+  PUBLIEKE_BASIS: https://www.vibeenergy.nl
+  # Hoe lang mag Railway doen over een build? Gemeten op 9 december 2026:
+  # de deploy van 1.596 pagina's stond binnen ongeveer tien minuten live.
+  # Twintig minuten is daar het dubbele van, en bij overschrijding is het
+  # oordeel "niet gelandd" en NIET "stuk".
+  DEPLOY_WACHT_POGINGEN: '40'
+  DEPLOY_WACHT_INTERVAL: '30'
+
+jobs:
+  uitrol:
+    name: Uitrol — bouwen, keuren, pushen, valideren
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # VOLLEDIGE HISTORIE. `schonebranch.mjs --vervolg` moet de
+          # releasetip als ouder kunnen vinden, en de rollback moet de
+          # boodschap van de vorige releasecommit kunnen lezen.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: 1 — Een git-identiteit voor de releasecommit
+        run: |
+          set -euo pipefail
+          git config --global user.name  "vibe-uitrol"
+          git config --global user.email "uitrol@vibeenergy.nl"
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+
+      - name: 2 — De drie verplichte checks op DEZE commit (fail-closed)
+        # DUBBELOP MET DE BRANCHBESCHERMING, EN DAT IS HET PUNT. Zou iemand
+        # morgen de bescherming van main versoepelen, dan mag dat geen
+        # stille publicatieweg openen. Hier wordt de uitkomst per check op
+        # de commit zelf opgehaald; alles behalve `success` stopt de uitrol.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100" > checks.json
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const VEREIST = [
+              "Release 1 — SEO/GEO-poorten en reproduceerbaarheid",
+              "Release 2 — typecheck, tests en invarianten",
+              "Geheimen, kwetsbaarheden en publicatiecontract",
+            ];
+            const runs = JSON.parse(readFileSync("checks.json", "utf8")).check_runs ?? [];
+            let stop = false;
+            for (const naam of VEREIST) {
+              /* De NIEUWSTE run per naam telt. Een oudere PASS mag een
+                 nieuwere FAIL nooit maskeren. */
+              const mijne = runs
+                .filter((r) => r.name === naam)
+                .sort((a, b) => Date.parse(b.started_at ?? 0) - Date.parse(a.started_at ?? 0));
+              const r = mijne[0];
+              if (r === undefined) {
+                console.log(`ONTBREEKT  ${naam}`);
+                stop = true;
+                continue;
+              }
+              console.log(`${String(r.conclusion).toUpperCase().padEnd(10)} ${naam}`);
+              if (r.conclusion !== "success") stop = true;
+            }
+            if (stop) {
+              console.log("");
+              console.log("::error::Niet alle verplichte checks staan op success voor deze commit. Er wordt niets uitgerold.");
+              process.exitCode = 1;
+            }
+          '
+
+      - name: 3 — De bron bepalen: main of de laatst goede stand
+        id: bron
+        env:
+          ROLLBACK: ${{ (github.event_name == 'workflow_dispatch' && inputs.rollback) && 'ja' || 'nee' }}
+        run: |
+          set -euo pipefail
+          tip="$(git rev-parse "origin/${RELEASETAK}")"
+          echo "tip=${tip}" >> "${GITHUB_OUTPUT}"
+          echo "huidige releasetip: ${tip}"
+
+          if [ "${ROLLBACK}" = "ja" ]; then
+            # DE LAATST GOEDE STAND STAAT IN DE BOODSCHAP VAN DE VORIGE
+            # RELEASECOMMIT. Vorm: "release: schone boom van <sha>, <n> bestanden".
+            boodschap="$(git log -1 --format=%s "${tip}^" 2>/dev/null || echo '')"
+            bron="$(printf '%s' "${boodschap}" | sed -n 's/^release: schone boom van \([0-9a-f]\{7,40\}\).*/\1/p')"
+            if [ -z "${bron}" ]; then
+              echo "::error::geen bron-sha te lezen uit de vorige releasecommit (${tip}^): '${boodschap}'"
+              exit 1
+            fi
+            echo "ROLLBACK naar de bron van de vorige releasecommit: ${bron}"
+            git checkout --quiet "${bron}"
+            echo "bron=${bron}" >> "${GITHUB_OUTPUT}"
+            echo "modus=rollback" >> "${GITHUB_OUTPUT}"
+          else
+            echo "bron=${GITHUB_SHA}" >> "${GITHUB_OUTPUT}"
+            echo "modus=uitrol" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: 4 — De schone boom bouwen en keuren (negen §58-controles)
+        id: bouw
+        env:
+          TIP: ${{ steps.bron.outputs.tip }}
+        run: |
+          set -euo pipefail
+          node scripts/release/schonebranch.mjs --vervolg="${TIP}" --maak-tak --json > bouw.json
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync } from "node:fs";
+            const d = JSON.parse(readFileSync("bouw.json", "utf8"));
+            const uit = (k, v) => appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
+            /* DE VELDNAMEN ZIJN NAGEMETEN, niet aangenomen: het verslag draagt
+               ok, basis, boom, commit, ouder, takvoorstel, aantallen,
+               per_categorie_geweigerd, controles, voorouders en eindoordeel.
+               Er is GEEN `oordeel`; een eerste versie van deze stap las dat
+               veld en had dus altijd "(geen)" gelogd. */
+            console.log(`eindoordeel: ${d.eindoordeel ?? "(geen)"}`);
+            console.log(`ok: ${d.ok}  commit: ${d.commit ?? "(geen)"}  ouder: ${d.ouder ?? "(geen)"}`);
+            console.log(`bestanden: ${JSON.stringify(d.aantallen ?? null)}`);
+            if (d.ok !== true || !d.commit) {
+              console.log("::error::schonebranch keurt deze boom niet goed (ok is niet true, of er is geen commit). Er wordt niets gepusht.");
+              for (const c of d.controles ?? []) {
+                if (c && c.ok === false) console.log(`  AFGEKEURD  ${c.naam ?? c.code ?? "(naamloos)"}: ${c.waarom ?? ""}`);
+              }
+              process.exitCode = 1;
+              return;
+            }
+            uit("commit", d.commit);
+            uit("ouder", d.ouder ?? "");
+          '
+
+      - name: 5 — Fast-forward bewijzen en pushen (nooit force)
+        env:
+          TIP: ${{ steps.bron.outputs.tip }}
+          NIEUW: ${{ steps.bouw.outputs.commit }}
+        run: |
+          set -euo pipefail
+          # DE OUDER MOET EXACT DE HUIDIGE TIP ZIJN. Zonder deze controle zou
+          # een boom die op een oudere ouder is gebouwd stil een deel van de
+          # geschiedenis overslaan. De ouder komt uit git en niet uit het
+          # verslag van het bouwscript: wat er werkelijk in het object staat,
+          # is wat de push gaat beoordelen.
+          ouder="$(git rev-list --parents -1 "${NIEUW}" | awk '{print $2}')"
+          if [ "${ouder}" != "${TIP}" ]; then
+            echo "::error::de nieuwe releasecommit hangt aan ${ouder} en niet aan de tip ${TIP}; geen fast-forward."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${TIP}" "${NIEUW}"; then
+            echo "::error::${TIP} is geen voorouder van ${NIEUW}; geen fast-forward."
+            exit 1
+          fi
+          echo "fast-forward bevestigd: ${TIP} -> ${NIEUW}"
+          # GEEN --force EN GEEN +refspec. Het platform weigert het ook
+          # (allow_force_pushes: false), maar een script dat het niet eens
+          # vraagt, kan het niet per ongeluk krijgen.
+          git push origin "${NIEUW}:refs/heads/${RELEASETAK}"
+
+      - name: 6 — Wachten tot de nieuwe build werkelijk live staat
+        id: landing
+        # DE GEBOUWDE SITEMAP IS DE MAATSTAF, niet een vast getal. De live
+        # sitemap moet exact evenveel url's dragen als de boom die net is
+        # gepusht; daarmee kalibreert deze stap zichzelf en veroudert hij niet.
+        run: |
+          set -euo pipefail
+          verwacht="$(grep -c '<url>' sitemap-regios.xml || echo 0)"
+          verwacht_nat="$(grep -c '<url>' sitemap-nationaal.xml || echo 0)"
+          echo "verwacht: ${verwacht_nat} nationaal + ${verwacht} regios"
+          echo "verwacht_totaal=$(( verwacht + verwacht_nat ))" >> "${GITHUB_OUTPUT}"
+
+          i=0
+          while [ "${i}" -lt "${DEPLOY_WACHT_POGINGEN}" ]; do
+            n="$(curl -sS -m 30 "${PUBLIEKE_BASIS}/sitemap-regios.xml" 2>/dev/null | grep -c '<url>' || echo 0)"
+            m="$(curl -sS -m 30 "${PUBLIEKE_BASIS}/sitemap-nationaal.xml" 2>/dev/null | grep -c '<url>' || echo 0)"
+            if [ "${n}" = "${verwacht}" ] && [ "${m}" = "${verwacht_nat}" ]; then
+              echo "gelandd na $(( i * DEPLOY_WACHT_INTERVAL ))s: ${m} + ${n}"
+              echo "gelandd=ja" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+            i=$(( i + 1 ))
+            sleep "${DEPLOY_WACHT_INTERVAL}"
+          done
+
+          echo "gelandd=nee" >> "${GITHUB_OUTPUT}"
+          echo "::error::de nieuwe build staat na $(( DEPLOY_WACHT_POGINGEN * DEPLOY_WACHT_INTERVAL ))s niet live."
+          # GEEN ROLLBACK HIER. Is de deploy niet gelandd, dan serveert
+          # Railway nog de vorige build en is er publiek niets veranderd.
+          # Terugrollen zou een probleem verzinnen en er een tweede bij maken.
+          exit 1
+
+      - name: 7 — Productievalidatie op de live site
+        id: validatie
+        env:
+          VERWACHT: ${{ steps.landing.outputs.verwacht_totaal }}
+        run: |
+          set -euo pipefail
+          fouten=0
+
+          # 7a — de sitemapindex en zijn kinderen
+          for p in /sitemap.xml /sitemap-nationaal.xml /sitemap-regios.xml /robots.txt; do
+            c="$(curl -sS -o /dev/null -m 30 -w '%{http_code}' "${PUBLIEKE_BASIS}${p}" || echo 000)"
+            echo "  ${c}  ${p}"
+            [ "${c}" = "200" ] || fouten=$(( fouten + 1 ))
+          done
+
+          # 7b — een steekproef uit de GEBOUWDE sitemap, dus altijd actueel
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const xml = readFileSync("sitemap-regios.xml", "utf8");
+            const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+            /* Vast gekozen posities in plaats van willekeurig: een steekproef
+               die elke ronde anders is, maakt een rode ronde onreproduceerbaar. */
+            const kies = [0, Math.floor(urls.length / 2), urls.length - 1].filter((i) => i >= 0);
+            writeFileSync("steekproef.txt", kies.map((i) => urls[i]).filter(Boolean).join("\n"));
+          '
+          while read -r u; do
+            [ -n "${u}" ] || continue
+            c="$(curl -sS -o pagina.html -m 30 -w '%{http_code}' "${u}" || echo 000)"
+            robots="$(grep -o 'name="robots" content="[^"]*"' pagina.html | head -1 || echo 'GEEN')"
+            canon="$(grep -o 'rel="canonical" href="[^"]*"' pagina.html | head -1 || echo 'GEEN')"
+            echo "  ${c}  ${u}"
+            echo "       ${robots} · ${canon}"
+            [ "${c}" = "200" ] || fouten=$(( fouten + 1 ))
+            printf '%s' "${robots}" | grep -q 'index' || fouten=$(( fouten + 1 ))
+            printf '%s' "${canon}" | grep -q "${u}" || fouten=$(( fouten + 1 ))
+          done < steekproef.txt
+
+          echo "fouten=${fouten}" >> "${GITHUB_OUTPUT}"
+          if [ "${fouten}" -ne 0 ]; then
+            echo "::error::productievalidatie faalt met ${fouten} bevinding(en)."
+            exit 1
+          fi
+          echo "productievalidatie GROEN — ${VERWACHT} url's, steekproef 200 met index en zelfverwijzende canonical."
+
+      - name: 8 — Automatische rollback bij een AANTOONBARE regressie
+        # ALLEEN als de build WEL live staat en de validatie faalt. Dat is de
+        # enige stand waarin publiek iets stuk is. `landing.gelandd == ja`
+        # is daarom de voorwaarde; een niet-gelandde deploy rolt niet.
+        if: failure() && steps.landing.outputs.gelandd == 'ja' && steps.bron.outputs.modus == 'uitrol'
+        env:
+          TIP_NU: ${{ steps.bouw.outputs.commit }}
+        run: |
+          set -euo pipefail
+          echo "::warning::De build staat live maar de validatie faalde. Terugrollen naar de laatst goede stand."
+
+          # De laatst goede stand is de bron van de commit VOOR degene die we
+          # net hebben gepusht.
+          boodschap="$(git log -1 --format=%s "${TIP_NU}^")"
+          bron="$(printf '%s' "${boodschap}" | sed -n 's/^release: schone boom van \([0-9a-f]\{7,40\}\).*/\1/p')"
+          if [ -z "${bron}" ]; then
+            echo "::error::geen bron-sha uit '${boodschap}'; rollback kan niet automatisch."
+            exit 1
+          fi
+          echo "laatst goede bron: ${bron}"
+
+          git checkout --quiet "${bron}"
+          node scripts/release/schonebranch.mjs --vervolg="${TIP_NU}" --maak-tak --json > terug.json
+          terug="$(node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync('terug.json','utf8')).commit||''))")"
+          if [ -z "${terug}" ]; then
+            echo "::error::de rollbackboom is niet gebouwd; er is niets gepusht."
+            exit 1
+          fi
+
+          # VOORUIT, dus ook hier een fast-forward en geen force.
+          ouder="$(git rev-list --parents -1 "${terug}" | awk '{print $2}')"
+          if [ "${ouder}" != "${TIP_NU}" ]; then
+            echo "::error::de rollbackcommit hangt aan ${ouder} en niet aan ${TIP_NU}."
+            exit 1
+          fi
+          git push origin "${terug}:refs/heads/${RELEASETAK}"
+          echo "::warning::Teruggerold naar de boom van ${bron} als nieuwe releasecommit ${terug}."
