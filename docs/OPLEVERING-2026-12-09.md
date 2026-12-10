@@ -130,6 +130,31 @@ met waarschuwing op 14 dagen en alarm op 3, mislukte ronden sinds de laatste
 geslaagde, en een stilgevallen cadans. Meldt via één zelf-bijwerkend issue dat
 zichzelf sluit zodra de meting weer goed is.
 
+### Draait het zonder actieve sessie? JA, en dat is gemeten
+
+Dit was de openstaande vraag van §6 van het definitieve besluit, en zij is op
+**10 december 2026** beantwoord met twee GEPLANDE ronden die zijn geslaagd
+zonder dat er iemand meekeek:
+
+| ronde | gestart | event | uitkomst |
+|---|---|---|---|
+| `48423367311` | 2026-12-09T22:44:16Z | `schedule` | **success** |
+| `48472453568` | 2026-12-10T04:30:24Z | `schedule` | **success** |
+
+Daarvóór stonden er 41 geplande ronden op `failure`, alle 41 vóór het moment
+dat `UITGIFTE_TOKEN` bestond. De keten draait dus op haar eigen cadans.
+
+En het toezicht werkt, gemeten in ronde `48483367017`:
+
+```
+api-status: 200
+einddatum: 2027-03-09 05:41:19 UTC — resterend: 88 dagen
+```
+
+Het token heeft dus een echte einddatum binnen de opdracht van maximaal 90
+dagen, en de waarschuwing op 14 dagen valt rond **23 februari 2027**. De
+tokenwaarde zelf staat als `***` in het joblog; er lekt niets.
+
 ## 6 · Authority — 502 producten geschreven
 
 361 gemeentelijke energieprofielen, 65 transportvormen, 23
