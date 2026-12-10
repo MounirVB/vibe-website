@@ -140,9 +140,48 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ github.sha }}
+        # ══ DE CHECKS ZITTEN OP DE PR-HEAD, NIET OP DE MERGE-COMMIT ══════════
+        # GEMETEN OP 10 DECEMBER 2026, en dit had deze hele werkstroom nutteloos
+        # gemaakt. poort.yml draait op `pull_request` naar main en op pushes
+        # naar feat/**, fix/** en seo/** — NIET op een push naar main. Een
+        # merge-commit op main heeft dus GEEN eigen check-runs, en een
+        # fail-closed toets op die commit zou élke uitrol weigeren. Voor altijd.
+        #
+        # Wat er werkelijk gekeurd is, is de INHOUD van de pull request. Deze
+        # stap zoekt daarom de bijbehorende PR op via /commits/<sha>/pulls en
+        # leest de checks van `head.sha`. Dat is dezelfde inhoud die main
+        # binnenkwam, want main staat op `strict: true`: GitHub eist dat de
+        # branch bij is vóór de merge.
+        #
+        # DE COMMIT ZELF GAAT VOOR. Draagt de uitrolcommit wél eigen runs
+        # (workflow_dispatch, of een toekomstige directe push naar een tak waar
+        # poort.yml wél op draait), dan zijn die beslissend. Pas als die er niet
+        # zijn, valt de stap terug op de PR-head — en als BEIDE niets opleveren,
+        # stopt zij. Fail-closed blijft fail-closed.
         run: |
           set -euo pipefail
-          gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100" > checks.json
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100" > checks-commit.json
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/pulls?per_page=20" > prs.json 2>/dev/null || echo '[]' > prs.json
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const prs = JSON.parse(readFileSync("prs.json", "utf8"));
+            const lijst = Array.isArray(prs) ? prs : [];
+            /* De GEMERGEDE pull request met deze commit als merge_commit_sha is
+               de juiste; valt die niet te vinden, dan de eerste. */
+            const mijn = lijst.find((p) => p.merge_commit_sha === process.env.SHA) ?? lijst[0];
+            writeFileSync("prhead.txt", mijn?.head?.sha ?? "");
+            writeFileSync("prnr.txt", String(mijn?.number ?? ""));
+          '
+          prhead="$(cat prhead.txt)"
+          prnr="$(cat prnr.txt)"
+          if [ -n "${prhead}" ]; then
+            echo "bijbehorende pull request: #${prnr}, head ${prhead}"
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${prhead}/check-runs?per_page=100" > checks-pr.json
+          else
+            echo "geen bijbehorende pull request gevonden"
+            echo '{"check_runs":[]}' > checks-pr.json
+          fi
+
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
             const VEREIST = [
@@ -150,28 +189,35 @@ jobs:
               "Release 2 — typecheck, tests en invarianten",
               "Geheimen, kwetsbaarheden en publicatiecontract",
             ];
-            const runs = JSON.parse(readFileSync("checks.json", "utf8")).check_runs ?? [];
-            let stop = false;
-            for (const naam of VEREIST) {
-              /* De NIEUWSTE run per naam telt. Een oudere PASS mag een
-                 nieuwere FAIL nooit maskeren. */
-              const mijne = runs
+            const lees = (p) => {
+              try { return JSON.parse(readFileSync(p, "utf8")).check_runs ?? []; } catch { return []; }
+            };
+            /* De NIEUWSTE run per naam telt. Een oudere PASS mag een nieuwere
+               FAIL nooit maskeren. */
+            const nieuwste = (runs, naam) =>
+              runs
                 .filter((r) => r.name === naam)
-                .sort((a, b) => Date.parse(b.started_at ?? 0) - Date.parse(a.started_at ?? 0));
-              const r = mijne[0];
-              if (r === undefined) {
-                console.log(`ONTBREEKT  ${naam}`);
-                stop = true;
-                continue;
+                .sort((a, b) => Date.parse(b.started_at ?? 0) - Date.parse(a.started_at ?? 0))[0];
+
+            for (const [bron, pad] of [["de uitrolcommit", "checks-commit.json"], ["de PR-head", "checks-pr.json"]]) {
+              const runs = lees(pad);
+              const gevonden = VEREIST.map((n) => nieuwste(runs, n));
+              if (gevonden.some((r) => r === undefined)) continue;
+              console.log(`checks gelezen van ${bron}:`);
+              let stop = false;
+              for (let i = 0; i < VEREIST.length; i += 1) {
+                const r = gevonden[i];
+                console.log(`  ${String(r.conclusion).toUpperCase().padEnd(10)} ${VEREIST[i]}`);
+                if (r.conclusion !== "success") stop = true;
               }
-              console.log(`${String(r.conclusion).toUpperCase().padEnd(10)} ${naam}`);
-              if (r.conclusion !== "success") stop = true;
+              if (stop) {
+                console.log("::error::Niet alle verplichte checks staan op success. Er wordt niets uitgerold.");
+                process.exitCode = 1;
+              }
+              return;
             }
-            if (stop) {
-              console.log("");
-              console.log("::error::Niet alle verplichte checks staan op success voor deze commit. Er wordt niets uitgerold.");
-              process.exitCode = 1;
-            }
+            console.log("::error::De drie verplichte checks zijn noch op de uitrolcommit noch op de PR-head volledig te vinden. Fail-closed: er wordt niets uitgerold.");
+            process.exitCode = 1;
           '
 
       - name: 3 — De bron bepalen: main of de laatst goede stand
