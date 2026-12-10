@@ -199,25 +199,38 @@ jobs:
                 .filter((r) => r.name === naam)
                 .sort((a, b) => Date.parse(b.started_at ?? 0) - Date.parse(a.started_at ?? 0))[0];
 
-            for (const [bron, pad] of [["de uitrolcommit", "checks-commit.json"], ["de PR-head", "checks-pr.json"]]) {
-              const runs = lees(pad);
-              const gevonden = VEREIST.map((n) => nieuwste(runs, n));
-              if (gevonden.some((r) => r === undefined)) continue;
-              console.log(`checks gelezen van ${bron}:`);
-              let stop = false;
-              for (let i = 0; i < VEREIST.length; i += 1) {
-                const r = gevonden[i];
-                console.log(`  ${String(r.conclusion).toUpperCase().padEnd(10)} ${VEREIST[i]}`);
-                if (r.conclusion !== "success") stop = true;
+            /* GEEN TOP-LEVEL `return`, en dat is een gemeten fout. Met
+               `--input-type=module` is dit een ES-module, en daar is een
+               `return` buiten een functie ILLEGAAL — in CommonJS mag het wel,
+               door de modulewrapper. De eerste versie van deze stap viel
+               daarop met "SyntaxError: Illegal return statement" en liet de
+               uitrol fail-closed stoppen. Daarom staat de keuze nu in een
+               functie die haar uitkomst TERUGGEEFT. */
+            const beoordeel = () => {
+              for (const [bron, pad] of [["de uitrolcommit", "checks-commit.json"], ["de PR-head", "checks-pr.json"]]) {
+                const runs = lees(pad);
+                const gevonden = VEREIST.map((n) => nieuwste(runs, n));
+                if (gevonden.some((r) => r === undefined)) continue;
+                console.log(`checks gelezen van ${bron}:`);
+                let stop = false;
+                for (let i = 0; i < VEREIST.length; i += 1) {
+                  const r = gevonden[i];
+                  console.log(`  ${String(r.conclusion).toUpperCase().padEnd(10)} ${VEREIST[i]}`);
+                  if (r.conclusion !== "success") stop = true;
+                }
+                return stop ? "rood" : "groen";
               }
-              if (stop) {
-                console.log("::error::Niet alle verplichte checks staan op success. Er wordt niets uitgerold.");
-                process.exitCode = 1;
-              }
-              return;
+              return "onvindbaar";
+            };
+
+            const uitkomst = beoordeel();
+            if (uitkomst === "rood") {
+              console.log("::error::Niet alle verplichte checks staan op success. Er wordt niets uitgerold.");
+              process.exitCode = 1;
+            } else if (uitkomst === "onvindbaar") {
+              console.log("::error::De drie verplichte checks zijn noch op de uitrolcommit noch op de PR-head volledig te vinden. Fail-closed: er wordt niets uitgerold.");
+              process.exitCode = 1;
             }
-            console.log("::error::De drie verplichte checks zijn noch op de uitrolcommit noch op de PR-head volledig te vinden. Fail-closed: er wordt niets uitgerold.");
-            process.exitCode = 1;
           '
 
       # DE NAAM STAAT TUSSEN QUOTES, EN DAT IS GEEN SMAAK.
@@ -276,16 +289,19 @@ jobs:
             console.log(`eindoordeel: ${d.eindoordeel ?? "(geen)"}`);
             console.log(`ok: ${d.ok}  commit: ${d.commit ?? "(geen)"}  ouder: ${d.ouder ?? "(geen)"}`);
             console.log(`bestanden: ${JSON.stringify(d.aantallen ?? null)}`);
+            /* GEEN TOP-LEVEL `return` — zie de toelichting in stap 2. Met
+               --input-type=module is dit een ES-module en is dat een
+               SyntaxError, die de stap laat vallen vóór er iets is gemeten. */
             if (d.ok !== true || !d.commit) {
               console.log("::error::schonebranch keurt deze boom niet goed (ok is niet true, of er is geen commit). Er wordt niets gepusht.");
               for (const c of d.controles ?? []) {
                 if (c && c.ok === false) console.log(`  AFGEKEURD  ${c.naam ?? c.code ?? "(naamloos)"}: ${c.waarom ?? ""}`);
               }
               process.exitCode = 1;
-              return;
+            } else {
+              uit("commit", d.commit);
+              uit("ouder", d.ouder ?? "");
             }
-            uit("commit", d.commit);
-            uit("ouder", d.ouder ?? "");
           '
 
       - name: 5 — Fast-forward bewijzen en pushen (nooit force)
