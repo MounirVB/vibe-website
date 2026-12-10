@@ -204,9 +204,52 @@ jobs:
           set -euo pipefail
           node scripts/sync/cli.mjs scheduler --echt --trigger "brondata-$(date -u +%F)"
 
+      - name: De landelijke daklaag een stuk verder brengen
+        # ============================================================
+        # DIT IS DE PERMANENTE VERWERKING VAN DE 3DBAG-DAKLAAG, en zij
+        # hoort hier en niet in de Railway-worker. Gemeten op 10 december
+        # 2026 in de container vibe-intel-worker: die draait vanuit
+        # `intelligence/` als wortel en heeft GEEN scripts/, GEEN
+        # .git en niet de website-data — hij kan dit script dus niet
+        # draaien en het resultaat nergens vastleggen. uitgifte.yml zegt
+        # hetzelfde over de productiecontainer.
+        #
+        # Deze werkstroom kan het wel, en heeft alles wat ervoor nodig is:
+        # hij draait op een cron (20 3 * * *) los van elke sessie, de
+        # stappen hieronder regenereren de pagina's over de nieuwe data,
+        # en `git add -A` zet het resultaat in een pull request die langs
+        # de drie verplichte checks moet.
+        #
+        # HET CHECKPOINT IS HET GECOMMITTE BESTAND ZELF.
+        # `--hervat` leest data/bedrijventerreinen/dakvlakken.json en
+        # slaat elk terrein over dat er al in staat; het script schrijft
+        # tussenstanden weg terwijl het loopt. Elke ronde begint dus waar
+        # de vorige ophield, zonder eigen toestandsregister dat uit de
+        # pas kan lopen met de werkelijkheid.
+        #
+        # WAAROM --max 600. Gemeten tempo op 9 december: 0,09 tot 0,16
+        # terrein per seconde, dus 600 terreinen is ruwweg 1 tot 2 uur —
+        # ruim binnen de zes uur die een job mag duren, en mild voor een
+        # publieke bron. Er stonden 2.035 van de 3.641 terreinen open, dus
+        # de laag is in ongeveer vier ronden compleet en daarna is deze
+        # stap een no-op die in seconden klaar is.
+        #
+        # GEEN `|| true`. Valt 3DBAG weg, dan faalt deze stap zichtbaar en
+        # draait de keten niet over halve data. Een stille terugval is
+        # precies wat deze repository nergens wil.
+        # ============================================================
+        run: |
+          set -euo pipefail
+          node scripts/seo/haal-dakvlakken.mjs --hervat --schrijf --max 600
+
       - name: De keten draaien over de nieuwe brondata
         # Volledig, niet gedeeltelijk: de generatoren, de twintig poorten en de
         # sitemap. De exitcode van deze stap IS het eindoordeel van de poort.
+        #
+        # HIER LANDT DE VERRIJKING. De stap hierboven heeft de daklaag
+        # aangevuld; deze stap zet die cijfers in de terreinpagina's. Samen
+        # met `git add -A` verderop is dat de hele keten data -> verrijking
+        # -> generatie -> gecontroleerde publicatie, zonder tussenkomst.
         run: node scripts/seo/bouw.mjs --offline
 
       - name: Wat er is veranderd
