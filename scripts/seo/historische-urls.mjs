@@ -748,15 +748,43 @@ function csvVeld(v) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+/* ══ ÉÉN WRITE EN GEEN process.exit(), ANDERS KAPT DE PIJP DE DATA AF ═══════
+   GEMETEN OP 10 DECEMBER 2026, en dit was een ECHTE afkapping, niet een
+   theoretische. Dezelfde aanroep gaf een ANDER resultaat naar een bestand dan
+   door een pijp:
+
+     --json  > bestand      2.124.717 bytes, JSON.parse OK, 1793 rijen
+     --json  | wc -c           65.536 bytes = exact 64 KiB, dus ongeldige JSON
+     --csv   | tail            eindigt midden in een veld
+
+   65.536 is geen toevallig getal maar de pipebuffer van Linux en macOS.
+   console.log naar een pijp is bij Node asynchroon; process.exit() gooit weg
+   wat nog in de buffer staat. `wc -c` is ongeveer de snelste lezer die er is,
+   dus dit kapte niet af onder bijzondere druk — het kapte voor IEDEREEN af die
+   pijpt.
+
+   WAAROM HET ZO LANG ONGEZIEN BLEEF: de hulptekst van dit script raadt
+   `--csv > ergens.csv` aan, en naar een BESTAND gaat het goed. De
+   gedocumenteerde weg was per ongeluk de veilige. `| jq`, `| head` en `| wc`
+   zijn dat niet.
+
+   DIT IS ERGER DAN EEN LEESBAARHEIDSPROBLEEM. Een afgekapte CSV ziet er
+   compleet uit: hele regels, geen foutmelding, exitcode 0. Dat is stil
+   verkeerde data. Vandaar één write en `process.exitCode`, zodat Node zelf
+   afsluit nadat stdout is geleegd.
+
+   Zelfde klasse als scripts/publiek-artefact.mjs; zie het blok daar. */
 if (heeft('--csv')) {
-  console.log(KOLOMMEN.join(','));
-  for (const r of zichtbaar) console.log(KOLOMMEN.map((k) => csvVeld(r[k])).join(','));
-  process.exit(tabelfouten.length ? 3 : 0);
-}
-if (heeft('--json')) {
-  console.log(JSON.stringify({ kolommen: KOLOMMEN, aantal: zichtbaar.length, rijen: zichtbaar }, null, 2));
-  process.exit(tabelfouten.length ? 3 : 0);
-}
+  const regels = [KOLOMMEN.join(',')];
+  for (const r of zichtbaar) regels.push(KOLOMMEN.map((k) => csvVeld(r[k])).join(','));
+  process.stdout.write(`${regels.join('\n')}\n`);
+  process.exitCode = tabelfouten.length ? 3 : 0;
+} else if (heeft('--json')) {
+  process.stdout.write(
+    `${JSON.stringify({ kolommen: KOLOMMEN, aantal: zichtbaar.length, rijen: zichtbaar }, null, 2)}\n`,
+  );
+  process.exitCode = tabelfouten.length ? 3 : 0;
+} else {
 
 const perActie = {};
 const perFamilie = {};
@@ -863,11 +891,16 @@ for (const r of toon) {
   console.log(`  reden        ${r.reden}`);
 }
 
-console.log(`\n${streep}`);
-console.log(`${rijen.length} URL's geclassificeerd · ${met301.length} voorgestelde 301's · ${perActie.REQUIRES_REVIEW || 0} x REQUIRES_REVIEW · GSC-inventaris ${gsc._status}`);
-if (tabelfouten.length) {
-  console.log(`FAALT: ${tabelfouten.length} door een mens vastgelegde bestemming(en) schenden een controle. Repareer data/seo/historische-urls.json.`);
-  process.exit(3);
+  console.log(`\n${streep}`);
+  console.log(`${rijen.length} URL's geclassificeerd · ${met301.length} voorgestelde 301's · ${perActie.REQUIRES_REVIEW || 0} x REQUIRES_REVIEW · GSC-inventaris ${gsc._status}`);
+  if (tabelfouten.length) {
+    console.log(`FAALT: ${tabelfouten.length} door een mens vastgelegde bestemming(en) schenden een controle. Repareer data/seo/historische-urls.json.`);
+    process.exitCode = 3;
+  } else {
+    /* OOK HIER GEEN process.exit(). Dit rapport drukt per rij meerdere regels
+       af over 1.793 rijen; dat gaat ruim over de pijpbuffer en de LAATSTE
+       regel is juist de uitspraak die een lezer zoekt. */
+    console.log('Dit is een rapport, geen poort. Exitcode 0 betekent alleen dat het datacontract consistent is.');
+    process.exitCode = 0;
+  }
 }
-console.log('Dit is een rapport, geen poort. Exitcode 0 betekent alleen dat het datacontract consistent is.');
-process.exit(0);
