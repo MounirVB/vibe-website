@@ -135,6 +135,13 @@ jobs:
       # daarom 'uit': een kloon of een fork synchroniseert niets tenzij iemand de
       # variabele zet.
       VLAG_AUTOMATISCHE_SYNCHRONISATIE: ${{ vars.VLAG_AUTOMATISCHE_SYNCHRONISATIE || 'uit' }}
+      # DE AUTHORITY-VLAG, OM DEZELFDE REDEN EN LANGS DEZELFDE WEG.
+      # Gemeten op 9 december 2026: `maak-producten.mjs --schrijf` schreef
+      # niets en meldde "NEE (geef --schrijf mee)" terwijl --schrijf wél was
+      # meegegeven. De echte weigering kwam van de vlag en staat in
+      # `schrijf_waarom`, dat niet wordt afgedrukt. Met de vlag aan schreef
+      # dezelfde aanroep 502 bestanden.
+      VLAG_AUTHORITY_PRODUCTEN: ${{ vars.VLAG_AUTHORITY_PRODUCTEN || 'uit' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -251,6 +258,30 @@ jobs:
         # met `git add -A` verderop is dat de hele keten data -> verrijking
         # -> generatie -> gecontroleerde publicatie, zonder tussenkomst.
         run: node scripts/seo/bouw.mjs --offline
+
+      - name: De Authority-producten over de nieuwe brondata
+        # ============================================================
+        # ZONDER DEZE STAP BEREIKT DE VERRIJKING DE GEMEENTEPROFIELEN NOOIT.
+        # De stap hierboven zet de nieuwe dakcijfers in de SEO-pagina's,
+        # maar de 502 informatieproducten — waaronder 361 gemeentelijke
+        # energieprofielen met tien terreincijfers per gemeente — werden
+        # door deze werkstroom niet aangeraakt. Gemeten op 10 december
+        # 2026: `grep -n authority .github/workflows/brondata.yml` gaf nul
+        # treffers. De laag liep dus achter zodra de brondata bewoog.
+        #
+        # POORT GROEN IS DE VOORWAARDE, NIET EEN BIJWERKING. maak-producten
+        # draait eerst G1-G3 en Q1-Q10 en schrijft alleen bij PASS; valt een
+        # poort, dan faalt deze stap en komt er geen halve laag in de PR.
+        #
+        # WAT DEZE PRODUCTEN NIET ZIJN: publiek. railpack.json sluit
+        # `uitvoer/**` en `beheer/**` uit van het uitgeleverde artefact en
+        # §28 verbiedt elke verzendweg in deze laag. Zij reizen mee naar de
+        # releasetak en zijn via /beheer/ intern bereikbaar. Deze stap maakt
+        # ze actueel, niet openbaar.
+        # ============================================================
+        run: |
+          set -euo pipefail
+          node scripts/authority/maak-producten.mjs --schrijf
 
       - name: Wat er is veranderd
         id: diff
