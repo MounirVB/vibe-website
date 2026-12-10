@@ -198,6 +198,20 @@ Ontwerp, geen omissie.
    ronden lang onvindbaar omdat de CLI alleen de laagnaam afdrukte en drie
    lokale ronden juist PASS gaven — `api/node_modules` bestaat lokaal wél. De
    redenafdruk heeft zich binnen één ronde terugbetaald.
+7. **`historische-urls.mjs` leverde stil afgekapte data.** Dezelfde aanroep gaf
+   naar een bestand 2.124.717 bytes geldige JSON met 1793 rijen, en door een
+   pijp **65.536 bytes** — exact 64 KiB, de pijpbuffer — dus ongeldige JSON. De
+   CSV eindigde midden in een veld. Dit brak voor iedereen die pijpt
+   (`| jq`, `| head`, `| wc`) en bleef ongezien omdat de hulptekst zelf
+   `--csv > ergens.csv` aanraadt, en naar een bestand gaat het goed. Een
+   afgekapte CSV ziet er compleet uit: hele regels, geen melding, exitcode 0.
+   Na de reparatie door een pijp: 2.129.722 bytes en 1793 rijen.
+
+   De overige zeven plekken met ditzelfde patroon blijven staan, en nu met een
+   gemeten reden: zij itereren foutenverzamelingen die naar een CI-log gaan en
+   door geen programma worden geparseerd, dus een afgekapte staart kost daar
+   leesbaarheid en niet correctheid — de exitcode blijft staan. `toets.mjs
+   --lijst` is gemeten op 16.943 bytes over 369 regels, ruim onder de buffer.
 
 ## 8 · Open, met reden
 
