@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "description": "Vibe Energy website — statische site",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "qa:assets": "node scripts/qa-assets.mjs",
     "qa:boeking": "node scripts/seo/qa-boeking.mjs",
