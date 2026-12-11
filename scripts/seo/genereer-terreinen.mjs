@@ -1009,6 +1009,80 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
       verwantGroepen.push({ kop: 'Breder kijken', items: omhoog });
     }
 
+    /* ══ LINKS DIE UIT DE GEMETEN GEGEVENS VAN DIT TERREIN VOLGEN ════════════
+       HET DEFECT DAT HIERMEE WEGGAAT, en het is gemeten. Een terreinpagina had
+       vier soorten interne links: de buren in dezelfde gemeente, de
+       oplossingen die uit `kansen` volgen, de gemeente/provincie, en de
+       thematische hub. Een terrein waarvan het register GEEN kans draagt én
+       dat het enige gekozen terrein van zijn gemeente is, houdt daarvan vier
+       over — onder de ondergrens van zes in `INTERNE_LINKS`. Gemeten op
+       2026-12-11: 66 terreinen vielen daarop af, en 417 terreinen in het
+       register dragen nul kansen.
+
+       De oorzaak is een AFHANKELIJKHEID die er niet hoort te zijn: of deze
+       pagina publiceerbaar is, hing af van of ANDERE terreinen al gepubliceerd
+       waren. §3 van de twaalfde opdracht: "Voorkom dat publiceerbare
+       bedrijventerreinen afhankelijk zijn van andere nog ongepubliceerde
+       bedrijventerreinen."
+
+       ELKE LINK HIER IS DOOR EEN GEMETEN VELD GERECHTVAARDIGD, en dat is de
+       eis die dezelfde paragraaf stelt: "Geen kunstmatige of irrelevante links
+       om een numerieke drempel te halen." Geen van deze regels staat er omdat
+       er een link bij moest; elke regel noemt het veld waarop zij berust, en
+       terreinen met andere gegevens krijgen andere links. Daarmee voegt deze
+       groep ook ONDERSCHEIDENDE tekst toe in plaats van gedeelde — wat de
+       overlapmeting verlaagt in plaats van verhoogt.
+
+       Gekapt op vier, zodat de pagina geen linklijst wordt. */
+    const uitGegevens = [
+      /* Plat dak boven de PV-ondergrens die de daklaag zelf hanteert. */
+      pos(t.dak?.dak_plat_m2) && pos(t.dak?.pv_ondergrens_m2)
+        && t.dak.dak_plat_m2 >= t.dak.pv_ondergrens_m2
+        ? { route: 'systeem-zonnepanelen', naam: 'Zonnepanelen op bedrijfsdak' }
+        : null,
+      /* Er is plat dak gemeten, ongeacht de ondergrens: de kennispagina gaat
+         letterlijk over dakvlak op bedrijventerreinen. */
+      pos(t.dak?.dak_plat_m2)
+        ? { route: 'kennis/dakvlak-op-bedrijventerreinen', naam: 'Dakvlak op bedrijventerreinen' }
+        : null,
+      /* Het register merkt het terrein aan als vol: groei kan niet in
+         oppervlak en moet dus uit de bestaande aansluiting komen. */
+      r.vol === true
+        ? {
+          route: 'toepassingen/geen-extra-transportvermogen',
+          naam: 'Groeien zonder extra transportvermogen',
+        }
+        : null,
+      /* Er is uitgeefbare grond, dus er komt een nieuwe aansluiting bij. */
+      pos(r.ha_uitgeefbaar)
+        ? { route: 'kennis/netaansluiting-aanvragen', naam: 'Een netaansluiting aanvragen' }
+        : null,
+      /* Panden van voor 1992 in de gemeten pandenlaag, of het register merkt
+         het terrein aan als verouderd. */
+      pos(t.panden?.panden_voor_1992) || r.verouderd
+        ? {
+          route: 'verduurzaming-bedrijfspanden',
+          naam: 'Verduurzaming van bestaande bedrijfspanden',
+        }
+        : null,
+      /* Er is parkmanagement: een partij die collectief kan organiseren. */
+      r.parkmanagement
+        ? { route: 'energy-hubs', naam: 'Energy hubs en collectieve oplossingen' }
+        : null,
+      /* Zware milieucategorie: de sectorpagina over productie en industrie. */
+      Number(r.max_milieucategorie) >= 4
+        ? { route: 'sectoren/productie-en-industrie', naam: 'Productie en industrie' }
+        : null,
+    ].filter(Boolean).filter((o) => motor.isIndex(o.route));
+
+    /* Geen pad twee keer: `telInterneLinks` telt unieke paden, dus een
+       herhaling helpt de lezer niet en de ondergrens ook niet. */
+    const alGelinkt = new Set(verwantGroepen.flatMap((gr) => gr.items.map((i) => i.route)));
+    const nieuw = uitGegevens.filter((o) => !alGelinkt.has(o.route)).slice(0, 4);
+    if (nieuw.length) {
+      verwantGroepen.push({ kop: 'Wat hier van toepassing is', items: nieuw });
+    }
+
     /* De vragen, één keer opgeschreven. `esc()` staat er NIET op: `faqSectie()`
        zet het antwoord in een <p> en `faqLd()` in een JSON-string, en poort 6
        vergelijkt de twee na het strippen van tags. Een dubbel geëscapete
