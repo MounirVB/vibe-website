@@ -234,12 +234,30 @@ jobs:
         # de vorige ophield, zonder eigen toestandsregister dat uit de
         # pas kan lopen met de werkelijkheid.
         #
-        # WAAROM --max 600. Gemeten tempo op 9 december: 0,09 tot 0,16
-        # terrein per seconde, dus 600 terreinen is ruwweg 1 tot 2 uur —
-        # ruim binnen de zes uur die een job mag duren, en mild voor een
-        # publieke bron. Er stonden 2.035 van de 3.641 terreinen open, dus
-        # de laag is in ongeveer vier ronden compleet en daarna is deze
-        # stap een no-op die in seconden klaar is.
+        # WAAROM --max 150 EN NIET 600. Dit stond op 600 en dat was te veel:
+        # deze job heeft `timeout-minutes: 60` (regel 114), en bij het gemeten
+        # tempo van 0,09 tot 0,16 terrein per seconde kost 600 terreinen 62 tot
+        # 110 minuten. GEMETEN OP 10 DECEMBER 2026, ronde 48617625041: de
+        # geplande ronde liep van 18:33:38 tot 19:33:58 — exact 60 minuten — en
+        # werd afgebroken MIDDEN IN de ketenstap. Alles daarna (Authority, de
+        # diff, de commit, de pull request) werd overgeslagen, dus de
+        # dakvoortgang van die ronde is nooit vastgelegd. Een ronde die elke
+        # nacht in de timeout loopt, komt nooit vooruit.
+        #
+        # DE REKENING BINNEN EEN UUR: bronnen bevragen, keten, Authority,
+        # diff en commit kosten samen ongeveer 13 minuten. Blijft ~45 over;
+        # daarvan wordt er 30 begroot voor daken, met marge. Bij het
+        # SLECHTSTE gemeten tempo (0,09/s) is 150 terreinen 28 minuten, bij
+        # het beste 16.
+        #
+        # 2.035 open terreinen wordt daarmee ongeveer veertien nachten in
+        # plaats van vier. Langzamer, maar elke nacht LANDT en wordt
+        # vastgelegd — en dat is het verschil tussen veertien nachten en
+        # nooit. Daarna is deze stap een no-op die in seconden klaar is.
+        #
+        # NIET DE TIMEOUT OPREKKEN. Een uur is een zinnige bovengrens voor een
+        # nachtelijke ronde; die naar drie uur zetten laat een vastgelopen job
+        # ook drie uur draaien. Binnen de grens passen is de veilige kant.
         #
         # GEEN `|| true`. Valt 3DBAG weg, dan faalt deze stap zichtbaar en
         # draait de keten niet over halve data. Een stille terugval is
@@ -247,7 +265,7 @@ jobs:
         # ============================================================
         run: |
           set -euo pipefail
-          node scripts/seo/haal-dakvlakken.mjs --hervat --schrijf --max 600
+          node scripts/seo/haal-dakvlakken.mjs --hervat --schrijf --max 150
 
       - name: De keten draaien over de nieuwe brondata
         # Volledig, niet gedeeltelijk: de generatoren, de twintig poorten en de
