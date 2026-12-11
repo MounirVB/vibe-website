@@ -60,7 +60,50 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { alleTerreinen } from './lib/terreinen.mjs';
-import { shingles, jaccard, dekking, POORT11, PILOTDREMPEL } from './pseo/overlap.mjs';
+import {
+  shingles, jaccard, dekking, POORT11, PILOTDREMPEL,
+  genormaliseerdeShingles, gegevensafstand, KLOONGRENDEL,
+} from './pseo/overlap.mjs';
+
+/* ============================================================================
+   DE VERIFIEERBARE VELDEN WAAROVER DE GEGEVENSAFSTAND LOOPT
+   ----------------------------------------------------------------------------
+   Alleen velden die uit een BRON komen en per terrein zijn gemeten: het
+   IBIS-register (`rij`), de kaartgrens (`grens`), de pandenlaag (`panden`) en
+   de daklaag (`dak`). Geen afgeleide tekst, geen score, geen oordeel — die
+   zouden de afstand laten meebewegen met de pagina in plaats van met het
+   terrein, en dan meet zij zichzelf.
+
+   De paden zijn GENEST en dat is met een fout geleerd: een eerdere versie las
+   `t.ha_bruto` plat en gaf daarom voor elk paar 'geen vergelijkbare velden'.
+   Die uitkomst was waardeloos en is weggegooid, niet gerapporteerd. */
+const AFSTANDSVELDEN = Object.freeze({
+  getal: [
+    (t) => t?.rij?.ha_bruto,
+    (t) => t?.rij?.ha_netto,
+    (t) => t?.rij?.ha_uitgeefbaar,
+    (t) => t?.grens?.oppervlakte_ha,
+    (t) => t?.grens?.omtrek_m,
+    (t) => t?.panden?.panden,
+    (t) => t?.panden?.grondvlak_m2,
+    (t) => t?.panden?.grondvlak_mediaan_m2,
+    (t) => t?.panden?.bouwjaar_oudste,
+    (t) => t?.dak?.dak_plat_m2,
+    (t) => t?.dak?.dak_schuin_m2,
+  ],
+  categorie: [
+    (t) => t?.rij?.kern_naam,
+    (t) => t?.rij?.prov_namen,
+    (t) => t?.rij?.vol,
+  ],
+});
+
+/** De naam-woorden van een terreinroute, voor de normalisatie. */
+export function naamwoordenVanRoute(route) {
+  const d = String(route).split('/');
+  if (d.length < 3) return [];
+  return [...new Set([...d[1].split('-'), ...d[2].split('-')].filter((w) => w.length > 2))];
+}
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const WORTEL = resolve(HIER, '..', '..');
@@ -74,6 +117,16 @@ const VASTE_ROUTES = Object.freeze([
   'kennis/ems-energiemanagementsysteem', 'kennis/peak-shaving',
   'kennis/transportvermogen-versus-aansluitwaarde', 'kennis/energiehandel-en-flexibiliteit',
   'sectoren/bedrijventerreinen',
+  /* DE DOELEN VAN DE GROEP 'Wat hier van toepassing is' MOETEN HIER OOK STAAN.
+     `motor.isIndex()` bepaalt tijdens de selectie welke links MEETELLEN. Staat
+     een doel niet in deze lijst, dan telt de selectie die link niet terwijl de
+     gepubliceerde pagina hem wél draagt — en dan meet de selectie iets anders
+     dan er live komt. Dat is precies het uiteenlopen waar deze module op twee
+     andere plekken al voor waarschuwt. Alle vijf staan op INDEX; gecontroleerd
+     in data/seo/routes.json op 2026-12-11. */
+  'kennis/dakvlak-op-bedrijventerreinen', 'kennis/netaansluiting-aanvragen',
+  'toepassingen/geen-extra-transportvermogen', 'verduurzaming-bedrijfspanden',
+  'sectoren/productie-en-industrie',
 ]);
 
 /* DE INTERNE LINKS IN <main>, GETELD ZOALS publicatiegereed.mjs ZE TELT:
@@ -253,16 +306,24 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
 
   const meet = (html, toegestaan) => {
     const sets = new Map();
+    const genorm = new Map();
     const woorden = new Map();
     const links = new Map();
     for (const [r, h] of html) {
       const txt = tekstVanMain(h);
       sets.set(r, shingles(txt));
+      /* De tweede verzameling voor de kloongrendel: dezelfde tekst, maar met
+         de terrein- en gemeentenaam en alle getallen naar een plaatshouder.
+         Zie KLOONGRENDEL in pseo/overlap.mjs voor de meting. */
+      genorm.set(r, genormaliseerdeShingles(txt, naamwoordenVanRoute(r)));
       woorden.set(r, txt.split(' ').filter(Boolean).length);
       links.set(r, telInterneLinks(h, toegestaan));
     }
-    return { sets, woorden, links };
+    return { sets, genorm, woorden, links };
   };
+
+  /* Het terrein achter een route, voor de gegevensafstand van de kloongrendel. */
+  const terreinVanRoute = new Map(alles.map((t) => [t.route, t]));
 
   /* MEESTE EIGEN TEKST EERST; zie de kop voor de grond. */
   /* DE ONDERGRENS VOOR INTERNE LINKS IS EEN PUBLICATIEVOORWAARDE.
@@ -385,7 +446,7 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
     }
   })();
 
-  const kiesUit = (lijst, sets, woorden, links) => {
+  const kiesUit = (lijst, sets, genorm, woorden, links) => {
     const geordend = [...lijst].sort((a, b) => {
       /* EERST DE AL GEPUBLICEERDE, IN HUN EIGEN ORDE. */
       const pa = alPubliek.has(a.route) ? alPubliek.get(a.route) : null;
@@ -426,6 +487,17 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
       let hoogsteD = 0;
       let tegen = null;
       let teveel = false;
+      /* DE KLOONGRENDEL, en zij staat NAAST de ruwe maat en niet ervoor.
+         Een pagina die van een al gekozen pagina alleen een plaatsnaam en wat
+         getallen verschilt, haalt de ruwe drempel wél (gemeten: jaccard 0,5694
+         tegen een drempel van 0,58) en kwam er dus door. Op genormaliseerde
+         tekst is diezelfde kloon 0,8647 en zijn gegevensafstand 0,000.
+         Afwijzen gebeurt alleen als BEIDE dat zeggen; zie KLOONGRENDEL. */
+      const sn = genorm.get(x.route);
+      let kloonTegen = null;
+      let kloonJ = 0;
+      let kloonAfstand = null;
+      let kloonVelden = 0;
       for (const y of gekozen) {
         const b = sets.get(y.route);
         const j = jaccard(s, b);
@@ -433,7 +505,46 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
         const d = Math.max(dekking(s, b), dekking(b, s));
         if (d > hoogsteD) hoogsteD = d;
         if (hoogsteJ > drempel.jaccard || hoogsteD > drempel.dekking) { teveel = true; break; }
+
+        /* Alleen binnen dezelfde gemeente; zie `alleen_zelfde_gemeente` in
+           KLOONGRENDEL. Buiten de gemeente draagt de pagina een eigen
+           geografische zoekintentie en is de tekststructuur geen grond. */
+        const zelfdeGemeente = KLOONGRENDEL.alleen_zelfde_gemeente
+          ? x.gemeente?.gemeentecode === terreinVanRoute.get(y.route)?.gemeente?.gemeentecode
+          : true;
+        if (sn && zelfdeGemeente && !kloonTegen) {
+          const bn = genorm.get(y.route);
+          const jn = bn ? jaccard(sn, bn) : 0;
+          if (jn >= KLOONGRENDEL.jaccard) {
+            const { afstand, velden } = gegevensafstand(
+              terreinVanRoute.get(x.route), terreinVanRoute.get(y.route), AFSTANDSVELDEN,
+            );
+            /* Te weinig vergelijkbare velden is GEEN bewijs van een eigen
+               object. Dan valt de grendel dicht: conservatief, want een
+               afstand over twee velden kan toeval zijn. */
+            if (afstand === null || velden < KLOONGRENDEL.min_velden
+              || afstand < KLOONGRENDEL.gegevensafstand) {
+              kloonTegen = y.route;
+              kloonJ = jn;
+              kloonAfstand = afstand;
+              kloonVelden = velden;
+            }
+          }
+        }
       }
+      const kloonReden = kloonTegen
+        ? `kloongrendel: genormaliseerde jaccard ${kloonJ.toFixed(4)} tegen ${kloonTegen} `
+          + `(drempel ${KLOONGRENDEL.jaccard}) terwijl de gegevensafstand `
+          + `${kloonAfstand === null ? 'niet te meten is' : kloonAfstand.toFixed(3)} is over `
+          + `${kloonVelden} verifieerbare velden (ondergrens `
+          + `${KLOONGRENDEL.gegevensafstand} over ${KLOONGRENDEL.min_velden} velden). `
+          + 'Deze pagina verschilt dus vooral in naam en getallen, niet in gemeten gegevens'
+        : null;
+      if (kloonTegen && !teveel && !isPubliek) {
+        afgewezen.push({ route: x.route, rin: x.rin, staat: 'PENDING', waarom: kloonReden });
+        continue;
+      }
+      if (kloonTegen) herbeoordeling.push(kloonReden);
       if (teveel && !isPubliek) {
         afgewezen.push({
           route: x.route,
@@ -505,7 +616,8 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
     ronden = i;
     const isToegestaan = (r) => toegestaan.has(r) || VASTE_ROUTES.includes(r) || String(r).startsWith('regios/');
     const gemetenRonde = meet(render(toegestaan), isToegestaan);
-    laatste = kiesUit(huidig, gemetenRonde.sets, gemetenRonde.woorden, gemetenRonde.links);
+    laatste = kiesUit(huidig, gemetenRonde.sets, gemetenRonde.genorm, gemetenRonde.woorden,
+      gemetenRonde.links);
     afgewezenPerRonde.push(
       laatste.afgewezen.map((x) => ({ ...x, waarom: `${x.waarom} (ronde ${i})` }))
     );

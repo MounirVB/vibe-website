@@ -350,6 +350,147 @@ export function shinglesVanHtml(html, n = SHINGLELENGTE) {
   return shingles(tekstVan(mainVan(html)), n);
 }
 
+/* ============================================================================
+   DE KLOONGRENDEL — GENORMALISEERDE TEKST NAAST VERIFIEERBARE GEGEVENS
+   ----------------------------------------------------------------------------
+   WAAROM DIT ERBIJ KOMT, EN HET IS EEN GEMETEN GAT IN DE HUIDIGE POORT.
+
+   Gemeten op 2026-12-11, op bedrijventerreinen/groningen/noorderhoogebrug
+   (1.313 shingles), met de ONGEWIJZIGDE maat en de ongewijzigde drempels
+   0,58 / 0,82 van de selectie:
+
+     alleen de NAAM gewisseld        jaccard 0,8647 · dekking 0,9345  AFGEWEZEN
+     alleen de CIJFERS +1            jaccard 0,6505 · dekking 0,7883  AFGEWEZEN
+     naam gewisseld EN cijfers +1    jaccard 0,5694 · dekking 0,7312  TOEGELATEN
+
+   Die laatste regel is het defect. Een pagina die van een andere ALLEEN een
+   plaatsnaam en wat getallen verschilt, komt er nu door — want elke shingle
+   waarin de naam of een getal voorkomt, telt als eigen tekst, en in deze
+   paginafamilie staat in bijna elke shingle een naam of een getal. Precies dat
+   verbiedt §1 van de twaalfde opdracht: "Voorkom dat pagina's uitsluitend door
+   het vervangen van een plaatsnaam of enkele cijfers worden goedgekeurd."
+
+   DE GRENDEL MEET TWEE DINGEN APART, zoals §1 vraagt:
+
+     DUPLICATIE      jaccard op GENORMALISEERDE tekst — terreinnaam, gemeente
+                     en alle getallen eerst naar een plaatshouder. Een
+                     naamwisselkloon springt daardoor van 0,5694 naar 0,8647:
+                     zichtbaar wat hij is.
+     EIGEN GEGEVENS  `gegevensafstand()` over de VERIFIEERBARE bronvelden.
+                     Een kloon heeft afstand 0,000 (dezelfde registerrij);
+                     twee echte terreinen hebben er aantoonbaar meer.
+
+   EN ZIJ BESLIST ALLEEN SAMEN. Afwijzen gebeurt uitsluitend als de
+   genormaliseerde tekst sterk lijkt ÉN de gegevens dicht bij elkaar liggen. Dat
+   is nodig, want op genormaliseerde tekst lijkt deze hele familie op zichzelf:
+   gemeten over 216 zusterparen is de mediane gegevensafstand 0,464 (laagste
+   0,157, hoogste 0,812) en zouden 87 van de 216 paren op tekst alleen sneuvelen
+   terwijl 77 daarvan aantoonbaar andere gegevens dragen. Een gedeelde
+   tekststructuur is in een registergedreven familie geen duplicaat.
+
+   DEZE GRENDEL VERVANGT DE RUWE MAAT NIET; HIJ KOMT ERNAAST. Dat is met een
+   meting besloten en niet met een voorkeur: toen de gegevensafstand de ruwe
+   maat MOCHT OVERRULEN, liet zij 142 terreinen extra toe maar leverde zij 632
+   paren boven de drempel van poort 11 op — met als ergste
+   `aviko-terrein-uitbreiding` tegen `aviko-terrein` (ruwe jaccard 0,7391) en
+   `haven-viii-oost-fase-2` tegen `haven-viii-oost` (dekking 0,8614). Dat zijn
+   fasen en uitbreidingen van HETZELFDE terrein: andere hectares, dus een hoge
+   gegevensafstand, maar inhoudelijk één plek. De ruwe maat houdt die tegen en
+   blijft daarom onverkort gelden.
+   ========================================================================== */
+
+/** Tekst met geografische namen en alle getallen naar een plaatshouder. */
+export function normaliseerTekst(tekst, naamwoorden = []) {
+  let t = String(tekst).toLowerCase();
+  for (const w of naamwoorden) {
+    if (String(w).length < 3) continue;
+    const veilig = String(w).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp(`\\b${veilig}\\b`, 'g'), '«naam»');
+  }
+  return t.replace(/\b\d[\d.,]*\b/g, '«n»');
+}
+
+/** De shingles van genormaliseerde tekst, met de shinglelengte van poort 11. */
+export function genormaliseerdeShingles(tekst, naamwoorden = [], n = SHINGLELENGTE) {
+  return shingles(normaliseerTekst(tekst, naamwoorden), n);
+}
+
+/* De drempels van de kloongrendel, met de meting waaruit zij komen. */
+export const KLOONGRENDEL = Object.freeze({
+  /* Dezelfde tekstdrempel als de selectie gebruikt; niet verlaagd en niet
+     verhoogd, zodat er één getal voor 'te veel dezelfde tekst' blijft. */
+  jaccard: 0.58,
+  /* Onder deze gegevensafstand is er geen aantoonbaar eigen object.
+     HIER STOND EERST 0,25, EN DAT WAS EEN GEMETEN MISREKENING. Die waarde kwam
+     uit 216 ZUSTERparen (mediaan 0,464) en leek ruim. Maar de gretige lus
+     vergelijkt elke kandidaat met ALLE al gekozen pagina's — ruim 1.100 — en
+     dan is er bijna altijd ergens in het land een terrein van vergelijkbare
+     omvang. Gemeten gevolg: 60 afwijzingen, waarvan er 3 in dezelfde gemeente
+     lagen en 0 een gedeelde naamstam hadden. `arnhem/het-broek` sneuvelde tegen
+     `nijmegen/winkelsteeg-nxp` en `boxtel/vorst-ii` tegen een terrein in een
+     andere provincie. Dat zijn geen klonen maar andere plaatsen, en §1 van de
+     twaalfde opdracht verbiedt juist die afwijzing.
+
+     DE GRENS HOORT BIJ WAT EEN KLOON IS, en een kloon draagt DEZELFDE
+     registerrij: afstand 0,000. Het laagste ECHTE zusterpaar dat gemeten is,
+     zit op 0,157. 0,05 ligt tussen die twee en is dus aan beide kanten door een
+     meting begrensd in plaats van gekozen. */
+  gegevensafstand: 0.05,
+  /* Onder dit aantal vergelijkbare velden is de afstand geen bewijs. Gemeten
+     bij toelating: laagste 6, mediaan 14, hoogste 14 velden. Bij minder dan
+     vier blijft de tekstafwijzing staan — conservatief, want een afstand over
+     twee velden kan toeval zijn. */
+  min_velden: 4,
+  /* DE GRENDEL GELDT ALLEEN BINNEN DEZELFDE GEMEENTE, en dat is de derde eis.
+     §1 vraagt de zelfstandige GEOGRAFISCHE zoekwaarde apart te wegen van de
+     inhoudelijke duplicatie. Twee terreinen in verschillende gemeenten dragen
+     per definitie een andere geografische zoekintentie: wie 'bedrijventerrein
+     Arnhem' zoekt, is niet geholpen met Nijmegen. Daar kan de tekststructuur
+     dus nooit de reden zijn om af te wijzen, en de ruwe maat houdt echte
+     duplicatie daar al tegen.
+     Binnen één gemeente valt dat onderscheid weg, en dan moeten de GEGEVENS
+     het verschil maken. Daar grijpt deze grendel. */
+  alleen_zelfde_gemeente: true,
+  gemeten_op: '2026-12-11',
+  gemeten_met: 'node scripts/seo/kies-terreinen.mjs op 3.496 gerenderde kandidaten; de kloontest '
+    + 'op bedrijventerreinen/groningen/noorderhoogebrug in drie varianten (naam, cijfers, beide).',
+});
+
+/**
+ * De relatieve afstand tussen de verifieerbare brongegevens van twee objecten.
+ *
+ * Per numeriek veld |x−y| / max(|x|,|y|,1), afgekapt op 1; per categorisch veld
+ * 0 bij gelijk en 1 bij verschil; daarna het gemiddelde over de velden die
+ * BEIDE objecten dragen. Velden die één kant mist doen niet mee — een ontbrekend
+ * veld is geen verschil maar een ontbrekende meting.
+ *
+ * @param {object} a
+ * @param {object} b
+ * @param {{getal: Array<Function>, categorie: Array<Function>}} lezers
+ * @returns {{afstand: number|null, velden: number}}
+ */
+export function gegevensafstand(a, b, { getal = [], categorie = [] } = {}) {
+  const deel = [];
+  const isGetal = (v) => typeof v === 'number' && Number.isFinite(v);
+  for (const lees of getal) {
+    const x = lees(a);
+    const y = lees(b);
+    if (!isGetal(x) || !isGetal(y)) continue;
+    deel.push(Math.min(1, Math.abs(x - y) / Math.max(Math.abs(x), Math.abs(y), 1)));
+  }
+  for (const lees of categorie) {
+    const x = lees(a);
+    const y = lees(b);
+    if (x === null || y === null || x === undefined || y === undefined) continue;
+    deel.push(String(x) === String(y) ? 0 : 1);
+  }
+  if (!deel.length) return { afstand: null, velden: 0 };
+  return {
+    afstand: deel.reduce((p, q) => p + q, 0) / deel.length,
+    velden: deel.length,
+  };
+}
+
 export function jaccard(a, b) {
   if (!a.size || !b.size) return 0;
   const klein = a.size < b.size ? a : b;
