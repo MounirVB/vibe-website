@@ -42,6 +42,7 @@
        URL verdwijnt zonder een regel in `ingetrokken`" hem kan vinden.
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -156,6 +157,132 @@ export function bouwVrijgave({ selectie, grenzen, panden, bestaand }) {
   return { nieuw, overgeslagen };
 }
 
+/* ============================================================================
+   --synchroniseer — DE VRIJGAVE ZONDER MENSENHAND, ONDER EEN VERSIEBELEID
+   ----------------------------------------------------------------------------
+   HET PROBLEEM, GEMETEN OP 11 DECEMBER 2026 OP PR #100. Het publicatiecontract
+   faalde met "50 zonder verantwoording": elke nieuwe terreinroute op INDEX
+   heeft een regel in `vrijgegeven` nodig. Dit script leverde die regels, maar
+   draaide met de hand. Daarmee bleef er na elke nachtelijke ronde een
+   menselijke handeling nodig om goedgekeurde pagina's live te krijgen, en de
+   definitieve directiebesluiten van 9 december 2026 zeggen juist: "Er mag geen
+   structurele menselijke handeling meer nodig zijn."
+
+   WAAROM ER EEN TWEEDE BESTAND BIJ KOMT, en waarom publicatiebesluit.json NIET
+   machineschrijfbaar wordt. Dat bestand draagt ook `vastgehouden`,
+   `ingetrokken` en met de hand geschreven redenen. Zou het op
+   TOEGESTAAN_GEGENEREERD komen, dan mag de keten dat allemaal herschrijven, en
+   dan is er een echte veiligheidseigenschap weggegeven om een ander probleem
+   op te lossen. Daarom:
+
+     data/seo/publicatiebesluit.json  BLIJFT mensenwerk. Draagt `_autovrijgave`
+       met `aan` en `versie`: ÉÉN menselijk besluit met een versie, in plaats
+       van duizenden losse besluiten.
+     data/seo/vrijgave-keten.json     machineschrijfbaar, per route de GEMETEN
+       grond plus de beleidsversie waaronder is vrijgegeven.
+
+   Dat is dezelfde vorm die de nieuwspoort al handhaaft: goedkeuring door "een
+   mens met naam, OF het beleid met zijn versie" — zie
+   `onverantwoordeGoedkeuring()` in intelligence/ops/publicatiecontract.mjs,
+   waar `soort: 'beleid'` een `goedkeurend_beleid` eist en juist GEEN naam, want
+   twee herkomsten claimen betekent dat één ervan onwaar is.
+
+   DE POORT IS EEN BIJECTIE EN DAAROM WERKT DEZE STAP TWEE RICHTINGEN OP.
+   publicatiecontract.mjs eist niet alleen dat elke INDEX-route verantwoord is,
+   maar óók dat elke vrijgaveregel naar een route wijst die NU op INDEX staat
+   ("elke regel in publicatiebesluit.json heeft ook echt een pagina
+   opgeleverd"). Alleen regels bijzetten breekt die tweede toets zodra een route
+   terugvalt naar PENDING. Deze stap ruimt daarom ook op.
+
+   WAT ER MAG WORDEN OPGERUIMD, EN ALLEEN DAT. `kies-terreinen.mjs` beschermt al
+   gepubliceerde routes via `alPubliek` (die leest de UITGEROLDE branch) en houdt
+   ze op INDEX met `herbeoordeling_vereist`. Een LIVE route valt dus niet terug.
+   Terugval kan alleen bij een route die is vrijgegeven maar nooit live is
+   geworden — een ronde waarvan de PR niet is uitgerold. Precies dat geval staat
+   al tien keer in `ingetrokken` van het mensenbestand, met de meting erbij
+   ("deze route is nooit live geweest: gemeten tegen
+   origin/release/productie-20261207 staat zij daar niet op INDEX"). Deze stap
+   volgt die bestaande gewoonte en verwijdert niets stil.
+   ========================================================================== */
+
+export const KETENPAD = resolve(WORTEL, 'data', 'seo', 'vrijgave-keten.json');
+
+/** De INDEX-terreinroutes op de UITGEROLDE branch. null = niet te lezen. */
+export function liveRoutes({ wortel = WORTEL } = {}) {
+  try {
+    const reg = JSON.parse(readFileSync(resolve(wortel, 'data', 'seo', 'productiebranch.json'), 'utf8'));
+    const ref = process.env.SEO_LIVE_REF || `origin/${reg.branch}`;
+    const ruw = execFileSync('git', ['show', `${ref}:data/seo/routes.json`], {
+      cwd: wortel, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+    });
+    const uit = new Set();
+    for (const r of JSON.parse(ruw).routes || []) {
+      if (r.staat === 'INDEX' && String(r.route).startsWith('bedrijventerreinen/')) uit.add(r.route);
+    }
+    return uit;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Wat `--synchroniseer` zou doen, zonder te schrijven.
+ *
+ * @returns {{ok: boolean, waarom: string|null, bij: object, weg: object, beleid: object|null}}
+ */
+export function synchroniseer({ besluit, keten, selectie, grenzen, panden, live, datum }) {
+  const beleid = besluit?._autovrijgave || null;
+  if (!beleid || beleid.aan !== true) {
+    return { ok: false, waarom: '_autovrijgave staat niet op aan in publicatiebesluit.json', bij: {}, weg: {}, beleid };
+  }
+  if (!String(beleid.versie || '').trim()) {
+    return { ok: false, waarom: '_autovrijgave draagt geen versie', bij: {}, weg: {}, beleid };
+  }
+
+  /* De routes die AL verantwoord zijn, uit BEIDE bestanden. Een route die een
+     mens heeft vrijgegeven krijgt hier geen tweede regel: dan zouden er twee
+     herkomsten voor één pagina staan en is er één onwaar. */
+  const alVerantwoord = {
+    ...(besluit.vrijgegeven || {}),
+    ...(keten?.vrijgegeven || {}),
+  };
+  const { nieuw } = bouwVrijgave({
+    selectie, grenzen, panden, bestaand: { vrijgegeven: alVerantwoord },
+  });
+
+  /* De grond per route is dezelfde gemeten tekst als bij de handmatige weg,
+     met de herkomst erbij in plaats van een verwijzing naar een opdracht. */
+  const bij = {};
+  for (const [route, grond] of Object.entries(nieuw)) {
+    bij[route] = {
+      vrijgave_soort: 'beleid',
+      vrijgegeven_op: datum,
+      vrijgevend_beleid: `autovrijgave-terreinen ${beleid.versie}`,
+      grond,
+    };
+  }
+
+  /* OPRUIMEN: een ketenregel waarvan de route niet meer op INDEX staat EN die
+     nooit live is geweest. Is zij wél live, dan blijft zij staan — haar
+     weghalen zou de poort "geen route die LIVE op INDEX staat verdwijnt"
+     breken, en dat is een gepubliceerde URL. */
+  const opIndex = new Set(
+    (selectie?.terreinen || []).filter((t) => t.staat === 'INDEX').map((t) => t.route),
+  );
+  const weg = {};
+  for (const [route, regel] of Object.entries(keten?.vrijgegeven || {})) {
+    if (opIndex.has(route)) continue;
+    if (live === null) continue; /* zonder live-meting niets opruimen */
+    if (live.has(route)) continue;
+    const grond = typeof regel === 'string' ? regel : regel?.grond || '(geen grond vastgelegd)';
+    weg[route] = `Vrijgave TERUGGENOMEN op ${datum} door de keten onder beleid `
+      + `autovrijgave-terreinen ${beleid.versie}: de route staat niet meer op INDEX in `
+      + 'data/seo/terreinselectie.json en is nooit live geweest — gemeten tegen de uitgerolde '
+      + `branch staat zij daar niet op INDEX. De vrijgavereden was: ${grond}`;
+  }
+  return { ok: true, waarom: null, bij, weg, beleid };
+}
+
 const isCli = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 if (isCli) {
   const argv = process.argv.slice(2);
@@ -170,7 +297,76 @@ if (isCli) {
     process.exit(1);
   }
 
-  if (intrekken.length) {
+  if (argv.includes('--synchroniseer')) {
+    const datum = process.env.ROUTES_DATUM || new Date().toISOString().slice(0, 10);
+    const keten = lees(KETENPAD) || {
+      _wat: 'De vrijgaven die DE KETEN heeft gedaan, onder het beleid '
+        + '`_autovrijgave` in data/seo/publicatiebesluit.json. Dat bestand blijft mensenwerk; dit '
+        + 'bestand is machineschrijfbaar en staat daarom op TOEGESTAAN_GEGENEREERD.',
+      _geschreven_door: 'scripts/seo/vrijgeven-terreinen.mjs --synchroniseer',
+      _gelezen_door: 'intelligence/ops/publicatiecontract.mjs',
+      vrijgegeven: {},
+      ingetrokken: {},
+    };
+    const live = liveRoutes();
+    if (live === null) {
+      process.stderr.write('(de uitgerolde branch is hier niet te lezen; er wordt niets '
+        + 'opgeruimd deze ronde — opruimen zonder live-meting zou een gepubliceerde URL kunnen '
+        + 'raken)\n');
+    }
+    const uitkomst = synchroniseer({
+      besluit: bestaand,
+      keten,
+      selectie: lees(SELECTIEPAD),
+      grenzen: lees(GRENZENPAD),
+      panden: lees(PANDENPAD),
+      live,
+      datum,
+    });
+
+    console.log('='.repeat(92));
+    console.log('VRIJGAVE DOOR DE KETEN');
+    console.log('='.repeat(92));
+    if (!uitkomst.ok) {
+      console.error(`  GEWEIGERD: ${uitkomst.waarom}`);
+      console.error('  De keten geeft niets vrij zonder een beleid dat aan staat en een versie draagt.');
+      process.exitCode = 1;
+    } else {
+      const bij = Object.keys(uitkomst.bij);
+      const weg = Object.keys(uitkomst.weg);
+      console.log(`  beleid               autovrijgave-terreinen ${uitkomst.beleid.versie}`);
+      console.log(`  door een mens        ${Object.keys(bestaand.vrijgegeven || {}).length}`);
+      console.log(`  door de keten        ${Object.keys(keten.vrijgegeven || {}).length}`);
+      console.log(`  nieuw vrij te geven  ${bij.length}`);
+      console.log(`  terug te nemen       ${weg.length}`);
+      for (const k of bij.slice(0, 2)) console.log(`\n  + ${k}\n    ${uitkomst.bij[k].grond}`);
+      if (bij.length > 2) console.log(`\n  ... en ${bij.length - 2} meer`);
+      for (const k of weg.slice(0, 2)) console.log(`\n  - ${k}`);
+
+      /* Dezelfde eis als bij de handmatige weg: een verantwoording die voor
+         twee pagina's gelijk is, verantwoordt geen van beide. */
+      const uniek = new Set(bij.map((k) => uitkomst.bij[k].grond)).size;
+      console.log(`\n  unieke gronden       ${uniek} van ${bij.length}`);
+      if (bij.length && uniek < bij.length) {
+        console.error('  FOUT: twee routes dragen exact dezelfde grond.');
+        process.exitCode = 1;
+      } else if (schrijf && (bij.length || weg.length)) {
+        const uit = {
+          ...keten,
+          vrijgegeven: { ...keten.vrijgegeven },
+          ingetrokken: { ...(keten.ingetrokken || {}), ...uitkomst.weg },
+        };
+        for (const k of weg) delete uit.vrijgegeven[k];
+        Object.assign(uit.vrijgegeven, uitkomst.bij);
+        writeFileSync(KETENPAD, `${JSON.stringify(uit, null, 2)}\n`);
+        console.log(`\n  GESCHREVEN: ${KETENPAD} — ${bij.length} vrijgegeven, ${weg.length} teruggenomen.`);
+      } else if (!schrijf) {
+        console.log(`\n  DROOGLOOP — niets geschreven: ${KETENPAD}`);
+      } else {
+        console.log('\n  NIETS TE DOEN — de ketenvrijgave is al in overeenstemming met de selectie.');
+      }
+    }
+  } else if (intrekken.length) {
     /* INTREKKEN IS EEN EIGEN HANDELING MET EEN EIGEN SPOOR. De poort "geen
        gepubliceerde URL verdwijnt zonder een regel in `ingetrokken`" leest dat
        veld; een route stil uit `vrijgegeven` halen zou die poort juist
@@ -195,9 +391,7 @@ if (isCli) {
     } else {
       console.log('\n  DROOGLOOP — niets geschreven.');
     }
-    process.exit(0);
-  }
-
+  } else {
   const { nieuw, overgeslagen } = bouwVrijgave({
     selectie: lees(SELECTIEPAD),
     grenzen: lees(GRENZENPAD),
@@ -235,5 +429,6 @@ if (isCli) {
       + `${overgeslagen.length} bestaande regel(s) onaangeroerd.`);
   } else if (!schrijf) {
     console.log(`\n  DROOGLOOP — niets geschreven: ${BESLUITPAD}`);
+  }
   }
 }

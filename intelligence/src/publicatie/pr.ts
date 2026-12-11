@@ -85,6 +85,20 @@ export const TOEGESTAAN_GEGENEREERD = [
      alle drie gegenereerde uitvoer zijn. De nepgenerator in de oudere
      toetsen schreef ze niet, dus de allowlist leek compleet. */
   /^data\/seo\/vingerafdrukken\.json$/,
+  /* DE KETENVRIJGAVE, EN ZIJ STAAT HIER OM publicatiebesluit.json ERBUITEN TE
+     HOUDEN. Gemeten op 11 december 2026 op PR #100: het publicatiecontract
+     faalde met "50 zonder verantwoording", want elke nieuwe terreinroute op
+     INDEX heeft een vrijgaveregel nodig en die werden met de hand geschreven.
+     Daarmee bleef er na elke nachtelijke ronde een menselijke handeling nodig.
+
+     DE VERLEIDING WAS publicatiebesluit.json HIER NEER TE ZETTEN, en dat zou
+     verkeerd zijn: dat bestand draagt ook `vastgehouden`, `ingetrokken` en met
+     de hand geschreven redenen, en die horen niet machineschrijfbaar te zijn.
+     Alleen dit bestand is dat, geschreven door
+     `scripts/seo/vrijgeven-terreinen.mjs --synchroniseer`, en de poort telt zijn
+     regels uitsluitend zolang `_autovrijgave.aan` in het mensenbestand waar is.
+     Zie leesVrijgave() in intelligence/ops/publicatiecontract.mjs. */
+  /^data\/seo\/vrijgave-keten\.json$/,
   /* EN NOG TWEE REGISTERS, OM PRECIES DEZELFDE REDEN ALS DE DRIE HIERBOVEN.
      Gemeten op 8 december 2026: de integratietoets
      `publicatie-live-verificatie.test.ts` liet de echte keten lopen en brak af

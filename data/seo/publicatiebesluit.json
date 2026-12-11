@@ -2,6 +2,20 @@
   "_toelichting": "Het redactionele besluit boven op het bewijsmodel. Zonder een regel in `vrijgegeven` promoveert een route NOOIT automatisch naar INDEX, ook niet als het bewijs toereikend is. Dit bestand is de plek waar een mens de verantwoordelijkheid neemt.",
   "_versie": "2.0.0",
   "_vastgesteld": "2026-10-12",
+  "_autovrijgave": {
+    "aan": true,
+    "versie": "1.0.0",
+    "vastgesteld": "2026-12-11",
+    "_wat": "Het BELEID waaronder de keten terreinroutes mag vrijgeven zonder dat een mens per pagina een regel schrijft. Dit is EEN menselijk besluit met een versie, in plaats van duizenden losse besluiten. Zet `aan` op false en de keten mag niets meer vrijgeven; de poort weigert dan elke route die alleen door de keten is verantwoord.",
+    "_waarom": "De definitieve directiebesluiten van 9 december 2026, onderdeel 1: \"Er mag geen structurele menselijke handeling meer nodig zijn om goedgekeurde content live te brengen.\" Dit bestand blijft mensenwerk en staat NIET op TOEGESTAAN_GEGENEREERD; de keten schrijft uitsluitend data/seo/vrijgave-keten.json. Daarmee blijft `vastgehouden`, `ingetrokken` en elke met de hand geschreven reden buiten machinebereik.",
+    "_vorm": "Dezelfde vorm die de nieuwspoort al handhaaft: goedkeuring door \"een mens met naam, OF het beleid met zijn versie\". Zie onverantwoordeGoedkeuring() in intelligence/ops/publicatiecontract.mjs.",
+    "voorwaarden": [
+      "alleen routes die in data/seo/terreinselectie.json op INDEX staan; die selectie is door kies-terreinen.mjs gemeten en door de sitepoorten van audit.mjs gekeurd",
+      "geen enkele kwaliteitsdrempel wordt door deze vrijgave geraakt: poort 11 blijft 0,60/0,85, de selectie 0,58/0,82, de interne-linkondergrens 6 en de kloongrendel ongewijzigd",
+      "per route wordt de GEMETEN grond vastgelegd, niet een algemene verwijzing",
+      "een vrijgave die niet tot een INDEX-route leidt en nooit live is geweest, wordt door dezelfde stap teruggenomen in `ingetrokken` van het ketenbestand"
+    ]
+  },
   "vastgehouden": {
     "reden": "Vastgehouden zolang er niet genoeg onderscheidend lokaal bewijs is. Een gemeente zonder bedrijventerrein in IBIS haalt de poort niet: vestigingen en bedrijfstakprofiel komen uit dezelfde CBS-tabel en zijn dus twee doorsnedes van één bron, geen twee onafhankelijke feiten. De netbeheerder weegt nul omdat ongeveer 130 gemeenten er één delen. Die gemeenten blijven in het register staan met hun bewijs, zodat vrijgave later een regel in dit bestand is en geen herbouw."
   },
