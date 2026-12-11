@@ -910,13 +910,31 @@ export const INTERNE_LINKS = Object.freeze({
      deze toets die precies doet waarvoor hij bestaat: een hard getal dat
      meeverhuist met de werkelijkheid in plaats van een telling die zichzelf
      bevestigt. */
-  gemeten_op: '2026-12-09',
+  /* HERMETEN OP 11 DECEMBER 2026, na de profielsectie en de groep "Wat hier van
+     toepassing is". Beide voegen per terrein tekst en links toe, dus bewogen de
+     vier gemeten waarden mee:
+       gegenereerd_aantal   1562 -> 2157  (545 terreinen erbij, zie
+                            lib/terreinprofiel.mjs voor de vier gemeten
+                            ontwerpen en waarom de sobere is gekozen)
+       gegenereerd_mediaan    12 -> 15    (de nieuwe linkgroep draagt er tot
+                            vier bij, elk door een gemeten veld gerechtvaardigd)
+       gegenereerd_hoogste    81 -> 87
+       laagste_route        alphen-chaam/baarleseweg-noord -> ameland/bedr-terr-nes
+                            (de oude route draagt nu meer dan het minimum; de
+                            toets eist een route DIE het minimum draagt)
+
+     `gegenereerd_laagste` IS 6 GEBLEVEN EN DAARMEE DE ONDERGRENS OOK. Dat is
+     het getal dat telt: de toets eist `ondergrens === gegenereerd_laagste`, dus
+     een gezakt minimum zou de drempel meeslepen. Hij is niet gezakt, dus er is
+     hier geen drempel aangeraakt — alleen vier metingen bijgewerkt.
+     `bestaand_aantal` (34) en `bestaand_hoogste` (1) zijn ongewijzigd. */
+  gemeten_op: '2026-12-11',
   gegenereerd_laagste: 6,
-  gegenereerd_laagste_route: 'bedrijventerreinen/alphen-chaam/baarleseweg-noord',
-  gegenereerd_mediaan: 12,
-  gegenereerd_hoogste: 81,
+  gegenereerd_laagste_route: 'bedrijventerreinen/ameland/bedr-terr-nes',
+  gegenereerd_mediaan: 15,
+  gegenereerd_hoogste: 87,
   gegenereerd_hoogste_route: 'regios/noord-holland/haarlemmermeer',
-  gegenereerd_aantal: 1562,
+  gegenereerd_aantal: 2157,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.

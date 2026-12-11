@@ -105,6 +105,7 @@ import {
    selectie erop worden vastgezet. */
 import { PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { dakRegels, dakBron } from './lib/dakvlakken.mjs';
+import { profielzinnen } from './lib/terreinprofiel.mjs';
 
 /* ── DE GEMEENTECONTEXT, EN WAAROM ZIJ ER BIJ MOET ──────────────────────────
    §3 van de opdracht somt op wat een terreinpagina moet dragen, en vier van die
@@ -576,6 +577,33 @@ function sectiePandenGevolg(panden, grens, naam) {
   });
 }
 
+/* De profielsectie. De zinnen komen uit lib/terreinprofiel.mjs; zie de kop
+   daar voor de vier gemeten ontwerpen en waarom dit de sobere is.
+
+   MINDER DAN TWEE ZINNEN IS GEEN SECTIE: één losse zin onder een eigen kop
+   geeft op veel pagina's dezelfde kop met dezelfde ene zin, en dat is precies
+   de gedeelde tekst die vermeden moet worden. */
+function sectieProfiel(t, r, naam) {
+  const zinnen = profielzinnen({
+    rij: r,
+    panden: t.panden ?? null,
+    grens: t.grens ?? null,
+    dak: t.dak ?? null,
+    naam,
+    route: t.route ?? '',
+  });
+  if (zinnen.length < 2) return null;
+  return tekstsectie({
+    kop: `Wat de gemeten stand van ${naam} betekent`,
+    /* `esc()` OVER DE HELE ZIN. De zinnen zijn PLATTE TEKST en dragen een
+       terreinnaam uit het register; een naam met een & of een < erin zou
+       anders ongeldige HTML geven. Er zit met opzet geen markup in, dus de
+       hele zin escapen is zowel juist als het veiligst. */
+    prose: zinnen.map((z) => `<p>${esc(z)}</p>`).join(''),
+    bronnen: bronnenVoor(r),
+  });
+}
+
 function sectieRuimte(r, naam, gemeentenaam) {
   if (pos(r.ha_uitgeefbaar)) {
     const deel = pos(r.ha_netto) ? Math.round((r.ha_uitgeefbaar / r.ha_netto) * 100) : null;
@@ -963,6 +991,7 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
       sectieVormGevolg(t.grens, r, naam),
       sectiePandenGevolg(t.panden, t.grens, naam),
       sectieRuimte(r, naam, g.naam),
+      sectieProfiel(t, r, naam, g.naam),
       sectieVeroudering(r, naam),
       sectieMilieucategorie(r, naam),
       sectieOrganisatie(r, naam),
