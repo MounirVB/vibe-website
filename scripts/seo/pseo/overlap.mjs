@@ -500,6 +500,49 @@ export function jaccard(a, b) {
   return gedeeld / (a.size + b.size - gedeeld);
 }
 
+/**
+ * Jaccard EN dekking uit ÉÉN snijdingspas.
+ *
+ * WAAROM DIT BESTAAT, EN HET IS GEMETEN. `kies-terreinen` deed per paar:
+ *
+ *     const j = jaccard(s, b);
+ *     const d = Math.max(dekking(s, b), dekking(b, s));
+ *
+ * Dat zijn DRIE volledige snijdingen over verzamelingen van ~1.300 shingles,
+ * terwijl één er genoeg is: beide maten delen dezelfde teller |A ∩ B|.
+ *
+ * EN DE DERDE WAS ALTIJD OVERBODIG. `dekking()` kiest zelf de KLEINSTE van de
+ * twee verzamelingen als noemer, dus `dekking(a, b)` en `dekking(b, a)` geven
+ * per definitie hetzelfde getal. Die `Math.max` vergeleek een waarde met
+ * zichzelf.
+ *
+ * GEMETEN OP 12 DECEMBER 2026, op 3.498 gerenderde kandidaten:
+ *   gretige lus   208.816 ms over 3.208.572 vergelijkingen  (98,8 % van de
+ *                 hele stap; renderen was 957 ms en shinglen 1.485 ms)
+ * Release 1 in CI viel daardoor op de HARDE LIMIET van zes uur: `qa-lastmod`
+ * bouwt acht verse proefrepo's en draait in elk de hele keten, dus elke
+ * seconde hier telt acht keer mee. De job stopte op 6h00m15s.
+ *
+ * DE UITKOMST IS BIT VOOR BIT GELIJK. Deze functie rekent dezelfde twee
+ * breuken uit dezelfde teller; er wordt niets benaderd, niets overgeslagen en
+ * geen drempel aangeraakt. `overlap.test.mjs` houdt de definitie vast op het
+ * getal dat poort 11 zelf rapporteert.
+ *
+ * @returns {{jaccard: number, dekking: number, gedeeld: number}}
+ */
+export function overlapMaten(a, b) {
+  if (!a.size || !b.size) return { jaccard: 0, dekking: 0, gedeeld: 0 };
+  const klein = a.size < b.size ? a : b;
+  const groot = a.size < b.size ? b : a;
+  let gedeeld = 0;
+  for (const s of klein) if (groot.has(s)) gedeeld += 1;
+  return {
+    jaccard: gedeeld / (a.size + b.size - gedeeld),
+    dekking: gedeeld / klein.size,
+    gedeeld,
+  };
+}
+
 export function dekking(a, b) {
   if (!a.size || !b.size) return 0;
   const klein = a.size < b.size ? a : b;

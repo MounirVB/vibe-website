@@ -61,7 +61,7 @@ import { fileURLToPath } from 'node:url';
 
 import { alleTerreinen } from './lib/terreinen.mjs';
 import {
-  shingles, jaccard, dekking, POORT11, PILOTDREMPEL,
+  shingles, jaccard, dekking, overlapMaten, POORT11, PILOTDREMPEL,
   genormaliseerdeShingles, gegevensafstand, KLOONGRENDEL,
 } from './pseo/overlap.mjs';
 
@@ -500,9 +500,18 @@ export async function kies({ drempel: ruw = POORT11, gemeenten = null, bouwer = 
       let kloonVelden = 0;
       for (const y of gekozen) {
         const b = sets.get(y.route);
-        const j = jaccard(s, b);
+        /* ÉÉN SNIJDINGSPAS VOOR BEIDE MATEN. Hier stonden drie: jaccard(),
+           dekking(s,b) en dekking(b,s) — en die laatste gaf per definitie
+           hetzelfde getal als de tweede, want dekking() neemt zelf de kleinste
+           verzameling als noemer. Gemeten kostte deze lus 208.816 ms over
+           3.208.572 vergelijkingen, 98,8 % van de stap, en daardoor viel
+           Release 1 in CI op de harde zeslimietgrens: qa-lastmod draait de hele
+           keten acht keer. Zie overlapMaten() voor de meting; de uitkomst is
+           bit voor bit gelijk. */
+        const maten = overlapMaten(s, b);
+        const j = maten.jaccard;
         if (j > hoogsteJ) { hoogsteJ = j; tegen = y.route; }
-        const d = Math.max(dekking(s, b), dekking(b, s));
+        const d = maten.dekking;
         if (d > hoogsteD) hoogsteD = d;
         if (hoogsteJ > drempel.jaccard || hoogsteD > drempel.dekking) { teveel = true; break; }
 
