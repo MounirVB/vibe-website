@@ -99,6 +99,13 @@ export const TOEGESTAAN_GEGENEREERD = [
      regels uitsluitend zolang `_autovrijgave.aan` in het mensenbestand waar is.
      Zie leesVrijgave() in intelligence/ops/publicatiecontract.mjs. */
   /^data\/seo\/vrijgave-keten\.json$/,
+  /* DE HERSTELWACHTRIJ. Gegenereerde uitvoer van ketenstap
+     `herstelwachtrij.mjs --schrijf`: per live URL de laatst goedgekeurde HTML
+     wanneer de nieuwe kandidaat poort 11 niet haalt. Zonder deze regel breekt
+     grendel 3 ("alleen het eigen record en gegenereerde uitvoer zijn
+     gewijzigd") elke autonome publicatie af zodra er één pagina wordt
+     vastgehouden — en dat is precies de ronde die hij moet redden. */
+  /^data\/seo\/herstelwachtrij\.json$/,
   /* EN NOG TWEE REGISTERS, OM PRECIES DEZELFDE REDEN ALS DE DRIE HIERBOVEN.
      Gemeten op 8 december 2026: de integratietoets
      `publicatie-live-verificatie.test.ts` liet de echte keten lopen en brak af

@@ -88,24 +88,33 @@ concurrency:
   group: brondata-actualisatie
   cancel-in-progress: false
 
+# MINIMALE RECHTEN VOOR DE STANDAARDTOKEN — HET ECHTE WERK DOET EEN EIGEN
+# CREDENTIAL.
+#
+# HIER STOND `contents: write`, `pull-requests: write` EN `actions: write`, met
+# als grond dat `workflow_dispatch` de uitzondering zou zijn op de regel dat
+# GITHUB_TOKEN geen werkstromen start. Die aanname is NOOIT BEVESTIGD: de
+# dispatchregel werd in geen enkele ronde bereikt, want de keten viel ervoor om
+# (48862436574 en 48935594686, beide op poort 11).
+#
+# uitgifte.yml heeft hetzelfde probleem al OPGELOST, en zegt in zijn kop
+# waarom: "EEN PUSH OF PULL REQUEST DIE MET DE STANDAARD GITHUB_TOKEN WORDT
+# GEMAAKT, START GEEN WORKFLOWS. GitHub doet dat met opzet, om oneindige ketens
+# te voorkomen. Gevolg hier: de drie VERPLICHTE checks van poort.yml zouden
+# nooit lopen, de pull request zou blijven staan op 'Expected — Waiting for
+# status to be reported', en mergen zou — terecht — onmogelijk zijn."
+#
+# Daarom doet deze werkstroom nu hetzelfde als haar zustertak: de checkout, de
+# push en de pull request lopen via UITGIFTE_TOKEN, een BEGRENSDE credential op
+# alleen deze repository die daar al voor bestaat en al in gebruik is. Dat is
+# hergebruik van bestaande rechten en geen uitbreiding — en het SMALT de rechten
+# van de standaardtoken in: die hoeft nu alleen nog te lezen.
+#
+# `actions: write` is daarmee niet meer nodig: de poort start vanzelf op
+# `on: pull_request` zodra de PR van een eigen identiteit komt. Er wordt dus
+# niets meer gedispatcht.
 permissions:
-  contents: write
-  pull-requests: write
-  # DE KWALITEITSPOORT ZELF STARTEN, EN WAAROM DAT RECHT HIER STAAT.
-  # Een pull request die met de ingebouwde GITHUB_TOKEN wordt geopend, start
-  # geen `on: pull_request`-werkstromen — GitHub belet zo dat een werkstroom
-  # zichzelf eindeloos start. Maar `workflow_dispatch` is volgens de
-  # documentatie juist de uitzondering op die regel, en poort.yml draagt die
-  # trigger al. Met `actions: write` kan deze werkstroom de poort dus zelf op
-  # de eigen branch starten, en dan draaien de drie VERPLICHTE checks op de
-  # commit van deze PR.
-  #
-  # OF DAT WERKELIJK ZO IS, IS HIER DE METING. De stap hieronder dispatcht en
-  # kijkt daarna of er een run is bijgekomen; hij MELDT de uitkomst en laat de
-  # werkstroom niet vallen. Werkt het, dan is `UITGIFTE_TOKEN` voor diezelfde
-  # reden niet meer nodig in uitgifte.yml — en dat is de enige reden dat die
-  # credential daar bestaat (zie de kop van uitgifte.yml).
-  actions: write
+  contents: read
 
 jobs:
   actualiseren:
@@ -144,7 +153,14 @@ jobs:
       VLAG_AUTHORITY_PRODUCTEN: ${{ vars.VLAG_AUTHORITY_PRODUCTEN || 'uit' }}
 
     steps:
+      # DE CHECKOUT KRIJGT UITGIFTE_TOKEN, en dat is de kern van de reparatie.
+      # `actions/checkout` zet de meegegeven token in de git-credentials, dus
+      # de PUSH van de brondata-tak komt van DIE identiteit. Daarmee is de
+      # pull request die erop volgt niet van github-actions[bot] maar van een
+      # eigen identiteit, en start `on: pull_request` in poort.yml wél.
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.UITGIFTE_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
@@ -358,7 +374,7 @@ jobs:
       - name: Een branch, een commit en een pull request
         if: steps.diff.outputs.veranderd == 'ja' && env.DROOG != 'ja'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.UITGIFTE_TOKEN }}
           # ELKE WAARDE VIA `env` EN GEEN ENKELE `${{ }}` IN HET RUN-BLOK.
           # `intelligence/ops/werkstroompoort.mjs` weigert dat, en met recht:
           # Actions vouwt een expressie uit vóór de shell hem ziet, ook in een

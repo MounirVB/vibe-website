@@ -124,7 +124,29 @@ const stappen = [
     toelichting: 'de gekozen terreinen verantwoorden onder het vrijgavebeleid',
   },
   { naam: 'bouw-routes', netwerk: false },
-  { naam: 'genereer', netwerk: false },
+  { naam: 'genereer', netwerk: false, args: ['--negeer-wachtrij'], toelichting: 'pass 1 — de kandidaat van elke route, wachtrij genegeerd zodat zij meetbaar is' },
+  /* ---- DE HERSTELWACHTRIJ, TUSSEN TWEE GENERATORPASSEN ----
+     Pass 1 hierboven schrijft de KANDIDAAT van elke route. Deze stap meet die
+     boom met exact de definitie van poort 11 en houdt elke LIVE URL vast
+     waarvan de kandidaat de drempel niet haalt; pass 2 schrijft voor die
+     routes de goedgekeurde bytes terug.
+
+     WAAROM TUSSEN TWEE PASSEN. De wachtrij moet de kandidaten MEten voordat zij
+     kan besluiten, en de generator mag het grootboek voor een vastgehouden
+     route niet bijwerken — anders krijgt die route de hash en de datum van de
+     kandidaat terwijl er oude bytes op schijf komen. Renderen kost 957 ms, dus
+     de tweede pas is goedkoop.
+
+     GEMETEN AANLEIDING: ronde 48862436574 en 48935594686 vielen allebei op
+     poort 11 (0,6148 en 0,6090) op LIVE paren, en de hele ronde ging verloren
+     inclusief de daklaagvoortgang. Deze stap laat de rest van de ronde door. */
+  {
+    naam: 'herstelwachtrij',
+    netwerk: false,
+    args: ['--schrijf'],
+    toelichting: 'houdt een live URL op haar goedgekeurde versie als de kandidaat poort 11 niet haalt',
+  },
+  { naam: 'genereer', netwerk: false, toelichting: 'pass 2 — de wachtrij toegepast' },
   { naam: 'herstel-bestaand', netwerk: false },
   /* ---- de integratie, en de twee classificatieruns eromheen ----
      Zie de kop van dit bestand voor de meting die deze drie stappen heeft
