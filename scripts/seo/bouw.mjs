@@ -100,6 +100,29 @@ const stappen = [
      ernaast. Gemeten duur: 49 s voor 3.646 kandidaten, twee drempels. */
   { naam: 'kies-terreinen', netwerk: false, args: ['--schrijf'], toelichting: 'welke bedrijventerreinen een eigen pagina krijgen' },
   { naam: 'kies-kandidaten', netwerk: false, args: ['--schrijf'], toelichting: 'welke pSEO-kandidaten alle acht poorten halen' },
+  /* ---- DE VRIJGAVE, EN ZIJ STAAT HIER OM DE LAATSTE MENSENHAND WEG TE HALEN ----
+     GEMETEN OP 11 DECEMBER 2026 OP PR #100: het publicatiecontract faalde met
+     "50 zonder verantwoording". Elke nieuwe terreinroute op INDEX heeft een
+     vrijgaveregel nodig, en die werden met de hand geschreven — dus bleef er na
+     elke nachtelijke ronde een menselijke handeling nodig om goedgekeurde
+     pagina's live te krijgen. De definitieve directiebesluiten van 9 december
+     2026 verbieden juist die structurele handeling.
+
+     DEZE STAP VERLAAGT GEEN DREMPEL. Zij geeft alleen routes vrij die
+     `kies-terreinen` hierboven al op INDEX heeft gezet, en zij doet dat
+     uitsluitend wanneer `_autovrijgave.aan` in het MENSENBESTAND
+     data/seo/publicatiebesluit.json waar is. Staat dat uit, dan schrijft zij
+     niets en faalt het publicatiecontract weer op "zonder verantwoording" —
+     precies zoals het hoort.
+
+     Zij schrijft NOOIT in publicatiebesluit.json; dat blijft mensenwerk. Haar
+     eigen bestand is data/seo/vrijgave-keten.json. */
+  {
+    naam: 'vrijgeven-terreinen',
+    netwerk: false,
+    args: ['--synchroniseer', '--schrijf'],
+    toelichting: 'de gekozen terreinen verantwoorden onder het vrijgavebeleid',
+  },
   { naam: 'bouw-routes', netwerk: false },
   { naam: 'genereer', netwerk: false },
   { naam: 'herstel-bestaand', netwerk: false },

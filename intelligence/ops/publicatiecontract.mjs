@@ -114,6 +114,66 @@ for (const b of nieuwsBestandnamen) {
   if (!nieuwsPerRoute.has(route)) nieuwsPerRoute.set(route, { bestand: b, inhoud: j });
 }
 
+/* ============================================================================
+   DE VRIJGAVE KOMT UIT TWEE BESTANDEN, EN DAT IS EEN VEILIGHEIDSKEUZE
+   ----------------------------------------------------------------------------
+   Tot 11 december 2026 stond elke vrijgave in data/seo/publicatiebesluit.json
+   en moest een mens die regel schrijven. Gemeten gevolg op PR #100: de poort
+   faalde met "50 zonder verantwoording" en er was een handmatige stap nodig om
+   goedgekeurde pagina's live te krijgen. De definitieve directiebesluiten van
+   9 december 2026 verbieden juist die structurele handeling.
+
+   HET BESTAND MACHINESCHRIJFBAAR MAKEN WAS DE VERKEERDE OPLOSSING.
+   publicatiebesluit.json draagt ook `vastgehouden`, `ingetrokken` en met de
+   hand geschreven redenen; op TOEGESTAAN_GEGENEREERD zetten geeft de keten
+   daar allemaal schrijfrecht, en dat is een echte veiligheidseigenschap
+   inleveren voor een ander probleem. Daarom twee bestanden:
+
+     publicatiebesluit.json   mensenwerk. Draagt `_autovrijgave` met `aan` en
+                              `versie`: ÉÉN menselijk besluit met een versie.
+     vrijgave-keten.json      machineschrijfbaar, door
+                              scripts/seo/vrijgeven-terreinen.mjs
+                              --synchroniseer.
+
+   DE KETENREGELS TELLEN ALLEEN ALS HET BELEID DAT TOESTAAT. Staat
+   `_autovrijgave.aan` niet op true, dan worden zij genegeerd en valt elke route
+   die alleen daar staat terug op "zonder verantwoording". Zo blijft het een
+   menselijk besluit of de keten mag publiceren, zonder dat een mens per pagina
+   iets doet.
+
+   Dit is dezelfde vorm die toets 1 hierboven al handhaaft voor nieuws: "een
+   mens met naam, OF het beleid met zijn versie".
+   ========================================================================== */
+function leesVrijgave({ wortel = WORTEL } = {}) {
+  const besluitPad = resolve(wortel, "data", "seo", "publicatiebesluit.json");
+  const besluit = existsSync(besluitPad) ? JSON.parse(readFileSync(besluitPad, "utf8")) : {};
+  const ketenPad = resolve(wortel, "data", "seo", "vrijgave-keten.json");
+  const keten = existsSync(ketenPad) ? JSON.parse(readFileSync(ketenPad, "utf8")) : null;
+
+  const beleid = besluit._autovrijgave || null;
+  const aan = beleid?.aan === true && String(beleid?.versie || "").trim() !== "";
+  const ketenVrij = aan ? (keten?.vrijgegeven ?? {}) : {};
+  const ketenIngetrokken = aan ? (keten?.ingetrokken ?? {}) : {};
+
+  let ketenWaarom = null;
+  if (keten && !aan) {
+    ketenWaarom = "vrijgave-keten.json bestaat maar `_autovrijgave` staat niet aan in "
+      + "publicatiebesluit.json, dus die regels tellen niet";
+  }
+
+  return {
+    besluit,
+    /* De mensenregels gaan VOOROP: zou een route in beide staan, dan is de
+       menselijke verantwoording de geldende. */
+    vrijgegeven: { ...ketenVrij, ...(besluit.vrijgegeven ?? {}) },
+    ingetrokken: { ...ketenIngetrokken, ...(besluit.ingetrokken ?? {}) },
+    mensAantal: Object.keys(besluit.vrijgegeven ?? {}).length,
+    ketenAantal: Object.keys(ketenVrij).length,
+    ketenAan: aan,
+    ketenWaarom,
+  };
+}
+
 const ISO_DATUM = /^\d{4}-\d{2}-\d{2}$/;
 
 /* De twee risicoklassen die een beleidsgoedkeuring mag dragen. 'hoog' staat
@@ -313,8 +373,7 @@ function onverantwoordeGoedkeuring(j) {
   const regioIndex = routes.filter((r) => r.soort === "regio" && r.staat === "INDEX").length;
 
   /* De toets die niet op een getal leunt. */
-  const besluitPad = resolve(WORTEL, "data", "seo", "publicatiebesluit.json");
-  const besluit = existsSync(besluitPad) ? JSON.parse(readFileSync(besluitPad, "utf8")) : { vrijgegeven: {} };
+  const { besluit, vrijgegeven: vrijgegevenAlles, ketenAantal, ketenWaarom } = leesVrijgave();
   const projGeoPad = resolve(WORTEL, "data", "bewijs", "projecten-geo.json");
   const projGeo = existsSync(projGeoPad) ? JSON.parse(readFileSync(projGeoPad, "utf8")).per_gemeente : {};
   const gemeentenPad = resolve(WORTEL, "data", "geo", "gemeenten.json");
@@ -328,7 +387,7 @@ function onverantwoordeGoedkeuring(j) {
     if (r.subsoort === "wortel") continue;
     if (r.subsoort === "gemeente") {
       const heeftProject = (projGeo[r.gemeentecode] || []).length > 0;
-      if (!heeftProject && !besluit.vrijgegeven?.[r.route]) onverantwoord.push(r.route);
+      if (!heeftProject && !vrijgegevenAlles[r.route]) onverantwoord.push(r.route);
     } else if (r.subsoort === "provincie") {
       /* Een provinciehub mag op eigen werk of als ouder van een
          vrijgegeven gemeente; beide zijn verantwoord. */
@@ -336,17 +395,19 @@ function onverantwoordeGoedkeuring(j) {
         (x) => x.subsoort === "gemeente" && x.provinciecode === r.provinciecode && x.staat === "INDEX",
       );
       if (!provHeeftWerk.has(r.provinciecode) && !kinderen) onverantwoord.push(r.route);
-    } else if (!besluit.vrijgegeven?.[r.route]) {
+    } else if (!vrijgegevenAlles[r.route]) {
       onverantwoord.push(r.route);
     }
   }
-  const vrijgegevenAantal = Object.keys(besluit.vrijgegeven || {}).length;
+  const vrijgegevenAantal = Object.keys(vrijgegevenAlles).length;
   toets(
     "geen regionale route op INDEX zonder verantwoording (eigen project of een regel in publicatiebesluit.json)",
     onverantwoord.length === 0,
     onverantwoord.length
       ? `${onverantwoord.length} zonder verantwoording: ${onverantwoord.slice(0, 5).join(", ")}`
-      : `${regioIndex} op INDEX · ${regioPending} PENDING · ${vrijgegevenAantal} regel(s) in publicatiebesluit.json`,
+      : `${regioIndex} op INDEX · ${regioPending} PENDING · ${vrijgegevenAantal} regel(s) vrijgave`
+        + ` (${vrijgegevenAantal - ketenAantal} door een mens, ${ketenAantal} door de keten)`
+        + (ketenWaarom ? ` — LET OP: ${ketenWaarom}` : ""),
   );
 
   /* Andersom óók: een regel in het besluit die niet tot een INDEX-route
@@ -354,7 +415,7 @@ function onverantwoordeGoedkeuring(j) {
      omdat de route niet meer bestaat na een gemeentelijke herindeling.
      Dan staat er een belofte in het besluit die de site niet nakomt. */
   const register = new Map(routes.map((r) => [r.route, r]));
-  const nietGeland = Object.keys(besluit.vrijgegeven || {}).filter((r) => register.get(r)?.staat !== "INDEX");
+  const nietGeland = Object.keys(vrijgegevenAlles).filter((r) => register.get(r)?.staat !== "INDEX");
   toets(
     "elke regel in publicatiebesluit.json heeft ook echt een pagina opgeleverd",
     nietGeland.length === 0,
@@ -527,9 +588,9 @@ function onverantwoordeGoedkeuring(j) {
      bestaande NOINDEX-doorverwijsstubs dat doen. */
   const NAAM = "geen gepubliceerde URL verdwijnt zonder een regel in publicatiebesluit.json `ingetrokken`";
 
-  const besluitPad = resolve(WORTEL, "data", "seo", "publicatiebesluit.json");
-  const besluit = existsSync(besluitPad) ? JSON.parse(readFileSync(besluitPad, "utf8")) : {};
-  const ingetrokken = besluit.ingetrokken ?? {};
+  /* Ook `ingetrokken` komt uit beide bestanden; de keten neemt haar eigen
+     vrijgaven terug in haar eigen bestand. Zie leesVrijgave(). */
+  const { ingetrokken } = leesVrijgave();
 
   /* maxBuffer MOET omhoog. data/seo/routes.json is 2.356.065 bytes (2,25
      MiB) en de standaard maxBuffer van execFileSync is 1 MiB, dus

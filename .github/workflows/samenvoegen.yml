@@ -1,0 +1,167 @@
+# ============================================================================
+# SAMENVOEGEN — DE LAATSTE SCHAKEL VAN DE AUTONOME KETEN
+# ----------------------------------------------------------------------------
+# WAT HIER WERD OPGELOST, EN HET IS GEMETEN.
+#
+# De keten liep tot 11 december 2026 tot en met een GEOPENDE pull request en
+# stopte daar. `uitrol.yml` rolt daarna wel zelfstandig uit — bewezen op run
+# 48744163242, acht stappen success — maar alleen op een PUSH NAAR MAIN, en die
+# push kwam er niet zonder mensenhand. De definitieve directiebesluiten van
+# 9 december 2026: "Een open pull request is geen publicatie. Er mag geen
+# structurele menselijke handeling meer nodig zijn om goedgekeurde content live
+# te brengen."
+#
+# WAAROM DIT EEN EIGEN WERKSTROOM IS EN GEEN STAP IN brondata.yml.
+# `brondata.yml` heeft `timeout-minutes: 60`, en de drie vereiste controles
+# duren samen LANGER dan dat — gemeten op PR #100: Release 1b was na 75 minuten
+# nog niet klaar. Binnen de brondata-run wachten kan dus niet; de run zou in
+# zijn eigen timeout vallen en de voortgang weggooien, precies zoals op
+# 10 december gebeurde toen `--max 600` de daklaag halverwege afkapte.
+# Daarom wacht deze werkstroom niet, maar WORDT HIJ GEWEKT op het moment dat de
+# poort klaar is.
+#
+# WAAROM DIT GEEN OMZEILING IS. Deze werkstroom merget niets op eigen gezag:
+# hij leest de check-runs die de ECHTE Kwaliteitspoort op de ECHTE head-sha
+# heeft achtergelaten en eist dat alle drie de vereiste contexten op `success`
+# staan. Zijn ze dat niet, dan doet hij niets en zegt hij wat er ontbrak. De
+# takbescherming op main blijft onverkort gelden (`enforce_admins: true`,
+# `strict: true`); deze werkstroom gebruikt geen admin-override en kan dat ook
+# niet.
+#
+# DE OPEN MEETVRAAG, EN ZIJ STAAT HIER OMDAT ZIJ NOG NIET IS GEMETEN.
+# Een pull request die met de ingebouwde `GITHUB_TOKEN` wordt geopend, start
+# geen `on: pull_request`-runs; GitHub belet zo dat een werkstroom zichzelf
+# eindeloos start. `brondata.yml` doet daarom een `workflow_dispatch` op
+# poort.yml, en `workflow_dispatch` hoort daarop de documenteerde uitzondering
+# te zijn. DAT IS IN DEZE REPOSITORY NOG NIET BEWEZEN: de laatste geslaagde
+# brondata-ronde (48436276368, 10 december 2026) had nul gewijzigde bestanden
+# en kwam dus nooit bij die regel. De eerste ronde met echte wijzigingen meet
+# het, en `brondata.yml` drukt daarvoor al `dispatch=ja/nee` en het aantal runs
+# op de tak af. Lukt de dispatch niet, dan blijft de PR geopend staan en is er
+# een token van een eigen identiteit nodig; dat is dan een meting en geen
+# vermoeden.
+# ============================================================================
+name: Samenvoegen
+
+on:
+  workflow_run:
+    workflows: ["Kwaliteitspoort"]
+    types: [completed]
+
+# Alleen wat nodig is om een pull request te mergen. Geen packages, geen
+# deployments, geen actions.
+permissions:
+  contents: write
+  pull-requests: write
+
+# EEN MERGE PER TAK, EN NIET AFBREKEN. Twee gelijktijdige merges op dezelfde
+# tak zouden elkaars sha onder de voeten weghalen; `cancel-in-progress: false`
+# omdat een half afgebroken merge erger is dan een die wacht.
+concurrency:
+  group: samenvoegen-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  samenvoegen:
+    name: De groene brondata-PR samenvoegen
+    runs-on: ubuntu-latest
+    # ALLEEN DE TAKKEN VAN DE KETEN. Een mens die op zijn eigen tak werkt, wil
+    # geen werkstroom die zijn PR achter zijn rug om merget.
+    if: startsWith(github.event.workflow_run.head_branch, 'brondata/')
+    timeout-minutes: 10
+    steps:
+      - name: De tak, de sha en de vereiste controles beoordelen
+        id: beoordelen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAK: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          POORT_UITKOMST: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          echo "tak ${TAK} · sha ${SHA} · poort ${POORT_UITKOMST}"
+
+          # DE VEREISTE CONTEXTEN WORDEN UIT DE TAKBESCHERMING GELEZEN en niet
+          # hier herhaald. Stond de lijst hier als literal, dan zou een
+          # wijziging in de bescherming deze werkstroom stil laten mergen op
+          # een verouderde eis — precies de dubbeling die §1 verbiedt.
+          if ! gh api "repos/${REPO}/branches/main/protection" \
+               --jq '.required_status_checks.contexts[]' > vereist.txt 2>/dev/null; then
+            echo "DE TAKBESCHERMING IS NIET TE LEZEN; er wordt niets gemerged."
+            echo "klaar=nee" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "vereiste contexten:"
+          sed 's/^/  /' vereist.txt
+
+          gh api "repos/${REPO}/commits/${SHA}/check-runs" --paginate \
+            --jq '.check_runs[] | [.name, .status, (.conclusion // "-")] | @tsv' > runs.tsv
+          echo "check-runs op deze sha:"
+          sed 's/^/  /' runs.tsv
+
+          ontbreekt=0
+          while IFS= read -r ctx; do
+            [ -n "${ctx}" ] || continue
+            # De LAATSTE regel per naam telt: een herhaalde run overschrijft een
+            # eerdere uitkomst, en anders zou een oude failure blijven plakken.
+            uitkomst="$(awk -F'\t' -v n="${ctx}" '$1==n {s=$2; c=$3} END {print s "/" c}' runs.tsv)"
+            echo "  ${ctx} -> ${uitkomst}"
+            if [ "${uitkomst}" != "completed/success" ]; then
+              ontbreekt=$((ontbreekt+1))
+            fi
+          done < vereist.txt
+
+          if [ "${ontbreekt}" -ne 0 ]; then
+            echo "NIET SAMENGEVOEGD: ${ontbreekt} vereiste controle(s) staan niet op success."
+            echo "klaar=nee" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "klaar=ja" >> "${GITHUB_OUTPUT}"
+
+      - name: Samenvoegen
+        if: steps.beoordelen.outputs.klaar == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAK: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          nummer="$(gh pr list --repo "${REPO}" --head "${TAK}" --base main \
+            --state open --json number --jq '.[0].number // empty')"
+          if [ -z "${nummer}" ]; then
+            echo "Geen open pull request van ${TAK} naar main; niets te doen."
+            exit 0
+          fi
+
+          # DE SHA MOET NOG DEZELFDE ZIJN. Is er na de poort nog een commit
+          # bijgekomen, dan zijn de groene controles niet van de stand die
+          # gemerged zou worden.
+          kop="$(gh pr view "${nummer}" --repo "${REPO}" --json headRefOid --jq .headRefOid)"
+          if [ "${kop}" != "${SHA}" ]; then
+            echo "De PR staat nu op ${kop} en de poort keurde ${SHA}; niets gemerged."
+            exit 0
+          fi
+
+          echo "PR #${nummer} wordt samengevoegd."
+          gh pr merge "${nummer}" --repo "${REPO}" --squash --delete-branch
+          echo "SAMENGEVOEGD: PR #${nummer} op ${SHA}."
+          echo "De uitrol naar productie loopt hierna via .github/workflows/uitrol.yml,"
+          echo "die op een push naar main start."
+
+      - name: Wat er is gebeurd
+        if: always()
+        env:
+          TAK: ${{ github.event.workflow_run.head_branch }}
+          KLAAR: ${{ steps.beoordelen.outputs.klaar }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Samenvoegen"
+            echo ""
+            echo "| wat | waarde |"
+            echo "|---|---|"
+            echo "| tak | ${TAK} |"
+            echo "| alle vereiste controles groen | ${KLAAR:-onbekend} |"
+          } >> "${GITHUB_STEP_SUMMARY}"

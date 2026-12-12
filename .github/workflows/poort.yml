@@ -27,11 +27,34 @@ name: Kwaliteitspoort
 on:
   pull_request:
     branches: [main]
-  push:
-    branches:
-      - "feat/**"
-      - "fix/**"
-      - "seo/**"
+  # ══ DE PUSH-TRIGGER IS WEG, EN DAT IS GEEN VERMINDERDE DEKKING ═════════════
+  # Hier stond `push: [feat/**, fix/**, seo/**]`. Een tak met een OPEN pull
+  # request raakte daardoor BEIDE triggers, en GitHub startte twee volledige
+  # runs van dezelfde vier jobs op dezelfde sha.
+  #
+  # GEMETEN OP 11 EN 12 DECEMBER 2026, en het werd fataal in plaats van alleen
+  # verspillend:
+  #   PR #100 (1.646 pagina's)  48783000466 + 48783012991  Release 2 1h33m
+  #   PR #101 (2.191 pagina's)  48822331726 + 48822488313  Release 2 3h27m
+  #                             en Release 1 viel op 6h00m15s — de HARDE
+  #                             zeslimietgrens van GitHub, op beide runs.
+  # Acht zware jobs in plaats van vier, op dezelfde runnerpool, bij een suite
+  # waarvan `qa-lastmod` de hele keten acht keer bouwt.
+  #
+  # WAAROM DIT VEILIG IS. `pull_request` vuurt ook op `synchronize`, dus elke
+  # push naar een tak MET een PR wordt nog precies zo gekeurd — zelfde vier
+  # jobs, zelfde namen, zelfde drie vereiste contexten. Wat wegvalt is de
+  # TWEEDE run van dezelfde commit.
+  #
+  # WAT ER VERANDERT VOOR EEN TAK ZONDER PR: die krijgt geen poort meer tenzij
+  # iemand hem dispatcht. `workflow_dispatch` hieronder blijft daarvoor staan.
+  # De nachtelijke keten raakt dit niet: `brondata/**` stond nooit in deze
+  # lijst en start de poort met een expliciete dispatch.
+  #
+  # NIET GEDAAN, EN MET REDEN: één van de twee runs annuleren. De vereiste
+  # contexten worden op NAAM op de head-sha gematcht, en een geannuleerde
+  # context die later binnenkomt dan de geslaagde blokkeert de merge. Een
+  # optimalisatie die de merge kan blokkeren is duurder dan de verdubbeling.
   workflow_dispatch:
 
 # Minimale rechten. Een werkstroom die alleen test hoeft niets te
