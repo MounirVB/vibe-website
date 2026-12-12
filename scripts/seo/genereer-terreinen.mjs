@@ -106,6 +106,7 @@ import {
 import { PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { dakRegels, dakBron } from './lib/dakvlakken.mjs';
 import { profielzinnen } from './lib/terreinprofiel.mjs';
+import { PLAATSHOUDER as VINGER_PLAATSHOUDER } from './lib/vingerafdruk.mjs';
 
 /* ── DE GEMEENTECONTEXT, EN WAAROM ZIJ ER BIJ MOET ──────────────────────────
    §3 van de opdracht somt op wat een terreinpagina moet dragen, en vier van die
@@ -1153,7 +1154,32 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
         ...(heeftGemeentepagina ? [{ naam: g.naam, route: gemeenteroute }] : []),
       ],
       kruimelLabel: naam,
-      gewijzigd: reg._gegenereerd,
+      /* DE WIJZIGINGSDATUM KOMT UIT DE VINGERAFDRUK, NIET UIT DE ROUTESET.
+         HIER STOND `reg._gegenereerd`, EN DAT WAS EEN GEMETEN DEFECT. Die
+         datum schuift op bij ELKE routesetwijziging (bouw-routes.mjs), en zij
+         zat IN de bytes die `vingers.verwerk()` hasht. Gevolg: één terrein dat
+         erbij komt of afvalt veranderde de hash van ALLE terreinpagina's, dus
+         kreeg elke terreinpagina een nieuwe lastmod terwijl haar inhoud
+         ongemoeid was. Gemeten in data/seo/vingerafdrukken.json op
+         2026-12-12: 1.739 terreinrijen stonden alle op 2026-12-11, de datum
+         van de routeset, tegen 181 op 12-07 en 176 op 12-08.
+
+         Dat is precies de fout waarvoor qa-lastmod.mjs bestaat — zie de kop
+         daar over b2de0c4, waar 34 sitemapregels hun datum uit een squash
+         haalden — en genereer.mjs:239 draagt er een tweede geval van ("alle
+         346 kregen daardoor gewijzigd = 2026-10-12").
+
+         ALLE VIJF ANDERE PAGINAFAMILIES DOEN HET AL GOED: genereer.mjs zet op
+         de regels 690, 965, 1083, 1544 en 1684 `VINGER_PLAATSHOUDER`. De
+         vingerafdrukmodule hasht de uitvoer MET die plaatshouder op de plek
+         van de datum en vult de datum daarna pas in (vingerafdruk.mjs:18-30,
+         86, 103-129), zodat de hash datumonafhankelijk is en de datum alleen
+         beweegt wanneer de INHOUD beweegt. De terreinfamilie sloot daar als
+         enige op aan met een kant-en-klare datum, en omzeilde het mechanisme
+         daarmee volledig.
+
+         Deze regel zet haar op hetzelfde mechanisme als de rest. */
+      gewijzigd: VINGER_PLAATSHOUDER,
       extraKnopen: [
         dienst(url(t.route), {
           naam: `Energieadvies voor ${naam}`,
