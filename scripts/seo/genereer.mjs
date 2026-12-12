@@ -287,8 +287,27 @@ const geschreven = [];
    bouwt een proefrepo ZONDER de gegenereerde mappen; daar bestaat het
    goedgekeurde bestand niet. `data/` wordt wél gekopieerd, dus de wachtrij
    reist mee en de uitkomst blijft een pure functie van gecommitte invoer. */
-const vastgehouden = vastgehoudenRoutes();
-if (vastgehouden.size) {
+/* ══ PASS 1 NEGEERT DE WACHTRIJ, PASS 2 PAST HAAR TOE ══════════════════════
+   EN DAT IS EEN GEMETEN FOUT UIT DE EERSTE VERSIE. Zonder dit onderscheid is
+   het besluit CIRCULAIR: pass 1 schreef dan al de vastgehouden versies, de
+   wachtrijstap mat die boom, zag nul overtredende paren, concludeerde dat de
+   kandidaten genezen waren, leegde de wachtrij — en pass 2 schreef de
+   kandidaten terug. Gemeten uitkomst: `EINDOORDEEL POORT = FAIL`, en vier
+   bestanden gewijzigd op een gecommitte boom.
+
+   "Nul overtredende paren" betekent namelijk "deze boom is groen", niet "de
+   kandidaat is nu aanvaardbaar". Om te beoordelen of een vastgehouden
+   kandidaat ONDERSCHEIDEND genoeg is geworden, moet de wachtrijstap de
+   KANDIDAAT meten — en die staat er alleen als pass 1 de wachtrij negeert.
+
+   Zo werkt het herstel uit §3 ook echt: de kandidaat wordt elke ronde opnieuw
+   gebouwd en gemeten, en zodra hij de drempel haalt verdwijnt de route uit de
+   wachtrij en publiceert zijn nieuwe versie. */
+const NEGEER_WACHTRIJ = process.argv.includes('--negeer-wachtrij');
+const vastgehouden = NEGEER_WACHTRIJ ? new Map() : vastgehoudenRoutes();
+if (NEGEER_WACHTRIJ) {
+  console.log('  herstelwachtrij: GENEGEERD (pass 1 — de kandidaten moeten meetbaar zijn)');
+} else if (vastgehouden.size) {
   console.log(`  herstelwachtrij: ${vastgehouden.size} route(s) houden hun goedgekeurde versie`);
 }
 

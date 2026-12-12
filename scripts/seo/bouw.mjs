@@ -124,7 +124,7 @@ const stappen = [
     toelichting: 'de gekozen terreinen verantwoorden onder het vrijgavebeleid',
   },
   { naam: 'bouw-routes', netwerk: false },
-  { naam: 'genereer', netwerk: false, toelichting: 'pass 1 — de kandidaat van elke route' },
+  { naam: 'genereer', netwerk: false, args: ['--negeer-wachtrij'], toelichting: 'pass 1 — de kandidaat van elke route, wachtrij genegeerd zodat zij meetbaar is' },
   /* ---- DE HERSTELWACHTRIJ, TUSSEN TWEE GENERATORPASSEN ----
      Pass 1 hierboven schrijft de KANDIDAAT van elke route. Deze stap meet die
      boom met exact de definitie van poort 11 en houdt elke LIVE URL vast
