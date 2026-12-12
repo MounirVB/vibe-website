@@ -37,6 +37,7 @@
    vastgehouden of nieuw, gaat daarna door poort 11 heen.
    ========================================================================== */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,7 +96,6 @@ function liveRoutes() {
 
 const argv = process.argv.slice(2);
 const SCHRIJF = argv.includes('--schrijf');
-const datum = process.env.ROUTES_DATUM || new Date().toISOString().slice(0, 10);
 
 const reg = JSON.parse(readFileSync(resolve(WORTEL, 'data', 'seo', 'routes.json'), 'utf8'));
 const index = (reg.routes || []).filter((r) => r.staat === 'INDEX');
@@ -149,7 +149,7 @@ if (live === null) {
     console.log(`\n  HERSTELD: ${Object.keys(bestaand.routes).length} route(s) stonden vast en `
       + 'niets overtreedt meer; de wachtrij wordt geleegd zodat hun kandidaat publiceert.');
     if (SCHRIJF) {
-      writeFileSync(WACHTRIJPAD, `${JSON.stringify(maakBestand({ routes: {}, datum, gemeten: { paren, overtredend: 0 } }), null, 2)}\n`);
+      writeFileSync(WACHTRIJPAD, `${JSON.stringify(maakBestand({ routes: {}, gemeten: { paren, overtredend: 0 } }), null, 2)}\n`);
       console.log(`  GESCHREVEN: ${WACHTRIJPAD} — leeg.`);
     }
   } else {
@@ -174,6 +174,8 @@ if (live === null) {
     const vorige = lees()?.routes || {};
     let zonderBytes = 0;
     for (const r of houden) {
+      const kandidaatPad = resolve(WORTEL, bestandVan(r));
+      const kandidaat = existsSync(kandidaatPad) ? readFileSync(kandidaatPad, 'utf8') : null;
       const html = goedgekeurdeBytes(r, { wortel: WORTEL });
       if (html === null) {
         zonderBytes += 1;
@@ -182,9 +184,19 @@ if (live === null) {
       }
       const paar = overtredend.find((p) => p.a === r || p.b === r);
       routes[r] = {
-        sinds: vorige[r]?.sinds || datum,
-        laatst_beoordeeld: datum,
-        pogingen: (vorige[r]?.pogingen || 0) + 1,
+        /* GEEN DATUM EN GEEN TELLER IN DIT BESTAND, en dat is een gemeten eis.
+           Poort "De bouw mag NIET aan de klok hangen" (poort.yml:110-127)
+           draait de hele keten nog een keer met ROUTES_DATUM=2028-04-12 en eist
+           BYTE-IDENTIEKE uitvoer. Een `laatst_beoordeeld: <vandaag>` wordt dan
+           2028-04-12 en een `pogingen: n+1` loopt elke ronde op — gemeten:
+           ` M data/seo/herstelwachtrij.json` met pogingen 1 -> 2, waardoor de
+           reproduceerbaarheidspoort nooit groen kan worden.
+
+           De OUDERDOM van een wachtrijregel is daarom niet hier te lezen maar
+           uit de git-historie van dit bestand, en dat is bovendien een
+           betrouwbaarder spoor: het is niet door een ketenrun te overschrijven.
+           `toezicht.yml` leest hem daar. */
+        kandidaat_vingerafdruk: createHash('sha256').update(kandidaat ?? '').digest('hex').slice(0, 16),
         tegen: paar ? (paar.a === r ? paar.b : paar.a) : null,
         gemeten_jaccard: paar?.jaccard ?? null,
         gemeten_dekking: paar?.dekking ?? null,
@@ -200,7 +212,7 @@ if (live === null) {
     if (zonderBytes) process.exitCode = 1;
     console.log(`\n  unieke redenen       ${new Set(Object.values(routes).map((r) => r.waarom)).size} van ${Object.keys(routes).length}`);
     if (SCHRIJF) {
-      writeFileSync(WACHTRIJPAD, `${JSON.stringify(maakBestand({ routes, datum, gemeten: { paren, overtredend: overtredend.length } }), null, 2)}\n`);
+      writeFileSync(WACHTRIJPAD, `${JSON.stringify(maakBestand({ routes, gemeten: { paren, overtredend: overtredend.length } }), null, 2)}\n`);
       console.log(`  GESCHREVEN: ${WACHTRIJPAD} — ${Object.keys(routes).length} route(s) vastgehouden.`);
     } else {
       console.log(`  DROOGLOOP — niets geschreven: ${WACHTRIJPAD}`);

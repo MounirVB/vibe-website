@@ -120,10 +120,39 @@ describe('de bovengrens', () => {
 
 describe('het bestand dat wordt weggeschreven', () => {
   test('noemt wie het schrijft en wie het leest', () => {
-    const b = maakBestand({ routes: {}, datum: '2026-12-12', gemeten: { paren: 1, overtredend: 0 } });
+    const b = maakBestand({ routes: {}, gemeten: { paren: 1, overtredend: 0 } });
     assert.match(b._geschreven_door, /herstelwachtrij\.mjs/);
     assert.match(b._gelezen_door, /genereer\.mjs/);
-    assert.equal(b._gemeten_op, '2026-12-12');
     assert.deepEqual(b.routes, {});
+  });
+
+  test('draagt GEEN datum en GEEN teller — anders kan de poort nooit groen', () => {
+    /* GEMETEN EIS. De poort "De bouw mag NIET aan de klok hangen"
+       (poort.yml:110-127) draait de hele keten nog een keer met
+       ROUTES_DATUM=2028-04-12 en eist BYTE-IDENTIEKE uitvoer. Een datum in dit
+       bestand wordt dan 2028-04-12 en een oplopende teller verschuift elke
+       ronde: gemeten gaf dat ` M data/seo/herstelwachtrij.json` met pogingen
+       1 -> 2, waardoor de reproduceerbaarheidspoort nooit groen kon worden.
+       De ouderdom van een regel staat daarom in de git-historie. */
+    const rij = {
+      kandidaat_vingerafdruk: 'abc123',
+      tegen: 'bedrijventerreinen/x/y',
+      gemeten_jaccard: 0.61,
+      gemeten_dekking: 0.79,
+      waarom: 'de reden',
+      html: '<html></html>',
+    };
+    const b = maakBestand({ routes: { 'bedrijventerreinen/a/b': rij }, gemeten: { paren: 1, overtredend: 1 } });
+
+    /* De VELDEN tellen, niet de toelichting: `_geen_klok` noemt 2028-04-12 als
+       voorbeeld, en dat is documentatie en geen klokwaarde. Daarom wordt hier
+       op de routes en de meting getoetst. */
+    const velden = JSON.stringify({ routes: b.routes, _gemeten: b._gemeten });
+    assert.ok(!/\d{4}-\d{2}-\d{2}/.test(velden), 'geen ISO-datum in de routes of de meting');
+    assert.ok(!/"sinds"|"pogingen"|"laatst_beoordeeld"/.test(velden), 'geen datum- of tellerveld');
+    assert.equal(b._gemeten_op, undefined, 'geen _gemeten_op in de kop');
+    assert.match(b._geen_klok, /klok/);
+    assert.equal(b.routes['bedrijventerreinen/a/b'].kandidaat_vingerafdruk, 'abc123',
+      'de vingerafdruk van de kandidaat IS deterministisch en hoort er wel in');
   });
 });

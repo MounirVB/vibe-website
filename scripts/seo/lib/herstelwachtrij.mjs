@@ -176,7 +176,7 @@ export function besluit(paren, live) {
 }
 
 /** Het bestand zoals het wordt weggeschreven. */
-export function maakBestand({ routes, datum, gemeten }) {
+export function maakBestand({ routes, gemeten }) {
   return {
     _wat: 'Per route de LAATST GOEDGEKEURDE HTML van een live URL waarvan de nieuwe kandidaat '
       + 'poort 11 niet haalt. De URL blijft live met deze bytes; de kandidaat wacht op betere '
@@ -184,7 +184,10 @@ export function maakBestand({ routes, datum, gemeten }) {
       + 'waarom de bytes hier staan en niet op schijf.',
     _geschreven_door: 'scripts/seo/herstelwachtrij.mjs',
     _gelezen_door: 'scripts/seo/genereer.mjs (schrijft deze bytes in plaats van de kandidaat)',
-    _gemeten_op: datum,
+    _geen_klok: 'Dit bestand draagt met opzet GEEN datum en GEEN teller. De poort "De bouw mag '
+      + 'NIET aan de klok hangen" draait de keten met ROUTES_DATUM=2028-04-12 en eist '
+      + 'byte-identieke uitvoer; een datum of een oplopende teller maakt dat onmogelijk. De '
+      + 'ouderdom van een regel staat in de git-historie van dit bestand.',
     _gemeten: gemeten,
     routes,
   };
@@ -196,7 +199,6 @@ export function samenvatting({ pad = WACHTRIJPAD } = {}) {
   const rijen = Object.entries(j?.routes || {});
   return {
     aantal: rijen.length,
-    oudste: rijen.reduce((o, [, r]) => (!o || (r.sinds && r.sinds < o) ? r.sinds : o), null),
     routes: rijen.map(([r]) => r).sort(),
   };
 }

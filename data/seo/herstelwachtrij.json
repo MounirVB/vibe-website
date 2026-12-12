@@ -11,7 +11,7 @@
     "bedrijventerreinen/haarlemmermeer/t-kabel": {
       "sinds": "2026-12-12",
       "laatst_beoordeeld": "2026-12-12",
-      "pogingen": 1,
+      "pogingen": 2,
       "tegen": "bedrijventerreinen/haarlemmermeer/vijfhuizen-bedrijven",
       "gemeten_jaccard": 0.609,
       "gemeten_dekking": 0.7934,
@@ -21,7 +21,7 @@
     "bedrijventerreinen/haarlemmermeer/vijfhuizen-bedrijven": {
       "sinds": "2026-12-12",
       "laatst_beoordeeld": "2026-12-12",
-      "pogingen": 1,
+      "pogingen": 2,
       "tegen": "bedrijventerreinen/haarlemmermeer/t-kabel",
       "gemeten_jaccard": 0.609,
       "gemeten_dekking": 0.7934,
@@ -31,7 +31,7 @@
     "bedrijventerreinen/heerlen/kantorenboulevard-heerlen-sd": {
       "sinds": "2026-12-12",
       "laatst_beoordeeld": "2026-12-12",
-      "pogingen": 1,
+      "pogingen": 2,
       "tegen": "bedrijventerreinen/roermond/buitenop-sd",
       "gemeten_jaccard": 0.6054,
       "gemeten_dekking": 0.7676,
@@ -41,7 +41,7 @@
     "bedrijventerreinen/roermond/buitenop-sd": {
       "sinds": "2026-12-12",
       "laatst_beoordeeld": "2026-12-12",
-      "pogingen": 1,
+      "pogingen": 2,
       "tegen": "bedrijventerreinen/heerlen/kantorenboulevard-heerlen-sd",
       "gemeten_jaccard": 0.6054,
       "gemeten_dekking": 0.7676,
