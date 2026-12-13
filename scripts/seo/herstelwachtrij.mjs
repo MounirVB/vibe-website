@@ -78,17 +78,59 @@ function maten(a, b) {
   return { jaccard: gedeeld / (a.size + b.size - gedeeld), dekking: gedeeld / klein.size };
 }
 
-/** De routes die LIVE op INDEX staan, van de uitgerolde branch. */
+/** De INDEX-routes uit een routeregister, in de vorm die `besluit()` vraagt. */
+function indexRoutesVan(ruw) {
+  const uit = new Set();
+  for (const r of JSON.parse(ruw).routes || []) if (r.staat === 'INDEX') uit.add(r.route);
+  return uit;
+}
+
+/**
+ * De routes die LIVE op INDEX staan, van de uitgerolde branch. null = niet te
+ * lezen, en dan houdt deze stap met opzet niets vast.
+ *
+ * ══ WAAROM ER EEN AFDRUK NAAST DE REF STAAT, EN HET IS GEMETEN ══════════════
+ *
+ * `git show origin/<uitgerolde branch>` werkt alleen in een werkboom die die
+ * remote-tracking ref KENT. De keten draait ook in KOPIEËN van deze repository
+ * die hem per constructie niet hebben, en daar viel zij om:
+ *
+ *   qa-lastmod.mjs:106-130  `proefrepo()` doet `git init` — geen enkele remote
+ *   uitgifte-keten.test.ts:140-176  een bare `origin` met ALLEEN main
+ *   publicatie-live-verificatie.test.ts:374  dezelfde vorm
+ *
+ * Gemeten in CI-ronde 48949574057 (12 december 2026), drie jobs rood op één en
+ * dezelfde regel: `fatal: invalid object name 'origin/release/productie-20261207'`
+ * uit de proefrepo onder /tmp/vibe-lastmod-herkomst- en uit de sitekopie onder
+ * /tmp/intel-build- — beide een kopie zonder die remote-tracking ref.
+ *
+ * DE AFDRUK VERLAAGT DE NORM NIET, ZIJ VERVOERT HAAR. `SEO_LIVE_ROUTES` wijst
+ * naar een routeregister dat de OUDER van de kopie van de uitgerolde branch
+ * heeft gelezen — dus nog steeds de echte live-stand, alleen in een bestand in
+ * plaats van in een git-ref. Is er geen afdruk en is de ref niet te lezen, dan
+ * blijft de uitkomst `null` en wordt de ronde rood met de reden erbij. Er is
+ * geen pad waarop deze functie een live-stand VERZINT.
+ */
 function liveRoutes() {
+  const afdruk = process.env.SEO_LIVE_ROUTES;
+  if (afdruk) {
+    try {
+      return indexRoutesVan(readFileSync(afdruk, 'utf8'));
+    } catch (e) {
+      /* EEN GEZETTE MAAR ONLEESBARE AFDRUK IS GEEN REDEN OM NAAR DE REF TERUG
+         TE VALLEN. Wie hem zet, beweert dat dit DE live-stand is; is dat
+         bestand kapot, dan is de meting kapot en hoort dat zichtbaar te zijn. */
+      console.error(`  SEO_LIVE_ROUTES=${afdruk} is niet te lezen: ${e.message}`);
+      return null;
+    }
+  }
   try {
     const reg = JSON.parse(readFileSync(resolve(WORTEL, 'data', 'seo', 'productiebranch.json'), 'utf8'));
     const ref = process.env.SEO_LIVE_REF || `origin/${reg.branch}`;
     const ruw = execFileSync('git', ['show', `${ref}:data/seo/routes.json`], {
       cwd: WORTEL, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
     });
-    const uit = new Set();
-    for (const r of JSON.parse(ruw).routes || []) if (r.staat === 'INDEX') uit.add(r.route);
-    return uit;
+    return indexRoutesVan(ruw);
   } catch {
     return null;
   }
@@ -139,6 +181,16 @@ for (const p of overtredend.slice(0, 8)) {
 if (live === null) {
   console.error('\n  De uitgerolde branch is hier niet te lezen. Zonder die meting is niet vast te '
     + 'stellen welke route LIVE staat, en dan mag deze stap niets vasthouden.');
+  /* WAT DE LEZER HIERNA MOET DOEN, want anders is deze regel een doodlopende
+     melding. Draait deze keten in een WERKBOOM, dan hoort de branch uit
+     data/seo/productiebranch.json opgehaald te worden
+     (`git fetch --depth=1 origin refs/heads/<tak>:refs/remotes/origin/<tak>`,
+     zoals poort.yml, brondata.yml en uitgifte.yml dat doen). Draait zij in een
+     KOPIE zonder die ref, dan hoort de ouder de live-stand als afdruk mee te
+     geven via SEO_LIVE_ROUTES. Beide wegen leveren DEZELFDE meting; er is geen
+     weg waarop deze stap een live-stand mag aannemen. */
+  console.error('  Zet SEO_LIVE_ROUTES naar een routeregister van de uitgerolde branch, of haal '
+    + 'die branch in deze werkboom op. Zie de kop van liveRoutes() in dit bestand.');
   process.exitCode = overtredend.length ? 1 : 0;
 } else if (!overtredend.length) {
   const bestaand = lees();

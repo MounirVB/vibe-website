@@ -452,6 +452,57 @@ jobs:
           fi
           echo "lockfile onveranderd na npm ci"
 
+      - name: De uitgerolde branch als afdruk voor de ketenfixtures
+        # ════════════════════════════════════════════════════════════════════
+        # WAT HIER MISGING, EN HET IS GEMETEN IN RONDE 48949574057.
+        #
+        # Drie toetsen van deze job draaien de ECHTE generator in een KOPIE van
+        # deze repository (uitgifte-keten.test.ts:140-176 en
+        # publicatie-live-verificatie.test.ts:374). `scripts/seo/herstelwachtrij.mjs`
+        # moet daar weten welke route live op INDEX staat voordat hij er een mag
+        # vasthouden, en leest dat van de uitgerolde branch uit
+        # data/seo/productiebranch.json. Zo'n kopie heeft die branch per
+        # constructie niet — haar nepremote draagt alleen `main` — en dan geeft
+        # git:
+        #
+        #   fatal: invalid object name 'origin/release/productie-20261207'
+        #
+        # De wachtrij houdt dan met opzet niets vast, de twee botsende paren
+        # blijven staan en de keten stopt. Zo vielen toets 1, 8 en 10 om; toets
+        # 9 viel daar achteraan, want zonder keten komt er geen publicatiecommit
+        # en leest `git show --name-only HEAD` de wortelcommit van de fixture.
+        #
+        # DE AFDRUK VERLAAGT DE NORM NIET, ZIJ VERVOERT HAAR. Dit is de ECHTE
+        # live-stand, gelezen uit de uitgerolde branch, alleen in een bestand in
+        # plaats van in een git-ref. Lukt het ophalen niet, dan wordt
+        # SEO_LIVE_ROUTES NIET gezet, weigert de wachtrij in de kopie precies
+        # zoals zij hoort, en is dat zichtbaar — nooit stil PASS.
+        #
+        # DEZE JOB CHECKT UIT ZONDER `fetch-depth` (regel 434), dus op diepte 1
+        # en zonder andere branches. De release1-job doet dat met
+        # `fetch-depth: 0` en kon de branch WEL lezen ("vast te houden 4" in
+        # dezelfde ronde); hier moet hij er dus expliciet bij worden gehaald.
+        # ════════════════════════════════════════════════════════════════════
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          tak="$(node -e 'process.stdout.write(require("./data/seo/productiebranch.json").branch || "")')"
+          if [ -z "${tak}" ]; then
+            echo "::warning::data/seo/productiebranch.json draagt geen branch; de fixtures krijgen geen afdruk"
+            exit 0
+          fi
+          echo "productiebranch volgens het register: ${tak}"
+          git fetch --depth=1 origin "refs/heads/${tak}:refs/remotes/origin/${tak}" || true
+          if ! git rev-parse --verify "origin/${tak}^{commit}" >/dev/null 2>&1; then
+            echo "::warning::origin/${tak} is hier niet op te halen; de herstelwachtrij houdt in de kopie niets vast"
+            exit 0
+          fi
+          mkdir -p "${RUNNER_TEMP}/livestand"
+          git show "origin/${tak}:data/seo/routes.json" > "${RUNNER_TEMP}/livestand/routes.json"
+          n="$(node -e 'const j=require(process.argv[1]);process.stdout.write(String((j.routes||[]).filter(r=>r.staat==="INDEX").length))' "${RUNNER_TEMP}/livestand/routes.json")"
+          echo "SEO_LIVE_ROUTES=${RUNNER_TEMP}/livestand/routes.json" >> "${GITHUB_ENV}"
+          echo "afdruk van origin/${tak}: ${n} INDEX-routes"
+
       - name: PostgreSQL 17-client installeren
         # De runner heeft standaard de client van Ubuntu, en die is 16.
         # Een pg16-client WEIGERT een pg17-server te dumpen:

@@ -726,10 +726,41 @@ jobs:
         # dus noch de machinesleutel noch de uitgiftetoken staat in de
         # omgeving van de generator. Dat is de hele reden dat de secrets
         # in dit bestand per stap staan en niet op jobniveau.
+        #
+        # DE UITGEROLDE BRANCH KOMT ER EERST BIJ, EN DAT IS EEN GRENDEL EN GEEN
+        # REPARATIE. De keten draait hieronder de herstelwachtrij, en die mag
+        # een botsende pagina alleen vasthouden als zij kan METEN dat de route
+        # live op INDEX staat — zij leest dat van de branch in
+        # data/seo/productiebranch.json. Lukt dat niet, dan houdt zij met opzet
+        # niets vast en stopt de keten op poort 11.
+        #
+        # WAT HIER GEMETEN IS EN WAT NIET. De release1-job van poort.yml checkt
+        # met `fetch-depth: 0` uit en daar kon de wachtrij de branch WEL lezen
+        # (ronde 48949574057: "vast te houden 4"). Stap 4a hierboven gebruikt
+        # dezelfde instelling, dus naar alle waarschijnlijkheid staat de ref er
+        # al. DAT IS NIET HETZELFDE ALS AANGETOOND, en de prijs van deze stap is
+        # één fetch van diepte 1. Zou `fetch-depth` hier ooit veranderen, dan
+        # valt de autonome uitgifte zonder deze regel stil op een pagina die
+        # niets met het artikel te maken heeft.
+        #
+        # `|| true` en een waarschuwing in plaats van een harde fout: lukt het
+        # ophalen niet, dan blijft de wachtrij weigeren en wordt de ronde rood
+        # met de reden erbij. Dezelfde stap staat in poort.yml:537-560 en in
+        # brondata.yml.
         run: |
           set -euo pipefail
           . "${RUNNER_TEMP}/poort.sh"
           stap "4c de generator draaien"
+          tak="$(node -e 'process.stdout.write(require("./data/seo/productiebranch.json").branch || "")')"
+          if [ -n "${tak}" ]; then
+            echo "productiebranch volgens het register: ${tak}"
+            git fetch --depth=1 origin "refs/heads/${tak}:refs/remotes/origin/${tak}" || true
+            git rev-parse --verify "origin/${tak}^{commit}" >/dev/null 2>&1 \
+              && echo "opgehaald: origin/${tak}" \
+              || echo "::warning::origin/${tak} is hier niet op te halen; de herstelwachtrij houdt niets vast"
+          else
+            echo "::warning::data/seo/productiebranch.json draagt geen branch; de wachtrij meldt dat zelf"
+          fi
           node scripts/seo/bouw.mjs --offline
 
       - name: 4d — Committen en pushen

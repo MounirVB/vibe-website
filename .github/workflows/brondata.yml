@@ -283,6 +283,39 @@ jobs:
           set -euo pipefail
           node scripts/seo/haal-dakvlakken.mjs --hervat --schrijf --max 150
 
+      - name: De uitgerolde branch erbij halen
+        # DE KETEN DRAAIT HIERONDER DE HERSTELWACHTRIJ, EN DIE MOET KUNNEN
+        # METEN WELKE ROUTE LIVE STAAT. `scripts/seo/herstelwachtrij.mjs` houdt
+        # een botsende pagina alleen vast als zij live op INDEX staat, en hij
+        # leest dat van de uitgerolde branch uit data/seo/productiebranch.json.
+        # Kan hij die niet lezen, dan houdt hij met opzet NIETS vast en stopt de
+        # keten — terecht, want vasthouden op een gegokte live-set is erger.
+        #
+        # WAAROM DIE GARANTIE HIER ONTBREEKT. De checkout van deze werkstroom
+        # (regel 161-163) draagt GEEN `fetch-depth`, dus staat op de standaard
+        # diepte 1 met alleen de eigen ref. De release1-job van poort.yml checkt
+        # wél met `fetch-depth: 0` uit, en daar kon de wachtrij de branch WEL
+        # lezen — gemeten in ronde 48949574057: "overtredende paren 2 ·
+        # vast te houden 4". Hier is dat niet aangetoond, dus wordt de branch
+        # expliciet opgehaald in plaats van gehoopt.
+        #
+        # Dit is LETTERLIJK dezelfde stap als poort.yml:537-560, met dezelfde
+        # `|| true` en dezelfde waarschuwing: lukt het ophalen niet, dan blijft
+        # de wachtrij weigeren en wordt de ronde rood met de reden erbij —
+        # nooit stil PASS.
+        run: |
+          set -euo pipefail
+          tak="$(node -e 'process.stdout.write(require("./data/seo/productiebranch.json").branch || "")')"
+          if [ -z "${tak}" ]; then
+            echo "::warning::data/seo/productiebranch.json draagt geen branch; de wachtrij meldt dat zelf"
+            exit 0
+          fi
+          echo "productiebranch volgens het register: ${tak}"
+          git fetch --depth=1 origin "refs/heads/${tak}:refs/remotes/origin/${tak}" || true
+          git rev-parse --verify "origin/${tak}^{commit}" >/dev/null 2>&1 \
+            && echo "opgehaald: origin/${tak}" \
+            || echo "::warning::origin/${tak} is hier niet op te halen; de herstelwachtrij houdt niets vast"
+
       - name: De keten draaien over de nieuwe brondata
         # Volledig, niet gedeeltelijk: de generatoren, de twintig poorten en de
         # sitemap. De exitcode van deze stap IS het eindoordeel van de poort.
