@@ -360,6 +360,79 @@ jobs:
           node toezicht-ronden.mjs
 
       # ------------------------------------------------------------
+      # 2b. DE HERSTELWACHTRIJ — HOEVEEL LIVE URL'S STAAN VAST?
+      # ------------------------------------------------------------
+      # De wachtrij houdt een live URL op haar laatst goedgekeurde versie
+      # wanneer de nieuwe kandidaat poort 11 niet haalt. Dat hoort een
+      # UITZONDERING te zijn. Blijft zij groeien, of blijft een route er
+      # maanden in staan, dan is de generator het probleem en niet de pagina.
+      #
+      # DRIE SIGNALEN, en de grenzen worden hier GEMETEN en niet aangepast:
+      #   aantal        hoeveel routes staan vast
+      #   bovengrens    MAX_VASTGEHOUDEN in scripts/seo/lib/herstelwachtrij.mjs
+      #   ouderdom      hoe lang de oudste route al vaststaat
+      # Een conflict dat een GEMEENTEHUB raakt kan de wachtrij niet oplossen;
+      # dat meldt de ketenstap zelf en het maakt de ronde rood, dus het hoeft
+      # hier niet nog eens te worden nagerekend.
+      #
+      # DE OUDERDOM KOMT UIT GIT EN NIET UIT HET BESTAND. Het wachtrijbestand
+      # draagt met opzet geen datum: de poort "De bouw mag NIET aan de klok
+      # hangen" draait de keten met ROUTES_DATUM=2028-04-12 en eist
+      # byte-identieke uitvoer, dus een datum of een teller erin maakt die
+      # poort onhaalbaar. `git log -S` op het bestand is bovendien een spoor
+      # dat een ketenrun niet kan overschrijven.
+      - name: 2b — De herstelwachtrij meten
+        id: wachtrij
+        if: always()
+        run: |
+          set -euo pipefail
+          cat > toezicht-wachtrij.mjs <<'JS'
+          import { existsSync, readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const PAD = 'data/seo/herstelwachtrij.json';
+          const GRENS = 25;
+
+          if (!existsSync(PAD)) {
+            console.log('Geen wachtrijbestand — er staat niets vast.');
+            console.log('aantal=0');
+            console.log('boven_grens=nee');
+            console.log('oudste_dagen=0');
+            process.exitCode = 0;
+          } else {
+            const j = JSON.parse(readFileSync(PAD, 'utf8'));
+            const routes = Object.entries(j.routes || {});
+            console.log(`vastgehouden routes: ${routes.length} van hoogstens ${GRENS}`);
+            let oudste = 0;
+            for (const [r, o] of routes) {
+              let sinds = null;
+              try {
+                const regels = execFileSync('git', [
+                  'log', '--format=%cI', '-S', r, '--', PAD,
+                ], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+                  .trim().split('\n').filter(Boolean);
+                sinds = regels[regels.length - 1] || null;
+              } catch { sinds = null; }
+              const dagen = sinds ? Math.floor((Date.now() - Date.parse(sinds)) / 86400000) : 0;
+              if (dagen > oudste) oudste = dagen;
+              console.log(`  ${r}`);
+              console.log(`      tegen ${o.tegen} · jaccard ${o.gemeten_jaccard} · dekking ${o.gemeten_dekking}`);
+              console.log(`      vast sinds ${sinds ? sinds.slice(0, 10) : 'deze ronde'} (${dagen} dag(en))`);
+            }
+            console.log(`aantal=${routes.length}`);
+            console.log(`boven_grens=${routes.length > GRENS ? 'ja' : 'nee'}`);
+            console.log(`oudste_dagen=${oudste}`);
+          }
+          JS
+          node toezicht-wachtrij.mjs > wachtrij.txt 2>&1 || true
+          sed 's/^/  /' wachtrij.txt
+          {
+            echo "aantal=$(grep -oE '^aantal=[0-9]+' wachtrij.txt | tail -1 | cut -d= -f2)"
+            echo "boven_grens=$(grep -oE '^boven_grens=(ja|nee)' wachtrij.txt | tail -1 | cut -d= -f2)"
+            echo "oudste_dagen=$(grep -oE '^oudste_dagen=[0-9]+' wachtrij.txt | tail -1 | cut -d= -f2)"
+          } >> "${GITHUB_OUTPUT}"
+
+      # ------------------------------------------------------------
       # 3. MELDEN — ÉÉN ISSUE PER SOORT, BIJGEWERKT IN PLAATS VAN NIEUW
       # ------------------------------------------------------------
       # `if: always()` zodat een storing in stap 1 of 2 niet ook de
