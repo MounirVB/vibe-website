@@ -212,8 +212,17 @@ if (live === null) {
   console.log(`\n  vast te houden       ${houden.length}`);
   for (const r of houden) console.log(`    + ${r}`);
   if (onoplosbaar.length) {
-    console.error(`\n  NIET OP TE LOSSEN    ${onoplosbaar.length}`);
-    for (const o of onoplosbaar) console.error(`    ${o.paar.join(' <> ')}\n      ${o.waarom}`);
+    /* NAAR STDOUT EN NIET NAAR STDERR, EN DAT IS GEEN SMAAK MAAR ZICHTBAARHEID.
+       `bouw.mjs:180-181` haalt bij een GESLAAGDE stap alleen stdout op en gooit
+       de stderr van die stap weg. Zolang deze stap exit 1 gaf kwam de melding
+       nog via `e.stderr` in het ketenlog (regel 184); nu zij doorloopt, zou zij
+       spoorloos verdwijnen — en dan meldt de wachtrij een conflict dat niemand
+       leest, terwijl poort 11 verderop valt op een paar waarvan de uitleg is
+       weggegooid. Precies het soort stilte dat deze repository nergens wil. */
+    console.log(`\n  NIET OP TE LOSSEN    ${onoplosbaar.length}`);
+    for (const o of onoplosbaar) console.log(`    ${o.paar.join(' <> ')}\n      ${o.waarom}`);
+    console.log('    Deze stap houdt hiervoor niets vast. De poort die de regel BEZIT beslist '
+      + 'verderop in deze ketenrun: poort 11 bij duplicaat-inhoud, poort 8 bij een weespagina.');
     /* ══ HIER STOND `process.exitCode = 1`, EN DAT DEED HET TEGENOVERGESTELDE
        VAN WAT DE REDEN ERBOVEN BELOOFT ════════════════════════════════════════
 
