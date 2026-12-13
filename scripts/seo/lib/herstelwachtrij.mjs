@@ -123,7 +123,16 @@ export function vastgehoudenRoutes({ pad = WACHTRIJPAD } = {}) {
 export function goedgekeurdeBytes(route, { wortel = WORTEL, ref = 'HEAD' } = {}) {
   try {
     return execFileSync('git', ['show', `${ref}:${bestandVan(route)}`], {
-      cwd: wortel, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+      cwd: wortel,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      /* DE FOUTUITVOER VAN GIT WORDT OPGEVANGEN EN NIET DOORGELATEN. Zonder
+         deze regel schrijft git zijn eigen `fatal: path '...' exists on disk,
+         but not in 'HEAD'` naar de stderr van de KETEN, terwijl de aanroeper
+         die afwezigheid afhandelt. In CI-ronde 49084636709 stonden daardoor
+         vier fatals in een log waarin de werkelijke oorzaak één regel lager
+         stond. `null` is hier het antwoord, niet een fout. */
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
   } catch {
     return null;

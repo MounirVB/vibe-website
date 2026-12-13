@@ -228,11 +228,42 @@ if (live === null) {
     for (const r of houden) {
       const kandidaatPad = resolve(WORTEL, bestandVan(r));
       const kandidaat = existsSync(kandidaatPad) ? readFileSync(kandidaatPad, 'utf8') : null;
-      const html = goedgekeurdeBytes(r, { wortel: WORTEL });
+      /* ══ TWEE BRONNEN VOOR DE GOEDGEKEURDE BYTES, IN DEZE VOLGORDE ══════════
+         1 `git show HEAD:<pagina>` — de commit waarop deze ronde begon. In een
+           gewone werkboom is dat het laatste woord en blijft dat zo.
+         2 de BESTAANDE WACHTRIJ — en die stond hier al klaar in `vorige`, maar
+           werd nooit gelezen. Dat is een gemeten gat en geen theorie: in de
+           proefrepo van qa-lastmod.mjs bestaan de gegenereerde pagina's niet in
+           HEAD (zij kopieert `data`, `scripts`, `docs`, … en NIET de
+           gegenereerde mappen, regels 74-76 en 120-124). Git meldde daar
+             fatal: path 'bedrijventerreinen/haarlemmermeer/t-kabel.html'
+                    exists on disk, but not in 'HEAD'
+           voor alle vier de vastgehouden routes — CI-ronde 49084636709, fase
+           `herkomst` — waarna deze stap exit 1 gaf en de keten stopte.
+
+         DIT IS GEEN TWEEDE WAARHEID. De kop van lib/herstelwachtrij.mjs zegt al
+         waarom de bytes IN het wachtrijbestand staan en niet op schijf: juist
+         zodat een proefrepo en elke clone precies dezelfde bytes reproduceren.
+         Die bytes zijn geschreven door een ronde die HEAD wél kon lezen, dus
+         bron 2 is dezelfde meting als bron 1 — alleen eerder gedaan. En de
+         goedgekeurde versie van een VASTGEHOUDEN route verandert per definitie
+         niet; dat is wat vasthouden betekent.
+
+         IS GEEN VAN BEIDE ER, DAN BLIJFT HET ROOD. Er is geen tak waarop deze
+         stap de KANDIDAAT als goedgekeurd doorgeeft — dat zou de bevriezing
+         omdraaien in het publiceren van precies de pagina die de poort niet
+         haalt. */
+      const uitHead = goedgekeurdeBytes(r, { wortel: WORTEL });
+      const html = uitHead ?? (typeof vorige[r]?.html === 'string' ? vorige[r].html : null);
       if (html === null) {
         zonderBytes += 1;
-        console.error(`    ${r}: de goedgekeurde bytes staan niet in HEAD; niet vast te houden.`);
+        console.error(`    ${r}: de goedgekeurde bytes staan niet in HEAD en niet in de bestaande `
+          + 'wachtrij; niet vast te houden.');
         continue;
+      }
+      if (uitHead === null) {
+        console.log(`    ${r}: goedgekeurde bytes uit de BESTAANDE WACHTRIJ (${html.length} bytes); `
+          + 'deze boom draagt de pagina niet in HEAD.');
       }
       const paar = overtredend.find((p) => p.a === r || p.b === r);
       routes[r] = {
