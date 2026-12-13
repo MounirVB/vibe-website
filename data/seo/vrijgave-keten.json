@@ -3302,6 +3302,132 @@
       "vrijgegeven_op": "2026-12-11",
       "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
       "grond": "Bedrijventerrein HESSENPOORT (gemeentecode 0193), IBIS-peiljaar 2024; 17 onderscheidende registervelden; 1.414 woorden eigen tekst; 16 interne INDEX-links; de ingetekende grens omsluit 296,1 ha en is gewoon van vorm (compactheid 0,5665); 135 BAG-panden met 72,3 ha dakvlak, bouwjaren 1940 tot 2026 waarvan 1 van vóór 1992; hoogste overlap jaccard 0,5733 / dekking 0,7625 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/breda/emer-zuid": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein EMER ZUID (gemeentecode 0758), IBIS-peiljaar 2024; 17 onderscheidende registervelden; 1.612 woorden eigen tekst; 16 interne INDEX-links; de ingetekende grens omsluit 56,5 ha en is gewoon van vorm (compactheid 0,5124); 96 BAG-panden met 17,9 ha dakvlak, bouwjaren 1920 tot 2025 waarvan 78 van vóór 1992; hoogste overlap jaccard 0,5695 / dekking 0,7688 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/heerlen/weggebekker": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Weggebekker (gemeentecode 0917), IBIS-peiljaar 2024; 16 onderscheidende registervelden; 1.669 woorden eigen tekst; 17 interne INDEX-links; de ingetekende grens omsluit 3,6 ha en is compact (compactheid 0,9198); 20 BAG-panden met 0,7 ha dakvlak, bouwjaren 1987 tot 2023 waarvan 5 van vóór 1992; hoogste overlap jaccard 0,5743 / dekking 0,7696 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/horst-aan-de-maas/agri-business-park": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Agri Business Park (gemeentecode 1507), IBIS-peiljaar 2024; 14 onderscheidende registervelden; 1.653 woorden eigen tekst; 16 interne INDEX-links; de ingetekende grens omsluit 102,2 ha en is gewoon van vorm (compactheid 0,4096); 44 BAG-panden met 8,4 ha dakvlak, bouwjaren 1970 tot 2026 waarvan 18 van vóór 1992; hoogste overlap jaccard 0,5664 / dekking 0,7692 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/horst-aan-de-maas/horsterweg": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Horsterweg (gemeentecode 1507), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.518 woorden eigen tekst; 14 interne INDEX-links; de ingetekende grens omsluit 1,9 ha en is compact (compactheid 0,6711); 13 BAG-panden met 0,8 ha dakvlak, bouwjaren 1955 tot 2020 waarvan 12 van vóór 1992; hoogste overlap jaccard 0,5789 / dekking 0,7718 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/kerkrade/rodaboulevard-ii-sd": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Rodaboulevard II (SD) (gemeentecode 0928), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.714 woorden eigen tekst; 15 interne INDEX-links; de ingetekende grens omsluit 22,7 ha en is compact (compactheid 0,6943); 19 BAG-panden met 7,8 ha dakvlak, bouwjaren 2000 tot 2024; hoogste overlap jaccard 0,5729 / dekking 0,7369 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/kerkrade/sportstraat-kaalheide": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Sportstraat Kaalheide (gemeentecode 0928), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.458 woorden eigen tekst; 13 interne INDEX-links; de ingetekende grens omsluit 3,1 ha en is gewoon van vorm (compactheid 0,4741); 25 BAG-panden met 1,3 ha dakvlak, bouwjaren 1925 tot 2000 waarvan 23 van vóór 1992; hoogste overlap jaccard 0,5686 / dekking 0,7667 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/leudal/op-de-kouk-heythuysen": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Op de Kouk (Heythuysen) (gemeentecode 1640), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.470 woorden eigen tekst; 11 interne INDEX-links; de ingetekende grens omsluit 3,6 ha en is gewoon van vorm (compactheid 0,537); 58 BAG-panden met 0,9 ha dakvlak, bouwjaren 1962 tot 2022 waarvan 24 van vóór 1992; hoogste overlap jaccard 0,5491 / dekking 0,7269 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/maastricht/bosscherveld": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Bosscherveld (gemeentecode 0935), IBIS-peiljaar 2024; 14 onderscheidende registervelden; 1.980 woorden eigen tekst; 20 interne INDEX-links; de ingetekende grens omsluit 36,4 ha in 2 losse delen en is langgerekt (compactheid 0,2411); 73 BAG-panden met 6,9 ha dakvlak, bouwjaren 1916 tot 2025 waarvan 55 van vóór 1992; hoogste overlap jaccard 0,5616 / dekking 0,755 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/maastricht/de-hazendans": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein De Hazendans (gemeentecode 0935), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.548 woorden eigen tekst; 16 interne INDEX-links; de ingetekende grens omsluit 1,2 ha en is compact (compactheid 0,7691); 10 BAG-panden met 0,4 ha dakvlak, bouwjaren 1976 tot 2015 waarvan 1 van vóór 1992; hoogste overlap jaccard 0,5745 / dekking 0,7438 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/maastricht/pdv-bosscherveld-sd": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein PDV Bosscherveld (SD) (gemeentecode 0935), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.530 woorden eigen tekst; 16 interne INDEX-links; de ingetekende grens omsluit 21,9 ha en is gewoon van vorm (compactheid 0,6046); 39 BAG-panden met 8,9 ha dakvlak, bouwjaren 1830 tot 2024 waarvan 29 van vóór 1992; hoogste overlap jaccard 0,5515 / dekking 0,7552 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/maastricht/randwyck-sd": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Randwyck (SD) (gemeentecode 0935), IBIS-peiljaar 2024; 14 onderscheidende registervelden; 1.539 woorden eigen tekst; 14 interne INDEX-links; de ingetekende grens omsluit 26,2 ha en is gewoon van vorm (compactheid 0,4709); 53 BAG-panden met 10,1 ha dakvlak, bouwjaren 1981 tot 2024 waarvan 32 van vóór 1992; hoogste overlap jaccard 0,5778 / dekking 0,7706 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/maastricht/randwyck-zuid-ii": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Randwyck-Zuid II (gemeentecode 0935), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.874 woorden eigen tekst; 19 interne INDEX-links; de ingetekende grens omsluit 20,4 ha en is langgerekt (compactheid 0,3656); 41 BAG-panden met 6,0 ha dakvlak, bouwjaren 1930 tot 2017 waarvan 5 van vóór 1992; hoogste overlap jaccard 0,5791 / dekking 0,7664 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/maastricht/scharn-noord-2": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Scharn-Noord-2 (gemeentecode 0935), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.456 woorden eigen tekst; 14 interne INDEX-links; de ingetekende grens omsluit 5,9 ha en is gewoon van vorm (compactheid 0,4104); 6 BAG-panden met 1,1 ha dakvlak, bouwjaren 1998 tot 2025; hoogste overlap jaccard 0,5457 / dekking 0,7841 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/mook-en-middelaar/hoeveveld-middelweg": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Hoeveveld (Middelweg) (gemeentecode 0944), IBIS-peiljaar 2024; 16 onderscheidende registervelden; 1.863 woorden eigen tekst; 11 interne INDEX-links; de ingetekende grens omsluit 16,8 ha en is langgerekt (compactheid 0,2848); 199 BAG-panden met 3,7 ha dakvlak, bouwjaren 1925 tot 2026 waarvan 55 van vóór 1992; hoogste overlap jaccard 0,5615 / dekking 0,752 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/nederweert/bedrijventerrein-pannenweg-oost": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Bedrijventerrein Pannenweg oost (gemeentecode 0946), IBIS-peiljaar 2024; 16 onderscheidende registervelden; 1.689 woorden eigen tekst; 10 interne INDEX-links; de ingetekende grens omsluit 20,8 ha en is compact (compactheid 0,6448); 128 BAG-panden met 6,1 ha dakvlak, bouwjaren 1920 tot 2024 waarvan 59 van vóór 1992; hoogste overlap jaccard 0,5778 / dekking 0,751 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/peel-en-maas/i-t-beringe": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein I.T. Beringe (gemeentecode 1894), IBIS-peiljaar 2024; 16 onderscheidende registervelden; 1.966 woorden eigen tekst; 16 interne INDEX-links; de ingetekende grens omsluit 73,7 ha en is langgerekt (compactheid 0,329); 141 BAG-panden met 26,2 ha dakvlak, bouwjaren 1900 tot 2023 waarvan 64 van vóór 1992; hoogste overlap jaccard 0,5693 / dekking 0,7755 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/roosendaal/de-wijper": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein DE WIJPER (gemeentecode 1674), IBIS-peiljaar 2024; 17 onderscheidende registervelden; 1.514 woorden eigen tekst; 13 interne INDEX-links; de ingetekende grens omsluit 8,2 ha en is gewoon van vorm (compactheid 0,6249); 30 BAG-panden met 3,1 ha dakvlak, bouwjaren 1877 tot 2025 waarvan 10 van vóór 1992; hoogste overlap jaccard 0,5732 / dekking 0,756 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/roosendaal/majoppeveld-noord-iii": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein MAJOPPEVELD NOORD III (gemeentecode 1674), IBIS-peiljaar 2024; 17 onderscheidende registervelden; 1.558 woorden eigen tekst; 15 interne INDEX-links; de ingetekende grens omsluit 35,3 ha en is gewoon van vorm (compactheid 0,4966); 88 BAG-panden met 7,6 ha dakvlak, bouwjaren 1955 tot 2022 waarvan 41 van vóór 1992; hoogste overlap jaccard 0,5687 / dekking 0,7508 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/stichtse-vecht/vreeland": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Vreeland (gemeentecode 1904), IBIS-peiljaar 2024; 17 onderscheidende registervelden; 1.521 woorden eigen tekst; 13 interne INDEX-links; de ingetekende grens omsluit 5,7 ha en is compact (compactheid 0,851); 15 BAG-panden met 1,2 ha dakvlak, bouwjaren 1880 tot 2010 waarvan 13 van vóór 1992; hoogste overlap jaccard 0,5628 / dekking 0,7587 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/venlo/erkenkamp": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Erkenkamp (gemeentecode 0983), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.795 woorden eigen tekst; 18 interne INDEX-links; de ingetekende grens omsluit 1,9 ha en is gewoon van vorm (compactheid 0,6044); 22 BAG-panden met 0,7 ha dakvlak, bouwjaren 1949 tot 2024 waarvan 12 van vóór 1992; hoogste overlap jaccard 0,58 / dekking 0,8105 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
+    },
+    "bedrijventerreinen/voerendaal/lindelaufer-gewande": {
+      "vrijgave_soort": "beleid",
+      "vrijgegeven_op": "2026-12-12",
+      "vrijgevend_beleid": "autovrijgave-terreinen 1.0.0",
+      "grond": "Bedrijventerrein Lindelaufer Gewande (gemeentecode 0986), IBIS-peiljaar 2024; 15 onderscheidende registervelden; 1.749 woorden eigen tekst; 14 interne INDEX-links; de ingetekende grens omsluit 9,2 ha en is compact (compactheid 0,6913); 71 BAG-panden met 3,0 ha dakvlak, bouwjaren 1983 tot 2025 waarvan 31 van vóór 1992; hoogste overlap jaccard 0,5672 / dekking 0,7534 tegen de andere gekozen terreinen. Vrijgegeven onder de definitieve uitvoeringsopdracht van 9 december 2026, §3: \"Er geldt geen kunstmatige bovengrens voor het aantal pagina's. Wanneer duizenden pagina's aantoonbaar unieke en relevante waarde bieden, moeten deze ook daadwerkelijk worden gepubliceerd.\" De selectie staat in data/seo/terreinselectie.json en is door de twintig sitepoorten van scripts/seo/audit.mjs gekeurd; er is geen drempel verlaagd."
     }
   },
   "ingetrokken": {}

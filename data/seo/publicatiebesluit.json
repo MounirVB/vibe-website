@@ -1537,7 +1537,7 @@
   "_fase": "volledig (geen --fase opgegeven)",
   "publicatiebatches": {
     "_toelichting": "VOORSTEL en geen vrijgave. bouw-routes.mjs leest alleen `vrijgegeven` en `vastgehouden`; dit blok verandert geen enkele route. Geschreven door scripts/seo/gemeente-batches.mjs uit de uitslagen van gemeente-inhoud.mjs en gemeentepoort.mjs — niet met de hand bijwerken.",
-    "_gemeten_op": "2026-12-12",
+    "_gemeten_op": "2026-12-13",
     "_ordening": "Batch 1 is de elf gemeenten met een opgeleverd project. Batch 2 tot 4 volgen de gemeten onderscheidingsgraad uit gemeente-inhoud.mjs, hoogste eerst, in drie gelijke delen.",
     "_activeren": "node scripts/seo/gemeente-batches.mjs --activeer <n> --bevestig. LET OP: alle vrijgegeven gemeenten staan nu in `vrijgegeven`, dus activeren van een deel HAALT de rest weg en verwijdert hun pagina bij de volgende ketenrun.",
     "geweigerd": [],
@@ -1807,8 +1807,8 @@
           "regios/groningen/westerkwartier",
           "regios/limburg/bergen-l",
           "regios/limburg/horst-aan-de-maas",
+          "regios/limburg/maastricht",
           "regios/limburg/sittard-geleen",
-          "regios/limburg/valkenburg-aan-de-geul",
           "regios/limburg/venlo",
           "regios/limburg/venray",
           "regios/noord-brabant/altena",
@@ -1881,7 +1881,7 @@
         "aantal": 109,
         "graad_bereik": [
           8.698,
-          10.668
+          10.67
         ],
         "routes": [
           "regios/drenthe/meppel",
@@ -1919,11 +1919,11 @@
           "regios/limburg/beek",
           "regios/limburg/gennep",
           "regios/limburg/heerlen",
-          "regios/limburg/maastricht",
           "regios/limburg/nederweert",
           "regios/limburg/roermond",
           "regios/limburg/stein",
           "regios/limburg/vaals",
+          "regios/limburg/valkenburg-aan-de-geul",
           "regios/limburg/weert",
           "regios/noord-brabant/baarle-nassau",
           "regios/noord-brabant/bernheze",

@@ -130,6 +130,7 @@ function regioHero(eigenProjecten, route) {
 import { artikel, dienst, faq as faqLd, gebied } from './lib/schema.mjs';
 import { Linkmotor, naamVan } from './lib/links.mjs';
 import { Vingerafdrukken, PLAATSHOUDER as VINGER_PLAATSHOUDER } from './lib/vingerafdruk.mjs';
+import { vastgehoudenRoutes } from './lib/herstelwachtrij.mjs';
 import {
   netbeheerderAlinea,
   terreinenAlinea,
@@ -259,9 +260,66 @@ const vingers = new Vingerafdrukken(
 );
 
 const geschreven = [];
+
+/* ══ DE HERSTELWACHTRIJ — EEN LIVE URL HOUDT HAAR GOEDGEKEURDE BYTES ════════
+   Staat een route in data/seo/herstelwachtrij.json, dan schrijft de generator
+   de GOEDGEKEURDE html uit die wachtrij in plaats van de kandidaat. De URL
+   blijft dus live met de versie die poort 11 wél haalde; de kandidaat wacht op
+   brongegevens die hem onderscheidend maken.
+
+   DRIE DINGEN GEBEUREN HIER MET OPZET NIET, elk met een gemeten reden.
+
+   1 `vingers.verwerk()` WORDT NIET AANGEROEPEN. Die functie legt hash én datum
+     vast (vingerafdruk.mjs:103-129). Zou de kandidaat er doorheen gaan, dan
+     kreeg de route de hash van de kandidaat en de bouwdatum, terwijl er oude
+     bytes op schijf komen — en dan meldt sitemap.mjs:74-76 "gewijzigd" over
+     tekst die niet is veranderd. Omdat `schrijf()` in vingerafdruk.mjs:178
+     samenvoegt in plaats van overschrijft, blijft de oude rij staan zodra wij
+     hem met rust laten.
+   2 DE ROUTE BLIJFT IN HET MANIFEST. `geschreven` voedt data/seo/gegenereerd.json
+     (regel 1748-1761); valt de route daaruit, dan ziet herstel-bestaand.mjs
+     haar als handgeschreven en raakt de opruimlus haar nooit meer.
+   3 DE STAAT WORDT NIET AANGERAAKT. De route blijft INDEX. Zou zij naar PENDING
+     gaan, dan wist de opruimlus hieronder haar live bestand en blokkeert
+     publicatiecontract.mjs ("geen route die LIVE op INDEX staat verdwijnt").
+
+   De bytes komen uit het wachtrijbestand en niet van schijf, want qa-lastmod
+   bouwt een proefrepo ZONDER de gegenereerde mappen; daar bestaat het
+   goedgekeurde bestand niet. `data/` wordt wél gekopieerd, dus de wachtrij
+   reist mee en de uitkomst blijft een pure functie van gecommitte invoer. */
+/* ══ PASS 1 NEGEERT DE WACHTRIJ, PASS 2 PAST HAAR TOE ══════════════════════
+   EN DAT IS EEN GEMETEN FOUT UIT DE EERSTE VERSIE. Zonder dit onderscheid is
+   het besluit CIRCULAIR: pass 1 schreef dan al de vastgehouden versies, de
+   wachtrijstap mat die boom, zag nul overtredende paren, concludeerde dat de
+   kandidaten genezen waren, leegde de wachtrij — en pass 2 schreef de
+   kandidaten terug. Gemeten uitkomst: `EINDOORDEEL POORT = FAIL`, en vier
+   bestanden gewijzigd op een gecommitte boom.
+
+   "Nul overtredende paren" betekent namelijk "deze boom is groen", niet "de
+   kandidaat is nu aanvaardbaar". Om te beoordelen of een vastgehouden
+   kandidaat ONDERSCHEIDEND genoeg is geworden, moet de wachtrijstap de
+   KANDIDAAT meten — en die staat er alleen als pass 1 de wachtrij negeert.
+
+   Zo werkt het herstel uit §3 ook echt: de kandidaat wordt elke ronde opnieuw
+   gebouwd en gemeten, en zodra hij de drempel haalt verdwijnt de route uit de
+   wachtrij en publiceert zijn nieuwe versie. */
+const NEGEER_WACHTRIJ = process.argv.includes('--negeer-wachtrij');
+const vastgehouden = NEGEER_WACHTRIJ ? new Map() : vastgehoudenRoutes();
+if (NEGEER_WACHTRIJ) {
+  console.log('  herstelwachtrij: GENEGEERD (pass 1 — de kandidaten moeten meetbaar zijn)');
+} else if (vastgehouden.size) {
+  console.log(`  herstelwachtrij: ${vastgehouden.size} route(s) houden hun goedgekeurde versie`);
+}
+
 function schrijf(route, html) {
   const pad = resolve(wortel, bestand(route));
   mkdirSync(dirname(pad), { recursive: true });
+  const vast = vastgehouden.get(route);
+  if (vast !== undefined) {
+    writeFileSync(pad, vast);
+    geschreven.push(bestand(route));
+    return;
+  }
   writeFileSync(pad, vingers.verwerk(route, html));
   geschreven.push(bestand(route));
 }

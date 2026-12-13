@@ -928,13 +928,29 @@ export const INTERNE_LINKS = Object.freeze({
      een gezakt minimum zou de drempel meeslepen. Hij is niet gezakt, dus er is
      hier geen drempel aangeraakt — alleen vier metingen bijgewerkt.
      `bestaand_aantal` (34) en `bestaand_hoogste` (1) zijn ongewijzigd. */
-  gemeten_op: '2026-12-11',
+  /* HERMETEN OP 13 DECEMBER 2026, na de 21 terreinpagina's die met deze ronde
+     op INDEX komen (1.734 live -> 1.755 gekozen). ÉÉN getal beweegt:
+       gegenereerd_aantal   2157 -> 2178  (precies die 21 pagina's)
+
+     EN DE ANDERE ZEVEN ZIJN HERMETEN EN BLIJVEN STAAN. Dat is hier de helft van
+     de boodschap: 21 nieuwe pagina's hadden het minimum kunnen verlagen of de
+     mediaan kunnen verschuiven, en dat doen ze niet.
+       gegenereerd_laagste        6  (nog steeds op ameland/bedr-terr-nes)
+       gegenereerd_mediaan       15
+       gegenereerd_hoogste       87  (nog steeds op noord-holland/haarlemmermeer)
+       bestaand_aantal           34
+       bestaand_hoogste           1
+     DE ONDERGRENS IS DUS OPNIEUW NIET AANGERAAKT. Gemeten met de methode van de
+     toets zelf — `node --test scripts/seo/pseo/test/publicatiegereed.test.mjs`
+     gaf vóór deze wijziging "actual: 2178, expected: 2157" en verder geen
+     enkele andere afwijking. */
+  gemeten_op: '2026-12-13',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'bedrijventerreinen/ameland/bedr-terr-nes',
   gegenereerd_mediaan: 15,
   gegenereerd_hoogste: 87,
   gegenereerd_hoogste_route: 'regios/noord-holland/haarlemmermeer',
-  gegenereerd_aantal: 2157,
+  gegenereerd_aantal: 2178,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.
