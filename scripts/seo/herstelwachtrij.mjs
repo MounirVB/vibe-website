@@ -214,14 +214,46 @@ if (live === null) {
   if (onoplosbaar.length) {
     console.error(`\n  NIET OP TE LOSSEN    ${onoplosbaar.length}`);
     for (const o of onoplosbaar) console.error(`    ${o.paar.join(' <> ')}\n      ${o.waarom}`);
-    process.exitCode = 1;
+    /* ══ HIER STOND `process.exitCode = 1`, EN DAT DEED HET TEGENOVERGESTELDE
+       VAN WAT DE REDEN ERBOVEN BELOOFT ════════════════════════════════════════
+
+       Elke `waarom` uit `besluit()` eindigt met het doorgeven van de zaak aan een
+       andere laag: "Deze module houdt daarom niets vast en LAAT DE POORT ZIJN
+       WERK DOEN" bij een route die geen terreinpagina is, en "die hoort de
+       SELECTIE zelf af te wijzen" bij twee nieuwe kandidaten. Met exit 1 stopte
+       de keten hier en kwam die poort nooit aan de beurt — de melding beloofde
+       een beoordeling die de code onmogelijk maakte.
+
+       GEMETEN IN CI-RONDE 49088018853, zaak 10 van de uitgifteketen. Die zaak
+       zet met opzet een BIJNA identiek artikel klaar en eist dat de generator
+       het weigert met `Duplicaat-inhoud` of `Kannibalisatie`. De wachtrij mat
+       `0.9399 / 0.9821  nieuws/uitgifte-zaak-25 <> nieuws/uitgifte-zaak-26`,
+       noemde het onoplosbaar — met een hub-uitleg die op twee nieuwsartikelen
+       niet slaat — en stopte de keten vóór poort 11. De pagina werd dus wel
+       tegengehouden, maar door de verkeerde poort en met de verkeerde reden.
+
+       NU: melden, niets vasthouden, en de keten laten doorlopen naar de poort
+       die de regel BEZIT — poort 11 voor duplicaat-inhoud, poort 8 voor een
+       weespagina. Dat is geen versoepeling: beide poorten staan verderop in
+       dezelfde ketenrun en hebben het laatste woord, precies zoals de kop van
+       lib/herstelwachtrij.mjs al zegt. Wat verdwijnt is een tweede, eerdere
+       blokkade met een reden die niet van haar is. */
   }
   if (houden.length > MAX_VASTGEHOUDEN) {
     console.error(`\n  GEWEIGERD: ${houden.length} routes vasthouden is meer dan de bovengrens `
       + `${MAX_VASTGEHOUDEN}. Zoveel botsingen tegelijk is geen incident maar een regressie in de `
       + 'generator, en die hoort rood te worden in plaats van bevroren.');
     process.exitCode = 1;
-  } else if (!onoplosbaar.length) {
+  } else {
+    /* ══ EN DE WACHTRIJ WORDT NU OOK GESCHREVEN ALS ÉÉN PAAR ONOPLOSBAAR IS ═══
+       Hier stond `else if (!onoplosbaar.length)`. Eén onoplosbaar paar liet
+       daarmee ALLE oplosbare paren onbeschermd: in dezelfde ronde 49088018853
+       stond "vast te houden 4" in het log zonder dat er één byte werd
+       weggeschreven, dus verloren de vier LIVE terreinpagina's precies de
+       bescherming waarvoor deze module bestaat. De paren zijn onafhankelijk —
+       `besluit()` slaat een onoplosbaar paar over en voegt geen van beide
+       helften aan `houden` toe — dus er is geen reden om het ene geval het
+       andere te laten meeslepen. */
     const routes = {};
     const vorige = lees()?.routes || {};
     let zonderBytes = 0;
