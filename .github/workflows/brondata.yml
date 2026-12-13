@@ -350,6 +350,40 @@ jobs:
           set -euo pipefail
           node scripts/authority/maak-producten.mjs --schrijf
 
+      - name: Het sitekennisartefact over de nieuwe uitvoer
+        # ============================================================
+        # ZONDER DEZE STAP KAN EEN BRONDATA-PR DE POORT NOOIT HALEN, en dat is
+        # GEMETEN en geen vrees.
+        #
+        # `intelligence/data/sitekennis.json` is de routebron van de
+        # intelligence-server. Het draagt per pagina een `vingerafdruk`: een
+        # sha256 over de VOLLEDIGE paginatekst (site/sitekennis.ts:316). De
+        # `websiteVersie` is een sha256 over alle `route:vingerafdruk`-paren
+        # (regels 350-355). De poort vergelijkt het gecommitte artefact
+        # BYTE VOOR BYTE met een verse regeneratie (cli/sitekennis.ts:87).
+        #
+        # Deze werkstroom zet nieuwe dakcijfers IN de terreinpagina's. Daarmee
+        # verschuift de tekst van elke geraakte pagina, dus haar vingerafdruk,
+        # dus de websiteVersie — en liep het artefact achter op de boom die in
+        # dezelfde commit zit. Gemeten op ronde 49141456660: PR #103 raakte 685
+        # bestanden en droeg GEEN nieuwe route, maar wel 685 gewijzigde
+        # pagina's; het artefact stond er niet bij.
+        #
+        # DIT IS DE EERSTE BRONDATA-PR DIE OOIT ZOVER KWAM. Elke eerdere ronde
+        # (48862436574, 48935594686, 49010590304) viel al op poort 11, dus dit
+        # gat kon nooit eerder zichtbaar worden.
+        #
+        # IDEMPOTENT, EN DAT IS LOKAAL GETOETST: op een boom die niet is
+        # veranderd schrijft deze stap een BYTE-IDENTIEK bestand en laat hij
+        # `git status` leeg. Op een dag zonder bronwijziging voegt hij dus niets
+        # aan de PR toe. De stap raakt geen netwerk en geen database; het script
+        # importeert uitsluitend node:-builtins, dus het heeft de
+        # afhankelijkheden van intelligence/ niet nodig.
+        # ============================================================
+        run: |
+          set -euo pipefail
+          node intelligence/src/cli/sitekennis.ts
+
       - name: Wat er is veranderd
         id: diff
         run: |
