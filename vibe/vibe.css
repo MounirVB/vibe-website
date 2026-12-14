@@ -1493,3 +1493,210 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
   .kz-dag{min-height:44px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.kz-kaart,.kz-balk{transition:none}.kz-kaart:hover{transform:none}}
+
+/* ============================================================================
+   LEESSJABLONEN — terrein, gemeente, provincie, kennisartikel, projectcase
+   ----------------------------------------------------------------------------
+   Herontwerp van 14 december 2026. Deze vijf paginatypes hadden dezelfde vier
+   gebreken: koppen van 48px boven lopende tekst van 15px (een verhouding van
+   3,2), een tekstkolom die de rechterhelft van het scherm leeg liet, secties
+   van 96px boven- en onderwit rond twee alinea's, en datablokken waarin elk
+   label en elke waarde een eigen regel kregen.
+
+   HET SJABLOON wordt herkend aan het kruimelpad (terrein, regio's, kennis) en
+   aan het voor/na-blok (projecten). Daardoor hoeft geen van de ruim 2.200
+   gegenereerde HTML-bestanden te veranderen, en een browser zonder :has()
+   toont gewoon het vorige ontwerp.
+
+     terrein   body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"])
+     regio's   body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"])
+               (gemeente en provincie; /regios zelf linkt niet naar zichzelf)
+     kennis    body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])
+     project   body[data-pagina="projecten"]:has(.ve-vn)
+   De eerste drie zijn de leesgroep; regels voor alle vijf noemen ze alle vier.
+
+   HET SYSTEEM, één keer:
+     - één typetrap voor alle vijf: kop 34 / tekst 17 op desktop (2:1)
+     - desktop vanaf 1024px: kop links (4/12, plakt mee), inhoud rechts (8/12)
+     - datablokken als specificatieblad: label | waarde, één regel per feit
+     - bronregels klein en grijs; zij verantwoorden, zij vertellen niet
+   ============================================================================ */
+
+/* ---- typetrap: overschrijft de tokens alleen binnen <main> ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main{
+  --ve-display-size:34px; --ve-display-lh:38px; --ve-display-track:-.03em;
+  --ve-h2-size:26px;      --ve-h2-lh:32px;      --ve-h2-track:-.02em;
+  --ve-h3-size:21px;      --ve-h3-lh:28px;
+  --ve-h4-size:19px;      --ve-h4-lh:26px;
+  --ve-body-lg-size:18px; --ve-body-lg-lh:28px;
+  --ve-body-size:16px;    --ve-body-lh:26px;
+  font-size:16px;line-height:26px;
+}
+@media (min-width:768px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main{
+    --ve-display-size:46px; --ve-display-lh:50px; --ve-display-track:-.035em;
+    --ve-h2-size:30px;      --ve-h2-lh:36px;
+    --ve-h3-size:23px;      --ve-h3-lh:30px;
+    --ve-h4-size:20px;      --ve-h4-lh:27px;
+  }
+}
+@media (min-width:1200px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main{
+    --ve-display-size:58px; --ve-display-lh:62px; --ve-display-track:-.04em;
+    --ve-h2-size:34px;      --ve-h2-lh:40px;      --ve-h2-track:-.025em;
+    --ve-h3-size:24px;      --ve-h3-lh:31px;
+    --ve-h4-size:21px;      --ve-h4-lh:28px;
+    --ve-body-lg-size:20px; --ve-body-lg-lh:31px;
+    --ve-body-size:17px;    --ve-body-lh:28px;
+    font-size:17px;line-height:28px;
+  }
+}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-body{font-size:var(--ve-body-size);line-height:var(--ve-body-lh)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-lead{font-size:var(--ve-body-lg-size);line-height:var(--ve-body-lg-lh)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-small{font-size:14px;line-height:21px}
+
+/* ---- ritme: minder wit tussen secties, een haarlijn waar twee witte vlakken
+       op elkaar volgen, en aaneengesloten datavlakken als één band ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--lg{padding-block:3.5rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight{padding-block:2.5rem}
+@media (min-width:1024px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--lg{padding-block:5rem}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight{padding-block:3.5rem}
+}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec:not(.ve-sec--paper,.ve-sec--sunken,.ve-sec--dark,.kz) + .ve-sec:not(.ve-sec--paper,.ve-sec--sunken,.ve-sec--dark,.kz){border-top:1px solid var(--ve-line)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--sunken + .ve-sec--sunken{padding-top:0;border-top:0}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--sunken:has(+ .ve-sec--sunken){border-bottom:0}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-head{margin-bottom:2rem;max-width:44rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-head > * + *{margin-top:.75rem}
+
+/* ---- hero ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--flush-t .ve-lead{max-width:44rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--flush-t .ve-lead + .ve-small{margin-top:.75rem !important}
+
+/* ---- lopende tekst ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose{max-width:none;color:var(--ve-text-soft)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose > * + *{margin-top:1.1em}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose > :is(p,ul,ol){max-width:42rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose strong{color:var(--ve-text);font-weight:var(--ve-w-sub)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose h3{margin-top:2rem;font-size:var(--ve-h4-size);line-height:var(--ve-h4-lh)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose h3 + p{margin-top:.5rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose ul{gap:.6rem}
+
+/* ---- redactioneel raster: kop links, inhoud rechts ---- */
+@media (min-width:1024px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap:has(> .ve-head + :is(.ve-prose,.ve-faq,.ve-spec)){
+    display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);
+    column-gap:4rem;align-items:start;
+  }
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap:has(> .ve-head + :is(.ve-prose,.ve-faq,.ve-spec)) > .ve-head{
+    grid-column:1;margin:0;position:sticky;top:6rem;
+  }
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap:has(> .ve-head + :is(.ve-prose,.ve-faq,.ve-spec)) > :not(.ve-head){grid-column:2}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap:has(> .ve-head + :is(.ve-prose,.ve-faq,.ve-spec)) > .ve-head .ve-lead{
+    font-size:var(--ve-body-size);line-height:var(--ve-body-lh);
+  }
+}
+
+/* ---- bronregels: verantwoording, geen verhaal ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main [data-bron]{font-size:13px;line-height:20px;color:var(--ve-text-muted)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main [data-bron] a,:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main [data-bron] .ve-link{
+  display:inline;font-weight:var(--ve-w-body);color:inherit;
+  text-decoration:underline;text-decoration-color:var(--ve-slate-300);text-underline-offset:2px;
+}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main [data-bron] a:hover{color:var(--ve-action-ink);text-decoration-color:currentColor}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose > [data-bron]{max-width:none;margin-top:1.75rem;padding-top:.85rem;border-top:1px solid var(--ve-line)}
+
+/* ---- tabellen ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose .ve-scroll-x{border:1px solid var(--ve-line);border-radius:var(--ve-r-chip);background:var(--ve-surface)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose table{font-size:15px;line-height:22px;font-variant-numeric:tabular-nums}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose th{background:var(--ve-surface-sunken);font-size:13px;color:var(--ve-text-muted)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose th,:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose td{padding:.6rem 1rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose td{color:var(--ve-text)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"]),body[data-pagina="projecten"]:has(.ve-vn)) main .ve-prose tr:last-child td{border-bottom:0}
+
+/* ---- direct antwoord bovenaan: een samenvatting, geen smal kaartje ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight .ve-kaart--ruim{max-width:none;padding:1.5rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight .ve-kaart--ruim > .ve-body{font-size:var(--ve-body-lg-size);line-height:var(--ve-body-lg-lh);color:var(--ve-text)}
+@media (min-width:1024px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight .ve-kaart--ruim{
+    display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:4rem;padding:2.5rem 3rem;
+  }
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight .ve-kaart--ruim > *{grid-column:2}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight .ve-kaart--ruim > :first-child{grid-column:1;grid-row:1 / span 4}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-sec--tight .ve-kaart--ruim > .ve-body{margin-top:0 !important}
+}
+
+/* ---- datablokken als specificatieblad ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec{max-width:none;padding:1.5rem}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dl{
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;
+  margin:1rem 0 0;padding:0;border-top:1px solid var(--ve-line);
+}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dt,:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dd{margin:0;padding:.7rem 0;border-bottom:1px solid var(--ve-line)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dt{padding-right:1rem;font-size:14px;line-height:21px;font-weight:var(--ve-w-med);color:var(--ve-text-muted)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dd{font-size:15px;line-height:22px;font-weight:var(--ve-w-med);color:var(--ve-text);font-variant-numeric:tabular-nums}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec > p,:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec > div:not(.ve-spec__kop){margin-top:1rem !important}
+@media (min-width:1024px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap > .ve-spec{
+    display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:4rem;
+    align-content:start;padding:2.5rem 3rem;
+  }
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap > .ve-spec > *{grid-column:1}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap > .ve-spec > dl{grid-column:2;grid-row:1 / span 8;margin:0;border-top:0}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-wrap > .ve-spec > dl > :is(dt,dd):nth-child(-n+2){padding-top:0}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec__kop{margin-bottom:0}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dd{font-size:16px;line-height:24px}
+  /* de spec staat al rechts van een kop: dan is het blad de hele kaart */
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-head + .ve-spec{display:block;padding:2rem 2.5rem}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-head + .ve-spec > dl{margin:0}
+}
+
+/* ---- veelgestelde vragen ---- */
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-faq summary{font-size:var(--ve-body-size);line-height:var(--ve-body-lh)}
+
+/* ============================================================== PROJECTEN == */
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-sec--lg{padding-block:3.5rem}
+@media (min-width:1024px){body[data-pagina="projecten"]:has(.ve-vn) main .ve-sec--lg{padding-block:5.5rem}}
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-head{margin-bottom:2rem}
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-split .ve-body{max-width:40rem;color:var(--ve-text-soft)}
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-feit__w{font-size:17px;line-height:24px}
+
+/* galerij: geen los beeld meer op een eigen rij */
+@media (min-width:768px){
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-galerij{grid-auto-rows:12rem}
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-galerij > .ve-media{aspect-ratio:auto;height:100%}
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-galerij > :first-child{grid-row:span 2}
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-galerij:has(> :nth-child(4):last-child) > :first-child{grid-row:span 3}
+}
+@media (min-width:1200px){body[data-pagina="projecten"]:has(.ve-vn) main .ve-galerij{grid-auto-rows:14rem}}
+
+/* het systeem: één kaart met het hoofdgetal, de eigenschappen ernaast */
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers) > div:not(.ve-head,.ve-pijlers){
+  background:var(--ve-surface);border:1px solid var(--ve-line);border-radius:var(--ve-r-card);
+  padding:1.75rem;box-shadow:var(--ve-elev-1);
+}
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers) > div:not(.ve-head,.ve-pijlers) .ve-h2{margin-top:1.25rem}
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers) > .ve-pijlers{margin-top:1.5rem !important}
+@media (min-width:1024px){
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers){
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:4rem;align-items:start;
+  }
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers) > .ve-head{grid-column:1 / -1}
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers) > div:not(.ve-head,.ve-pijlers){padding:2.5rem}
+  body[data-pagina="projecten"]:has(.ve-vn) main .ve-wrap:has(> .ve-pijlers) > .ve-pijlers{margin-top:0 !important}
+}
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-pijler h3{font-size:var(--ve-h4-size);line-height:var(--ve-h4-lh)}
+
+/* Smal scherm of smalle kolom: label boven de waarde. Twee kolommen naast
+   elkaar breken daar een woord als "milieucategorie" midden door. */
+@media (max-width:599px){
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dl{grid-template-columns:minmax(0,1fr)}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dt{border-bottom:0;padding:.75rem 0 0}
+  :is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main .ve-spec dd{padding:.15rem 0 .75rem}
+}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main :not(.ve-wrap) > .ve-spec dl{grid-template-columns:minmax(0,1fr)}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main :not(.ve-wrap) > .ve-spec dt{border-bottom:0;padding:.75rem 0 0}
+:is(body:has(.ve-kruimels a[href="/sectoren/bedrijventerreinen"]),body[data-pagina="regios"]:has(.ve-kruimels a[href="/regios"]),body[data-pagina="kennis"]:has(.ve-kruimels a[href="/kennis"])) main :not(.ve-wrap) > .ve-spec dd{padding:.15rem 0 .75rem}
+
+/* het citaat is een statement en volgt de kleinere kop niet */
+body[data-pagina="projecten"]:has(.ve-vn) main .ve-citaat{font-size:clamp(28px,3.4vw,44px);line-height:1.15}
