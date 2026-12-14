@@ -1284,7 +1284,17 @@ poort('11 Duplicaat-inhoud tussen gepubliceerde pagina\'s', true, () => {
   for (const r of indexRoutes) {
     const s = htmlVan(r.route);
     if (!s) continue;
-    const woorden = tekstVan(mainVan(s)).toLowerCase().split(' ').filter(Boolean);
+    /* DE PROBLEEMKIEZER TELT HIER NIET MEE (14 december 2026). Hij staat op
+       ELKE pagina met letterlijk dezelfde tekst, tussen de markers van
+       scripts/seo/lib/kiezer.mjs — een sitebreed onderdeel zoals de header en
+       de footer, geen inhoud van de pagina. Meegeteld voegt hij aan elk paar
+       dezelfde shingles toe, en dat verschuift de hoogste jaccard van
+       0,5945 naar 0,6087 zonder dat één pagina op een andere is gaan lijken.
+       Alleen dit blok gaat eruit; alle overige tekst in <main> telt zoals
+       voorheen. */
+    const zonderKiezer = mainVan(s).replace(
+      /<!-- probleemkiezer:begin -->[\s\S]*?<!-- probleemkiezer:eind -->/, ' ');
+    const woorden = tekstVan(zonderKiezer).toLowerCase().split(' ').filter(Boolean);
     const set = new Set();
     for (let i = 0; i + N <= woorden.length; i++) set.add(woorden.slice(i, i + N).join(' '));
     shingles.set(r.route, set);
