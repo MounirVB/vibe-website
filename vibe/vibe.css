@@ -1391,6 +1391,19 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
   .ve-hero-check__rij .ve-btn{justify-content:center}
 }
 
+/* ---- referentiestrook onder de hero (conversie 2026-12-14) ----
+   Bewijs direct onder de knoppen. Alleen namen en waarden uit §5 van
+   docs/vibe-claims-register-v2.md ("wel gepubliceerd, eenduidig en uniek per
+   project"); geen bedrijfsbrede totalen, geen logo's zonder toestemming. */
+.ve-referenties{margin-top:var(--ve-s-xl);padding-top:var(--ve-s-lg);border-top:1px solid var(--ve-line)}
+.ve-referenties__kop{font-size:var(--ve-body-sm-size);color:var(--ve-text-muted);margin:0 0 var(--ve-s-md)}
+.ve-referenties__lijst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ve-s-lg)}
+.ve-referenties__lijst a{display:block;text-decoration:none;color:inherit}
+.ve-referenties__naam{display:block;font-weight:var(--ve-w-sub);color:var(--ve-text);letter-spacing:-.01em}
+.ve-referenties__feit{display:block;font-size:var(--ve-body-sm-size);line-height:var(--ve-body-sm-lh);color:var(--ve-text-soft);margin-top:.2rem}
+.ve-referenties__lijst a:hover .ve-referenties__naam{color:var(--ve-action-ink)}
+@media (max-width:1023px){.ve-referenties__lijst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* ---- hulpklassen ---- */
 .ve-hide{display:none}
 @media (max-width:767px){.ve-hide-mob{display:none}}

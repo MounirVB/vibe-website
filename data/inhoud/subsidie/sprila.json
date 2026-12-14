@@ -2,10 +2,10 @@
   "route": "subsidies/sprila",
   "type": "subsidie",
   "titel": "SPRILA: subsidie laadinfra en batterij | Vibe Energy",
-  "beschrijving": "SPRILA 2026 in cijfers: loket open tot 18 december 2026, totaalbudget 122,5 miljoen euro, en twee van de drie categorieen al overtekend.",
+  "beschrijving": "SPRILA 2026 in cijfers: loket van 20 januari tot 18 december 2026, totaalbudget 122,5 miljoen euro, en twee van de drie categorieen overtekend.",
   "og_titel": "SPRILA: subsidie voor laadinfra en batterijen",
   "h1": "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen",
-  "lead": "SPRILA is de rijksregeling voor private laadinfrastructuur en stationaire batterijen bij bedrijven. Het loket staat open tot 18 december 2026 12:00 uur. Het totaalbudget is 122,5 miljoen euro, en op 20 november 2026 waren twee van de drie categorieen al overtekend. Hieronder staat wat daarover is gelezen, en wat er niet in de bron staat.",
+  "lead": "SPRILA is de rijksregeling voor private laadinfrastructuur en stationaire batterijen bij bedrijven. Het loket van de ronde 2026 heeft als sluitingsmoment 18 december 2026 12:00 uur; RVO verwacht een nieuwe ronde eind januari 2027. Het totaalbudget is 122,5 miljoen euro, en op 20 november 2026 waren twee van de drie categorieen al overtekend. Hieronder staat wat daarover is gelezen, en wat er niet in de bron staat.",
   "lead_bronnen": [
     {
       "naam": "RVO — SPRILA aanschaf",
@@ -25,7 +25,7 @@
   "gewijzigd": "2026-12-07",
   "direct_antwoord": {
     "vraag": "Wat is SPRILA en tot wanneer kan een bedrijf aanvragen?",
-    "antwoord": "SPRILA is de Subsidieregeling private laadinfrastructuur, een rijksregeling voor laadinfrastructuur en stationaire batterijen op eigen terrein. Het loket is geopend op 20 januari 2026 om 09:00 uur en sluit op 18 december 2026 om 12:00 uur. Het totaalbudget is 122,5 miljoen euro. Aanvragen kan iedere partij die economische activiteiten uitvoert; overheidsinstellingen zijn uitgesloten. Op 20 november 2026 waren twee van de drie categorieen overtekend: laadinfrastructuur met 2.263.602 euro en stationaire batterijen met 817.810 euro boven hun budget.",
+    "antwoord": "SPRILA is de Subsidieregeling private laadinfrastructuur, een rijksregeling voor laadinfrastructuur en stationaire batterijen op eigen terrein. Het loket van de ronde 2026 opende op 20 januari 2026 om 09:00 uur; het sluitingsmoment is 18 december 2026 om 12:00 uur. Het totaalbudget is 122,5 miljoen euro. Aanvragen kan iedere partij die economische activiteiten uitvoert; overheidsinstellingen zijn uitgesloten. Op 20 november 2026 waren twee van de drie categorieen overtekend: laadinfrastructuur met 2.263.602 euro en stationaire batterijen met 817.810 euro boven hun budget.",
     "voorbehoud": "Dit antwoord zegt niet of een aanvraag wordt toegekend. Dat beslist de uitvoerende dienst op de volledige aanvraag en binnen het budget van dat moment. Het zegt ook niet hoeveel van de overtekende aanvragen uiteindelijk geld krijgt, en niet of de ronde die RVO eind januari 2027 verwacht dezelfde bedragen draagt.",
     "bronnen": [
       {
@@ -54,7 +54,7 @@
       "soort": "tekst",
       "kop": "Wat overtekening betekent voor uw aanvraag",
       "alineas": [
-        "Overtekening betekent dat er in een categorie meer is aangevraagd dan er budget beschikbaar is. Het betekent niet dat het loket dicht is: aanvragen kan tot 18 december 2026 12:00 uur. Het betekent wel dat een aanvraag in een overtekende categorie concurreert met aanvragen die er al liggen, en dat de uitvoerende dienst binnen het budget van dat moment beslist.",
+        "Overtekening betekent dat er in een categorie meer is aangevraagd dan er budget beschikbaar is. Het betekent niet dat het loket dicht is: tot het sluitingsmoment van 18 december 2026 12:00 uur kunnen aanvragen worden ingediend. Het betekent wel dat een aanvraag in een overtekende categorie concurreert met aanvragen die er al liggen, en dat de uitvoerende dienst binnen het budget van dat moment beslist.",
         "Twee van de drie categorieen waren op 20 november 2026 overtekend. Voor de derde categorie is in de gelezen bron geen overtekening vermeld. Wat dat voor de kans op toekenning betekent, staat niet in de bron en wordt hier dus niet uitgerekend."
       ],
       "bronnen": [
@@ -95,7 +95,7 @@
   "faq": [
     {
       "vraag": "Tot wanneer kan ik SPRILA aanvragen?",
-      "antwoord": "Het loket sluit op 18 december 2026 om 12:00 uur. Het is geopend sinds 20 januari 2026 09:00 uur."
+      "antwoord": "Het loket van de ronde 2026 opende op 20 januari 2026 09:00 uur en heeft als sluitingsmoment 18 december 2026 om 12:00 uur. Daarna is de eerstvolgende kans de ronde die RVO eind januari 2027 verwacht."
     },
     {
       "vraag": "Kan een gemeente of provincie SPRILA aanvragen?",
@@ -103,7 +103,7 @@
     },
     {
       "vraag": "Heeft aanvragen nog zin als een categorie overtekend is?",
-      "antwoord": "Het loket staat open tot 18 december 2026, dus aanvragen kan. Of een overtekende aanvraag wordt toegekend, beslist de uitvoerende dienst binnen het budget van dat moment; dat staat niet vooraf vast."
+      "antwoord": "Zolang het loket van de ronde 2026 open is, tot 18 december 2026 12:00 uur, kan aanvragen. Of een overtekende aanvraag wordt toegekend, beslist de uitvoerende dienst binnen het budget van dat moment; dat staat niet vooraf vast."
     },
     {
       "vraag": "Komt er een nieuwe ronde?",
