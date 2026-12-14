@@ -73,7 +73,34 @@ jobs:
       - name: De tak, de sha en de vereiste controles beoordelen
         id: beoordelen
         env:
-          GH_TOKEN: ${{ github.token }}
+          # DEZE STAP LEEST DE TAKBESCHERMING, EN DAT KAN DE INGEBOUWDE TOKEN
+          # NIET. GEMETEN OP RONDE 49226365254 (14 december 2026):
+          #
+          #   tak brondata/20261214-0029 · sha 270d42b4 · poort success
+          #   DE TAKBESCHERMING IS NIET TE LEZEN; er wordt niets gemerged.
+          #
+          # PR #106 stond op dat moment met alle VIER de checks groen en
+          # `mergeStateStatus CLEAN`, en bleef tóch open. De beoordeling was niet
+          # fout; zij kon de EIS niet lezen.
+          #
+          # `GET /repos/{repo}/branches/{branch}/protection` vraagt
+          # beheerdersrechten. Voor een werkstroomtoken zou dat
+          # `administration: read` zijn, en DIE SLEUTEL BESTAAT NIET in een
+          # Actions-`permissions`-blok — nagekeken in de workflow-syntaxis van
+          # GitHub, die `actions`, `checks`, `contents`, `pull-requests`,
+          # `statuses` en elf andere noemt, maar `administration` niet. Er is
+          # dus geen manier om de ingebouwde token dit te laten lezen.
+          #
+          # DAAROM DEZELFDE CREDENTIAL ALS DE REST VAN DE KETEN. `brondata.yml`
+          # en `uitgifte.yml` gebruiken `UITGIFTE_TOKEN` al waar de ingebouwde
+          # token tekortschiet; dit is hergebruik en geen uitbreiding. Heeft die
+          # credential het leesrecht niet, dan valt deze stap terug op precies
+          # dezelfde regel hierboven en wordt er NIETS gemerged — het vangnet
+          # blijft dus dicht, en de volgende ronde meet of het recht er is.
+          #
+          # ALLEEN DEZE STAP. De merge zelf draait verderop nog steeds op de
+          # ingebouwde token met `contents: write` en `pull-requests: write`.
+          GH_TOKEN: ${{ secrets.UITGIFTE_TOKEN }}
           REPO: ${{ github.repository }}
           TAK: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
