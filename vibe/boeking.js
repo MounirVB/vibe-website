@@ -168,15 +168,34 @@
 
     /* ------------------------------------------------------------ momenten  */
 
-    function haalMomenten() {
+    /* Wachten op de agenda. In de pop-up een kalendervormig skelet, zodat de
+       bezoeker meteen ziet wat er komt in plaats van één regel tekst; de
+       tekst blijft erbij voor schermlezers. */
+    function laadScherm() {
       leeg(houder);
-      houder.appendChild(el('p', 've-body bk-laden', 'De agenda wordt opgehaald…'));
+      var t = el('p', 've-body bk-laden', 'De agenda wordt opgehaald…');
+      t.setAttribute('role', 'status');
+      houder.appendChild(t);
+      if (opties.weergave !== 'kalender') return;
+      var sk = el('div', 'bk-skelet');
+      sk.setAttribute('aria-hidden', 'true');
+      var raster = el('div', 'bk-skelet__raster');
+      for (var i = 0; i < 35; i++) raster.appendChild(el('span'));
+      sk.appendChild(raster);
+      var tijden = el('div', 'bk-skelet__tijden');
+      for (var k = 0; k < 4; k++) tijden.appendChild(el('span'));
+      sk.appendChild(tijden);
+      houder.appendChild(sk);
+    }
 
-      var url = EINDPUNT + (EINDPUNT.indexOf('?') === -1 ? '?' : '&') + 'site=' + encodeURIComponent(MERK);
-      return fetch(url, { headers: { Accept: 'application/json' } })
-        .then(function (r) {
-          return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
-        })
+    /* `vers` dwingt een nieuwe opvraging af: na een 409 en bij een nieuwe
+       opening na een bevestiging. Anders mag een voorgeladen lijst van minder
+       dan een minuut oud worden gebruikt — zie haalLijst() onderaan. */
+    function haalMomenten(vers) {
+      var wacht = haalLijst(vers === true);
+      laadScherm();
+
+      return wacht
         .then(function (res) {
           if (!res.r.ok || !res.j || res.j.ok !== true || !Array.isArray(res.j.dagen)) {
             throw new Error('agenda niet beschikbaar');
@@ -582,7 +601,7 @@
           /* Het moment is net weggegaan. Geen foutmelding maar een nieuwe lijst:
              de bezoeker kan meteen opnieuw kiezen. */
           if (res.r.status === 409) {
-            return haalMomenten().then(function () {
+            return haalMomenten(true).then(function () {
               melding('Dat moment is net bezet geraakt. Kies een ander tijdstip.', 'fout');
             });
           }
@@ -664,12 +683,41 @@
     }
 
     haalMomenten();
-    return { herlaad: haalMomenten };
+    return { herlaad: function () { return haalMomenten(true); } };
+  }
+
+  /* ══ DE LIJST VOORLADEN ═════════════════════════════════════════════════
+     Het eindpunt leest bij elke opvraging de Google-agenda van de adviseur
+     uit, en dat is de traagste schakel van de pop-up. chrome.js vraagt de
+     lijst daarom al op zodra een bezoeker een afspraakknop aanwijst (hover,
+     focus, aanraking); bij de klik is hij er dan vaak al.
+
+     Regel 4 bovenaan blijft gelden: een lijst is een wens, het platform
+     rekent bij het boeken opnieuw en antwoordt met 409 als een moment bezet
+     raakte. Een voorgeladen lijst wordt daarom hooguit een minuut gebruikt,
+     en een mislukte opvraging wordt nooit bewaard. */
+  var VERS_MS = 60 * 1000;
+  var lijst = null;
+  var lijstVan = 0;
+
+  function haalLijst(vers) {
+    if (!vers && lijst && Date.now() - lijstVan < VERS_MS) return lijst;
+    var url = EINDPUNT + (EINDPUNT.indexOf('?') === -1 ? '?' : '&') + 'site=' + encodeURIComponent(MERK);
+    lijstVan = Date.now();
+    var deze = fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (j) { return { r: r, j: j }; });
+      });
+    deze.then(function (res) {
+      if (!res.r.ok || !res.j || res.j.ok !== true) { if (lijst === deze) lijst = null; }
+    }, function () { if (lijst === deze) lijst = null; });
+    lijst = deze;
+    return deze;
   }
 
   /* Voor de pop-up van vibe/chrome.js, die dit script pas bij de eerste klik
      laadt. */
-  window.VIBE_PLANNER = { mount: maakPlanner };
+  window.VIBE_PLANNER = { mount: maakPlanner, voorlaad: function () { haalLijst(false); } };
 
   var houder = document.querySelector('[data-boeking]');
   if (houder) maakPlanner(houder, { formulierHier: true });

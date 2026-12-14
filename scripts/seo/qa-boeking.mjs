@@ -102,6 +102,7 @@ const server = createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json')
     if (req.method === 'GET') {
       getTellingen++
+      if (modus === 'traag') await new Promise(k => setTimeout(k, 1500))
       if (modus === 'stuk') { res.statusCode = 500; res.end(JSON.stringify({ ok: false })); return }
       if (modus === 'leeg') { res.end(JSON.stringify({ ...MOMENTEN, dagen: [] })); return }
       /* De agenda is niet uit te lezen. De server biedt dan NIETS aan — hij
@@ -704,6 +705,43 @@ try {
     check('de verstuurknop is bereikbaar', await page.locator('#bk-verstuur').isVisible())
     await page.screenshot({ path: process.env.SCHERM ? `${process.env.SCHERM}/popup-390.png` : '/dev/null' }).catch(() => {})
     await ctx.close()
+  }
+
+  console.log('\n⑱ Wijzen is voorladen: de agenda staat klaar vóór de klik')
+  {
+    modus = 'goed'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.ve-header a[data-boeking-popup]', { timeout: 10_000 })
+    const voor = getTellingen
+    await page.locator('.ve-header a[data-boeking-popup]').hover()
+    await page.waitForFunction(() => !!window.VIBE_PLANNER, null, { timeout: 5_000 })
+    await page.waitForTimeout(300)
+    check('aanwijzen laadt de planner en vraagt de agenda op', getTellingen === voor + 1,
+      `${voor} → ${getTellingen}`)
+    await page.locator('.ve-header a[data-boeking-popup]').click()
+    await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 5_000 })
+    check('de klik gebruikt die lijst en vraagt niet opnieuw op', getTellingen === voor + 1,
+      `${voor} → ${getTellingen}`)
+    await ctx.close()
+  }
+
+  console.log('\n⑲ Een trage agenda: de pop-up staat er meteen, met een skelet')
+  {
+    modus = 'traag'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.ve-header a[data-boeking-popup]', { timeout: 10_000 })
+    const t0 = Date.now()
+    await page.locator('.ve-header a[data-boeking-popup]').click()
+    await page.waitForSelector('dialog.bk-modal[open] .bk-skelet', { timeout: 5_000 })
+    const open = Date.now() - t0
+    check('de pop-up opent zonder op de agenda te wachten', open < 1200, `${open} ms`)
+    await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
+    check('en het skelet maakt plaats voor de kalender',
+      (await page.locator('.bk-modal .bk-skelet').count()) === 0)
+    await ctx.close()
+    modus = 'goed'
   }
 } finally {
   await browser.close()
