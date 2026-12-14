@@ -781,7 +781,7 @@
       "gemeentecode": "0141",
       "rin": "230904",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1655 woorden, hoogste overlap jaccard 0.5361 / dekking 0.7576 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1655 woorden, hoogste overlap jaccard 0.5103 / dekking 0.6855 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almelo/twentepoort",
@@ -844,7 +844,7 @@
       "gemeentecode": "0034",
       "rin": "215010",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1445 woorden, hoogste overlap jaccard 0.5656 / dekking 0.7645 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1445 woorden, hoogste overlap jaccard 0.5345 / dekking 0.7227 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/buitenhout",
@@ -862,7 +862,7 @@
       "gemeentecode": null,
       "rin": "4828",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5697 / dekking 0.8260 tegen bedrijventerreinen/almere/de-uitgeverij; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5759 / dekking 0.8260 tegen bedrijventerreinen/almere/bouwmeesterbuurt; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/almere/de-paal",
@@ -871,7 +871,7 @@
       "gemeentecode": "0034",
       "rin": "128",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1701 woorden, hoogste overlap jaccard 0.5789 / dekking 0.7416 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1701 woorden, hoogste overlap jaccard 0.5789 / dekking 0.7528 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/de-rederij",
@@ -898,7 +898,7 @@
       "gemeentecode": "0034",
       "rin": "215011",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1589 woorden, hoogste overlap jaccard 0.5598 / dekking 0.7417 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1589 woorden, hoogste overlap jaccard 0.5656 / dekking 0.7594 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/de-vaart-i-ii-iii",
@@ -925,7 +925,7 @@
       "gemeentecode": null,
       "rin": "122",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.6227 / dekking 0.8115 tegen bedrijventerreinen/almere/de-paal; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5848 / dekking 0.7581 tegen bedrijventerreinen/almere/bouwmeesterbuurt; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/almere/faunabuurt",
@@ -934,7 +934,7 @@
       "gemeentecode": null,
       "rin": "4829",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5879 / dekking 0.8153 tegen bedrijventerreinen/heumen/sluispoort; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5980 / dekking 0.8127 tegen bedrijventerreinen/almere/bouwmeesterbuurt; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/almere/felsersplaats",
@@ -943,7 +943,7 @@
       "gemeentecode": "0034",
       "rin": "4806",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1406 woorden, hoogste overlap jaccard 0.5758 / dekking 0.7882 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1406 woorden, hoogste overlap jaccard 0.5758 / dekking 0.7762 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/frezersplaats",
@@ -961,7 +961,7 @@
       "gemeentecode": null,
       "rin": "3800",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5916 / dekking 0.8044 tegen bedrijventerreinen/almere/bouwmeesterbuurt; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5916 / dekking 0.8010 tegen bedrijventerreinen/almere/bouwmeesterbuurt; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/almere/gooisekant",
@@ -988,7 +988,7 @@
       "gemeentecode": "0034",
       "rin": "242023002",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1781 woorden, hoogste overlap jaccard 0.5179 / dekking 0.7048 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1781 woorden, hoogste overlap jaccard 0.5179 / dekking 0.7171 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/het-atelier",
@@ -997,7 +997,7 @@
       "gemeentecode": "0034",
       "rin": "215030",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1523 woorden, hoogste overlap jaccard 0.5521 / dekking 0.7703 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1523 woorden, hoogste overlap jaccard 0.5459 / dekking 0.7703 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/hoge-kant",
@@ -1006,7 +1006,7 @@
       "gemeentecode": "0034",
       "rin": "215021",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1767 woorden, hoogste overlap jaccard 0.5738 / dekking 0.7371 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1767 woorden, hoogste overlap jaccard 0.5387 / dekking 0.7167 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/hollandse-kant",
@@ -1015,7 +1015,7 @@
       "gemeentecode": "0034",
       "rin": "124",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1731 woorden, hoogste overlap jaccard 0.5238 / dekking 0.7184 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1731 woorden, hoogste overlap jaccard 0.5238 / dekking 0.7359 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/lage-kant",
@@ -1024,7 +1024,7 @@
       "gemeentecode": "0034",
       "rin": "215031",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1794 woorden, hoogste overlap jaccard 0.4989 / dekking 0.6745 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1794 woorden, hoogste overlap jaccard 0.5738 / dekking 0.7349 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/markerkant-bedrijventerrein",
@@ -1051,7 +1051,7 @@
       "gemeentecode": "0034",
       "rin": "127",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 19 onderscheidende registervelden, 1942 woorden, hoogste overlap jaccard 0.5753 / dekking 0.7876 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 19 onderscheidende registervelden, 1942 woorden, hoogste overlap jaccard 0.5753 / dekking 0.7882 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/sallandsekant-bedrijventerrein",
@@ -1078,7 +1078,7 @@
       "gemeentecode": "0034",
       "rin": "215026",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1724 woorden, hoogste overlap jaccard 0.5329 / dekking 0.7638 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1724 woorden, hoogste overlap jaccard 0.5521 / dekking 0.7638 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/almere/twentsekant-bedrijventerrein",
@@ -1105,7 +1105,7 @@
       "gemeentecode": "0034",
       "rin": "24201101",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1518 woorden, hoogste overlap jaccard 0.5039 / dekking 0.7284 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1518 woorden, hoogste overlap jaccard 0.5315 / dekking 0.7284 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/alphen-aan-den-rijn/benthuizerweg",
@@ -1132,7 +1132,7 @@
       "gemeentecode": "0484",
       "rin": "170935",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1759 woorden, hoogste overlap jaccard 0.4995 / dekking 0.7147 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1759 woorden, hoogste overlap jaccard 0.5146 / dekking 0.7147 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/alphen-aan-den-rijn/de-schans-i",
@@ -2239,7 +2239,7 @@
       "gemeentecode": "0200",
       "rin": "140212",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 14 onderscheidende registervelden, 1698 woorden, hoogste overlap jaccard 0.5112 / dekking 0.6967 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 14 onderscheidende registervelden, 1698 woorden, hoogste overlap jaccard 0.5189 / dekking 0.6967 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/apeldoorn/papegaaiweg",
@@ -2707,7 +2707,7 @@
       "gemeentecode": "0489",
       "rin": "171081",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1698 woorden, hoogste overlap jaccard 0.4694 / dekking 0.6895 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1698 woorden, hoogste overlap jaccard 0.4972 / dekking 0.6895 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/barendrecht/vaanpark",
@@ -6478,7 +6478,7 @@
       "gemeentecode": "0150",
       "rin": "3913",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1362 woorden, hoogste overlap jaccard 0.5783 / dekking 0.7887 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1362 woorden, hoogste overlap jaccard 0.5497 / dekking 0.7887 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/deventer/kloosterlanden",
@@ -7243,7 +7243,7 @@
       "gemeentecode": "0303",
       "rin": "215004",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1681 woorden, hoogste overlap jaccard 0.5617 / dekking 0.7318 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1681 woorden, hoogste overlap jaccard 0.521 / dekking 0.7171 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/dronten/poort-van-dronten",
@@ -7270,7 +7270,7 @@
       "gemeentecode": null,
       "rin": "4965",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5982 / dekking 0.7840 tegen bedrijventerreinen/dronten/uitbreiding-oldebroekerweg; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.6081 / dekking 0.8061 tegen bedrijventerreinen/dronten/oldebroekerweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/dronten/uitbreiding-oldebroekerweg",
@@ -7279,7 +7279,7 @@
       "gemeentecode": "0303",
       "rin": "215032",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1618 woorden, hoogste overlap jaccard 0.5512 / dekking 0.7193 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1618 woorden, hoogste overlap jaccard 0.5617 / dekking 0.7318 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/druten/deest",
@@ -8872,7 +8872,7 @@
       "gemeentecode": "1771",
       "rin": "190273",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1693 woorden, hoogste overlap jaccard 0.5418 / dekking 0.7759 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1693 woorden, hoogste overlap jaccard 0.5478 / dekking 0.7759 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/geldrop-mierlo/emopad",
@@ -9718,7 +9718,7 @@
       "gemeentecode": "0014",
       "rin": "21",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 14 onderscheidende registervelden, 1612 woorden, hoogste overlap jaccard 0.5603 / dekking 0.7976 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 14 onderscheidende registervelden, 1612 woorden, hoogste overlap jaccard 0.5344 / dekking 0.7976 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/groningen/corpus-hoorn",
@@ -9736,7 +9736,7 @@
       "gemeentecode": "0014",
       "rin": "49",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 13 onderscheidende registervelden, 1322 woorden, hoogste overlap jaccard 0.5032 / dekking 0.8085 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 13 onderscheidende registervelden, 1322 woorden, hoogste overlap jaccard 0.5076 / dekking 0.8085 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/groningen/de-hoogte",
@@ -9934,7 +9934,7 @@
       "gemeentecode": "0014",
       "rin": "18",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 14 onderscheidende registervelden, 1440 woorden, hoogste overlap jaccard 0.5528 / dekking 0.8012 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 14 onderscheidende registervelden, 1440 woorden, hoogste overlap jaccard 0.5603 / dekking 0.8012 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/groningen/winschoterdiep-a",
@@ -10042,7 +10042,7 @@
       "gemeentecode": null,
       "rin": "4717",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.6353 / dekking 0.7800 tegen bedrijventerreinen/haaksbergen/tolstraat-brammelo; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5861 / dekking 0.7582 tegen bedrijventerreinen/deventer/handelspark-de-wetering; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/haaksbergen/t-vark",
@@ -10825,7 +10825,7 @@
       "gemeentecode": null,
       "rin": "230956",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5801 / dekking 0.7451 tegen bedrijventerreinen/leiden/westwal; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5801 / dekking 0.7565 tegen bedrijventerreinen/leiden/westwal; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/hardenberg/broeklanden-zuid-uitbreiding",
@@ -10960,7 +10960,7 @@
       "gemeentecode": "0160",
       "rin": "231059",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1419 woorden, hoogste overlap jaccard 0.572 / dekking 0.7611 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1419 woorden, hoogste overlap jaccard 0.5651 / dekking 0.7611 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/hardenberg/lutten",
@@ -11950,7 +11950,7 @@
       "gemeentecode": null,
       "rin": "130144",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5913 / dekking 0.7785 tegen bedrijventerreinen/hellendoorn/t-lochter-oost-i; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.6005 / dekking 0.7587 tegen bedrijventerreinen/hardenberg/katingerveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/hellendoorn/t-lochter-oost-i",
@@ -12220,7 +12220,7 @@
       "gemeentecode": "0164",
       "rin": "130002",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1438 woorden, hoogste overlap jaccard 0.5572 / dekking 0.771 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1438 woorden, hoogste overlap jaccard 0.5694 / dekking 0.771 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/hengelo/westermaat-express",
@@ -12472,7 +12472,7 @@
       "gemeentecode": "1966",
       "rin": "239",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1396 woorden, hoogste overlap jaccard 0.5507 / dekking 0.7297 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1396 woorden, hoogste overlap jaccard 0.5507 / dekking 0.7361 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/het-hogeland/tuinb-bedr-terr",
@@ -12634,7 +12634,7 @@
       "gemeentecode": "0797",
       "rin": "3070",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1417 woorden, hoogste overlap jaccard 0.5638 / dekking 0.7937 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1417 woorden, hoogste overlap jaccard 0.5783 / dekking 0.7937 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/heusden/heesbeen",
@@ -13372,7 +13372,7 @@
       "gemeentecode": "1911",
       "rin": "707031",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1557 woorden, hoogste overlap jaccard 0.5299 / dekking 0.7362 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1557 woorden, hoogste overlap jaccard 0.5392 / dekking 0.7362 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/hollands-kroon/cyrus-one",
@@ -13813,7 +13813,7 @@
       "gemeentecode": "0321",
       "rin": "155003",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1631 woorden, hoogste overlap jaccard 0.5372 / dekking 0.7319 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1631 woorden, hoogste overlap jaccard 0.5459 / dekking 0.7319 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/houten/de-schaft",
@@ -14830,7 +14830,7 @@
       "gemeentecode": null,
       "rin": "2957",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5919 / dekking 0.8056 tegen bedrijventerreinen/laarbeek/bt-mariahout; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5892 / dekking 0.7506 tegen bedrijventerreinen/hardenberg/katingerveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/laarbeek/bemmer-iv",
@@ -15730,7 +15730,7 @@
       "gemeentecode": "0995",
       "rin": "215022",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1764 woorden, hoogste overlap jaccard 0.5542 / dekking 0.7645 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1764 woorden, hoogste overlap jaccard 0.5034 / dekking 0.7125 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/lelystad/flevokust",
@@ -15847,7 +15847,7 @@
       "gemeentecode": "0995",
       "rin": "3746",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1384 woorden, hoogste overlap jaccard 0.5222 / dekking 0.7144 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1384 woorden, hoogste overlap jaccard 0.5222 / dekking 0.7197 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/lelystad/merwede-v-h-rivierenbrt-zo-excl-laerserboog",
@@ -15856,7 +15856,7 @@
       "gemeentecode": "0995",
       "rin": "4964",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1586 woorden, hoogste overlap jaccard 0.5487 / dekking 0.7259 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1586 woorden, hoogste overlap jaccard 0.5542 / dekking 0.7645 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/lelystad/middendreef",
@@ -17224,7 +17224,7 @@
       "gemeentecode": null,
       "rin": "3327",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.6006 / dekking 0.7594 tegen bedrijventerreinen/heusden/groenewoud-voorheen-groenewoud-ii-en-iii; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5824 / dekking 0.7530 tegen bedrijventerreinen/hardenberg/katingerveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/meierijstad/duin-iii-noord",
@@ -17296,7 +17296,7 @@
       "gemeentecode": null,
       "rin": "3104",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5841 / dekking 0.7783 tegen bedrijventerreinen/haaksbergen/tolstraat-brammelo; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5960 / dekking 0.7783 tegen bedrijventerreinen/deventer/handelspark-de-wetering; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/meierijstad/molenakker-ii",
@@ -19717,7 +19717,7 @@
       "gemeentecode": "0820",
       "rin": "190250",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1637 woorden, hoogste overlap jaccard 0.5652 / dekking 0.7339 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1637 woorden, hoogste overlap jaccard 0.5652 / dekking 0.7366 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/nuenen-gerwen-en-nederwetten/eeneind-west",
@@ -20077,7 +20077,7 @@
       "gemeentecode": "1895",
       "rin": "3796",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1312 woorden, hoogste overlap jaccard 0.5658 / dekking 0.808 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1312 woorden, hoogste overlap jaccard 0.542 / dekking 0.7962 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/oldambt/grintweg",
@@ -20131,7 +20131,7 @@
       "gemeentecode": "1895",
       "rin": "229",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1749 woorden, hoogste overlap jaccard 0.5614 / dekking 0.7827 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1749 woorden, hoogste overlap jaccard 0.5614 / dekking 0.808 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/oldambt/reiderland-1",
@@ -20203,7 +20203,7 @@
       "gemeentecode": null,
       "rin": "233",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5563 / dekking 0.8231 tegen bedrijventerreinen/oldambt/nassaustraat; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.6123 / dekking 0.7905 tegen bedrijventerreinen/oldambt/garst; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/oldambt/veenweg",
@@ -24775,7 +24775,7 @@
       "gemeentecode": null,
       "rin": "26201002",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5870 / dekking 0.7656 tegen bedrijventerreinen/hengelo/westermaat-campus; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.5849 / dekking 0.7656 tegen bedrijventerreinen/hardenberg/katingerveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/soest/soestdijkse-grachten",
@@ -25117,7 +25117,7 @@
       "gemeentecode": "0532",
       "rin": "2061",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1833 woorden, hoogste overlap jaccard 0.5792 / dekking 0.7685 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1833 woorden, hoogste overlap jaccard 0.5737 / dekking 0.7685 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/steenbergen/agro-food-cluster-nieuw-prinsenland",
@@ -25279,7 +25279,7 @@
       "gemeentecode": null,
       "rin": "709",
       "staat": "PENDING",
-      "reden": "overlap jaccard 0.5973 / dekking 0.7549 tegen bedrijventerreinen/heusden/groenewoud-voorheen-groenewoud-ii-en-iii; drempel 0.58 / 0.82 (ronde 1)"
+      "reden": "overlap jaccard 0.6185 / dekking 0.7706 tegen bedrijventerreinen/deventer/handelspark-de-wetering; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/steenwijkerland/heetveld",
@@ -26467,7 +26467,7 @@
       "gemeentecode": "0448",
       "rin": "1748",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1781 woorden, hoogste overlap jaccard 0.5763 / dekking 0.7561 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1781 woorden, hoogste overlap jaccard 0.5792 / dekking 0.7561 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/teylingen/akzo-nobel-terrein-rijksstraatweg",
@@ -27322,7 +27322,7 @@
       "gemeentecode": "1730",
       "rin": "434",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1383 woorden, hoogste overlap jaccard 0.5629 / dekking 0.7838 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 16 onderscheidende registervelden, 1383 woorden, hoogste overlap jaccard 0.5658 / dekking 0.7838 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/tynaarlo/businesspark-ter-borch",
@@ -27664,7 +27664,7 @@
       "gemeentecode": "0184",
       "rin": "215025",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1723 woorden, hoogste overlap jaccard 0.5604 / dekking 0.7457 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1723 woorden, hoogste overlap jaccard 0.5621 / dekking 0.7457 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/utrecht/de-wetering-noord",
@@ -28312,7 +28312,7 @@
       "gemeentecode": "0453",
       "rin": "27201707",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1921 woorden, hoogste overlap jaccard 0.5468 / dekking 0.7823 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1921 woorden, hoogste overlap jaccard 0.5612 / dekking 0.7823 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/velsen/businesspark-ijmond-e-o-niet-kadegebonden",
@@ -30454,7 +30454,7 @@
       "gemeentecode": "1969",
       "rin": "94",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1296 woorden, hoogste overlap jaccard 0.5497 / dekking 0.7925 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1296 woorden, hoogste overlap jaccard 0.5648 / dekking 0.7925 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/westerkwartier/leeksterhout",
@@ -31147,7 +31147,7 @@
       "gemeentecode": "0189",
       "rin": "130086",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1627 woorden, hoogste overlap jaccard 0.5612 / dekking 0.7377 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 17 onderscheidende registervelden, 1627 woorden, hoogste overlap jaccard 0.5612 / dekking 0.7567 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/wierden/elsmoat-fase-ii",
@@ -32002,7 +32002,7 @@
       "gemeentecode": "0050",
       "rin": "215015",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1591 woorden, hoogste overlap jaccard 0.5 / dekking 0.7421 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1591 woorden, hoogste overlap jaccard 0.5106 / dekking 0.7421 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/zeewolde/harderhaven",
@@ -32029,7 +32029,7 @@
       "gemeentecode": "0050",
       "rin": "4602",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1388 woorden, hoogste overlap jaccard 0.5528 / dekking 0.7374 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 18 onderscheidende registervelden, 1388 woorden, hoogste overlap jaccard 0.5543 / dekking 0.7374 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/zeewolde/planetenveld",
@@ -32398,7 +32398,7 @@
       "gemeentecode": "0638",
       "rin": "170637",
       "staat": "INDEX",
-      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1824 woorden, hoogste overlap jaccard 0.5627 / dekking 0.7438 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
+      "reden": "Gekozen in data/seo/terreinselectie.json: 15 onderscheidende registervelden, 1824 woorden, hoogste overlap jaccard 0.5627 / dekking 0.7448 tegen de eerder gekozen terreinen (drempel 0.58 / 0.82)."
     },
     {
       "route": "bedrijventerreinen/zuidplas/de-vijf-boeken",
