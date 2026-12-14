@@ -137,7 +137,6 @@ import {
   vestigingenAlinea,
   congestieAlinea,
   congestieKort,
-  geenEigenProjectAlinea,
   bedrijfstakProfielBlok,
   profielAdvies,
   stuurTakken,
@@ -1384,12 +1383,12 @@ function bouwGemeente(g) {
           prose: projectenBlok(g.naam, bw.projecten),
           variant: 've-sec--paper ve-sec--line-y',
         })
-      : tekstsectie({
-          id: 'bewijs',
-          kop: `Werk van Vibe Energy in ${esc(g.naam)}`,
-          prose: geenEigenProjectAlinea(g.naam, p.naam, routeProvincie(p.slug), href),
-          variant: 've-sec--paper ve-sec--line-y',
-        }),
+      /* ZONDER EIGEN PROJECT GEEN BEWIJSSECTIE — besluit directie, 14 december
+         2026. Hier stond "Werk van Vibe Energy in <gemeente>", een sectie die
+         op ruim 300 pagina's vooral uitlegde dat er GEEN project was. Op die
+         plek staat nu de probleemkiezer (scripts/seo/plaats-kiezer.mjs); een
+         gemeente met opgeleverd werk houdt "Opgeleverd in …" hierboven. */
+      : '',
     /* De bedrijfstakken: het blok dat deze pagina onderscheidt van haar
        zusterpagina's. Het staat vóór de algemene context, want het is het
        meest specifieke feit dat we over deze gemeente hebben. */
