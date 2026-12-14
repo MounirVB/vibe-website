@@ -98,6 +98,22 @@
   .bk-tijden .bk-slot{min-width:0}
 }
 
+/* Het skelet terwijl de agenda wordt opgehaald: dezelfde vorm als de
+   kalender, zodat er niets verspringt wanneer hij binnenkomt. */
+.bk-skelet{display:grid;grid-template-columns:minmax(0,1fr) 14rem;gap:var(--ve-s-xl);margin-top:var(--ve-s-md)}
+.bk-skelet__raster{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding-top:56px}
+.bk-skelet__raster span{aspect-ratio:1;max-width:44px;border-radius:50%;background:var(--ve-canvas-low)}
+.bk-skelet__tijden{display:flex;flex-direction:column;gap:var(--ve-s-sm);padding-top:52px}
+.bk-skelet__tijden span{height:44px;border-radius:var(--ve-r-btn);background:var(--ve-canvas-low)}
+@media (prefers-reduced-motion:no-preference){
+  .bk-skelet span{animation:bk-puls 1.2s ease-in-out infinite alternate}
+  @keyframes bk-puls{from{opacity:1}to{opacity:.45}}
+}
+@media (max-width:719px){
+  .bk-skelet{grid-template-columns:1fr;gap:var(--ve-s-lg)}
+  .bk-skelet__tijden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:0}
+}
+
 /* ---------------------------------------------------------------- pop-up
    Een native <dialog> met showModal(): de browser levert de focusval, Escape
    en de inerte achtergrond zelf, en de dialoog staat in de top layer — boven

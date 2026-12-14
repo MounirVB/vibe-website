@@ -499,12 +499,13 @@
      niet. */
   function laadPlanner() {
     if (geladen) return geladen;
+    /* Alle drie tegelijk. attributie.js hoeft er pas te zijn bij het
+       versturen (boeking.js leest VIBE_ATTRIBUTIE op dat moment), dus de
+       pop-up wacht er niet op. */
     var css = laad('link', SCRIPTMAP + 'boeking.css');
-    var attr = window.VIBE_ATTRIBUTIE ? Promise.resolve()
-      : laad('script', SCRIPTMAP + 'attributie.js').catch(function () {});
-    geladen = Promise.all([css, attr]).then(function () {
-      return window.VIBE_PLANNER ? null : laad('script', SCRIPTMAP + 'boeking.js');
-    }).then(function () {
+    if (!window.VIBE_ATTRIBUTIE) laad('script', SCRIPTMAP + 'attributie.js').catch(function () {});
+    var js = window.VIBE_PLANNER ? Promise.resolve() : laad('script', SCRIPTMAP + 'boeking.js');
+    geladen = Promise.all([css, js]).then(function () {
       if (!window.VIBE_PLANNER) throw new Error('planner ontbreekt');
     });
     geladen.catch(function () { geladen = null; });
@@ -561,7 +562,23 @@
     });
   }
 
+  /* VOORLADEN BIJ DE BEDOELING. Wijst een bezoeker een afspraakknop aan —
+     muis erboven, toetsenbordfocus of de eerste aanraking op een telefoon —
+     dan staan de bestanden en de agenda vaak al klaar vóór de klik. Op
+     /contact niet: daar staat de planner al. */
+  function voorlaad(e) {
+    var knop = e.target && e.target.closest ? e.target.closest(BOEKKNOP) : null;
+    if (!knop || typeof window.HTMLDialogElement !== 'function') return;
+    if (document.querySelector('[data-boeking]')) return;
+    laadPlanner().then(function () {
+      if (window.VIBE_PLANNER && window.VIBE_PLANNER.voorlaad) window.VIBE_PLANNER.voorlaad();
+    }, function () { /* de klik valt dan terug op navigatie */ });
+  }
+
   function bindBoeking() {
+    document.addEventListener('pointerover', voorlaad, { passive: true });
+    document.addEventListener('focusin', voorlaad);
+    document.addEventListener('touchstart', voorlaad, { passive: true });
     document.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
