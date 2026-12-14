@@ -151,26 +151,26 @@ export const H1VORMEN = Object.freeze([
     sleutel: 'grootste_terrein_met_buren',
     feit: 'het bedrijventerrein met het grootste netto oppervlak (IBIS), plus de telling',
     geldt: (f) => Boolean(f.grootste_terrein) && f.terreinen > 1,
-    maak: (f) => `Energie op ${f.grootste_terrein} en ${f.terreinen - 1} andere `
-      + `bedrijventerreinen in ${f.naam}`,
+    maak: (f) => `Batterijopslag en laadpalen voor bedrijven in ${f.naam}: ${f.grootste_terrein} `
+      + `en ${f.terreinen - 1} andere bedrijventerreinen`,
   }),
   Object.freeze({
     sleutel: 'enig_terrein',
     feit: 'het enige bedrijventerrein van deze gemeente (IBIS)',
     geldt: (f) => Boolean(f.grootste_terrein) && f.terreinen === 1,
-    maak: (f) => `Energie op ${f.grootste_terrein}, het bedrijventerrein van ${f.naam}`,
+    maak: (f) => `Batterijopslag en laadpalen voor bedrijven in ${f.naam}: bedrijventerrein ${f.grootste_terrein}`,
   }),
   Object.freeze({
     sleutel: 'geen_terrein_met_netgebied',
     feit: 'geen terrein in IBIS, en een eenduidig netgebied',
     geldt: (f) => f.terreinen === 0 && Boolean(f.netbeheerder_kort),
-    maak: (f) => `Energie voor bedrijven in ${f.naam}, netgebied ${f.netbeheerder_kort}`,
+    maak: (f) => `Batterijopslag en laadpalen voor bedrijven in ${f.naam}, netgebied ${f.netbeheerder_kort}`,
   }),
   Object.freeze({
     sleutel: 'terugval',
     feit: 'geen terrein en geen eenduidig netgebied',
     geldt: () => true,
-    maak: (f) => `Energie voor bedrijven in ${f.naam}`,
+    maak: (f) => `Batterijopslag en laadpalen voor bedrijven in ${f.naam}`,
   }),
 ]);
 

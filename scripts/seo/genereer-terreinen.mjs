@@ -1208,7 +1208,9 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
             ...(heeftGemeentepagina ? [{ naam: g.naam, route: gemeenteroute }] : []),
           ],
           kruimelLabel: naam,
-          h1: `Energie op ${naam} in ${g.naam}`,
+          h1: /bedrijventerrein|industrieterrein|bedrijvenpark|business ?park/i.test(naam)
+            ? `Batterijopslag en laadpalen op ${naam} in ${g.naam}`
+            : `Batterijopslag en laadpalen op bedrijventerrein ${naam} in ${g.naam}`,
           lead: esc(lead),
           naLead: bronregel(bronnen),
           acties: [

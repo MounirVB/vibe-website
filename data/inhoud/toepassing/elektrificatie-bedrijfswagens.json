@@ -4,12 +4,12 @@
   "titel": "Bedrijfswagens en wagenpark elektrificeren | Vibe Energy",
   "beschrijving": "Bedrijfswagens elektrificeren raakt eerst de aansluiting. Van ritprofiel naar energie per voertuig per dag, en waarom het laadvenster het vermogen bepaalt.",
   "og_titel": "Bedrijfswagens elektrificeren: eerst de aansluiting",
-  "h1": "Uw bedrijfswagens worden elektrisch. Uw aansluiting weet dat nog niet.",
+  "h1": "Bedrijfswagens elektrificeren zonder grotere netaansluiting",
   "lead": "Een wagenpark dat elektrisch wordt, verplaatst zijn energievraag van de tankpas naar uw netaansluiting — en wel in de uren dat de voertuigen stilstaan. Daarom begint een laadplan niet bij het aantal laadpunten, maar bij het ritprofiel en het laadvenster.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Elektrificatie bedrijfswagens",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Laadinfrastructuur voor een elektrisch wagenpark",
 
   "acties": [
@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "aansluiting-eerst",
-      "kop": "De laadvraag raakt de aansluiting eerder dan de begroting",
+      "kop": "Hoe elektrische bedrijfswagens uw aansluiting belasten",
       "lead": "Niet omdat laden duur is, maar omdat de aansluiting de enige factor is waar u niet over gaat.",
       "alineas": [
         "Een dieselwagenpark haalt zijn energie uit een tank. Die tank wordt bij een pomp gevuld, met een vermogen dat nergens in uw gebouw zichtbaar is. Zodra dezelfde voertuigen elektrisch rijden, loopt al die energie door uw meterkast, in de uren dat de auto's stilstaan. De hoeveelheid energie per jaar is daarbij zelden het knelpunt. Het knelpunt is dat die energie door één aansluiting moet, binnen een venster van een paar uur, bovenop de last die het pand zelf al heeft.",

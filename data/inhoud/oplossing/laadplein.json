@@ -4,12 +4,12 @@
   "titel": "Laadplein realiseren of laten exploiteren | Vibe Energy",
   "beschrijving": "Een laadplein met opslag en sturing binnen de aansluiting die er al ligt: dimensioneren op gelijktijdigheid, zelf realiseren of laten exploiteren.",
   "og_titel": "Laadplein realiseren of laten exploiteren",
-  "h1": "Meer laadpunten op uw terrein, binnen dezelfde aansluiting.",
+  "h1": "Laadplein aanleggen voor uw bedrijf, zonder zwaardere netaansluiting",
   "lead": "Een laadplein is geen rij losse laadpalen. Het is één voeding met een gemeenschappelijke grenswaarde, een regelaar die alle punten tegelijk ziet en vaak opslag ertussen. Daardoor bepaalt niet het aantal punten wat de aansluiting moet kunnen dragen, maar de gelijktijdigheid.",
   "data_pagina": "laadplein",
   "kruimels": [],
   "kruimel_label": "Laadplein",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Laadplein realiseren en exploiteren",
 
   "acties": [
@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "wat-het-is",
-      "kop": "Een laadplein is geen rij losse laadpalen",
+      "kop": "Het verschil tussen een laadplein en losse laadpalen",
       "lead": "Het verschil zit niet in het aantal punten, maar in wat ze met elkaar delen.",
       "alineas": [
         "Een losse laadpaal hangt aan een eigen groep in de bestaande verdeelinrichting. Hij kent zijn eigen zekering en niets anders. Wat het pand verder doet, ziet hij niet. Twee of drie palen gaan zo meestal nog wel. Daarna is de verdeler vol, of trekt de som van de groepen de afname over de grens op precies het verkeerde moment van de dag.",
@@ -156,7 +156,7 @@
     },
     {
       "soort": "kaarten",
-      "kop": "Waar dit in de praktijk op neerkomt",
+      "kop": "Laadpleinen in de praktijk",
       "lead": "De situaties waarin een laadplein op capaciteit vastloopt.",
       "kaarten": [
         { "kop": "De aansluiting draagt de punten niet", "tekst": "Het aantal laadpunten dat u nodig heeft past niet binnen het vermogen dat u mag afnemen.", "route": "toepassingen/laden-met-beperkte-aansluiting", "label": "Laden met een beperkte aansluiting" },
@@ -243,7 +243,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Eerst het adres, dan het laadritme",
+    "kop": "Laat uw laadplein doorrekenen",
     "tekst": "De aanvraag vraagt het adres, uw rol en wat u wilt bereiken — meer niet. Daarmee kijken wij naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past en wat daarvoor nodig is. Het kwartiersprofiel van de aansluiting en per voertuigtype het aantal, het laadvenster en de energie per dag vragen wij in de stap daarna: hoeveel punten er binnen uw grens passen, vanaf waar opslag nodig is en wat zelf realiseren of laten exploiteren in uw geval betekent, volgt uit dat ritme en niet uit een register.",
     "primair": { "route": "contact", "label": "Vraag de laadpleinanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

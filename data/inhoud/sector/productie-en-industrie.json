@@ -4,12 +4,12 @@
   "titel": "Energie voor maakindustrie en productie | Vibe Energy",
   "beschrijving": "Aanloopstroom, batches en ploegwissels bepalen uw kwartierpiek. Hoe opslag en sturing een productielocatie binnen de bestaande aansluiting laten groeien.",
   "og_titel": "Energie voor maakindustrie en procesinstallaties",
-  "h1": "Een productielocatie piekt op aanloop, niet op jaarverbruik.",
+  "h1": "Productie uitbreiden bij netcongestie: pieken van het machinepark afvlakken",
   "lead": "Een machinepark vraagt bij het aanslaan meer dan het typeplaatje zegt, en een batch die samenvalt met de ploegwissel legt uw gecontracteerd transportvermogen voor een heel jaar vast. Wij beginnen bij het kwartiersprofiel en bij de vraag welke processen werkelijk verschuifbaar zijn.",
   "data_pagina": "sectoren",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Productie en industrie",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Energie-infrastructuur voor productielocaties en procesinstallaties",
 
   "acties": [
@@ -209,7 +209,7 @@
   ],
 
   "conversie": {
-    "kop": "Stuur het profiel, dan rekenen wij de kwartieren na",
+    "kop": "Laat uw productielocatie doorrekenen",
     "tekst": "Met het kwartiersprofiel van een volledig jaar, uw aansluitgegevens en een lijst van de zware verbruikers brengen wij in beeld welke kwartieren uw gecontracteerde vermogen bepalen, hoeveel daarvan met opslag en sturing weg te nemen is, en wat er overblijft. Blijkt verzwaren de enige route, dan zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Laat uw kwartiersprofiel doorrekenen" },
     "secundair": { "route": "kennis/peak-shaving", "label": "Lees hoe peak shaving werkt" }

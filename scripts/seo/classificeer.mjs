@@ -322,7 +322,7 @@ function moduleSleutel(naam) {
    De route is het pad zoals de site hem serveert, zonder beginstreep. */
 const ROUTEBESLUITEN = {
   '': ['home', 'netcongestieanalyse', null,
-    'h1 "Ruimte voor groei. Zonder te wachten op het net." en de beschrijving "binnen uw bestaande aansluiting" maken de aansluiting het onderwerp'],
+    'h1 "Batterijopslag, zonnepanelen en laadpalen voor bedrijven met een volle netaansluiting." en de beschrijving "binnen uw bestaande aansluiting" maken de aansluiting het onderwerp'],
 
   /* Oplossingen en de ene dienst */
   energieadvies: ['dienst', 'netcongestieanalyse', null,
@@ -332,7 +332,7 @@ const ROUTEBESLUITEN = {
   laadplein: ['oplossing', 'laadpleinanalyse', null,
     'knop "Vraag een laadpleinontwerp aan"; h1 "Meer laadpunten op uw terrein, binnen dezelfde aansluiting"'],
   'systeem-energieopslag': ['oplossing', 'batterijverkenning', null,
-    'knop "Vraag een opslaganalyse aan"; h1 "Batterijopslag die capaciteit vrijspeelt op uw eigen aansluiting"'],
+    'knop "Vraag een opslaganalyse aan"; h1 "Batterijopslag voor bedrijven: peak shaving en meer vermogen uit uw huidige aansluiting."'],
   'systeem-zonnepanelen': ['oplossing', 'zonpotentieel', null,
     'knop "Vraag een dakanalyse aan"; h1 "Een dak levert pas rendement als de opwek ook benut wordt"'],
   'systeem-laadpalen': ['oplossing', 'laadpleinanalyse', null,
@@ -564,7 +564,7 @@ const ROUTEBESLUITEN = {
   subsidies: ['overzicht', 'subsidieverkenning', null,
     'h1 "Subsidies en regelingen: wat een batterij wel en niet subsidiabel maakt"; knop "Laat uw investering doorrekenen"'],
   projecten: ['overzicht', null, null,
-    'h1 "Geen theorie. Gerealiseerd." — een bewijsoverzicht; de pagina vraagt geen gegevens over een locatie van de bezoeker'],
+    'h1 "Opgeleverde projecten: batterijopslag, zonnepanelen en laadpalen bij bedrijven." — een bewijsoverzicht; de pagina vraagt geen gegevens over een locatie van de bezoeker'],
   nieuws: ['nieuws', null, null,
     'beschrijving "De eerste berichten verschijnen binnenkort" — een leeg nieuwsoverzicht zonder eigen datavraag'],
 

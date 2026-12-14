@@ -15,20 +15,20 @@
   "_gemeten_op": "2026-12-14",
   "gemeten": {
     "kandidaten": 1133,
-    "gekozen": 14,
-    "afgewezen": 1119,
+    "gekozen": 16,
+    "afgewezen": 1117,
     "per_familie_gekozen": {
       "netbeheerder": 1,
-      "transportvorm": 2,
-      "verplichting": 11
+      "transportvorm": 3,
+      "verplichting": 12
     },
     "eerste_weigering_per_poort": {
       "P1_VRAAGBEWIJS": 0,
       "P2_EIGEN_INHOUD": 370,
-      "P3_KANNIBALISATIE": 701,
+      "P3_KANNIBALISATIE": 699,
       "P4_RAPPORTAGEDEKKING": 0,
       "P5_CONVERSIEWEG": 0,
-      "P6_UNICITEIT": 49,
+      "P6_UNICITEIT": 50,
       "P7_BRONRECHTEN": 0,
       "P8_ACTUALITEIT": 0
     },
@@ -111,7 +111,7 @@
       "route": "netbeheerders/coteq",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2707 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2632 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -138,7 +138,7 @@
       "registerrij": "Netbeheerder als verzorgingsgebied, zónder plaatsnaam (zelf toegevoegd)",
       "feiten": 6,
       "bronnen": 3,
-      "interne_links": 9,
+      "interne_links": 10,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
@@ -1062,7 +1062,7 @@
       "route": "netbeheerders/liander",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2703 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2536 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -1993,7 +1993,7 @@
       "route": "netbeheerders/rendo",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2651 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2568 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -2007,7 +2007,7 @@
       "route": "netbeheerders/stedin",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): ZELFDE_KERNSIGNAAL met /netbeheerders/enexis",
+      "waarom": "P6_UNICITEIT: jaccard 0.3040 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -2539,7 +2539,7 @@
       "route": "netbeheerders/westland-infra",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.3026 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2871 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -2644,7 +2644,7 @@
       "route": "regios/drenthe",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/drenthe",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): URL_BESTAAT met /regios/drenthe; ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -2819,7 +2819,7 @@
       "route": "regios/flevoland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/flevoland",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): URL_BESTAAT met /regios/flevoland; ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -2910,7 +2910,7 @@
       "route": "regios/fryslan",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/fryslan",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): URL_BESTAAT met /regios/fryslan; ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -3169,7 +3169,7 @@
       "route": "regios/gelderland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/gelderland",
+      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): URL_BESTAAT met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 1 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -3890,7 +3890,7 @@
       "route": "regios/groningen",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/groningen",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; URL_BESTAAT met /regios/groningen; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -4037,7 +4037,7 @@
       "route": "regios/limburg",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/limburg",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; URL_BESTAAT met /regios/limburg; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -4478,7 +4478,7 @@
       "route": "regios/noord-brabant",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/noord-brabant",
+      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; URL_BESTAAT met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 1 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -5269,7 +5269,7 @@
       "route": "regios/noord-holland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/noord-holland",
+      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; URL_BESTAAT met /regios/noord-holland en 1 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -5892,7 +5892,7 @@
       "route": "regios/overijssel",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/overijssel",
+      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 1 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -6249,7 +6249,7 @@
       "route": "regios/utrecht",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/utrecht",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -6620,7 +6620,7 @@
       "route": "regios/zeeland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/zeeland",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -6809,7 +6809,7 @@
       "route": "regios/zuid-holland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/zuid-holland",
+      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 2 meer",
       "haalt_alle_poorten": false
     },
     {
@@ -7558,21 +7558,21 @@
       "route": "transportvormen/ato-regulier",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2042 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1994 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/biedplichtcontract-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2190 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2258 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/blokstroom-afname-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1725 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1701 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7586,14 +7586,14 @@
       "route": "transportvormen/blokstroom-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1882 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1935 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/blokstroom-stedin",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1729 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1715 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7607,7 +7607,7 @@
       "route": "transportvormen/blokstroom-westland",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1751 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1726 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7621,21 +7621,21 @@
       "route": "transportvormen/cbc-a-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2041 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2102 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/cbc-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1811 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1768 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/cbc-t-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2198 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2264 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7649,7 +7649,7 @@
       "route": "transportvormen/congestieneutrale-batterij-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1793 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1749 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7662,70 +7662,76 @@
       "registerrij": "NIEUW: Netbeheerprocedure x netbeheerder (non-firm ATO, GTV, congestiemanagement, capaciteitsbeperkingscontract, verzwaring, traforuimte, bouwaansluiting)",
       "feiten": 9,
       "bronnen": 1,
-      "interne_links": 10,
+      "interne_links": 8,
       "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
       "route": "transportvormen/csc-afroep-stedin",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1720 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1706 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/csc-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1840 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1796 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/csc-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2012 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2071 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/csc-tijdvenster-stedin",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1695 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1681 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/csc-westland",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1994 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1950 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/deelnameverplichting-congestiemanagement",
       "familie": "transportvorm",
-      "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1618 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
-      "haalt_alle_poorten": false
+      "entiteitsleutel": "deelnameverplichting_congestiemanagement",
+      "staat": "INDEX",
+      "titel": "Deelnameverplichting congestiemanagement: status VOORWAARDELIJK, in heel Nederland | Vibe Energy",
+      "rapportagetype": "ems-verkenning",
+      "registerrij": "NIEUW: Netbeheerprocedure x netbeheerder (non-firm ATO, GTV, congestiemanagement, capaciteitsbeperkingscontract, verzwaring, traforuimte, bouwaansluiting)",
+      "feiten": 4,
+      "bronnen": 1,
+      "interne_links": 10,
+      "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
       "route": "transportvormen/gepland-koelen-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2212 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2280 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/gopacs-platform",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1758 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2907 met /transportvormen/deelnameverplichting-congestiemanagement boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/groeps-cbc-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2333 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2400 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7739,7 +7745,7 @@
       "route": "transportvormen/gto-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1872 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1859 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7759,7 +7765,7 @@
       "route": "transportvormen/net-neutraal-aansluiten-stedin",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1691 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1676 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7773,28 +7779,28 @@
       "route": "transportvormen/redispatch-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1835 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1791 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/redispatch-stedin",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2101 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2054 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/redispatch-vrije-biedingen-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2170 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2236 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/redispatch-westland",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2162 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2115 met /transportvormen/congestieverzachter boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7815,7 +7821,7 @@
       "route": "transportvormen/reststroom-liander",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1742 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1790 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7829,14 +7835,14 @@
       "route": "transportvormen/reststroom-westland",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1781 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1755 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
       "route": "transportvormen/zonbalans-enexis",
       "familie": "transportvorm",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.1653 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.1639 met /transportvormen/gto-liander boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7905,8 +7911,10 @@
       "registerrij": null,
       "feiten": 5,
       "bronnen": 1,
-      "interne_links": 10,
-      "status_besluit": "WACHT_OP_VRIJGAVE"
+      "status_besluit": "HERBEOORDELING_VEREIST",
+      "herbeoordeling_vereist": true,
+      "poortuitspraak_nu": "P6_UNICITEIT: jaccard 0.1784 met /verplichtingen/onderzoeksplicht-energiebesparing boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kal",
+      "waarom_toch_index": "deze pagina is in een eerdere ronde door alle acht poorten gekomen en gepubliceerd, en de zelfvergelijking is uitgesloten. De weigering hierboven is dus een ECHT signaal uit een van de zes gevallen van §6 (brondata, veroudering, bronrechten, nieuwe kannibalisatie, conversieweg, feitelijke fout). De route blijft op INDEX omdat offline halen een onomkeerbare stap is die een mens neemt; de pagina staat als HERBEOORDELING_VEREIST in het verslag."
     },
     {
       "route": "verplichtingen/eed-energie-audit",
@@ -7994,7 +8002,7 @@
       "bronnen": 2,
       "status_besluit": "HERBEOORDELING_VEREIST",
       "herbeoordeling_vereist": true,
-      "poortuitspraak_nu": "P6_UNICITEIT: jaccard 0.1655 met /verplichtingen/laadpunten-nieuwbouw boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "poortuitspraak_nu": "P6_UNICITEIT: jaccard 0.1629 met /verplichtingen/laadpunten-nieuwbouw boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "waarom_toch_index": "deze pagina is in een eerdere ronde door alle acht poorten gekomen en gepubliceerd, en de zelfvergelijking is uitgesloten. De weigering hierboven is dus een ECHT signaal uit een van de zes gevallen van §6 (brondata, veroudering, bronrechten, nieuwe kannibalisatie, conversieweg, feitelijke fout). De route blijft op INDEX omdat offline halen een onomkeerbare stap is die een mens neemt; de pagina staat als HERBEOORDELING_VEREIST in het verslag."
     },
     {
@@ -8039,9 +8047,15 @@
     {
       "route": "verplichtingen/onderzoeksplicht-energiebesparing",
       "familie": "verplichting",
-      "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): ZELFDE_KERNSIGNAAL met /verplichtingen/energiebesparingsplicht-activiteit",
-      "haalt_alle_poorten": false
+      "entiteitsleutel": "onderzoeksplicht_energiebesparing",
+      "staat": "INDEX",
+      "titel": "Onderzoeksplicht energiebesparing: 2 criteria uit de regeling zelf | Vibe Energy",
+      "rapportagetype": "vastgoedenergieanalyse",
+      "registerrij": null,
+      "feiten": 5,
+      "bronnen": 2,
+      "interne_links": 10,
+      "status_besluit": "WACHT_OP_VRIJGAVE"
     },
     {
       "route": "verplichtingen/rapportage-werkgebonden-personenmobiliteit",

@@ -4,12 +4,12 @@
   "titel": "Energie voor winkels en winkelcentra | Vibe Energy",
   "beschrijving": "Koeling, verlichting en laadpunten op het parkeerterrein hangen aan één aansluiting. Wat er in winkels, winkelcentra en retailvastgoed speelt en wie beslist.",
   "og_titel": "Energie voor winkels en winkelcentra",
-  "h1": "Koeling, licht en laden op één winkelaansluiting.",
+  "h1": "Winkels en winkelcentra: koeling, licht en laadpalen op één netaansluiting",
   "lead": "In retail bepaalt niet één zware machine het profiel, maar veel verbruikers die lang aan staan. De piek ontstaat op de randen van de dag en op het parkeerterrein, waar klanten laden op precies het drukste moment. Dat maakt de gelijktijdigheid het probleem, niet het jaarverbruik.",
   "data_pagina": "sectoren",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Retail",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Energie-infrastructuur voor winkels en winkelcentra",
 
   "acties": [
@@ -50,7 +50,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "Het parkeerterrein bevat het probleem en de oplossing",
+      "kop": "De rol van het parkeerterrein bij winkels",
       "lead": "Laadpunten voor klanten verhogen de piek op het drukste moment. Het vlak boven diezelfde plekken wekt op in precies die uren.",
       "variant": "ve-sec--paper ve-sec--line-y",
       "alineas": [
@@ -178,7 +178,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Eerst het adres, dan het kwartiersprofiel van de winkel",
+    "kop": "Laat uw winkel doorrekenen",
     "tekst": "De aanvraag vraagt het adres, het vastgoedtype en uw rol — meer niet. Daarmee maken wij een rapportage over het pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen. Het kwartiersprofiel van de aansluiting en de openingstijden vragen wij in de stap daarna: waar de piek vandaan komt, wat er binnen de bestaande aansluiting mogelijk is aan opwek, opslag en laadpunten en welke vestigingen als eerste rendabel zijn, volgt uit die gegevens en niet uit een register. Hangt het op de verhuurder of op een gedeelde aansluiting, dan zeggen we dat voordat er een ontwerp ligt.",
     "primair": { "route": "contact", "label": "Vraag de vastgoedenergieanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

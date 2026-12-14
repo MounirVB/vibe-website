@@ -4,12 +4,12 @@
   "titel": "Bestaande batterij slimmer inzetten | Vibe Energy",
   "beschrijving": "Uw batterij levert minder op dan verwacht. Welke vier taken hij kan hebben, waarom die om dezelfde capaciteit vechten en wie de rangorde stelt.",
   "og_titel": "Bestaande batterij slimmer inzetten",
-  "h1": "De batterij staat er. De vraag is wat hij moet doen.",
+  "h1": "Een bedrijfsbatterij slim inzetten: welke taak gaat voor",
   "lead": "Een batterij die minder oplevert dan verwacht, is meestal niet te klein. Hij heeft geen opdracht. Vier taken kunnen aanspraak maken op hetzelfde vermogen, dezelfde capaciteit en dezelfde laadtoestand, en zonder vastgelegde rangorde doet de batterij geen van die vier goed.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Batterij slim inzetten",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Regelstrategie voor bestaande batterijopslag",
 
   "acties": [
@@ -67,7 +67,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "Dezelfde kilowatts, dezelfde kilowatturen, dezelfde laadtoestand",
+      "kop": "Waarom de taken van een batterij elkaar in de weg zitten",
       "lead": "De taken sluiten elkaar technisch niet uit. Ze willen op hetzelfde moment iets anders van hetzelfde systeem.",
       "alineas": [
         "Piekafvlakking wil dat de batterij vol is vóór de ochtendpiek. Eigen opwek bewaren wil dat hij leeg is als de zon doorkomt. Noodstroom wil dat een deel nooit wordt aangeraakt. Marktinzet wil ontladen wanneer de prijs hoog is, en dat kan precies het moment zijn waarop uw productielijn aanslaat. De laadtoestand is één getal; die vier wensen passen er niet gelijktijdig in.",
@@ -79,7 +79,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "Prioriteren is een rangorde, geen voorkeur",
+      "kop": "De taken van een batterij prioriteren",
       "lead": "Een regelstrategie is een geordende lijst regels die de regelaar per meetinterval afgaat.",
       "variant": "ve-sec--paper ve-sec--line-y",
       "alineas": [
@@ -198,7 +198,7 @@
   ],
 
   "conversie": {
-    "kop": "Laat eerst zien wat hij nu doet",
+    "kop": "Laat uw batterij doorlichten",
     "tekst": "Stuur het kwartiersprofiel van uw aansluiting, uw aansluit- en transportgegevens en het logboek van de batterij. Wij leggen die naast elkaar en benoemen wat uw systeem per taak kan en wat het nu laat liggen. Is het een dimensioneringsprobleem en geen regelprobleem, dan zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Laat uw regelstrategie doorlichten" },
     "secundair": { "route": "vibe-control", "label": "Hoe de sturing per moment afweegt" }

@@ -4,13 +4,13 @@
   "titel": "Wat is een EMS? Energiemanagement uitgelegd | Vibe Energy",
   "beschrijving": "Wat een EMS meet, waar het meet, waarmee het koppelt en waarom het zonder vastgestelde prioriteiten niets kan beslissen. Plus het gedrag bij een storing.",
   "og_titel": "Wat een EMS meet, regelt en beslist",
-  "h1": "Wat een energiemanagementsysteem meet, regelt en beslist",
+  "h1": "Wat is een EMS (energiemanagementsysteem) en wat doet het?",
   "lead": "Een EMS is geen dashboard en geen handelsplatform. Het is de regellaag tussen de meting op uw aansluiting en de installaties erachter. Deze pagina legt uit wat zo'n systeem meet, waarmee het koppelt, hoe het tot een besluit komt en wat het doet als de verbinding wegvalt.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "EMS uitgelegd",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "vibe-control", "label": "De implementatie van Vibe" },

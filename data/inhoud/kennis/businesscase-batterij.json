@@ -4,13 +4,13 @@
   "titel": "De businesscase van een zakelijke batterij | Vibe Energy",
   "beschrijving": "Welke waardestromen een zakelijke batterij kan hebben, waarom ze om dezelfde capaciteit concurreren en welke invoerwaarden de uitkomst bepalen.",
   "og_titel": "De businesscase van een zakelijke batterij",
-  "h1": "Wat de businesscase van een batterij werkelijk bepaalt",
+  "h1": "Businesscase van een bedrijfsbatterij: wat de opbrengst werkelijk bepaalt",
   "lead": "Een batterij kan op meer dan één manier geld opleveren. Het probleem van vrijwel elke berekening is niet dat die waardestromen ontbreken, maar dat ze om dezelfde capaciteit vechten. Deze pagina legt uit welke stromen er zijn, waarom ze niet op te tellen zijn en welke invoer de uitkomst bepaalt.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Businesscase batterij",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw businesscase doorrekenen" },
