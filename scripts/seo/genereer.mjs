@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { HOST, href, url, bestand, routeGemeente, routeGemeenteFamilie, routeProvincie, routeProvincieFamilie, REGIO_WORTEL } from './lib/paden.mjs';
 import { conversieVoor, PROPOSITIES } from './lib/conversiepropositie.mjs';
+import { omschrijvingGemeente, omschrijvingProvincie } from './lib/zoekfragment.mjs';
 import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot} from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor } from './lib/beeld.mjs';
 /* ============================================================================
@@ -1011,11 +1012,9 @@ ${gemLijst}
     pagina({
       route,
       titel: `Zakelijke energie in ${naamMetAlias} | Vibe Energy`,
-      beschrijving: heeftWerk
-        ? `Gerealiseerde batterijopslag, zonnedaken en laadinfrastructuur in ${p.naam}, met de netbeheerders en ` +
-          `de cijfers over bedrijventerreinen.`
-        : `${p.naam}: ${getal(alleGem.length)} gemeenten, ${getal(terreinTotaal)} bedrijventerreinen en de ` +
-          `netbeheerders per gemeente. Wat er binnen de bestaande aansluiting mogelijk is.`,
+      beschrijving: omschrijvingProvincie({
+        naam: p.naam, heeftWerk, gemeenten: alleGem.length, terreinen: terreinTotaal, getal,
+      }),
       ogTitel: `Zakelijke energie-infrastructuur in ${p.naam}`,
       dataPagina: 'regios',
       kruimels: [{ naam: "Regio's", route: REGIO_WORTEL }],
@@ -1585,13 +1584,11 @@ function bouwGemeente(g) {
       titel: kop.titel,
       /* De beschrijving draagt de eigen cijfers van de gemeente, zodat 337
          pagina's niet dezelfde snippet aan Google aanbieden. */
-      beschrijving: heeftWerk
-        ? `Opgeleverde projecten van Vibe Energy in ${g.naam}, de netbeheerder hier en de officiële cijfers over ` +
-          `bedrijventerreinen en bedrijvigheid.`
-        : `${g.naam}: ${getal(bw.vestigingen ?? 0)} vestigingen, ${getal(bw.terreinen.length)} ` +
-          `bedrijventerrein${bw.terreinen.length === 1 ? '' : 'en'}` +
-          (leidendIsSterk ? `, relatief veel ${leidend.naam}` : ', gemengd profiel') +
-          `. Wat er binnen de bestaande aansluiting mogelijk is.`,
+      /* Geschreven voor de zoeker; de registercijfers staan op de pagina
+         zelf. Waarom en hoe: scripts/seo/lib/zoekfragment.mjs. */
+      beschrijving: omschrijvingGemeente({
+        naam: g.naam, heeftWerk, netbeheerder: kopfeiten.netbeheerder_kort,
+      }),
       ogTitel: `Zakelijke energie-infrastructuur in ${gemeenteInTitel}`,
       dataPagina: 'regios',
       kruimels: [
