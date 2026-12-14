@@ -10,7 +10,8 @@
     {
       "slug": "project-ratio-16",
       "titel": "Ratio 16, Duiven",
-      "kop": "Zon, opslag en laden binnen 51 kW.",
+      "kop": "Zonnepanelen, batterij en laadpalen in Duiven, binnen een aansluiting van 51 kW.",
+      "titelkop": "Zon, opslag en laden binnen 51 kW.",
       "plaats": "Duiven",
       "sector": "Commercieel vastgoed",
       "sectorFilter": "netcongestie",
@@ -81,7 +82,8 @@
     {
       "slug": "project-hedin-amsterdam",
       "titel": "Hedin Amsterdam",
-      "kop": "Groeien binnen 215 kW.",
+      "kop": "Batterijopslag voor een autodealer in Amsterdam: grootschalig laden binnen 215 kW.",
+      "titelkop": "Groeien binnen 215 kW.",
       "plaats": "Amsterdam",
       "sector": "Automotive",
       "sectorFilter": "automotive",
@@ -152,7 +154,8 @@
     {
       "slug": "project-hedin-alkmaar",
       "titel": "Hedin Alkmaar",
-      "kop": "Meer vermogen, in vier dagen.",
+      "kop": "Batterijopslag voor een autodealer in Alkmaar: meer vermogen, geplaatst in vier dagen.",
+      "titelkop": "Meer vermogen, in vier dagen.",
       "plaats": "Alkmaar",
       "sector": "Automotive",
       "sectorFilter": "automotive",
@@ -237,7 +240,8 @@
     {
       "slug": "project-dormio-medemblik",
       "titel": "Dormio Medemblik",
-      "kop": "Een park dat minder afhankelijk is van het net.",
+      "kop": "Batterijopslag en zonnepanelen voor vakantiepark Dormio in Medemblik.",
+      "titelkop": "Een park dat minder afhankelijk is van het net.",
       "plaats": "Medemblik",
       "sector": "Recreatie",
       "sectorFilter": "recreatie",
@@ -305,7 +309,8 @@
     {
       "slug": "project-purmerend",
       "titel": "Edisonweg 15, Purmerend",
-      "kop": "216 zonnepanelen op het bedrijfsdak.",
+      "kop": "216 zonnepanelen op een bedrijfspand in Purmerend.",
+      "titelkop": "216 zonnepanelen op het bedrijfsdak.",
       "plaats": "Purmerend",
       "sector": "Bedrijfspand",
       "sectorFilter": "bedrijfspanden",
@@ -365,7 +370,8 @@
     {
       "slug": "project-van-beethovenstraat",
       "titel": "Van Beethovenstraat, Nijmegen",
-      "kop": "Een wooncomplex collectief verduurzaamd.",
+      "kop": "Zonnepanelen voor een wooncomplex aan de Van Beethovenstraat in Nijmegen.",
+      "titelkop": "Een wooncomplex collectief verduurzaamd.",
       "plaats": "Nijmegen",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -416,7 +422,8 @@
     {
       "slug": "project-burchtstraat",
       "titel": "Burchtstraat, Nijmegen",
-      "kop": "52 woningen verduurzaamd.",
+      "kop": "Zonnepanelen voor 52 woningen aan de Burchtstraat in Nijmegen.",
+      "titelkop": "52 woningen verduurzaamd.",
       "plaats": "Nijmegen",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -477,7 +484,8 @@
     {
       "slug": "project-arnhem-60",
       "titel": "Woningportefeuille Arnhem",
-      "kop": "Zonnepanelen per woning, straat voor straat.",
+      "kop": "Zonnepanelen voor een woningportefeuille in Arnhem, straat voor straat.",
+      "titelkop": "Zonnepanelen per woning, straat voor straat.",
       "plaats": "Arnhem",
       "sector": "Woningportefeuille",
       "sectorFilter": "woningportefeuilles",
@@ -537,7 +545,8 @@
     {
       "slug": "project-ketsheuvel",
       "titel": "Ketsheuvel, Renkum",
-      "kop": "Een wooncomplex in Renkum verduurzaamd.",
+      "kop": "Zonnepanelen voor een wooncomplex aan de Ketsheuvel in Renkum.",
+      "titelkop": "Een wooncomplex in Renkum verduurzaamd.",
       "plaats": "Renkum",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -588,7 +597,8 @@
     {
       "slug": "project-nieuw-schoonoord",
       "titel": "Nieuw-Schoonoord, Velp",
-      "kop": "300 zonnepanelen op één complex.",
+      "kop": "300 zonnepanelen op een wooncomplex in Velp.",
+      "titelkop": "300 zonnepanelen op één complex.",
       "plaats": "Velp",
       "sector": "Woningportefeuille",
       "sectorFilter": "woningportefeuilles",
@@ -648,7 +658,8 @@
     {
       "slug": "project-schouwburgring",
       "titel": "Schouwburgring, Tilburg",
-      "kop": "534 zonnepanelen boven de Schouwburgring.",
+      "kop": "534 zonnepanelen op een complex aan de Schouwburgring in Tilburg.",
+      "titelkop": "534 zonnepanelen boven de Schouwburgring.",
       "plaats": "Tilburg",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -708,7 +719,8 @@
     {
       "slug": "project-formupgrade",
       "titel": "Formupgrade, Arnhem",
-      "kop": "67 panelen op het bedrijfsdak.",
+      "kop": "67 zonnepanelen op het bedrijfsdak van Formupgrade in Arnhem.",
+      "titelkop": "67 panelen op het bedrijfsdak.",
       "plaats": "Arnhem",
       "sector": "Bedrijfspand",
       "sectorFilter": "bedrijfspanden",
@@ -782,7 +794,8 @@
     {
       "slug": "project-kwakkenbergflat",
       "titel": "Kwakkenbergflat, Nijmegen",
-      "kop": "56 panelen op een woongebouw.",
+      "kop": "56 zonnepanelen op de Kwakkenbergflat in Nijmegen.",
+      "titelkop": "56 panelen op een woongebouw.",
       "plaats": "Nijmegen",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -856,7 +869,8 @@
     {
       "slug": "project-bart-crumstraat",
       "titel": "Bart Crumstraat 20, Heelsum",
-      "kop": "15 panelen, volledig doorgemeten.",
+      "kop": "15 zonnepanelen op een gebouw in Heelsum, volledig doorgemeten.",
+      "titelkop": "15 panelen, volledig doorgemeten.",
       "plaats": "Heelsum",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -930,7 +944,8 @@
     {
       "slug": "project-piersonstraat",
       "titel": "Piersonstraat 75-77, Nijmegen",
-      "kop": "70 panelen oost-west op het dak.",
+      "kop": "70 zonnepanelen oost-west op een wooncomplex in Nijmegen.",
+      "titelkop": "70 panelen oost-west op het dak.",
       "plaats": "Nijmegen",
       "sector": "Wooncomplex",
       "sectorFilter": "woningportefeuilles",
@@ -1004,7 +1019,8 @@
     {
       "slug": "project-hazenweg-61",
       "titel": "Hazenweg 61, Hengelo",
-      "kop": "Opslag, opwek, laden en noodstroom in één pand.",
+      "kop": "Batterij, zonnepanelen, laadpalen en noodstroom in een kantoorpand in Hengelo.",
+      "titelkop": "Opslag, opwek, laden en noodstroom in één pand.",
       "plaats": "Hengelo",
       "sector": "Kantoorpand",
       "sectorFilter": "bedrijfspanden",

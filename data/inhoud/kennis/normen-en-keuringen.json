@@ -4,13 +4,13 @@
   "titel": "Keuringen en inspecties van installaties | Vibe Energy",
   "beschrijving": "Waarom een energie-installatie wordt geïnspecteerd, wie het vraagt en van wie, welke documenten erbij horen en waarom dat dossier tijdens de bouw ontstaat.",
   "og_titel": "Keuringen en inspecties van energie-installaties",
-  "h1": "Keuringen, inspecties en het dossier van uw installatie",
+  "h1": "Keuringen en normen voor uw energie-installatie, en het dossier erbij",
   "lead": "Een inspectie is geen formaliteit en ook geen stempel. Het is het moment waarop iemand buiten het bouwteam vaststelt dat de installatie is wat de papieren zeggen. Wie dat vraagt, wat hij wil zien en wanneer het is vastgelegd, bepaalt of dat een halve dag kost of een reconstructie wordt.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Normen en keuringen",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw dossier nalopen" },

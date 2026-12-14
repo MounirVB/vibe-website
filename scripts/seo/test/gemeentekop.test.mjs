@@ -179,7 +179,7 @@ describe('elke gemeente krijgt een kop, en geen kop rust op een niet-gemeten fei
     assert.equal(k.titelvorm, 'terugval');
     assert.equal(k.h1vorm, 'terugval');
     assert.equal(k.titel, `Zakelijke energie in Nergenshuizen${MERKACHTERVOEGSEL}`);
-    assert.equal(k.h1, 'Energie voor bedrijven in Nergenshuizen');
+    assert.equal(k.h1, 'Batterijopslag en laadpalen voor bedrijven in Nergenshuizen');
   });
 });
 

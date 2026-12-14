@@ -4,12 +4,12 @@
   "titel": "Toepassingen: welk probleem heeft u? | Vibe Energy",
   "beschrijving": "Begin bij uw knelpunt, niet bij een product. Gaat het over vermogen, over energie of over gelijktijdigheid? Die drie leiden naar andere ingrepen.",
   "og_titel": "Toepassingen: welk probleem heeft u?",
-  "h1": "Welk probleem heeft u? Vermogen, energie of gelijktijdigheid.",
+  "h1": "Welk probleem heeft u met uw netaansluiting? Kies uw situatie.",
   "lead": "De meeste bezoekers weten precies wat er misgaat, maar niet welk systeem daarbij hoort. Dat hoeft ook niet. Eén onderscheid bepaalt bijna de hele keuze: gaat uw knelpunt over vermogen, over energie of over gelijktijdigheid. Hieronder staat per probleem waar het thuishoort.",
   "data_pagina": "toepassingen",
   "kruimels": [],
   "kruimel_label": "Toepassingen",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw knelpunt doorrekenen" },

@@ -4,12 +4,12 @@
   "titel": "Bedrijventerreinen en parkmanagement | Vibe Energy",
   "beschrijving": "Op een bedrijventerrein vraagt elk bedrijf apart capaciteit in hetzelfde voedingsgebied. Wat collectief organiseren oplevert, en wat een energy hub vraagt.",
   "og_titel": "Bedrijventerreinen: samen organiseren wat apart vastloopt",
-  "h1": "Eén terrein, één voedingsgebied, allemaal apart in de rij",
+  "h1": "Netcongestie op bedrijventerreinen: samen transportvermogen regelen",
   "lead": "Bedrijven op hetzelfde terrein vragen ieder voor zich transportvermogen aan bij dezelfde netbeheerder, in hetzelfde voedingsgebied. Hun verbruiksprofielen vullen elkaar deels aan, maar dat ziet niemand zolang elke aanvraag los wordt beoordeeld. Collectief organiseren begint hier niet bij techniek, maar bij een afspraak.",
   "data_pagina": "sectoren",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Bedrijventerreinen",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Collectieve energievoorziening op bedrijventerreinen",
 
   "acties": [
@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "samen",
-      "kop": "Per pand telt uw eigen gelijktijdigheid. Per terrein komt er een laag bij.",
+      "kop": "Netcongestie per pand en per bedrijventerrein",
       "lead": "Dat is het hele verschil tussen een individuele en een collectieve aanpak.",
       "alineas": [
         "Voor de netbeheerder is een bedrijventerrein geen eenheid. Elk pand heeft een eigen aansluiting, een eigen aansluitovereenkomst en een eigen gecontracteerd transportvermogen. Wat wél gedeeld is, zit erachter: de middenspanningsring en het onderstation die het terrein voeden. Alle panden liggen in hetzelfde voedingsgebied — een verzameling postcodes rond dat onderstation, die geen terreingrens en geen gemeentegrens volgt.",
@@ -66,7 +66,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "Het papier is hier zwaarder dan de techniek",
+      "kop": "Contracten en afspraken voor collectieve energie op een terrein",
       "lead": "Terreinen lopen zelden vast op een ontwerp. Ze lopen vast op eigendom, verdeling en aansprakelijkheid.",
       "alineas": [
         "Een installatieontwerp voor een terrein is een bekende opgave: profielen op elkaar leggen, een grens kiezen, vermogen en capaciteit bepalen, de sturing inrichten. De vragen daarna zijn de lastige, want ze gaan over geld en risico tussen partijen die elkaar niet gekozen hebben.",
@@ -77,7 +77,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "De parkmanager bepaalt of het van de grond komt",
+      "kop": "De rol van de parkmanager",
       "lead": "Niet omdat hij de techniek kiest, maar omdat hij de deelnemers en het besluitproces in handen heeft.",
       "variant": "ve-sec--sunken ve-sec--line-y",
       "alineas": [
@@ -211,7 +211,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Begin bij het gebied, en leg daarna de profielen naast elkaar",
+    "kop": "Laat uw bedrijventerrein doorrekenen",
     "tekst": "De aanvraag vraagt de gemeente, uw rol en wat u wilt bereiken — meer niet. U krijgt een rapportage over dat gebied uit openbare registers: wie hier de netbeheerder is, wat de data over dit gebied zegt, welke kansen daaruit volgen en welke subsidieregelingen er gelden. Het terrein zelf is nog niet de eenheid van die rapportage: de aanvraag kent geen veld om een bedrijventerrein aan te duiden, dus de uitsnede is de gemeente. De kwartiersprofielen en aansluitgegevens van de deelnemende bedrijven vragen wij in de stap daarna: hoeveel gelijktijdig vermogen er werkelijk nodig is en welke verdeling mogelijk is, volgt uit die profielen. Lijken ze te veel op elkaar, dan is een collectief de verkeerde route en zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Vraag een energieadvies voor dit gebied aan" },
     "secundair": { "route": "energy-hubs", "label": "Hoe een energy hub werkt" }

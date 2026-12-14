@@ -157,13 +157,19 @@ export const CONVERSIEBLOK = Object.freeze({
      liander×gemeentepagina's 53/107, en alle drie de voorbeelden hieronder
      reproduceren tot op de reeks. */
   /* de omvang van het blok zelf, in vijfwoordreeksen */
+  /* HERMETEN OP 14 DECEMBER 2026. De H1 van de netbeheerder-, transportvorm-
+     en verplichtingkandidaten is herschreven op zoekintentie (kandidaten.mjs):
+     korter, met de zoekterm voorop. Daardoor kromp ALLEEN de hoofdtekst:
+     eed-energie-audit 403 -> 396, gto-liander 210 -> 208, enexis 296 -> 285,
+     label-c-kantoor 402 -> 395. Het blok zelf, de grenzen 48/71 en de
+     netbeheerder×gemeente-uitersten (53/107) bewogen niet. */
   shingles_min: 48,
   shingles_max: 71,
   /* het aandeel van de hoofdtekst dat uit het blok komt, als breuk van twee
      gemeten getallen in plaats van als afgerond percentage */
   kleinste_aandeel: Object.freeze({
     urls: Object.freeze(['/verplichtingen/eed-energie-audit']),
-    shingles: 403, blok: 52,
+    shingles: 396, blok: 52,
   }),
   /* twee kandidaten halen exact dezelfde maten; daarom een lijst en geen url */
   grootste_aandeel: Object.freeze({
@@ -172,11 +178,11 @@ export const CONVERSIEBLOK = Object.freeze({
   }),
   /* drie kandidaten van drie families, elk met zijn eigen maat */
   voorbeelden: Object.freeze([
-    Object.freeze({ url: '/transportvormen/gto-liander', shingles: 210, blok: 48 }),
-    Object.freeze({ url: '/netbeheerders/enexis', shingles: 296, blok: 48 }),
-    Object.freeze({ url: '/verplichtingen/label-c-kantoor', shingles: 402, blok: 52 }),
+    Object.freeze({ url: '/transportvormen/gto-liander', shingles: 208, blok: 48 }),
+    Object.freeze({ url: '/netbeheerders/enexis', shingles: 285, blok: 48 }),
+    Object.freeze({ url: '/verplichtingen/label-c-kantoor', shingles: 395, blok: 52 }),
   ]),
-  gemeten_op: '2026-12-05',
+  gemeten_op: '2026-12-14',
   gemeten_met: 'node --test "scripts/seo/pseo/test/pagina.test.mjs"',
 });
 

@@ -107,6 +107,7 @@ import { PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { dakRegels, dakBron } from './lib/dakvlakken.mjs';
 import { profielzinnen } from './lib/terreinprofiel.mjs';
 import { PLAATSHOUDER as VINGER_PLAATSHOUDER } from './lib/vingerafdruk.mjs';
+import { omschrijvingTerrein } from './lib/zoekfragment.mjs';
 
 /* ── DE GEMEENTECONTEXT, EN WAAROM ZIJ ER BIJ MOET ──────────────────────────
    §3 van de opdracht somt op wat een terreinpagina moet dragen, en vier van die
@@ -1147,8 +1148,8 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
         ? (echt(r.kern_naam) && naamNet(r.kern_naam) !== naam ? naamNet(r.kern_naam) : `RIN ${t.rin}`)
         : null),
       ogTitel: `${naam} — energie op het bedrijventerrein`,
-      beschrijving: `${naam} in ${g.naam} volgens IBIS, peiljaar ${r.jaar}: `
-        + `${kernregel || 'de registergegevens'}. Wat dat betekent voor opslag, laden en opwek.`,
+      /* Geschreven voor de zoeker: scripts/seo/lib/zoekfragment.mjs. */
+      beschrijving: omschrijvingTerrein({ naam, gemeente: g.naam, jaar: r.jaar }),
       kruimels: [
         { naam: 'Bedrijventerreinen', route: 'sectoren/bedrijventerreinen' },
         ...(heeftGemeentepagina ? [{ naam: g.naam, route: gemeenteroute }] : []),
@@ -1207,7 +1208,9 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
             ...(heeftGemeentepagina ? [{ naam: g.naam, route: gemeenteroute }] : []),
           ],
           kruimelLabel: naam,
-          h1: `Energie op ${naam} in ${g.naam}`,
+          h1: /bedrijventerrein|industrieterrein|bedrijvenpark|business ?park/i.test(naam)
+            ? `Batterijopslag en laadpalen op ${naam} in ${g.naam}`
+            : `Batterijopslag en laadpalen op bedrijventerrein ${naam} in ${g.naam}`,
           lead: esc(lead),
           naLead: bronregel(bronnen),
           acties: [

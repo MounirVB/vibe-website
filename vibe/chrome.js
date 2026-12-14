@@ -848,4 +848,16 @@
     },
     true
   );
+
+  /* ------------------------------------------------------- probleemkiezer */
+  /* De kiezer (scripts/seo/lib/kiezer.mjs) staat op bijna elke pagina. Zijn
+     script komt alleen mee waar de sectie er werkelijk is, zodat geen enkele
+     pagina een script laadt dat niets te doen heeft. Zonder dit script blijft
+     stap 1 zes werkende links naar /contact. */
+  if (document.querySelector('[data-kiezer]')) {
+    var kz = document.createElement('script');
+    kz.src = '/vibe/kiezer.js';
+    kz.defer = true;
+    document.head.appendChild(kz);
+  }
 })();

@@ -4,13 +4,13 @@
   "titel": "Energieprestatie meten: de basislijn eerst | Vibe Energy",
   "beschrijving": "Zonder basislijn is een dashboard een gevoel. Welke meetpunten u nodig heeft, waarom een factuur geen meetinstrument is en hoe u effect aantoont.",
   "og_titel": "Energieprestatie meten: de basislijn eerst",
-  "h1": "Energieprestatie meten: wat u vastlegt voordat u ingrijpt",
+  "h1": "Energieprestatie van een bedrijfspand meten, voordat u ingrijpt",
   "lead": "Een energiesysteem dat u niet meet, kunt u niet beoordelen. En wat u pas meet nadat u heeft ingegrepen, kunt u niet meer vergelijken. Energieprestatie meten begint daarom niet bij een dashboard, maar bij de vraag welke meetpunten er zijn en welke basislijn er ligt voordat de eerste installatie wordt aangesloten.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Energieprestatie meten",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw meetgegevens doorrekenen" },

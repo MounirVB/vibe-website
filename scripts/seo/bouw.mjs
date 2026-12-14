@@ -164,6 +164,11 @@ const stappen = [
     args: ['--schrijf', '--json', 'data/seo/conversie-integratie.json'],
     toelichting: 'sluit de conversieroute op de bestaande knoppen aan',
   },
+  /* De probleemkiezer (scripts/seo/lib/kiezer.mjs) na de integratie en vóór
+     de tweede classificatie: `genereer` schrijft de pagina's opnieuw zonder
+     hem, dus zonder deze stap zou elke ketenrun hem weer weghalen. Zijn zes
+     kaarten zijn links naar /contact en horen dus in cta_actueel. */
+  { naam: 'plaats-kiezer', netwerk: false, toelichting: 'zet de probleemkiezer onder de paginakop, of na de tweede sectie op plekpagina\'s' },
   { naam: 'classificeer', netwerk: false, args: ['--stil'], toelichting: 'legt de nieuwe knoppen vast in cta_actueel' },
   { naam: 'sitemap', netwerk: false },
   { naam: 'audit', netwerk: false },

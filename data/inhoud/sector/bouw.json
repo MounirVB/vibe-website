@@ -4,13 +4,13 @@
   "titel": "Tijdelijke stroom op de bouwplaats | Vibe Energy",
   "beschrijving": "Een bouwplaats vraagt weken tot maanden vermogen zonder definitieve aansluiting. Wat de tijdelijke voorziening bepaalt: piekvermogen en kWh per werkdag.",
   "og_titel": "Bouwplaatsen: vermogen voordat de aansluiting er ligt",
-  "h1": "De bouwplaats vraagt vermogen voordat er een aansluiting ligt.",
+  "h1": "Bouwstroom met batterijopslag, voordat de netaansluiting er ligt",
   "lead": "Een bouwproject heeft weken tot maanden elektriciteit nodig op een plek waar de definitieve aansluiting nog niet ligt. Tegelijk elektrificeert het materieel. Dat maakt de bouwvoorziening een eigen ontwerpvraag: hoeveel kW op de piek, en hoeveel kWh per werkdag.",
   "data_pagina": "sectoren",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Bouw",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Energieadvies voor bouwplaatsen en tijdelijke voorzieningen",
 
   "acties": [

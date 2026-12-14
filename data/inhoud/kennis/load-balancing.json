@@ -4,13 +4,13 @@
   "titel": "Load balancing: statisch of dynamisch | Vibe Energy",
   "beschrijving": "Statisch load balancing verdeelt een vast budget, dynamisch meet de aansluiting en verdeelt wat over is. Plus verdeelstrategie, ondergrens en fasebalans.",
   "og_titel": "Load balancing: statisch of dynamisch",
-  "h1": "Load balancing: een vast budget, of de ruimte die er werkelijk is",
+  "h1": "Load balancing bij laadpalen: statisch of dynamisch",
   "lead": "Load balancing verdeelt het vermogen van één aansluiting over meerdere laadpunten. Het verschil tussen statisch en dynamisch zit in één ding: verdeelt het systeem een budget dat iemand heeft ingesteld, of de ruimte die op dit moment werkelijk over is. Dat verschil bepaalt niet hoeveel laadpunten er passen, maar hoeveel vermogen ze per uur krijgen.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Load balancing",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw laadplein doorrekenen" },

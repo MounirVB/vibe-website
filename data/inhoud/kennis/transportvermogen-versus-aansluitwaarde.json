@@ -4,13 +4,13 @@
   "titel": "Transportvermogen of aansluitwaarde | Vibe Energy",
   "beschrijving": "Aansluitcapaciteit, gecontracteerd transportvermogen en werkelijke belasting zijn drie verschillende grenzen. Waar u ze vindt en wie ze wijzigt.",
   "og_titel": "Transportvermogen of aansluitwaarde: drie grenzen",
-  "h1": "Drie grenzen op één aansluiting, en ze zijn niet hetzelfde",
+  "h1": "Gecontracteerd transportvermogen en aansluitwaarde: het verschil uitgelegd",
   "lead": "Een zakelijke aansluiting heeft niet één maximum maar drie: wat de kabel fysiek kan dragen, wat u aan transport hebt gecontracteerd, en wat u werkelijk afneemt. Welke van de drie knelt, bepaalt bij wie u moet zijn en wat de oplossing kost. Wie ze door elkaar haalt, vraagt het verkeerde aan.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Transportvermogen en aansluitwaarde",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw aansluitgegevens doorrekenen" },
