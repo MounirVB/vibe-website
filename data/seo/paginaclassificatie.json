@@ -453,10 +453,9 @@
       "plaats": 2
     },
     "per_publicatiestatus": {
-      "bestaand-zonder-conversieweg": 1777,
+      "bestaand-zonder-conversieweg": 1798,
       "bestaand-te-verbeteren": 427,
-      "bestaand": 25,
-      "onbekend": 21
+      "bestaand": 25
     },
     "zonder_conversieweg": 19,
     "zonder_conversieweg_urls": [
@@ -5216,9 +5215,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Falmelo%2Fturfkade&p=gebiedsadvies&type=bedrijventerrein&gebied=Almelo&bedrijventerrein=TURFKADE&intentie=zakelijke%20energie-infrastructuur%20in%20Almelo&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -5244,8 +5243,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -5281,8 +5280,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "cf436c9c95958eae"
     },
     {
@@ -5546,9 +5545,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Falmere%2Fbouwmeesterbuurt&p=gebiedsadvies&type=bedrijventerrein&gebied=Almere&bedrijventerrein=BOUWMEESTERBUURT&intentie=zakelijke%20energie-infrastructuur%20in%20Almere&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -5574,8 +5573,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -5611,8 +5610,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "dde9b345d9beba88"
     },
     {
@@ -6206,9 +6205,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Falmere%2Ffelsersplaats&p=gebiedsadvies&type=bedrijventerrein&gebied=Almere&bedrijventerrein=FELSERSPLAATS&intentie=zakelijke%20energie-infrastructuur%20in%20Almere&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -6234,8 +6233,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -6271,8 +6270,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "5b70962972288421"
     },
     {
@@ -6646,9 +6645,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Falmere%2Fhet-atelier&p=gebiedsadvies&type=bedrijventerrein&gebied=Almere&bedrijventerrein=HET%20ATELIER&intentie=zakelijke%20energie-infrastructuur%20in%20Almere&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -6674,8 +6673,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -6711,8 +6710,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "b46f3e7f8638b8eb"
     },
     {
@@ -6756,9 +6755,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Falmere%2Fhoge-kant&p=gebiedsadvies&type=bedrijventerrein&gebied=Almere&bedrijventerrein=HOGE%20KANT&intentie=zakelijke%20energie-infrastructuur%20in%20Almere&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -6784,8 +6783,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -6821,8 +6820,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "462bc5902cdb0e03"
     },
     {
@@ -7636,9 +7635,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Falmere%2Fstriptekenaar&p=gebiedsadvies&type=bedrijventerrein&gebied=Almere&bedrijventerrein=STRIPTEKENAAR&intentie=zakelijke%20energie-infrastructuur%20in%20Almere&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -7664,8 +7663,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -7701,8 +7700,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "239629512011f942"
     },
     {
@@ -38106,9 +38105,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fdeventer%2Fhandelspark-de-wetering&p=gebiedsadvies&type=bedrijventerrein&gebied=Deventer&bedrijventerrein=HANDELSPARK%20DE%20WETERING&intentie=zakelijke%20energie-infrastructuur%20in%20Deventer&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -38134,8 +38133,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -38171,8 +38170,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "dad783a04319d07f"
     },
     {
@@ -43386,9 +43385,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fdronten%2Foldebroekerweg&p=gebiedsadvies&type=bedrijventerrein&gebied=Dronten&bedrijventerrein=OLDEBROEKERWEG&intentie=zakelijke%20energie-infrastructuur%20in%20Dronten&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -43414,8 +43413,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -43451,8 +43450,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "1620cbe21bffda32"
     },
     {
@@ -58236,9 +58235,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fgroningen%2Fbuitengebied&p=gebiedsadvies&type=bedrijventerrein&gebied=Groningen&bedrijventerrein=BUITENGEBIED&intentie=zakelijke%20energie-infrastructuur%20in%20Groningen&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -58264,8 +58263,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -58301,8 +58300,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "3853b4dd7d90f9f4"
     },
     {
@@ -65936,9 +65935,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fhardenberg%2Fkatingerveld&p=gebiedsadvies&type=bedrijventerrein&gebied=Hardenberg&bedrijventerrein=KATINGERVELD&intentie=zakelijke%20energie-infrastructuur%20in%20Hardenberg&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -65964,8 +65963,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -66001,8 +66000,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "2761e5d433421e8e"
     },
     {
@@ -93986,9 +93985,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Flelystad%2Fbio-science-park&p=gebiedsadvies&type=bedrijventerrein&gebied=Lelystad&bedrijventerrein=BIO%20SCIENCE%20PARK&intentie=zakelijke%20energie-infrastructuur%20in%20Lelystad&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -94014,8 +94013,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -94051,8 +94050,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "5974470878431c82"
     },
     {
@@ -98386,9 +98385,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Flosser%2Fzoeker-esch-de-pol&p=gebiedsadvies&type=bedrijventerrein&gebied=Losser&bedrijventerrein=ZOEKER%20ESCH%2F%20DE%20POL&intentie=zakelijke%20energie-infrastructuur%20in%20Losser&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -98414,8 +98413,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -98451,8 +98450,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "5b852de0edaed2d6"
     },
     {
@@ -107076,9 +107075,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fmidden-groningen%2Fwaterhuizen&p=gebiedsadvies&type=bedrijventerrein&gebied=Midden-Groningen&bedrijventerrein=WATERHUIZEN&intentie=zakelijke%20energie-infrastructuur%20in%20Midden-Groningen&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -107104,8 +107103,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -107141,8 +107140,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "360f2ce6161f4ec0"
     },
     {
@@ -109606,9 +109605,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fnieuwegein%2Fplettenburg-de-wiers-zuid&p=gebiedsadvies&type=bedrijventerrein&gebied=Nieuwegein&bedrijventerrein=Plettenburg-De%20Wiers%20Zuid&intentie=zakelijke%20energie-infrastructuur%20in%20Nieuwegein&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -109634,8 +109633,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -109671,8 +109670,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "3b760e4faccc8004"
     },
     {
@@ -119616,9 +119615,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Foldambt%2Fgarst&p=gebiedsadvies&type=bedrijventerrein&gebied=Oldambt&bedrijventerrein=GARST&intentie=zakelijke%20energie-infrastructuur%20in%20Oldambt&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -119644,8 +119643,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -119681,8 +119680,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "fb7a9e9ca5d19e13"
     },
     {
@@ -122476,9 +122475,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Foosterhout%2Fheihoef&p=gebiedsadvies&type=bedrijventerrein&gebied=Oosterhout&bedrijventerrein=HEIHOEF&intentie=zakelijke%20energie-infrastructuur%20in%20Oosterhout&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -122504,8 +122503,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -122541,8 +122540,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "2ffea259b25322c2"
     },
     {
@@ -147558,9 +147557,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fstede-broec%2Fcnb-bovenkarspel&p=gebiedsadvies&type=bedrijventerrein&gebied=Stede%20Broec&bedrijventerrein=CNB%20BOVENKARSPEL&intentie=zakelijke%20energie-infrastructuur%20in%20Stede%20Broec&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -147586,8 +147585,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -147623,8 +147622,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "bfcc758ac303707a"
     },
     {
@@ -158668,9 +158667,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Ftwenterand%2Falmeloseweg-oost&p=gebiedsadvies&type=bedrijventerrein&gebied=Twenterand&bedrijventerrein=ALMELOSEWEG%20OOST&intentie=zakelijke%20energie-infrastructuur%20in%20Twenterand&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -158696,8 +158695,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -158733,8 +158732,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "bbdc29e752252f13"
     },
     {
@@ -161638,9 +161637,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Furk%2Fzwolsehoek-fase-iii&p=gebiedsadvies&type=bedrijventerrein&gebied=Urk&bedrijventerrein=ZWOLSEHOEK%20FASE%20III&intentie=zakelijke%20energie-infrastructuur%20in%20Urk&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -161666,8 +161665,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -161703,8 +161702,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "e1ee7a5d144c2ef8"
     },
     {
@@ -182648,9 +182647,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fwesterwolde%2Fwtm-terrein&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerwolde&bedrijventerrein=WTM-TERREIN&intentie=zakelijke%20energie-infrastructuur%20in%20Westerwolde&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -182676,8 +182675,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -182713,8 +182712,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "aac00d94d86119ec"
     },
     {
@@ -186168,9 +186167,9 @@
       "vastgoedcontext": "bedrijventerrein",
       "vastgoedcontext_label": "Bedrijventerrein",
       "vastgoedcontext_entiteit": "gebied",
-      "cta_oorspronkelijk": null,
-      "cta_oorspronkelijk_herkomst": "ONBEKEND",
-      "cta_oorspronkelijk_volledig": false,
+      "cta_oorspronkelijk": [],
+      "cta_oorspronkelijk_herkomst": "NA_DE_NULMETING",
+      "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
           "href": "/aanvraag?van=bedrijventerreinen%2Fwijk-bij-duurstede%2Flangshaven&p=gebiedsadvies&type=bedrijventerrein&gebied=Wijk%20bij%20Duurstede&bedrijventerrein=Langshaven&intentie=zakelijke%20energie-infrastructuur%20in%20Wijk%20bij%20Duurstede&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
@@ -186196,8 +186195,8 @@
         "label": "Bekijk gerealiseerde projecten",
         "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
       },
-      "conversiestatus_oorspronkelijk": "ONBEKEND",
-      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_oorspronkelijk": "GEEN_WEG",
+      "conversiestatus_oorspronkelijk_grond": "geen <form> en geen knop naar een conversiebestemming of de agenda",
       "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
       "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
@@ -186233,8 +186232,8 @@
         "bedrijventerrein"
       ],
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
-      "publicatiestatus": "onbekend",
-      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "publicatiestatus": "bestaand-zonder-conversieweg",
+      "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "f762e2652da10869"
     },
     {
