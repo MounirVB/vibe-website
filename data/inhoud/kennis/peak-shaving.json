@@ -4,13 +4,13 @@
   "titel": "Peak shaving en piekreductie uitgelegd | Vibe Energy",
   "beschrijving": "Wat een piek is, over welk tijdvenster hij wordt gemeten, hoe u een afkapgrens kiest en wat die keuze kost aan kW en kWh. Met een rekenvoorbeeld.",
   "og_titel": "Peak shaving: de piek afvlakken in plaats van inkopen",
-  "h1": "Peak shaving: de piek afvlakken in plaats van inkopen",
+  "h1": "Wat is peak shaving? Pieken in stroomverbruik afvlakken met een batterij",
   "lead": "Peak shaving is het verlagen van de hoogste kwartierwaarden van een aansluiting. De techniek is eenvoudig; de keuze waar u afkapt is dat niet. Die ene grens bepaalt hoeveel vermogen u nodig heeft, hoeveel capaciteit, en hoe betrouwbaar het systeem moet zijn.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Peak shaving",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw pieken doorrekenen" },

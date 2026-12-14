@@ -4,12 +4,12 @@
   "titel": "Sectoren en hun energieprobleem | Vibe Energy",
   "beschrijving": "Per sector het energieprobleem dat eronder zit: de vorm van het verbruiksprofiel, de gelijktijdigheid, en of er dak of terrein is. Kies uw sector.",
   "og_titel": "Sectoren en het energieprobleem eronder",
-  "h1": "Elke sector loopt op een eigen manier tegen de aansluiting aan",
+  "h1": "Energieoplossingen per sector: waar uw netaansluiting knelt",
   "lead": "Een sector bepaalt uw energieprobleem niet, maar hij voorspelt het wel. Drie eigenschappen van de locatie doen dat werk: de vorm van het verbruiksprofiel, de gelijktijdigheid van de installaties en de aanwezigheid van dak of terrein. Hieronder staat per sector welke van die drie het knelpunt maakt.",
   "data_pagina": "sectoren",
   "kruimels": [],
   "kruimel_label": "Sectoren",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw profiel doorrekenen" },

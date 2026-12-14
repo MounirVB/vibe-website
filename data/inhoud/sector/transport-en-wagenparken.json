@@ -4,12 +4,12 @@
   "titel": "Transport en wagenparken elektrificeren | Vibe Energy",
   "beschrijving": "De hele vloot staat 's nachts tegelijk aan de kabel. Hoe u het nachtvenster, de aansluiting, de laadpunten en opslag op elkaar afstemt.",
   "og_titel": "Wagenparken en transport elektrificeren",
-  "h1": "De hele vloot thuis, één nachtvenster, één aansluiting.",
+  "h1": "Elektrische bedrijfswagens en vrachtwagens laden op uw eigen depot",
   "lead": "Een wagenpark laadt niet verspreid over de dag. De voertuigen komen binnen hetzelfde uur binnen en moeten binnen hetzelfde uur weer weg. Dat maakt de thuisbasis de hardste gelijktijdigheidsvraag in de laadinfrastructuur, en het venster de belangrijkste ontwerpvariabele.",
   "data_pagina": "sectoren",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Transport en wagenparken",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Depotladen, opslag en sturing voor wagenparken en transport",
 
   "acties": [
@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "gelijktijdigheid",
-      "kop": "Een depotvloot is de hardste gelijktijdigheidsvraag die er is",
+      "kop": "Waarom een depotvloot op hetzelfde moment laadt",
       "lead": "Bij publiek laden staat zelden alles tegelijk aan. Op een thuisbasis wel.",
       "alineas": [
         "Laden bij een winkelcentrum of langs de weg is gespreid: voertuigen komen en gaan, en van het opgetelde laadvermogen is maar een deel op hetzelfde moment in gebruik. Een thuisbasis werkt omgekeerd. De voertuigen rijden volgens hetzelfde rooster, komen binnen hetzelfde uur terug en vertrekken binnen hetzelfde uur. Wie om zes uur 's ochtends de eerste rit heeft, laadt tussen de avond en zes uur — en de hele vloot doet dat samen.",
@@ -198,7 +198,7 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het rooster, niet bij de laadpaal",
+    "kop": "Laat uw depot doorrekenen",
     "tekst": "Stuur ons het kwartiersprofiel van uw depotaansluiting, de aansluitgegevens en het rijschema van de vloot: aantallen per voertuigtype, de energie per dag en de tijden van binnenkomst en vertrek. Daaruit volgt het bruikbare venster, het vermogen dat er werkelijk nodig is en of het binnen de bestaande aansluiting past. Past het niet, dan zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Laat uw wagenpark doorrekenen" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

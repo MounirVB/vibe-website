@@ -652,7 +652,7 @@ function bouwRegioWortel() {
       kruimels: [],
       kruimelLabel: "Regio's",
       naLead: regioHero(null, route),
-      h1: 'Waar Vibe Energy heeft gebouwd',
+      h1: "Regio's: energieprojecten, netbeheerders en bedrijventerreinen per gemeente",
       lead:
         'Vibe Energy werkt door heel Nederland. Deze regiopagina&rsquo;s beschrijven de zakelijke energiecontext ' +
         'per gebied &mdash; netbeheerder, bedrijvigheid, bedrijventerreinen &mdash; en laten zien w&aacute;&aacute;r ' +
@@ -818,7 +818,7 @@ function bouwProvincie(p) {
     opening({
       kruimels: [{ naam: "Regio's", route: REGIO_WORTEL }],
       kruimelLabel: p.naam,
-      h1: `Energie-infrastructuur voor bedrijven in ${esc(p.naam)}`,
+      h1: `Batterijopslag, zonnepanelen en laadpalen voor bedrijven in ${esc(p.naam)}`,
       lead: heeftWerk
         ? `Wat Vibe Energy in ${esc(p.naam)} heeft gebouwd, bij welke netbeheerders u hier terechtkomt, en hoe groot ` +
           `de zakelijke energiemarkt in deze provincie is &mdash; met de bron bij elk cijfer.`

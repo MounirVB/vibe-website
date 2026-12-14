@@ -97,7 +97,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="_clarity.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.titel)} — ${esc(p.kop)} | Vibe Energy</title>
+<title>${esc(p.titel)} — ${esc(p.titelkop || p.kop)} | Vibe Energy</title>
 <meta name="description" content="${esc(p.lead)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">
@@ -105,7 +105,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Vibe Energy">
 <meta property="og:locale" content="nl_NL">
-<meta property="og:title" content="${esc(p.titel)} — ${esc(p.kop)}">
+<meta property="og:title" content="${esc(p.titel)} — ${esc(p.titelkop || p.kop)}">
 <meta property="og:description" content="${esc(p.lead)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${ogBeeld}">
@@ -483,7 +483,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <!-- A · PROJECTGEDREVEN OPENING -->
   <section class="ve-sec ve-sec--flush-t ve-sec--flush-b" style="padding-top:var(--ve-s-2xl)">
     <div class="ve-wrap">
-      <h1 class="ve-display" style="max-width:46rem">Geen theorie. Gerealiseerd.</h1>
+      <h1 class="ve-display" style="max-width:46rem">Opgeleverde projecten: batterijopslag, zonnepanelen en laadpalen bij bedrijven.</h1>
       <p class="ve-lead ve-measure-wide" style="margin-top:var(--ve-s-lg)">
         Projecten uit de periode 2023 tot en met 2026 — van batterijopslag en laadpleinen
         tot complete wooncomplexen. De waarden hieronder komen uit de offertes, facturen en

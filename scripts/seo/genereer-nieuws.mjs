@@ -724,7 +724,7 @@ function bouwHub({ gepubliceerd, motor, schrijf }) {
     opening({
       kruimels: [],
       kruimelLabel: 'Nieuws',
-      h1: 'Nieuws & inzichten',
+      h1: 'Nieuws over netcongestie, batterijopslag en energieregels',
       lead:
         'Blijf op de hoogte van ontwikkelingen in energie, netcongestie, batterijopslag, ' +
         'laadinfrastructuur en verduurzaming.',

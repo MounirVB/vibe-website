@@ -4,13 +4,13 @@
   "titel": "Warmtepomp en piekvermogen uitgelegd | Vibe Energy",
   "beschrijving": "Een warmtepomp verplaatst de winterpiek van gas naar uw aansluiting. Wat dat doet met uw vermogen in kW, met uw basislast en met de maand waarin de piek valt.",
   "og_titel": "Warmtepomp: de winterpiek verhuist naar het net",
-  "h1": "Een warmtepomp verplaatst uw winterpiek van gas naar elektriciteit",
+  "h1": "Warmtepomp in een bedrijfspand: wat het doet met uw piekvermogen",
   "lead": "Een gasketel vraagt niets van uw elektrische aansluiting. Een warmtepomp wel, en niet een beetje: hij draait uren achter elkaar op een koude ochtend, terwijl de rest van het pand nog nauwelijks op gang is. Daarmee verandert niet alleen wat u verbruikt, maar ook wanneer uw hoogste kwartier valt.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Warmtepomp en piekvermogen",
   "gepubliceerd": "2026-12-05",
-  "gewijzigd": "2026-12-05",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw winterpiek doorrekenen" },
