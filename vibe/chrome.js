@@ -15,6 +15,18 @@
 (function () {
   'use strict';
 
+  /* Waar dit script vandaan komt. De pop-up laadt vibe/boeking.js en
+     vibe/boeking.css uit DEZELFDE map, ook op een pagina die chrome.js relatief
+     aanroept. `currentScript` bestaat alleen tijdens de eerste uitvoering, dus
+     hij wordt hier vastgelegd en niet pas bij de klik. */
+  var SCRIPTMAP = (function () {
+    try {
+      var s = document.currentScript && document.currentScript.src;
+      if (s) return s.replace(/chrome\.js(?:[?#].*)?$/, '');
+    } catch (e) { /* valt terug hieronder */ }
+    return '/vibe/';
+  })();
+
   /* ---------------------------------------------------------------- iconen */
   /* Vormen afgeleid van de Material Symbols die de Stitch-masters aanroepen,
      maar als inline SVG: geen externe iconfont, geen FOUT, geen 300 kB. */
@@ -346,7 +358,7 @@
                het nummer komt uit BEDRIJFSGEGEVENS, dezelfde bron als de footer. */
             '<a class="ve-btn ve-btn--ghost ve-telbtn" href="tel:' + BEDRIJFSGEGEVENS.telHref + '"' +
               ' aria-label="Bel Vibe Energy" title="Bel direct">' + ic('telefoon') + '</a>' +
-            '<a class="ve-btn ve-btn--primair ve-btn--sm" href="' + esc(boekingsbestemming()) + '">Plan een gesprek</a>' +
+            '<a class="ve-btn ve-btn--primair ve-btn--sm" href="' + esc(boekingsbestemming()) + '" data-boeking-popup>Plan een gesprek</a>' +
             '<button class="ve-menubtn" type="button" aria-expanded="false" aria-controls="ve-mobiel" aria-label="Menu openen">' +
               ic('menu') + '</button>' +
           '</div>' +
@@ -368,7 +380,7 @@
       groep('Doelgroepen', DOELGROEPEN, true) +
       groep('Vibe Energy', BEDRIJF, false) +
       '<div class="ve-mobiel__cta">' +
-        '<a class="ve-btn ve-btn--primair ve-btn--blok" href="' + esc(boekingsbestemming()) + '">Plan een gesprek</a>' +
+        '<a class="ve-btn ve-btn--primair ve-btn--blok" href="' + esc(boekingsbestemming()) + '" data-boeking-popup>Plan een gesprek</a>' +
       '</div></div>';
   }
 
@@ -431,18 +443,143 @@
   }
 
   /* ------------------------------------------------------------- boeking
-     HIER STOND EEN OVERLAY EN DIE IS WEG, MET OPZET.
+     DE AFSPRAAKKNOP OPENT DE EIGEN PLANNER IN EEN POP-UP — 14 DECEMBER 2026
 
-     De boekings-CTA's openden een popup van een externe planner boven de
-     pagina. Er is nu een eigen planner op /contact, dus een boekingsknop is
-     gewone navigatie: geen click-listener op document, geen derde partij die
-     bij de eerste klik scripts en cookies meebrengt, en geen tweede plek waar
-     een bestemming kan afwijken van BOEKING hierboven.
+     Hier stond: "HIER STOND EEN OVERLAY EN DIE IS WEG, MET OPZET." Die overlay
+     was de popup van een EXTERNE planner, en hij ging om drie redenen weg. De
+     pop-up die hier nu staat is op elk van die drie punten anders gebouwd:
 
-     Wie hier opnieuw een overlay wil, leest eerst L-12 in
-     docs/vibe-legacy-inconsistencies-v1.md: de generatie daarvóór herkende een
-     boekingsknop aan zijn LINKTEKST en ving daarmee 28 gewone navigatieknoppen
-     op 16 pagina's af. */
+     1 · GEEN DERDE PARTIJ. De pop-up toont vibe/boeking.js, dezelfde planner
+         als op /contact, tegen hetzelfde eindpunt. Er komt geen extern script
+         en geen cookie mee. vibe/boeking.js en vibe/boeking.css worden pas bij
+         de eerste klik geladen, uit dezelfde map als dit bestand.
+
+     2 · HERKEND AAN EEN ATTRIBUUT, NOOIT AAN TEKST OF PREFIX. L-12 in
+         docs/vibe-legacy-inconsistencies-v1.md: de generatie hiervoor ving 28
+         gewone navigatieknoppen af omdat hij op linktekst matchte. Deze laag
+         reageert alleen op twee expliciete attributen:
+           · data-boeking-popup     de twee knoppen die DIT bestand rendert;
+           · data-boekingsherkomst  de afspraakknoppen in de HTML, gezet door
+                                    scripts/seo/lib/boekingspas.mjs.
+         Een gewone link naar /contact (de footer, de noscript-navigatie)
+         navigeert gewoon.
+
+     3 · DE HREF BLIJFT DE HELE REIS. De bestemming is nog steeds BOEKING met
+         de herkomst erop; de pop-up neemt die href over en geeft hem als
+         paginaUrl aan de planner, zodat het platform dezelfde herkomst krijgt
+         als bij een bezoek aan /contact. Elke weg waarop de pop-up niet kan —
+         geen JavaScript, geen <dialog>, een bestand dat niet laadt, een klik
+         met Ctrl/Cmd/Shift of de middelste knop — eindigt in die gewone
+         navigatie. Er is geen pad waarop de knop niets doet.
+
+     De listener draait in de BUBBLE-fase en roept geen stopPropagation() aan:
+     de conversiemeting onderaan dit bestand (capture-fase) ziet de klik nog
+     steeds als vibe_cta_klik. Op /contact zelf opent er geen tweede planner;
+     daar scrolt de knop naar de planner die er al staat. */
+  var BOEKKNOP = 'a[data-boeking-popup],a[data-boekingsherkomst]';
+  var dialoog = null;
+  var planner = null;
+  var plannerOpties = { formulierHier: false, herkomstUrl: '' };
+  var geladen = null;
+  var terugFocus = null;
+
+  function laad(tag, url) {
+    return new Promise(function (klaar, faal) {
+      var n = document.createElement(tag);
+      if (tag === 'link') { n.rel = 'stylesheet'; n.href = url; }
+      else { n.src = url; n.async = true; }
+      n.onload = function () { klaar(); };
+      n.onerror = function () { faal(new Error(url)); };
+      document.head.appendChild(n);
+    });
+  }
+
+  /* De bestanden één keer. attributie.js mag ontbreken (dan gaat er geen
+     herkomstbag mee, zoals boeking.js al afvangt); de planner en zijn opmaak
+     niet. */
+  function laadPlanner() {
+    if (geladen) return geladen;
+    var css = laad('link', SCRIPTMAP + 'boeking.css');
+    var attr = window.VIBE_ATTRIBUTIE ? Promise.resolve()
+      : laad('script', SCRIPTMAP + 'attributie.js').catch(function () {});
+    geladen = Promise.all([css, attr]).then(function () {
+      return window.VIBE_PLANNER ? null : laad('script', SCRIPTMAP + 'boeking.js');
+    }).then(function () {
+      if (!window.VIBE_PLANNER) throw new Error('planner ontbreekt');
+    });
+    geladen.catch(function () { geladen = null; });
+    return geladen;
+  }
+
+  function bouwDialoog() {
+    var d = document.createElement('dialog');
+    d.className = 'bk-modal';
+    d.setAttribute('aria-labelledby', 'bk-modal-titel');
+    d.innerHTML =
+      '<div class="bk-modal__kop">' +
+        '<div>' +
+          '<h2 class="ve-h3" id="bk-modal-titel">Plan een online gesprek</h2>' +
+          '<p class="ve-small">Een gesprek met een specialist via Google Meet. U kiest het moment uit onze werkelijke agenda.</p>' +
+        '</div>' +
+        '<button type="button" class="bk-modal__sluit" aria-label="Sluiten">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ve-i-sluit"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="bk-modal__romp"><div data-boeking-houder></div></div>' +
+      '<div class="bk-modal__voet"><p class="ve-small">Liever eerst een vraag stellen? ' +
+        '<a class="ve-link" href="/contact#ct-formulier">Naar het vragenformulier</a></p></div>';
+    d.querySelector('.bk-modal__sluit').addEventListener('click', function () { d.close(); });
+    /* Een klik op de achtergrond komt binnen op de dialoog zelf: de inhoud
+       vult hem helemaal, dus alleen het backdrop-vlak heeft hem als doel. */
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('close', function () {
+      document.documentElement.classList.remove('bk-modal-open');
+      if (terugFocus && terugFocus.focus) terugFocus.focus();
+      terugFocus = null;
+    });
+    document.body.appendChild(d);
+    return d;
+  }
+
+  function openBoeking(knop) {
+    var href = knop.href;
+    terugFocus = knop;
+    laadPlanner().then(function () {
+      if (!dialoog) dialoog = bouwDialoog();
+      plannerOpties.herkomstUrl = href;
+      var houder = dialoog.querySelector('[data-boeking-houder]');
+      if (!planner) planner = window.VIBE_PLANNER.mount(houder, plannerOpties);
+      /* Na een bevestiging of een terugval begint een nieuwe opening met een
+         verse lijst; een half ingevulde keuze blijft staan. */
+      else if (houder.querySelector('.bk-klaar,.bk-terugval')) planner.herlaad();
+      document.documentElement.classList.add('bk-modal-open');
+      if (!dialoog.open) dialoog.showModal();
+      if (window.dataLayer) window.dataLayer.push({ event: 'vibe_boeking_popup' });
+    }).catch(function () {
+      /* Geen planner te laden: dan de gewone weg, naar /contact. */
+      location.href = href;
+    });
+  }
+
+  function bindBoeking() {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var knop = e.target && e.target.closest ? e.target.closest(BOEKKNOP) : null;
+      if (!knop || (knop.target && knop.target !== '_self')) return;
+      if (typeof window.HTMLDialogElement !== 'function') return;
+
+      /* Op /contact staat de planner al in de pagina. */
+      var hier = document.getElementById('plan');
+      if (hier && document.querySelector('[data-boeking]')) {
+        e.preventDefault();
+        hier.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      e.preventDefault();
+      openBoeking(knop);
+    });
+  }
 
   /* --------------------------------------------------------------- mount */
   function mount() {
@@ -457,6 +594,7 @@
 
     bindDropdowns();
     bindMobiel();
+    bindBoeking();
   }
 
   /* ---- dropdowns: hover op desktop, klik overal, Escape sluit ---- */
