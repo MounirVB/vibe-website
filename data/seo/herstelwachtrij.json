@@ -4,7 +4,7 @@
   "_gelezen_door": "scripts/seo/genereer.mjs (schrijft deze bytes in plaats van de kandidaat)",
   "_geen_klok": "Dit bestand draagt met opzet GEEN datum en GEEN teller. De poort \"De bouw mag NIET aan de klok hangen\" draait de keten met ROUTES_DATUM=2028-04-12 en eist byte-identieke uitvoer; een datum of een oplopende teller maakt dat onmogelijk. De ouderdom van een regel staat in de git-historie van dit bestand.",
   "_gemeten": {
-    "paren": 2492028,
+    "paren": 2566245,
     "overtredend": 5
   },
   "routes": {
