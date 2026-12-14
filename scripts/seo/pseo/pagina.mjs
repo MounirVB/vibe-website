@@ -160,8 +160,8 @@ export const CONVERSIEBLOK = Object.freeze({
   /* HERMETEN OP 14 DECEMBER 2026. De H1 van de netbeheerder-, transportvorm-
      en verplichtingkandidaten is herschreven op zoekintentie (kandidaten.mjs):
      korter, met de zoekterm voorop. Daardoor kromp ALLEEN de hoofdtekst:
-     eed-energie-audit 403 -> 398, gto-liander 210 -> 208, enexis 296 -> 285,
-     label-c-kantoor 402 -> 397. Het blok zelf, de grenzen 48/71 en de
+     eed-energie-audit 403 -> 396, gto-liander 210 -> 208, enexis 296 -> 285,
+     label-c-kantoor 402 -> 395. Het blok zelf, de grenzen 48/71 en de
      netbeheerder×gemeente-uitersten (53/107) bewogen niet. */
   shingles_min: 48,
   shingles_max: 71,
@@ -169,7 +169,7 @@ export const CONVERSIEBLOK = Object.freeze({
      gemeten getallen in plaats van als afgerond percentage */
   kleinste_aandeel: Object.freeze({
     urls: Object.freeze(['/verplichtingen/eed-energie-audit']),
-    shingles: 398, blok: 52,
+    shingles: 396, blok: 52,
   }),
   /* twee kandidaten halen exact dezelfde maten; daarom een lijst en geen url */
   grootste_aandeel: Object.freeze({
@@ -180,7 +180,7 @@ export const CONVERSIEBLOK = Object.freeze({
   voorbeelden: Object.freeze([
     Object.freeze({ url: '/transportvormen/gto-liander', shingles: 208, blok: 48 }),
     Object.freeze({ url: '/netbeheerders/enexis', shingles: 285, blok: 48 }),
-    Object.freeze({ url: '/verplichtingen/label-c-kantoor', shingles: 397, blok: 52 }),
+    Object.freeze({ url: '/verplichtingen/label-c-kantoor', shingles: 395, blok: 52 }),
   ]),
   gemeten_op: '2026-12-14',
   gemeten_met: 'node --test "scripts/seo/pseo/test/pagina.test.mjs"',
