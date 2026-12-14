@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "gelijktijdigheid",
-      "kop": "Aantal punten maal vermogen is geen ontwerpgetal",
+      "kop": "Waarom u het vermogen van laadpunten niet zomaar optelt",
       "lead": "Het is een bovengrens die bijna nooit optreedt, en er wordt toch op gedimensioneerd.",
       "alineas": [
         "Tel het nominale vermogen van alle laadpunten bij elkaar op en u houdt een getal over waar vrijwel geen bestaande aansluiting tegen opgewassen is. Rekenvoorbeeld: acht punten van 22 kW is 176 kW op papier. Dat is een typeplaatjesom, geen vraagvoorspelling. Hij treedt alleen op wanneer alle acht punten op hetzelfde moment bezet zijn, met acht voertuigen die allemaal het volle driefasige vermogen opnemen en allemaal een accu hebben die nog ruim genoeg leeg is om dat aan te nemen.",
@@ -196,7 +196,7 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het rooster, niet bij het aantal punten",
+    "kop": "Laat uw laadpunten doorrekenen",
     "tekst": "Stuur ons het kwartiersprofiel van uw aansluiting, uw aansluitgegevens en het rooster van de voertuigen: hoeveel er zijn, wanneer ze staan en hoeveel ze per dag bijladen. Daaruit volgt hoeveel punten er passen, welk vermogen per punt nodig is en of opslag iets toevoegt. Past het niet binnen de bestaande aansluiting, dan zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Laat uw laadplan doorrekenen" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

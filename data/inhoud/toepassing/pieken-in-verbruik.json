@@ -191,7 +191,7 @@
   ],
 
   "conversie": {
-    "kop": "Stuur het profiel, niet de jaarnota",
+    "kop": "Laat uw pieken doorrekenen",
     "tekst": "Met de kwartierwaarden van uw aansluiting over twaalf maanden rekenen wij uit hoe hoog en hoe lang uw pieken zijn, wat organiseren en sturen al wegnemen, en welk vermogen en welke capaciteit er daarna nog nodig zijn. Blijkt uw overschrijding een niveau en geen piek, dan hoort u dat van ons.",
     "primair": { "route": "contact", "label": "Laat uw kwartiersprofiel doorrekenen" },
     "secundair": { "route": "kennis/peak-shaving", "label": "Lees hoe peak shaving werkt" }

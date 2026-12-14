@@ -97,7 +97,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="_clarity.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.titel)} — ${esc(p.kop)} | Vibe Energy</title>
+<title>${esc(p.titel)} — ${esc(p.titelkop || p.kop)} | Vibe Energy</title>
 <meta name="description" content="${esc(p.lead)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">
@@ -105,7 +105,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Vibe Energy">
 <meta property="og:locale" content="nl_NL">
-<meta property="og:title" content="${esc(p.titel)} — ${esc(p.kop)}">
+<meta property="og:title" content="${esc(p.titel)} — ${esc(p.titelkop || p.kop)}">
 <meta property="og:description" content="${esc(p.lead)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${ogBeeld}">

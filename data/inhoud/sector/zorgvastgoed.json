@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "profiel",
-      "kop": "Een profiel zonder nachtdip geeft minder om af te vlakken",
+      "kop": "Waarom pieken afvlakken in zorgvastgoed lastiger is",
       "lead": "Het verschil met een kantoor zit niet in het jaarverbruik, maar in de vorm van de dag.",
       "alineas": [
         "In een kantoor valt de last na werktijd terug op verlichting, serverruimte en wat klimaat. Juist die uren maken piekafvlakking mogelijk: ze zijn het moment waarop een batterij bijlaadt, en ze maken het verschil tussen de hoogste kwartierwaarde en het etmaalgemiddelde groot. In een zorglocatie bestaan die uren nauwelijks. Verpleging, verlichting, warm tapwater, koeling van medicijn- en voedselopslag en luchtbehandeling lopen door, ook 's nachts en in het weekend.",
@@ -202,7 +202,7 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het profiel en de verdeler",
+    "kop": "Laat uw zorglocatie doorrekenen",
     "tekst": "Stuur het kwartiersprofiel van de aansluiting en een overzicht van de groepen in uw hoofdverdeler, met de aanduiding welke kritisch zijn. Daaruit volgt hoe hoog en hoe lang uw pieken zijn, wat er binnen de bestaande aansluiting past en welke fasering het pand in gebruik houdt.",
     "primair": { "route": "contact", "label": "Laat uw zorglocatie doorrekenen" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

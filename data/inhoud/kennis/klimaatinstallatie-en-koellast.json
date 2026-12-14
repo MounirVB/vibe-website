@@ -4,13 +4,13 @@
   "titel": "Koellast en klimaatinstallatie uitgelegd | Vibe Energy",
   "beschrijving": "Koeling en ventilatie leggen een vlakke bodem onder uw verbruik. Waarom piekafvlakking op de bodem niet werkt, en waar thermische massa wel een buffer is.",
   "og_titel": "Koellast en klimaat: bodem, piek en buffer",
-  "h1": "Koellast, ventilatie en klimaat: de vlakke bodem onder uw piek",
+  "h1": "Koellast en klimaatinstallatie: wat koeling vraagt van uw netaansluiting",
   "lead": "Een klimaatinstallatie is zelden de scherpste piek in een bedrijfspand, maar vaak wel de hoogste bodem. Koeling draait door als er niemand is, ventilatoren volgen het gebruik van de ruimte en niet de energievraag. Dat verandert welke ingreep werkt — en welke niets oplevert.",
   "data_pagina": "kennis",
   "kruimels": [{ "naam": "Kennisbank", "route": "kennis" }],
   "kruimel_label": "Klimaat en koellast",
   "gepubliceerd": "2026-12-05",
-  "gewijzigd": "2026-12-05",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "route": "contact", "label": "Laat uw koellast doorrekenen" },

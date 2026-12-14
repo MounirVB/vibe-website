@@ -79,7 +79,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "Heftruckladen is de makkelijkste stuurbare last die u heeft",
+      "kop": "Heftrucks laden als stuurbare last",
       "lead": "Een truck die aan de lader staat heeft geen haast. Daar zit de ruimte.",
       "alineas": [
         "Intern transport laadt op vaste momenten: aan het eind van een ploeg, of tussendoor als de accu's lithium zijn. Dat laden is uitstelbaar binnen een deadline. Het voertuig moet vol zijn als de volgende ploeg begint; wanneer het precies oplaadt, maakt verder niemand uit. Een regelsysteem kan de laders daarom samen een budget geven en dat budget per moment bijstellen.",
@@ -214,7 +214,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Eerst het adres, dan het profiel",
+    "kop": "Laat uw distributiecentrum doorrekenen",
     "tekst": "De aanvraag vraagt het adres, het vastgoedtype en uw rol — meer niet. Daarmee maken wij een rapportage over het pand uit openbare registers: de gebouwkenmerken, het dak en wat daarop past, de kansen die de data aanwijst en de subsidieregelingen die erbij horen. Het kwartiersprofiel van uw aansluiting, de gegevens van de koelinstallatie en de constructieve gegevens van het dak vragen wij in de stap daarna: hoeveel dak, hoeveel opslag, hoeveel laadvermogen en wat voorkoelen hier oplevert, volgt uit die gegevens en niet uit een register. Inclusief de grens waar het ophoudt.",
     "primair": { "route": "contact", "label": "Vraag de vastgoedenergieanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

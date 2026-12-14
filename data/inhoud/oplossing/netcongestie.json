@@ -69,7 +69,7 @@
     },
     {
       "soort": "tekst",
-      "kop": "Wat er achter de meter werkelijk verandert",
+      "kop": "Netcongestie oplossen achter de meter: batterij, zonnepanelen en sturing",
       "lead": "Drie ingrepen, die elkaar nodig hebben om effect te hebben.",
       "variant": "ve-sec--paper ve-sec--line-y",
       "alineas": [
@@ -110,7 +110,7 @@
     },
     {
       "soort": "kaarten",
-      "kop": "Waar dit in de praktijk op neerkomt",
+      "kop": "Netcongestie oplossen in de praktijk",
       "lead": "De situaties waarin netcongestie een concreet plan blokkeert.",
       "kaarten": [
         {
@@ -276,7 +276,7 @@
   ],
   "conversie": {
     "id": "aanvragen",
-    "kop": "Begin met meten, niet met kopen",
+    "kop": "Laat uw aansluiting doorrekenen",
     "tekst": "De aanvraag vraagt uw adres en gemeente, uw rol en wat u wilt bereiken — meer niet. Daarmee zoeken wij op welk voedingsgebied bij uw adres hoort, welke netbeheerder daar zit en wat daar in de Capaciteitskaart staat voor afname en voor teruglevering, apart genoteerd, met de meetdatum van de bron erbij. Over uw eigen aansluiting staat er niets in: die hangt aan uw contract en niet aan het gebied. Hoe hoog uw pieken zijn, wat er binnen uw bestaande aansluiting mogelijk is en waar de grens ligt, volgt uit het kwartiersprofiel, en dat vragen wij in de stap daarna. Als verzwaren de enige route is, zeggen we dat ook.",
     "primair": {
       "route": "contact",

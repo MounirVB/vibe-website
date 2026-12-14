@@ -188,7 +188,7 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het profiel, niet bij de aanvraag",
+    "kop": "Laat uw uitbreiding doorrekenen",
     "tekst": "Stuur het kwartiersprofiel van uw aansluiting, de aansluit- en transportovereenkomst en de specificatie van wat erbij komt. Wij leggen de twee profielen over elkaar, rekenen de gezamenlijke piek door en geven aan welk vermogen en welke capaciteit nodig zijn — of dat verzwaren de enige route is.",
     "primair": { "route": "contact", "label": "Laat de uitbreiding doorrekenen" },
     "secundair": { "route": "netcongestie", "label": "Alles over netcongestie" }

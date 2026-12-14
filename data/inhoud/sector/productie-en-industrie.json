@@ -209,7 +209,7 @@
   ],
 
   "conversie": {
-    "kop": "Stuur het profiel, dan rekenen wij de kwartieren na",
+    "kop": "Laat uw productielocatie doorrekenen",
     "tekst": "Met het kwartiersprofiel van een volledig jaar, uw aansluitgegevens en een lijst van de zware verbruikers brengen wij in beeld welke kwartieren uw gecontracteerde vermogen bepalen, hoeveel daarvan met opslag en sturing weg te nemen is, en wat er overblijft. Blijkt verzwaren de enige route, dan zeggen we dat ook.",
     "primair": { "route": "contact", "label": "Laat uw kwartiersprofiel doorrekenen" },
     "secundair": { "route": "kennis/peak-shaving", "label": "Lees hoe peak shaving werkt" }

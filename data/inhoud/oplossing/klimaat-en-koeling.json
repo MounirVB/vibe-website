@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "wat-wij-doen",
-      "kop": "Een klimaatvraag begint bij de verdeling van het profiel",
+      "kop": "Hoe koeling en klimaat uw verbruiksprofiel bepalen",
       "lead": "Niet bij de installatie, en niet bij een vervangingsadvies.",
       "alineas": [
         "De eerste vraag in een klimaattraject is hoeveel van de belasting op uw aansluiting werkelijk van de klimaatinstallatie komt. Dat is zelden bekend. De meeste bedrijfspanden hebben één hoofdmeting en geen submetering per installatiedeel, en de factuur van de leverancier telt alles bij elkaar op. Zonder die verdeling is elk advies over klimaat een advies over een onbekende: u weet dat er iets koelt, niet wat het op uw grens doet.",
@@ -158,7 +158,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Begin bij de verdeling van uw profiel",
+    "kop": "Laat uw koel- en klimaatlast doorrekenen",
     "tekst": "De aanvraag vraagt uw adres, uw rol en wat u wilt bereiken — meer niet. Daarmee leveren wij een EMS-verkenning op dit adres: wat er over het pand en de locatie bekend is, welke netbeheerder er zit en wat daar gepubliceerd staat voor afname en teruglevering, en welke kansen er bij dit gebruik horen. Over uw klimaatinstallatie staat er niets in, want geen register dat wij mogen gebruiken zegt wat er bij u hangt. Het kwartiersprofiel, de installatielijst met soort, bouwjaar en vermogen, en de temperatuurband per ruimte vragen wij in de stap daarna, via een beveiligde verwijzing bij uw aanvraag. Blijkt dat er binnen uw temperatuurband niets te schuiven valt, dan zeggen we dat.",
     "primair": { "route": "contact", "label": "Vraag de EMS-verkenning aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

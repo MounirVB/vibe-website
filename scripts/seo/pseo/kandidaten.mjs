@@ -207,11 +207,11 @@ function tekstNetbeheerder(e) {
   if (e.soort === 'landelijk') {
     h1 = `${e.label} is de landelijke netbeheerder en niet de netbeheerder van uw gemeente`;
   } else if (geb > 0) {
-    h1 = `${e.kortLabel} is in ${tel(geb, 'gemeente', 'gemeenten')} de enige gemeten netbeheerder. `
-      + `Dit zijn de ${tel(vormen, 'vorm', 'vormen')} waarmee u binnen uw aansluiting kunt schuiven`;
+    h1 = `Netcongestie bij ${e.kortLabel}: ${tel(vormen, 'regeling', 'regelingen')} voor bedrijven `
+      + `in ${tel(geb, 'gemeente', 'gemeenten')}`;
   } else {
-    h1 = `${e.kortLabel} deelt elke gemeente in zijn gebied met een andere netbeheerder, `
-      + `en draagt ${tel(vormen, 'vorm', 'vormen')} waarmee u binnen uw aansluiting kunt schuiven`;
+    h1 = `Netcongestie bij ${e.kortLabel}: ${tel(vormen, 'regeling', 'regelingen')} voor bedrijven, `
+      + `in gemeenten die ${e.kortLabel} met een andere netbeheerder deelt`;
   }
 
   /* DE BESCHRIJVING IS OPGEBOUWD UIT DE EIGEN FEITEN EN NIET UIT EEN VASTE
@@ -267,8 +267,8 @@ function tekstTransportvorm(e) {
   return {
     titel: `${e.label}: status ${e.status}, ${geoTekst} | Vibe Energy`,
     h1: gegevens
-      ? `${e.label}: ${geoTekst}, en ${tel(gegevens, 'gegeven', 'gegevens')} die u eerst nodig hebt`
-      : `${e.label}: ${geoTekst}, en waarom wij er vandaag niets over kunnen zeggen`,
+      ? `${e.label}: waar het geldt en welke ${tel(gegevens, 'gegeven', 'gegevens')} u nodig hebt`
+      : `${e.label}: waar het geldt en wat er nog niet over bekend is`,
     beschrijving: gegevens
       ? `Status ${e.status}, ${geoTekst}, gemeten bij ${nb} op `
         + `${e.bronnen[0]?.opgehaald || 'onbekende datum'}. Nodig voordat iemand hier iets over kan `
@@ -284,7 +284,7 @@ function tekstVerplichting(e) {
   const open = e.aantal_niet_vastgesteld;
   return {
     titel: `${e.label}: ${tel(crit.length, 'criterium', 'criteria')} uit de regeling zelf | Vibe Energy`,
-    h1: `${e.label} — waar de grens volgens ${e.bronnen[0]?.naam || 'de regeling'} precies ligt`,
+    h1: `${e.label}: voor welke bedrijven geldt deze plicht?`,
     /* De CRITERIASLEUTELS staan in de beschrijving, want die verschillen per
        verplichting: `oppervlakte_kantoorfuncties_min_m2` bij label C,
        `aantal_parkeerplaatsen_min` bij de laadpuntverplichting,

@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "profiel",
-      "kop": "Het keukenprofiel is het ontwerpuitgangspunt",
+      "kop": "Het verbruiksprofiel van een horecakeuken",
       "lead": "Niet het jaarverbruik en niet het aantal kamers. De openingstijden van de keuken.",
       "alineas": [
         "Een horecakeuken bouwt zijn verbruik in minuten op. Voor de lunchservice gaan de bakplaat, de friteuse, de combisteamer en de salamander vrijwel gelijktijdig aan, omdat ze op temperatuur moeten zijn voordat de eerste bon binnenkomt. Aan het begin van de avondservice gebeurt hetzelfde. Tussen die twee pieken zakt het verbruik terug naar koeling, afzuiging en klimaat; na de avondservice komt er nog een derde, lagere piek als de doorschuifvaatwasser en de reiniging aan gaan.",
@@ -67,7 +67,7 @@
     {
       "soort": "tekst",
       "id": "laden",
-      "kop": "Gastenladen valt op het verkeerde moment",
+      "kop": "Laadpalen voor gasten vallen samen met de drukte",
       "lead": "De voorziening is niet het probleem. Het tijdstip is het probleem.",
       "alineas": [
         "Laadpunten zijn in de horeca een voorziening geworden: een hotelgast verwacht ze bij de kamer, een restaurantgast bij de ingang, en een zakelijke boeker vraagt ernaar vóór de reservering. Het ongeluk zit in het uur. Een hotelgast arriveert in de late middag en steekt de auto in, precies wanneer de keuken de avondservice opstart en het klimaat op een warme dag het hardst werkt. Drie vragen in hetzelfde kwartier.",
@@ -92,7 +92,7 @@
     {
       "soort": "tekst",
       "id": "comfort",
-      "kop": "Het comfort van de gast is geen restpost",
+      "kop": "Klimaat en comfort voor gasten binnen de aansluiting",
       "lead": "Wat niet begrensd mag worden, is in de horeca een randvoorwaarde en geen instelling.",
       "alineas": [
         "In een fabriek mag een proces een kwartier wachten als dat de piek halveert. In een hotel niet. Een gast die om zeven uur 's ochtends lauw water uit de kraan krijgt omdat de boiler in een optimalisatievenster stond, is een slechtere uitkomst dan een hogere energierekening. Hetzelfde geldt voor een zaal die niet op temperatuur is bij een bijeenkomst, en voor een keuken die tijdens de service op halve kracht moet koken.",
@@ -203,7 +203,7 @@
   ],
 
   "conversie": {
-    "kop": "Begin bij het profiel van uw drukste vrijdag",
+    "kop": "Laat uw horecalocatie doorrekenen",
     "tekst": "Stuur het kwartiersprofiel van uw aansluiting, uw aansluitwaarde en uw gecontracteerd transportvermogen, met de apparatuurlijst van de keuken en uw plannen voor laden en elektrificatie. Wij rekenen door welke piek maatgevend is, wat er binnen de bestaande aansluiting past en waar verzwaren de enige route is.",
     "primair": { "route": "contact", "label": "Laat uw keukenprofiel doorrekenen" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

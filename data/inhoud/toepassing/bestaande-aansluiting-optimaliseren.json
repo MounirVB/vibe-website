@@ -174,7 +174,7 @@
   ],
 
   "conversie": {
-    "kop": "Eerst vaststellen welke grens raakt",
+    "kop": "Laat uw aansluiting doorrekenen",
     "tekst": "Stuur het kwartiersprofiel van uw aansluiting, de aansluit- en transportovereenkomst en het verdeelschema van de hoofdverdeler. Wij stellen vast welke van de drie grenzen bij u het eerst raakt, wat er binnen de bestaande aansluiting mogelijk is en of uw gecontracteerde vermogen omlaag kan. Is verzwaren de enige route, dan zeggen we dat.",
     "primair": { "route": "contact", "label": "Laat uw aansluiting doorrekenen" },
     "secundair": { "route": "energieadvies", "label": "Over energieadvies" }

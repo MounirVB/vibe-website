@@ -27,7 +27,7 @@
     {
       "soort": "tekst",
       "id": "probleem",
-      "kop": "Het verbruik is niet verdubbeld. De gelijktijdigheid wel.",
+      "kop": "Waarom laden bij een autobedrijf de aansluiting overbelast",
       "lead": "Het oude profiel van een dealerbedrijf was vlak genoeg om jaren met dezelfde aansluiting te draaien.",
       "alineas": [
         "Showroom en werkplaats hebben een herkenbaar verbruikspatroon: verlichting en klimaat over de hele openingstijd, en daarbovenop de werkplaats met hefbruggen, een compressor en een uitlijnbank. Op locaties met schadeherstel komt daar een spuitcabine met droogoven bij, die kort en hard trekt. Dat profiel is voorspelbaar en past meestal ruim binnen de bestaande aansluiting.",
@@ -212,7 +212,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Eerst het adres, dan het profiel van de vestiging",
+    "kop": "Laat uw vestiging doorrekenen",
     "tekst": "De aanvraag vraagt het adres van de vestiging, uw rol en wat u wilt bereiken — meer niet. Daarmee kijken wij naar uw pand, uw netbeheerder en de ruimte op uw terrein, en zetten op papier wat er aan laadinfrastructuur bij past. Het kwartiersprofiel van de aansluiting en het aantal voertuigen met hun laadvenster vragen wij in de stap daarna: hoeveel laadvermogen er werkelijk binnen de bestaande aansluiting past en wat de afleverdag met die uitkomst doet, volgt uit die gegevens en niet uit een register.",
     "primair": { "route": "contact", "label": "Vraag de laadpleinanalyse aan" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }

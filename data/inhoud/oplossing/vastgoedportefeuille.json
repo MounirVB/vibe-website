@@ -82,7 +82,7 @@
     },
     {
       "soort": "kaarten",
-      "kop": "Waar dit in de praktijk op uitkomt",
+      "kop": "Portefeuilles in de praktijk",
       "lead": "De vragen die bij meerdere panden het eerst op tafel komen.",
       "kaarten": [
         { "kop": "Energiebeheer op meerdere locaties", "tekst": "Wat u centraal wél kunt standaardiseren, en waarom het systeem per locatie toch verschilt.", "route": "toepassingen/meerdere-locaties", "label": "Meerdere locaties" },
@@ -157,7 +157,7 @@
 
   "conversie": {
     "id": "aanvragen",
-    "kop": "Begin met uw objectlijst",
+    "kop": "Laat uw vastgoedportefeuille doorrekenen",
     "tekst": "De aanvraag vraagt uw contactgegevens, uw rol en één adres om het onderwerp aan te hangen. Het formulier zet het onderwerp daarbij al op het bezit als geheel; die keuze heet in de lijst nog Corporatiebezit en is vandaag de enige die uw bezit als onderwerp neemt in plaats van dat ene pand. Direct na de aanvraag melden wij wat er zonder objectlijst niet gaat, en krijgt u een beveiligde verwijzing die bij uw eigen aanvraag hoort. Daar levert u de lijst aan: één regel per object, het adres is het minimum. Daarna maken wij de scan op uw objecten en zetten wij ze in een rangorde, met per adres de uitkomst — ook waar die uitkomst is dat er achter de meter niets te halen valt.",
     "primair": { "route": "contact", "label": "Begin met uw objectlijst" },
     "secundair": { "route": "projecten", "label": "Bekijk gerealiseerde projecten" }
