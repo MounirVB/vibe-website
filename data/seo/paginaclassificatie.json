@@ -194577,10 +194577,6 @@
           "tekst": "Plan een gesprek"
         },
         {
-          "href": "projecten",
-          "tekst": "Bekijk projecten"
-        },
-        {
           "href": "microgrids",
           "tekst": "Microgrids"
         },
@@ -194601,7 +194597,7 @@
           "tekst": "Bekijk alle projecten"
         }
       ],
-      "cta_actueel_formulier": false,
+      "cta_actueel_formulier": true,
       "cta_gewenst": {
         "label": "Vraag een netcongestie-analyse aan",
         "href": "/aanvraag?van=&p=netcongestie",
@@ -194613,13 +194609,13 @@
       "cta_gewenst_grond": "propositie \"netcongestie\" uit scripts/seo/lib/conversiepropositie.mjs",
       "cta_secundair": {
         "href": "/projecten",
-        "label": "Bekijk projecten",
+        "label": "Bekijk alle projecten",
         "reden": "Naast de aanvraag hoort één weg naar bewijs; deze knop staat er al en wijst naar de gerealiseerde projecten."
       },
       "conversiestatus_oorspronkelijk": "EXTERN",
       "conversiestatus_oorspronkelijk_grond": "de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "conversiestatus_actueel": "GENERIEK",
-      "conversiestatus_actueel_grond": "er is een weg naar /contact?utm_source=vibeenergy.nl&utm_medium=website&utm_content=index&utm_term=merknavigatie, maar zonder enige context over de pagina",
+      "conversiestatus_actueel": "EIGEN_FORMULIER",
+      "conversiestatus_actueel_grond": "de pagina draagt zelf een <form>; of dat een rapportage oplevert, zegt dit veld niet",
       "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
       "conversiestatus_gewenst_grond": "de propositie \"netcongestie\" hoort met het rapportagetype naar /aanvraag te leiden",
       "implementatiestatus": "BEWUST_ANDERS",
@@ -194654,7 +194650,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "9af53ed0c8d94f6b"
+      "vingerafdruk": "328ab00e6e0ecd07"
     },
     {
       "url": "/industrie-logistiek",
