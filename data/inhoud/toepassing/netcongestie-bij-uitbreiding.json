@@ -4,12 +4,12 @@
   "titel": "Netcongestie bij bedrijfsuitbreiding | Vibe Energy",
   "beschrijving": "De netbeheerder levert geen extra transportvermogen voor uw uitbreiding. Zo brengt u de nieuwe en de bestaande piek samen onder de grens die er al ligt.",
   "og_titel": "Uitbreiden terwijl het net geen ruimte geeft",
-  "h1": "De uitbreiding is getekend. Het net geeft geen extra vermogen.",
+  "h1": "Uitbreiden ondanks netcongestie: als de netbeheerder geen extra vermogen geeft",
   "lead": "Een extra hal, een tweede productielijn, een koelcel of een laadplein voor de bedrijfswagens: het plan staat vast, maar de netbeheerder kan het transportvermogen niet toezeggen. Dan verschuift de vraag. Niet hoeveel vermogen u erbij krijgt, maar of de nieuwe belasting past onder de grens die er al ligt.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Netcongestie bij uitbreiding",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Uitbreiden binnen de bestaande netaansluiting",
 
   "acties": [

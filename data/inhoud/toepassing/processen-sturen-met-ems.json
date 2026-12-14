@@ -4,12 +4,12 @@
   "titel": "Bedrijfsprocessen sturen met een EMS | Vibe Energy",
   "beschrijving": "Welke lasten een EMS kan begrenzen, verschuiven of uitschakelen, wat het systeem daarvoor nodig heeft en wie binnen uw organisatie de rangorde vaststelt.",
   "og_titel": "Processen laten meebewegen met de beschikbare capaciteit",
-  "h1": "Uw processen laten meebewegen met de ruimte op de aansluiting",
+  "h1": "Bedrijfsprocessen sturen met een EMS, binnen de ruimte op uw aansluiting",
   "lead": "Sturen begint niet bij software. Het begint bij de vraag welke lasten mogen wachten en welke niet. Een EMS kan vermogen begrenzen, verbruik verschuiven en in het uiterste geval een groep uitschakelen — maar alleen volgens een rangorde die uw organisatie zelf heeft vastgesteld.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Processen sturen met een EMS",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Bedrijfsprocessen sturen met een energiemanagementsysteem",
 
   "acties": [

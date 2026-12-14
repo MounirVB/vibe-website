@@ -4,12 +4,12 @@
   "titel": "Pieken in verbruik en wat ze kosten | Vibe Energy",
   "beschrijving": "Eén hoog kwartier bepaalt uw transportkosten en uw ruimte op de aansluiting. Hoe u die piek vindt in uw kwartiersprofiel en in welke volgorde u hem verlaagt.",
   "og_titel": "Pieken in verbruik en wat ze kosten",
-  "h1": "Een korte piek bepaalt uw rekening en uw ruimte.",
+  "h1": "Pieken in stroomverbruik afvlakken en uw netkosten verlagen",
   "lead": "Uw netfactuur rekent niet alleen met wat u verbruikt, maar ook met hoe hard u op één moment trekt. Het hoogste kwartier van de maand zet die maatstaf. Een gelijktijdigheid van een paar minuten kan daarmee een kostenpost vastzetten die u de rest van het jaar meedraagt.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Pieken in verbruik",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Piekverlaging op de netaansluiting",
 
   "acties": [

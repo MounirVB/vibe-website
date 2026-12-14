@@ -209,7 +209,7 @@ export const KLANTTYPEN = Object.freeze({
     vastgoedtype: 'bedrijfspand',
     rol: 'eigenaar',
     locatie: { straat: 'Hazenweg', huisnummer: 61, plaats: 'Hengelo' },
-    grond: 'h1 "Batterijopslag die capaciteit vrijspeelt op uw eigen aansluiting" — één eigen aansluiting',
+    grond: 'h1 "Batterijopslag voor bedrijven: meer vermogen uit uw huidige netaansluiting." — één eigen aansluiting',
     kwalificatie: { heeft_zonnepanelen: false, netbeperking: true },
     piek_kw: 240,
   },

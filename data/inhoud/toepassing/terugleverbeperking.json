@@ -4,12 +4,12 @@
   "titel": "Terugleverbeperking bij zonnepanelen | Vibe Energy",
   "beschrijving": "Uw zonnedak mag niet alles terugleveren. Wat de grens is, wie hem oplegt, waarom het verlies per locatie verschilt en wat opslag en sturing eraan veranderen.",
   "og_titel": "Terugleverbeperking: het dak mag niet alles leveren",
-  "h1": "Uw dak produceert meer dan u mag terugleveren",
+  "h1": "Terugleverbeperking bij zonnepanelen: opslaan in plaats van wegregelen",
   "lead": "Een zonnedak kan meer leveren dan de aansluiting het net op mag sturen. De netbeheerder legt een bovengrens vast in kilowatt, en alles wat daarboven komt wordt teruggeregeld. Die kilowatturen zijn weg, tenzij u ze op datzelfde moment zelf verbruikt of opslaat.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Terugleverbeperking",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Terugleverbeperking opheffen met opslag en sturing",
 
   "acties": [

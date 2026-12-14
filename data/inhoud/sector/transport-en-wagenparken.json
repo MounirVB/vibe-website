@@ -4,12 +4,12 @@
   "titel": "Transport en wagenparken elektrificeren | Vibe Energy",
   "beschrijving": "De hele vloot staat 's nachts tegelijk aan de kabel. Hoe u het nachtvenster, de aansluiting, de laadpunten en opslag op elkaar afstemt.",
   "og_titel": "Wagenparken en transport elektrificeren",
-  "h1": "De hele vloot thuis, één nachtvenster, één aansluiting.",
+  "h1": "Elektrische bedrijfswagens en vrachtwagens laden op uw eigen depot",
   "lead": "Een wagenpark laadt niet verspreid over de dag. De voertuigen komen binnen hetzelfde uur binnen en moeten binnen hetzelfde uur weer weg. Dat maakt de thuisbasis de hardste gelijktijdigheidsvraag in de laadinfrastructuur, en het venster de belangrijkste ontwerpvariabele.",
   "data_pagina": "sectoren",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Transport en wagenparken",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Depotladen, opslag en sturing voor wagenparken en transport",
 
   "acties": [

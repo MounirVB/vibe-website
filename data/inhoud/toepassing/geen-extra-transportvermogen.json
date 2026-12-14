@@ -4,12 +4,12 @@
   "titel": "Geen extra transportvermogen beschikbaar | Vibe Energy",
   "beschrijving": "In de wachtrij voor extra transportvermogen? Wat een wachtrij betekent, wat u bij de netbeheerder kunt opvragen en wat binnen uw aansluiting al kan.",
   "og_titel": "In de wachtrij voor extra transportvermogen",
-  "h1": "Geen extra transportvermogen. De wachtrij is een feit, stilstand niet.",
+  "h1": "Geen extra transportvermogen van de netbeheerder? Zo kunt u toch verder.",
   "lead": "Een wachtrij bij de netbeheerder is geen datum en geen toezegging. Hij zegt dat er in uw voedingsgebied nu geen ruimte is om extra transportvermogen vast te leggen. Wat er wél kan, gaat over de grens die er al ligt: hoe hoog uw piek is, hoe lang hij duurt en wat ervan weg te nemen valt.",
   "data_pagina": "toepassingen",
   "kruimels": [{ "naam": "Toepassingen", "route": "toepassingen" }],
   "kruimel_label": "Geen extra transportvermogen",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
   "dienst_naam": "Ruimte maken binnen de bestaande aansluiting tijdens een wachtrij",
 
   "acties": [

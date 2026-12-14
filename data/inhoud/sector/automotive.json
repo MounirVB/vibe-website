@@ -4,13 +4,13 @@
   "titel": "Energie-infrastructuur voor dealerbedrijven | Vibe Energy",
   "beschrijving": "Showroom, werkplaats en een groeiende laadvraag op één aansluiting. Hoe dealerbedrijven voorraad, demo's en klanten laden binnen het vermogen dat er ligt.",
   "og_titel": "Energie-infrastructuur voor dealerbedrijven",
-  "h1": "Uw aansluiting is ontworpen voor een showroom, niet voor een laadplein",
+  "h1": "Laadpleinen en batterijopslag voor autobedrijven en dealers",
   "lead": "Een dealerbedrijf had jarenlang een bescheiden elektriciteitsvraag: licht, klimaat en een werkplaats. Daar is laden bij gekomen — voor voorraadvoertuigen, demo-auto's, klantauto's en personeel. De aansluiting is daar nooit op ontworpen, en die ligt er nog steeds.",
   "data_pagina": "sector",
   "kruimels": [{ "naam": "Sectoren", "route": "sectoren" }],
   "kruimel_label": "Automotive",
   "gepubliceerd": "2026-10-10",
-  "gewijzigd": "2026-10-10",
+  "gewijzigd": "2026-12-14",
 
   "acties": [
     { "soort": "primair", "anker": "#aanvragen", "label": "Vraag de laadpleinanalyse aan" },
