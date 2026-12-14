@@ -530,6 +530,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
+      "url": "/bedrijventerreinen/almelo/turfkade",
+      "bestand": "bedrijventerreinen/almelo/turfkade.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/almelo/wendelgoor",
       "bestand": "bedrijventerreinen/almelo/wendelgoor.html",
       "herkomst": "NA_DE_NULMETING",
@@ -550,6 +561,17 @@
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true,
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/bedrijventerreinen/almere/bouwmeesterbuurt",
+      "bestand": "bedrijventerreinen/almere/bouwmeesterbuurt.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
       "url": "/bedrijventerreinen/almere/de-paal",
@@ -607,6 +629,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
+      "url": "/bedrijventerreinen/almere/felsersplaats",
+      "bestand": "bedrijventerreinen/almere/felsersplaats.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/almere/frezersplaats",
       "bestand": "bedrijventerreinen/almere/frezersplaats.html",
       "herkomst": "NA_DE_NULMETING",
@@ -631,6 +664,28 @@
     {
       "url": "/bedrijventerreinen/almere/hanzekwartier",
       "bestand": "bedrijventerreinen/almere/hanzekwartier.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
+      "url": "/bedrijventerreinen/almere/het-atelier",
+      "bestand": "bedrijventerreinen/almere/het-atelier.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
+      "url": "/bedrijventerreinen/almere/hoge-kant",
+      "bestand": "bedrijventerreinen/almere/hoge-kant.html",
       "herkomst": "NA_DE_NULMETING",
       "volledig": true,
       "cta_oorspronkelijk": [],
@@ -715,6 +770,17 @@
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true,
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/bedrijventerreinen/almere/striptekenaar",
+      "bestand": "bedrijventerreinen/almere/striptekenaar.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
       "url": "/bedrijventerreinen/almere/twentsekant-bedrijventerrein",
@@ -3753,6 +3819,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
+      "url": "/bedrijventerreinen/deventer/handelspark-de-wetering",
+      "bestand": "bedrijventerreinen/deventer/handelspark-de-wetering.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/deventer/kloosterlanden",
       "bestand": "bedrijventerreinen/deventer/kloosterlanden.html",
       "herkomst": "NA_DE_NULMETING",
@@ -4268,6 +4345,17 @@
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true,
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/bedrijventerreinen/dronten/oldebroekerweg",
+      "bestand": "bedrijventerreinen/dronten/oldebroekerweg.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
       "url": "/bedrijventerreinen/dronten/poort-van-dronten",
@@ -5744,6 +5832,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
+      "url": "/bedrijventerreinen/groningen/buitengebied",
+      "bestand": "bedrijventerreinen/groningen/buitengebied.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/groningen/damsterdiep",
       "bestand": "bedrijventerreinen/groningen/damsterdiep.html",
       "herkomst": "NA_DE_NULMETING",
@@ -6501,6 +6600,17 @@
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true,
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/bedrijventerreinen/hardenberg/katingerveld",
+      "bestand": "bedrijventerreinen/hardenberg/katingerveld.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
       "url": "/bedrijventerreinen/hardenberg/mercator",
@@ -9297,6 +9407,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
+      "url": "/bedrijventerreinen/lelystad/bio-science-park",
+      "bestand": "bedrijventerreinen/lelystad/bio-science-park.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/lelystad/flevokust-kadegebonden",
       "bestand": "bedrijventerreinen/lelystad/flevokust-kadegebonden.html",
       "herkomst": "NA_DE_NULMETING",
@@ -9717,6 +9838,17 @@
     {
       "url": "/bedrijventerreinen/losser/elferinkseweg",
       "bestand": "bedrijventerreinen/losser/elferinkseweg.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
+      "url": "/bedrijventerreinen/losser/zoeker-esch-de-pol",
+      "bestand": "bedrijventerreinen/losser/zoeker-esch-de-pol.html",
       "herkomst": "NA_DE_NULMETING",
       "volledig": true,
       "cta_oorspronkelijk": [],
@@ -10584,6 +10716,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
+      "url": "/bedrijventerreinen/midden-groningen/waterhuizen",
+      "bestand": "bedrijventerreinen/midden-groningen/waterhuizen.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/midden-groningen/westerbroek",
       "bestand": "bedrijventerreinen/midden-groningen/westerbroek.html",
       "herkomst": "NA_DE_NULMETING",
@@ -10817,6 +10960,17 @@
     {
       "url": "/bedrijventerreinen/nieuwegein/laagraven-liesbosch",
       "bestand": "bedrijventerreinen/nieuwegein/laagraven-liesbosch.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
+      "url": "/bedrijventerreinen/nieuwegein/plettenburg-de-wiers-zuid",
+      "bestand": "bedrijventerreinen/nieuwegein/plettenburg-de-wiers-zuid.html",
       "herkomst": "NA_DE_NULMETING",
       "volledig": true,
       "cta_oorspronkelijk": [],
@@ -11816,6 +11970,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
+      "url": "/bedrijventerreinen/oldambt/garst",
+      "bestand": "bedrijventerreinen/oldambt/garst.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/oldambt/hoogebrug-2",
       "bestand": "bedrijventerreinen/oldambt/hoogebrug-2.html",
       "herkomst": "NA_DE_NULMETING",
@@ -12082,6 +12247,17 @@
     {
       "url": "/bedrijventerreinen/oost-gelre/rbt-laarberg-fase-1",
       "bestand": "bedrijventerreinen/oost-gelre/rbt-laarberg-fase-1.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
+      "url": "/bedrijventerreinen/oosterhout/heihoef",
+      "bestand": "bedrijventerreinen/oosterhout/heihoef.html",
       "herkomst": "NA_DE_NULMETING",
       "volledig": true,
       "cta_oorspronkelijk": [],
@@ -14588,6 +14764,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
     },
     {
+      "url": "/bedrijventerreinen/stede-broec/cnb-bovenkarspel",
+      "bestand": "bedrijventerreinen/stede-broec/cnb-bovenkarspel.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/steenbergen/agro-food-cluster-nieuw-prinsenland",
       "bestand": "bedrijventerreinen/steenbergen/agro-food-cluster-nieuw-prinsenland.html",
       "herkomst": "NA_DE_NULMETING",
@@ -15699,6 +15886,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
+      "url": "/bedrijventerreinen/twenterand/almeloseweg-oost",
+      "bestand": "bedrijventerreinen/twenterand/almeloseweg-oost.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/twenterand/kroezen-west-2",
       "bestand": "bedrijventerreinen/twenterand/kroezen-west-2.html",
       "herkomst": "NA_DE_NULMETING",
@@ -15972,6 +16170,17 @@
       "doorverwijzing_oorspronkelijk": null,
       "aangesloten_bij_meting": true,
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: de map bedrijventerreinen/ bestaat daar niet (gemeten met `git cat-file -e 1fcc9b1:bedrijventerreinen`). Zij is op 7 december 2026 gegenereerd door scripts/seo/genereer-terreinen.mjs en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn."
+    },
+    {
+      "url": "/bedrijventerreinen/urk/zwolsehoek-fase-iii",
+      "bestand": "bedrijventerreinen/urk/zwolsehoek-fase-iii.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
       "url": "/bedrijventerreinen/urk/zwolsehoek-fase-v",
@@ -18064,6 +18273,17 @@
       "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
     },
     {
+      "url": "/bedrijventerreinen/westerwolde/wtm-terrein",
+      "bestand": "bedrijventerreinen/westerwolde/wtm-terrein.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
       "url": "/bedrijventerreinen/westerwolde/zuid-groningen-fase-2",
       "bestand": "bedrijventerreinen/westerwolde/zuid-groningen-fase-2.html",
       "herkomst": "NA_DE_NULMETING",
@@ -18396,6 +18616,17 @@
     {
       "url": "/bedrijventerreinen/wijk-bij-duurstede/bt-cothen",
       "bestand": "bedrijventerreinen/wijk-bij-duurstede/bt-cothen.html",
+      "herkomst": "NA_DE_NULMETING",
+      "volledig": true,
+      "cta_oorspronkelijk": [],
+      "heeft_formulier_oorspronkelijk": false,
+      "doorverwijzing_oorspronkelijk": null,
+      "aangesloten_bij_meting": true,
+      "waarom": "Deze pagina bestond op de nulmetingscommit 1fcc9b1 NIET: haar bestand komt in die boom niet voor (gemeten door de boom uit te pakken en te kijken). Zij is door deze repository gegenereerd en draagt haar conversieweg vanaf de eerste regel, dus ONAANGETAST zou een onwaar label zijn. Toegevoegd met `cta-nulmeting.mjs --vul`."
+    },
+    {
+      "url": "/bedrijventerreinen/wijk-bij-duurstede/langshaven",
+      "bestand": "bedrijventerreinen/wijk-bij-duurstede/langshaven.html",
       "herkomst": "NA_DE_NULMETING",
       "volledig": true,
       "cta_oorspronkelijk": [],

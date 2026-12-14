@@ -944,13 +944,33 @@ export const INTERNE_LINKS = Object.freeze({
      toets zelf — `node --test scripts/seo/pseo/test/publicatiegereed.test.mjs`
      gaf vóór deze wijziging "actual: 2178, expected: 2157" en verder geen
      enkele andere afwijking. */
-  gemeten_op: '2026-12-13',
+  /* HERMETEN OP 14 DECEMBER 2026, na de brondata-ronde van 00:04 (run
+     49182547391). De daklaagstap bracht nieuwe dakcijfers binnen en daarmee
+     haalden 21 terreinen alsnog de publicatiedrempel. WEER ÉÉN getal:
+       gegenereerd_aantal   2178 -> 2199  (opnieuw precies 21 pagina's)
+
+     DE ANDERE ZEVEN ZIJN OPNIEUW HERMETEN EN BLIJVEN OPNIEUW STAAN — laagste 6
+     op ameland/bedr-terr-nes, mediaan 15, hoogste 87 op
+     noord-holland/haarlemmermeer, bestaand 34 en 1. De ondergrens is dus voor de
+     tweede ronde op rij niet aangeraakt.
+
+     WAAROM DIT GETAL HIER MET DE HAND STAAT, en waarom dat deze ronde opviel.
+     Een autonome brondata-ronde die pagina's TOEVOEGT kan dit bestand niet
+     bijwerken: `INTERNE_LINKS` is `Object.freeze` in de broncode en heeft geen
+     enkele schrijver — gemeten met `git grep -w gegenereerd_aantal`, dat alleen
+     historische notities, deze constante en lezers vindt. De toets zegt het ook
+     met zoveel woorden: hermeten, en de oude én de nieuwe waarde erbij
+     schrijven. Dat is een BEWUSTE menselijke controle en geen omissie; zij is
+     tegelijk de reden dat zo'n ronde niet zonder mensenhand kan mergen.
+     Gemeten vóór deze wijziging: "actual: 2199, expected: 2178", en 31 van de 32
+     gevallen in deze bundel groen. */
+  gemeten_op: '2026-12-14',
   gegenereerd_laagste: 6,
   gegenereerd_laagste_route: 'bedrijventerreinen/ameland/bedr-terr-nes',
   gegenereerd_mediaan: 15,
   gegenereerd_hoogste: 87,
   gegenereerd_hoogste_route: 'regios/noord-holland/haarlemmermeer',
-  gegenereerd_aantal: 2178,
+  gegenereerd_aantal: 2199,
   bestaand_aantal: 34,
   bestaand_hoogste: 1,
   /* Achtentwintig routes, en zij staan er alle achtentwintig uitgeschreven.
