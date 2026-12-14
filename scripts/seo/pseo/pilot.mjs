@@ -373,8 +373,11 @@ export const BATCHSTAND = Object.freeze({
      is de bedrijventerreinkandidaat die P5 niet langer weigert; hij draagt in
      deze vorm een canonical, JSON-LD en zijn interne links, en komt daarmee
      door dezelfde twaalf als de dertien die er al stonden. */
-  alle_twaalf_publicatiegereed: 14,
-  gemeten_op: '2026-12-08',
+  /* 14 -> 15 OP 14 DECEMBER 2026, gelijk met `door_alle_poorten`: de
+     vijftien doorgekomen kandidaten halen in de publicatiegerede vorm alle
+     twaalf controles. Zie de toelichting bij `door_alle_poorten`. */
+  alle_twaalf_publicatiegereed: 15,
+  gemeten_op: '2026-12-14',
   gemeten_met: 'node --test scripts/seo/pseo/test/publicatiegereed.test.mjs, dat elk getal hier '
     + 'opnieuw narekent op de standaardsteekproef met peildatum 2026-12-03.',
 });

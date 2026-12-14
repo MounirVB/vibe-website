@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "websiteVersie": "6eb6b25b532b607ab1cee106d7add85add9c934f905a4f45ae2d9face6c994e4",
+  "websiteVersie": "ce5fc6df62f2c688beeef3135e650ceb1c519fd22120c313cc3f0bffadfdab36",
   "routesGegenereerd": "2026-12-14",
   "aantalPaginas": 2233,
   "paginas": [
@@ -279635,10 +279635,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "CO2-grenswaarde werkgebonden personenmobiliteit in 2050: 2 criteria ui",
-      "h1": "CO2-grenswaarde werkgebonden personenmobiliteit in 2050: voor welke bedrijven geldt deze plicht?",
-      "tekst": "CO2-grenswaarde werkgebonden personenmobiliteit in 2050: 2 criteria ui\n\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050: voor welke bedrijven geldt deze plicht?\nUit de regeling: Voor de CO2-emissie door woon-werkverkeer en zakelijk verkeer geldt met ingang van 1 januari 2050 een emissiegrens",
-      "woorden": 482,
-      "vingerafdruk": "8f3b54d2d83296edb93253cb1349e0e5367893549e5cc9a8efa77c8b8be04c1d",
+      "h1": "CO2-grenswaarde werkgebonden personenmobiliteit in 2050: voor wie geldt het?",
+      "tekst": "CO2-grenswaarde werkgebonden personenmobiliteit in 2050: 2 criteria ui\n\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050: voor wie geldt het?\nUit de regeling: Voor de CO2-emissie door woon-werkverkeer en zakelijk verkeer geldt met ingang van 1 januari 2050 een emissiegrenswaarde van 0 gram pe",
+      "woorden": 478,
+      "vingerafdruk": "c44cdbbf0ab953166926c49dd588aaf214e7c13b33cedcaa3ac567f473e83ed6",
       "voorbehoud": null,
       "secties": [
         {
@@ -279718,10 +279718,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "EED-auditplicht voor grote ondernemingen: 3 criteria uit de regeling z",
-      "h1": "EED-auditplicht voor grote ondernemingen: voor welke bedrijven geldt deze plicht?",
-      "tekst": "EED-auditplicht voor grote ondernemingen: 3 criteria uit de regeling z\n\nEED-auditplicht voor grote ondernemingen: voor welke bedrijven geldt deze plicht?\nUit de regeling: Grote ondernemingen ondergaan ten minste eens per vier jaar een energie-audit en sturen daarvan een verslag aan de minister. De audit brengt alle energiestromen in kaart, inclusief gebouwen, installaties, processen en zakelijk vervoer. De grenzen die de regeling noemt: fte_min, jaaromzet_min_eur, balanstotaal_min_eur. 5 punten konden wij niet vaststellen.\nBron: Wet uitvoering EU-handelingen energie-efficientie artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194) (2026-11-30) &middot; Besluit energie-audit, toestand 1 januari 2024 (2026-11-30) &middot; RVO -- EED-auditplicht (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEED-auditplicht voor grote ondernemingen Wet uitvoering EU-handelingen energie-efficientie, artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194), toestand 2026-01-01 fte_min = 250 — Inclusief deelnemingen van of in partnerondernemingen en verbonden ondernemingen. Dit is een CONCERNTOETS, geen vestigingstoets. jaaromzet_min_eur = 50000000 — RVO zegt: meer dan 50 miljoen euro. Wij toetsen op minimaal 50 miljoen; op exact de grens is de uitkomst niet beslissend. balanstotaal_min_eur = 43000000 — RVO zegt: meer dan 43 miljoen euro. RVO noemt twee ingangen: 250 fte of meer, OF een jaaromzet boven 50 miljoen euro samen met ",
-      "woorden": 716,
-      "vingerafdruk": "d10fcb5afbbc0e797c543b90380ecc4fa487394f6f366c71ed48014ae15e2ad6",
+      "h1": "EED-auditplicht voor grote ondernemingen: voor wie geldt het?",
+      "tekst": "EED-auditplicht voor grote ondernemingen: 3 criteria uit de regeling z\n\nEED-auditplicht voor grote ondernemingen: voor wie geldt het?\nUit de regeling: Grote ondernemingen ondergaan ten minste eens per vier jaar een energie-audit en sturen daarvan een verslag aan de minister. De audit brengt alle energiestromen in kaart, inclusief gebouwen, installaties, processen en zakelijk vervoer. De grenzen die de regeling noemt: fte_min, jaaromzet_min_eur, balanstotaal_min_eur. 5 punten konden wij niet vaststellen.\nBron: Wet uitvoering EU-handelingen energie-efficientie artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194) (2026-11-30) &middot; Besluit energie-audit, toestand 1 januari 2024 (2026-11-30) &middot; RVO -- EED-auditplicht (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEED-auditplicht voor grote ondernemingen Wet uitvoering EU-handelingen energie-efficientie, artikel 18, eerste lid; uitgewerkt in het Besluit energie-audit (BWBR0045194), toestand 2026-01-01 fte_min = 250 — Inclusief deelnemingen van of in partnerondernemingen en verbonden ondernemingen. Dit is een CONCERNTOETS, geen vestigingstoets. jaaromzet_min_eur = 50000000 — RVO zegt: meer dan 50 miljoen euro. Wij toetsen op minimaal 50 miljoen; op exact de grens is de uitkomst niet beslissend. balanstotaal_min_eur = 43000000 — RVO zegt: meer dan 43 miljoen euro. RVO noemt twee ingangen: 250 fte of meer, OF een jaaromzet boven 50 miljoen euro samen met een balanstotaal bov",
+      "woorden": 712,
+      "vingerafdruk": "4d7de811c92e6dd1aa2b0dd91da8b504d13a24a411c8d759a83c77cf618bbb5e",
       "voorbehoud": null,
       "secties": [
         {
@@ -279738,7 +279738,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\nEnergiebesparingsplicht voor de activiteit\nEnergielabel bij verkoop, verhuur en oplevering\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\n\nVerder over dit onderwerp\n\nHoe peakshaving werkt\nHoe flexibiliteit werkt\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagem"
+          "tekst": "Andere wettelijke verplichtingen\n\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\nEnergiebesparingsplicht voor de activiteit\nEnergielabel bij verkoop, verhuur en oplevering\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\n\nVerder over dit onderwerp\n\nHoe peakshaving werkt\nHoe flexibiliteit werkt\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -279806,10 +279806,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Energiebeheersysteem bij meer dan 85 TJ (herziene EED): 1 criterium ui",
-      "h1": "Energiebeheersysteem bij meer dan 85 TJ (herziene EED): voor welke bedrijven geldt deze plicht?",
-      "tekst": "Energiebeheersysteem bij meer dan 85 TJ (herziene EED): 1 criterium ui\n\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED): voor welke bedrijven geldt deze plicht?\nUit de regeling: De herziene Europese energie-efficientierichtlijn verlangt dat ondernemingen met een gemiddeld jaarlijks energiegebruik van meer dan 85 TJ over de afgelopen drie jaar een energiebeheersysteem invoeren. Boven 10 TJ geldt in plaats daarvan een energie-audit. De grenzen die de regeling noemt: energiegebruik_min_tj. 4 punten konden wij niet vaststellen.\nBron: Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie artikel 11, eerste en tweede lid (2026-11-30) &middot; Richtlijn (EU) 2023/1791, Engelse tekst (2026-11-30) &middot; RVO -- Herziene EED-auditplicht (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED) Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie (EED), artikel 11, eerste en tweede lid, toestand PbEU 2023, L 231/1, bekendgemaakt 20 september 2023 energiegebruik_min_tj = 85 — De richtlijn zegt MEER DAN 85 TJ gemiddeld over de afgelopen drie jaar. Wij toetsen op minimaal 85 TJ; op exact de grens is de uitkomst niet beslissend. Een criterium: het gemiddelde jaarlijkse energiegebruik over de afgelopen drie jaar, alle energiedragers samen.\nBron: Richtlijn (EU) 2023/1791 van het Europees Pa",
-      "woorden": 734,
-      "vingerafdruk": "57d6c22c53f19c2412a3a3174854b939794b8fa726626ede8fa6ddaa87fccc4a",
+      "h1": "Energiebeheersysteem bij meer dan 85 TJ (herziene EED): voor wie geldt het?",
+      "tekst": "Energiebeheersysteem bij meer dan 85 TJ (herziene EED): 1 criterium ui\n\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED): voor wie geldt het?\nUit de regeling: De herziene Europese energie-efficientierichtlijn verlangt dat ondernemingen met een gemiddeld jaarlijks energiegebruik van meer dan 85 TJ over de afgelopen drie jaar een energiebeheersysteem invoeren. Boven 10 TJ geldt in plaats daarvan een energie-audit. De grenzen die de regeling noemt: energiegebruik_min_tj. 4 punten konden wij niet vaststellen.\nBron: Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie artikel 11, eerste en tweede lid (2026-11-30) &middot; Richtlijn (EU) 2023/1791, Engelse tekst (2026-11-30) &middot; RVO -- Herziene EED-auditplicht (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED) Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad van 13 september 2023 betreffende energie-efficientie (EED), artikel 11, eerste en tweede lid, toestand PbEU 2023, L 231/1, bekendgemaakt 20 september 2023 energiegebruik_min_tj = 85 — De richtlijn zegt MEER DAN 85 TJ gemiddeld over de afgelopen drie jaar. Wij toetsen op minimaal 85 TJ; op exact de grens is de uitkomst niet beslissend. Een criterium: het gemiddelde jaarlijkse energiegebruik over de afgelopen drie jaar, alle energiedragers samen.\nBron: Richtlijn (EU) 2023/1791 van het Europees Parlement en de Raad v",
+      "woorden": 730,
+      "vingerafdruk": "ac43fcf289b7c1c4c019f62988c50c015f3c7f9bafb71ea91992f7ed8c642aa1",
       "voorbehoud": null,
       "secties": [
         {
@@ -279826,7 +279826,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nEnergiebesparingsplicht voor de activiteit\nEnergielabel bij verkoop, verhuur en oplevering\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\n\nVerder over dit onderwerp\n\nHoe flexibiliteit werkt\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
+          "tekst": "Andere wettelijke verplichtingen\n\nEnergiebesparingsplicht voor de activiteit\nEnergielabel bij verkoop, verhuur en oplevering\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\n\nVerder over dit onderwerp\n\nHoe flexibiliteit werkt\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -279893,10 +279893,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Energiebesparingsplicht voor de activiteit: 2 criteria uit de regeling",
-      "h1": "Energiebesparingsplicht voor de activiteit: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Energiebesparingsplicht voor de activiteit: 2 criteria uit de regeling\n\nEnergiebesparingsplicht voor de activiteit: voor welke bedrijven geldt deze plicht?\nUit de regeling: Alle maatregelen ter verduurzaming van het energiegebruik met een terugverdientijd van ten hoogste vijf jaar worden getroffen. De plicht hangt aan de milieubelastende activiteit op de locatie, niet aan het gebouw. De grenzen die de regeling noemt: energieverbruik_min_kwh, aardgasequivalent_min_m3. 4 punten konden wij niet vaststellen.\nBron: Besluit activiteiten leefomgeving artikel 5.15 (2026-11-30) &middot; RVO -- Energiebesparingsplicht (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEnergiebesparingsplicht voor de activiteit Besluit activiteiten leefomgeving (Bal), artikel 5.15, toestand 2026-11-20 energieverbruik_min_kwh = 50000 — Gemeten over enig kalenderjaar, per locatie waarop de milieubelastende activiteit wordt verricht. aardgasequivalent_min_m3 = 25000 — Op het berekenen van de aardgasequivalenten zijn volgens artikel 5.15, vijfde lid, bij ministeriele regeling gestelde regels van toepassing. Die regeling is niet gelezen. Artikel 5.15, derde lid, onder a, sluit de plicht uit als het energiegebruik KLEINER is dan 50.000 kWh elektriciteit EN 25.000 m3 aardgasequivalenten. De plicht geldt dus zodra een van de twee grenzen wordt gehaald.\nBron: Besluit activiteiten leefomgeving artikel 5.15 (2026-11-30) &middot; RVO -- Energiebesparingsplicht (2026-11-30)\n\n,\n\nWat hier niet st",
-      "woorden": 609,
-      "vingerafdruk": "109f726380376483d0960119fbb98a68eeb838b777f6f4bef4d543c874013157",
+      "h1": "Energiebesparingsplicht voor de activiteit: voor wie geldt het?",
+      "tekst": "Energiebesparingsplicht voor de activiteit: 2 criteria uit de regeling\n\nEnergiebesparingsplicht voor de activiteit: voor wie geldt het?\nUit de regeling: Alle maatregelen ter verduurzaming van het energiegebruik met een terugverdientijd van ten hoogste vijf jaar worden getroffen. De plicht hangt aan de milieubelastende activiteit op de locatie, niet aan het gebouw. De grenzen die de regeling noemt: energieverbruik_min_kwh, aardgasequivalent_min_m3. 4 punten konden wij niet vaststellen.\nBron: Besluit activiteiten leefomgeving artikel 5.15 (2026-11-30) &middot; RVO -- Energiebesparingsplicht (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEnergiebesparingsplicht voor de activiteit Besluit activiteiten leefomgeving (Bal), artikel 5.15, toestand 2026-11-20 energieverbruik_min_kwh = 50000 — Gemeten over enig kalenderjaar, per locatie waarop de milieubelastende activiteit wordt verricht. aardgasequivalent_min_m3 = 25000 — Op het berekenen van de aardgasequivalenten zijn volgens artikel 5.15, vijfde lid, bij ministeriele regeling gestelde regels van toepassing. Die regeling is niet gelezen. Artikel 5.15, derde lid, onder a, sluit de plicht uit als het energiegebruik KLEINER is dan 50.000 kWh elektriciteit EN 25.000 m3 aardgasequivalenten. De plicht geldt dus zodra een van de twee grenzen wordt gehaald.\nBron: Besluit activiteiten leefomgeving artikel 5.15 (2026-11-30) &middot; RVO -- Energiebesparingsplicht (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagina is ",
+      "woorden": 605,
+      "vingerafdruk": "7a47c9ba78e6abc0082bca2c7d945ef531f8c50a1e7cbec83239260c5a4c35d8",
       "voorbehoud": null,
       "secties": [
         {
@@ -279913,7 +279913,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nEnergielabel bij verkoop, verhuur en oplevering\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\n\nVerder over dit onderwerp\n\nHoe warmtepomp werkt\nHoe klimaat werkt\nHoe peakshaving werkt\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van b"
+          "tekst": "Andere wettelijke verplichtingen\n\nEnergielabel bij verkoop, verhuur en oplevering\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\n\nVerder over dit onderwerp\n\nHoe warmtepomp werkt\nHoe klimaat werkt\nHoe peakshaving werkt\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergieman"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -279982,10 +279982,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Energielabel bij verkoop, verhuur en oplevering: 3 criteria uit de reg",
-      "h1": "Energielabel bij verkoop, verhuur en oplevering: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Energielabel bij verkoop, verhuur en oplevering: 3 criteria uit de reg\n\nEnergielabel bij verkoop, verhuur en oplevering: voor welke bedrijven geldt deze plicht?\nUit de regeling: Bij oplevering, verkoop en verhuur stelt de verkoper of eigenaar een geldig energielabel beschikbaar aan de koper of de nieuwe huurder. Na een ingrijpende renovatie zorgt de eigenaar voor een geldig label. De grenzen die de regeling noemt: gebeurtenis, gebruiksdoel_niet, oppervlakte_min_m2. 5 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29 (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEnergielabel bij verkoop, verhuur en oplevering Besluit bouwwerken leefomgeving (Bbl), artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29, toestand 2026-09-24 gebeurtenis = [&quot;verkoop&quot;,&quot;verhuur&quot;,&quot;oplevering&quot;,&quot;ingrijpende_renovatie&quot;] — Zonder transactie, oplevering of ingrijpende renovatie zet dit artikel geen verplichting aan. Een rapportage over een pand kan dat nooit uit een register weten. gebruiksdoel_niet = [&quot;industriefunctie&quot;] oppervlakte_min_m2 = 50 — Artikel 6.28, onder f, zondert alleen een ALLEENSTAAND gebouw met een gebruiksoppervlakte van minder dan 50 m2 uit. Voor een gebouw dat deel uitmaakt van een groter gebouw werkt deze grens niet; of dit gebouw alleenstaand is, is niet gemeten. Er moet een t",
-      "woorden": 682,
-      "vingerafdruk": "2b91b0665e2e68ed7aa0e40cd5875c3cd865396e01b2dd84d3a7e991568ce8c5",
+      "h1": "Energielabel bij verkoop, verhuur en oplevering: voor wie geldt het?",
+      "tekst": "Energielabel bij verkoop, verhuur en oplevering: 3 criteria uit de reg\n\nEnergielabel bij verkoop, verhuur en oplevering: voor wie geldt het?\nUit de regeling: Bij oplevering, verkoop en verhuur stelt de verkoper of eigenaar een geldig energielabel beschikbaar aan de koper of de nieuwe huurder. Na een ingrijpende renovatie zorgt de eigenaar voor een geldig label. De grenzen die de regeling noemt: gebeurtenis, gebruiksdoel_niet, oppervlakte_min_m2. 5 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29 (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nEnergielabel bij verkoop, verhuur en oplevering Besluit bouwwerken leefomgeving (Bbl), artikel 6.27, met de uitzonderingen van artikel 6.28 en de eisen van artikel 6.29, toestand 2026-09-24 gebeurtenis = [&quot;verkoop&quot;,&quot;verhuur&quot;,&quot;oplevering&quot;,&quot;ingrijpende_renovatie&quot;] — Zonder transactie, oplevering of ingrijpende renovatie zet dit artikel geen verplichting aan. Een rapportage over een pand kan dat nooit uit een register weten. gebruiksdoel_niet = [&quot;industriefunctie&quot;] oppervlakte_min_m2 = 50 — Artikel 6.28, onder f, zondert alleen een ALLEENSTAAND gebouw met een gebruiksoppervlakte van minder dan 50 m2 uit. Voor een gebouw dat deel uitmaakt van een groter gebouw werkt deze grens niet; of dit gebouw alleenstaand is, is niet gemeten. Er moet een transactie of oplever",
+      "woorden": 678,
+      "vingerafdruk": "05df843b46f613af483147554f64030ebb4005371111b960a5874a6511347116",
       "voorbehoud": null,
       "secties": [
         {
@@ -280002,7 +280002,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\n\nVerder over dit onderwerp\n\nHoe warmtepomp werkt\nHoe klimaat werkt\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanage"
+          "tekst": "Andere wettelijke verplichtingen\n\nInformatieplicht energiebesparing\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\n\nVerder over dit onderwerp\n\nHoe warmtepomp werkt\nHoe klimaat werkt\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -280073,10 +280073,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Informatieplicht energiebesparing: 2 criteria uit de regeling zelf | V",
-      "h1": "Informatieplicht energiebesparing: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Informatieplicht energiebesparing: 2 criteria uit de regeling zelf | V\n\nInformatieplicht energiebesparing: voor welke bedrijven geldt deze plicht?\nUit de regeling: Wie een energiebesparingsplicht heeft, verstrekt eenmaal per vier jaar aan het bevoegd gezag een overzicht van de getroffen maatregelen en het energiegebruik over een kalenderjaar. De grenzen die de regeling noemt: energieverbruik_min_kwh, aardgasequivalent_min_m3. 3 punten konden wij niet vaststellen.\nBron: Besluit activiteiten leefomgeving artikel 5.15a (2026-11-30) &middot; RVO -- Informatieplicht energiebesparing (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nInformatieplicht energiebesparing Besluit activiteiten leefomgeving (Bal), artikel 5.15a, toestand 2026-11-20 energieverbruik_min_kwh = 50000 aardgasequivalent_min_m3 = 25000 Artikel 5.15a, eerste lid, geldt als artikel 5.15, eerste lid, van toepassing is; die toepasselijkheid hangt aan dezelfde twee drempels.\nBron: Besluit activiteiten leefomgeving artikel 5.15a (2026-11-30) &middot; RVO -- Informatieplicht energiebesparing (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagina is geen compliancebeoordeling. Deze 3 punten zijn NIET vastgesteld: Artikel 5.15a is niet van toepassing als artikel 5.15b van toepassing is (de onderzoeksplicht) of als het gaat om een activiteit als bedoeld in artikel 3.3a, eerste lid, onder a. Welke van de twee rapportages op deze locatie geldt, is daarom niet vast te stellen zonder het energiegebruik en de ",
-      "woorden": 513,
-      "vingerafdruk": "ce55dabd5f1babd936e655b201a6509dc848d7a055aa478d2d3293e4ff13742f",
+      "h1": "Informatieplicht energiebesparing: voor wie geldt het?",
+      "tekst": "Informatieplicht energiebesparing: 2 criteria uit de regeling zelf | V\n\nInformatieplicht energiebesparing: voor wie geldt het?\nUit de regeling: Wie een energiebesparingsplicht heeft, verstrekt eenmaal per vier jaar aan het bevoegd gezag een overzicht van de getroffen maatregelen en het energiegebruik over een kalenderjaar. De grenzen die de regeling noemt: energieverbruik_min_kwh, aardgasequivalent_min_m3. 3 punten konden wij niet vaststellen.\nBron: Besluit activiteiten leefomgeving artikel 5.15a (2026-11-30) &middot; RVO -- Informatieplicht energiebesparing (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nInformatieplicht energiebesparing Besluit activiteiten leefomgeving (Bal), artikel 5.15a, toestand 2026-11-20 energieverbruik_min_kwh = 50000 aardgasequivalent_min_m3 = 25000 Artikel 5.15a, eerste lid, geldt als artikel 5.15, eerste lid, van toepassing is; die toepasselijkheid hangt aan dezelfde twee drempels.\nBron: Besluit activiteiten leefomgeving artikel 5.15a (2026-11-30) &middot; RVO -- Informatieplicht energiebesparing (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagina is geen compliancebeoordeling. Deze 3 punten zijn NIET vastgesteld: Artikel 5.15a is niet van toepassing als artikel 5.15b van toepassing is (de onderzoeksplicht) of als het gaat om een activiteit als bedoeld in artikel 3.3a, eerste lid, onder a. Welke van de twee rapportages op deze locatie geldt, is daarom niet vast te stellen zonder het energiegebruik en de aangewezen activitei",
+      "woorden": 505,
+      "vingerafdruk": "56430b27f18b87f04376abc99364141ccbb997c41047815de6130f040ecdfcb6",
       "voorbehoud": null,
       "secties": [
         {
@@ -280093,7 +280093,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\n\nVerder over dit onderwerp\n\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
+          "tekst": "Andere wettelijke verplichtingen\n\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -280160,10 +280160,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: 2 crit",
-      "h1": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: 2 crit\n\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: voor welke bedrijven geldt deze plicht?\nUit de regeling: Een gebouw met een parkeergelegenheid in het gebouw of daarbuiten op hetzelfde bouwwerkperceel met meer dan 20 parkeervakken heeft ten minste een laadpunt, en dat laadpunt is geschikt voor slim laden. De grenzen die de regeling noemt: aantal_parkeerplaatsen_min, gebruiksdoel_niet. 5 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 3.87b (2026-11-30) &middot; Bbl, artikel 3.87b in de toestand van 1 januari 2024 (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken Besluit bouwwerken leefomgeving (Bbl), artikel 3.87b, toestand 2026-09-24 aantal_parkeerplaatsen_min = 21 — De wettekst zegt MEER DAN 20 parkeervakken; machineleesbaar is dat minimaal 21. gebruiksdoel_niet = [&quot;woonfunctie&quot;,&quot;logiesfunctie&quot;] — Tweede lid: niet van toepassing op een gebouw met een of meer woonfuncties en op een gebouw met een logiesfunctie dat niet in een logiesgebouw ligt. Beide criteria moeten zijn voldaan.\nBron: Besluit bouwwerken leefomgeving artikel 3.87b (2026-11-30) &middot; Bbl, artikel 3.87b in de toestand van 1 januari 2024 (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagina is geen compliancebeoordeling. Deze 5 punten zijn NIET vastgesteld: Het aantal parkeervakken bij dit",
-      "woorden": 603,
-      "vingerafdruk": "3336b94e1c2b445218c19133b015e4a60be9ccddf7b84bb450ad19893ccfd9e5",
+      "h1": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: voor wie geldt het?",
+      "tekst": "Laadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: 2 crit\n\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken: voor wie geldt het?\nUit de regeling: Een gebouw met een parkeergelegenheid in het gebouw of daarbuiten op hetzelfde bouwwerkperceel met meer dan 20 parkeervakken heeft ten minste een laadpunt, en dat laadpunt is geschikt voor slim laden. De grenzen die de regeling noemt: aantal_parkeerplaatsen_min, gebruiksdoel_niet. 5 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 3.87b (2026-11-30) &middot; Bbl, artikel 3.87b in de toestand van 1 januari 2024 (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLaadpunt bij een bestaand gebouw met meer dan 20 parkeervakken Besluit bouwwerken leefomgeving (Bbl), artikel 3.87b, toestand 2026-09-24 aantal_parkeerplaatsen_min = 21 — De wettekst zegt MEER DAN 20 parkeervakken; machineleesbaar is dat minimaal 21. gebruiksdoel_niet = [&quot;woonfunctie&quot;,&quot;logiesfunctie&quot;] — Tweede lid: niet van toepassing op een gebouw met een of meer woonfuncties en op een gebouw met een logiesfunctie dat niet in een logiesgebouw ligt. Beide criteria moeten zijn voldaan.\nBron: Besluit bouwwerken leefomgeving artikel 3.87b (2026-11-30) &middot; Bbl, artikel 3.87b in de toestand van 1 januari 2024 (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagina is geen compliancebeoordeling. Deze 5 punten zijn NIET vastgesteld: Het aantal parkeervakken bij dit gebouw. Er is in fa",
+      "woorden": 599,
+      "vingerafdruk": "d1ffc37f7c392cb5cebe68b26c980513d5ef834b4906144582c6cb08cdc6ed47",
       "voorbehoud": null,
       "secties": [
         {
@@ -280180,7 +280180,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\n\nVerder over dit onderwerp\n\nHoe peakshaving werkt\nOver bedrijventerreinen\nOver bestaande\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanageme"
+          "tekst": "Andere wettelijke verplichtingen\n\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\n\nVerder over dit onderwerp\n\nHoe peakshaving werkt\nOver bestaande\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -280247,10 +280247,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie: 2 crite",
-      "h1": "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie: 2 crite\n\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie: voor welke bedrijven geldt deze plicht?\nUit de regeling: Bij een ingrijpende renovatie die de parkeergelegenheid of de elektrische infrastructuur raakt, gelden de nieuwbouwvoorschriften voor laadpunten en leidingdoorvoeren -- tenzij die aanleg meer dan 10% van de renovatiekosten bedraagt. De grenzen die de regeling noemt: gebeurtenis, aantal_parkeerplaatsen_min. 4 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 5.21c (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie Besluit bouwwerken leefomgeving (Bbl), artikel 5.21c, toestand 2026-09-24 gebeurtenis = [&quot;ingrijpende_renovatie&quot;] — Het eerste lid eist bovendien dat de renovatie betrekking heeft op de parkeergelegenheid of op de elektrische infrastructuur van het gebouw of van de parkeergelegenheid. aantal_parkeerplaatsen_min = 6 — Artikel 5.21c verklaart de voorschriften van artikel 4.160b van toepassing, met uitzondering van het derde lid, onder a. De drempel komt dus uit dat artikel: meer dan vijf parkeervakken. Er moet een ingrijpende renovatie zijn die de parkeergelegenheid of de elektrische infrastructuur raakt, en de drempel van artikel 4.160b moet worden gehaald.\nBron: Besluit bouwwerken leefomgeving artikel 5.21c (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagin",
-      "woorden": 527,
-      "vingerafdruk": "9985f7af1778178645e62ef3ef8e0f852c5f9361d98361a32de651979063257c",
+      "h1": "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie: voor wie geldt het?",
+      "tekst": "Laadpunten en leidingdoorvoeren bij een ingrijpende renovatie: 2 crite\n\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie: voor wie geldt het?\nUit de regeling: Bij een ingrijpende renovatie die de parkeergelegenheid of de elektrische infrastructuur raakt, gelden de nieuwbouwvoorschriften voor laadpunten en leidingdoorvoeren -- tenzij die aanleg meer dan 10% van de renovatiekosten bedraagt. De grenzen die de regeling noemt: gebeurtenis, aantal_parkeerplaatsen_min. 4 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 5.21c (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLaadpunten en leidingdoorvoeren bij een ingrijpende renovatie Besluit bouwwerken leefomgeving (Bbl), artikel 5.21c, toestand 2026-09-24 gebeurtenis = [&quot;ingrijpende_renovatie&quot;] — Het eerste lid eist bovendien dat de renovatie betrekking heeft op de parkeergelegenheid of op de elektrische infrastructuur van het gebouw of van de parkeergelegenheid. aantal_parkeerplaatsen_min = 6 — Artikel 5.21c verklaart de voorschriften van artikel 4.160b van toepassing, met uitzondering van het derde lid, onder a. De drempel komt dus uit dat artikel: meer dan vijf parkeervakken. Er moet een ingrijpende renovatie zijn die de parkeergelegenheid of de elektrische infrastructuur raakt, en de drempel van artikel 4.160b moet worden gehaald.\nBron: Besluit bouwwerken leefomgeving artikel 5.21c (2026-11-30)\n\n,\n\nWat hier niet staat\n\nDeze pagina is geen compliance",
+      "woorden": 519,
+      "vingerafdruk": "64775e29403037df8ce8bc5b05a86e4617f8a3495ac1d681154934086c617f57",
       "voorbehoud": null,
       "secties": [
         {
@@ -280267,7 +280267,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\n\nVerder over dit onderwerp\n\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
+          "tekst": "Andere wettelijke verplichtingen\n\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -280333,10 +280333,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: 3 crite",
-      "h1": "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: 3 crite\n\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: voor welke bedrijven geldt deze plicht?\nUit de regeling: Een nieuw te bouwen gebouw met meer dan vijf parkeervakken krijgt ten minste een laadpunt per vijf parkeervakken, voorbekabeling voor ten minste de helft van de parkeervakken en leidingdoorvoeren voor de rest. Bij een kantoorfunctie is het ten minste een laadpunt per twee parkeervakken. De grenzen die de regeling noemt: gebeurtenis, aantal_parkeerplaatsen_min, gebruiksdoel_niet. 5 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 4.160b (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw Besluit bouwwerken leefomgeving (Bbl), artikel 4.160b, toestand 2026-09-24 gebeurtenis = [&quot;nieuwbouw&quot;] aantal_parkeerplaatsen_min = 6 — Eerste lid: meer dan vijf parkeervakken, machineleesbaar minimaal zes. gebruiksdoel_niet = [&quot;woonfunctie&quot;,&quot;logiesfunctie&quot;] — Voor een gebouw met een of meer woonfuncties, of met een logiesfunctie buiten een logiesgebouw, geldt het DERDE lid: meer dan drie parkeervakken, ten minste een laadpunt, voorbekabeling voor ten minste de helft. Dat is een ander regime met andere getallen; zie `varianten`. Alle drie criteria moeten zijn voldaan voor het regime van het eerste lid.\nBron: Besluit bouwwerken leefomgeving artikel 4.160b (2026-1",
-      "woorden": 577,
-      "vingerafdruk": "e0da31a96f3f7cff59c72ceafd599cc1fed118859afa79c4a481c3e1dc5cac5b",
+      "h1": "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: voor wie geldt het?",
+      "tekst": "Laadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: 3 crite\n\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw: voor wie geldt het?\nUit de regeling: Een nieuw te bouwen gebouw met meer dan vijf parkeervakken krijgt ten minste een laadpunt per vijf parkeervakken, voorbekabeling voor ten minste de helft van de parkeervakken en leidingdoorvoeren voor de rest. Bij een kantoorfunctie is het ten minste een laadpunt per twee parkeervakken. De grenzen die de regeling noemt: gebeurtenis, aantal_parkeerplaatsen_min, gebruiksdoel_niet. 5 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 4.160b (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLaadpunten, voorbekabeling en leidingdoorvoeren bij nieuwbouw Besluit bouwwerken leefomgeving (Bbl), artikel 4.160b, toestand 2026-09-24 gebeurtenis = [&quot;nieuwbouw&quot;] aantal_parkeerplaatsen_min = 6 — Eerste lid: meer dan vijf parkeervakken, machineleesbaar minimaal zes. gebruiksdoel_niet = [&quot;woonfunctie&quot;,&quot;logiesfunctie&quot;] — Voor een gebouw met een of meer woonfuncties, of met een logiesfunctie buiten een logiesgebouw, geldt het DERDE lid: meer dan drie parkeervakken, ten minste een laadpunt, voorbekabeling voor ten minste de helft. Dat is een ander regime met andere getallen; zie `varianten`. Alle drie criteria moeten zijn voldaan voor het regime van het eerste lid.\nBron: Besluit bouwwerken leefomgeving artikel 4.160b (2026-11-30)\n\n,\n\nWat hier n",
+      "woorden": 573,
+      "vingerafdruk": "235473db58968c6c8aea9370a99c6625d8718a874c97c2b33d4f7759f2072446",
       "voorbehoud": null,
       "secties": [
         {
@@ -280353,7 +280353,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\nEnergiebesparingsplicht voor de activiteit\n\nVerder over dit onderwerp\n\nWat Vibe Energy met carport doet\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
+          "tekst": "Andere wettelijke verplichtingen\n\nLabelverplichting kantoorgebouw (energielabel C)\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\nEnergiebesparingsplicht voor de activiteit\n\nVerder over dit onderwerp\n\nWat Vibe Energy met carport doet\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -280419,10 +280419,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Labelverplichting kantoorgebouw (energielabel C): 4 criteria uit de re",
-      "h1": "Labelverplichting kantoorgebouw (energielabel C): voor welke bedrijven geldt deze plicht?",
-      "tekst": "Labelverplichting kantoorgebouw (energielabel C): 4 criteria uit de re\n\nLabelverplichting kantoorgebouw (energielabel C): voor welke bedrijven geldt deze plicht?\nUit de regeling: Een kantoorgebouw mag niet in gebruik worden genomen of gebruikt worden zonder een geldig energielabel met maximaal 225 kWh/m2 per jaar primair fossiel energiegebruik volgens NTA 8800, of met de letter C of beter. De grenzen die de regeling noemt: gebruiksdoel, oppervlakte_kantoorfuncties_min_m2, aandeel_kantoorfuncties_min_pct, monument. 4 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 3.87 (2026-11-30) &middot; Bouwbesluit 2012, artikel 5.11, toestand 1 januari 2023 (2026-11-30) &middot; RVO -- Energielabel C kantoren (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLabelverplichting kantoorgebouw (energielabel C) Besluit bouwwerken leefomgeving (Bbl), artikel 3.87, toestand 2026-09-24 gebruiksdoel = [&quot;kantoorfunctie&quot;] oppervlakte_kantoorfuncties_min_m2 = 100 — Derde lid: de eis geldt niet als de totale gebruiksoppervlakte aan kantoorfuncties en nevengebruiksfuncties kleiner is dan 100 m2. Dit is NIET de oppervlakte van het verblijfsobject uit de BAG. aandeel_kantoorfuncties_min_pct = 50 — Tweede lid: de eis geldt niet als de gebruiksoppervlakte aan kantoorfuncties kleiner is dan 50% van de totale gebruiksoppervlakte van het gebouw waarvan het kantoorgebouw deel uitmaakt. monument = false — Vierde lid, onder b: gemeentelijke, prov",
-      "woorden": 684,
-      "vingerafdruk": "6ff4dba7a85ee7d78751b736691ef39be3240c170954e4aae013c66540808b51",
+      "h1": "Labelverplichting kantoorgebouw (energielabel C): voor wie geldt het?",
+      "tekst": "Labelverplichting kantoorgebouw (energielabel C): 4 criteria uit de re\n\nLabelverplichting kantoorgebouw (energielabel C): voor wie geldt het?\nUit de regeling: Een kantoorgebouw mag niet in gebruik worden genomen of gebruikt worden zonder een geldig energielabel met maximaal 225 kWh/m2 per jaar primair fossiel energiegebruik volgens NTA 8800, of met de letter C of beter. De grenzen die de regeling noemt: gebruiksdoel, oppervlakte_kantoorfuncties_min_m2, aandeel_kantoorfuncties_min_pct, monument. 4 punten konden wij niet vaststellen.\nBron: Besluit bouwwerken leefomgeving artikel 3.87 (2026-11-30) &middot; Bouwbesluit 2012, artikel 5.11, toestand 1 januari 2023 (2026-11-30) &middot; RVO -- Energielabel C kantoren (2026-11-30)\n\nVraag de vastgoedenergieanalyse aan\n\n,\n\nDe gemeten feiten\n\nLabelverplichting kantoorgebouw (energielabel C) Besluit bouwwerken leefomgeving (Bbl), artikel 3.87, toestand 2026-09-24 gebruiksdoel = [&quot;kantoorfunctie&quot;] oppervlakte_kantoorfuncties_min_m2 = 100 — Derde lid: de eis geldt niet als de totale gebruiksoppervlakte aan kantoorfuncties en nevengebruiksfuncties kleiner is dan 100 m2. Dit is NIET de oppervlakte van het verblijfsobject uit de BAG. aandeel_kantoorfuncties_min_pct = 50 — Tweede lid: de eis geldt niet als de gebruiksoppervlakte aan kantoorfuncties kleiner is dan 50% van de totale gebruiksoppervlakte van het gebouw waarvan het kantoorgebouw deel uitmaakt. monument = false — Vierde lid, onder b: gemeentelijke, provinciale en rijksmonu",
+      "woorden": 680,
+      "vingerafdruk": "50b9915f13fcceb7e8073a6969a0ece1939521c8da629f2ceedb4cce2dd2d48b",
       "voorbehoud": null,
       "secties": [
         {
@@ -280439,7 +280439,7 @@
         },
         {
           "kop": "Verder lezen",
-          "tekst": "Andere wettelijke verplichtingen\n\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\nEnergiebesparingsplicht voor de activiteit\nEnergielabel bij verkoop, verhuur en oplevering\n\nVerder over dit onderwerp\n\nHoe warmtepomp werkt\nHoe klimaat werkt\nOver bedrijventerreinen\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
+          "tekst": "Andere wettelijke verplichtingen\n\nRapportage werkgebonden personenmobiliteit\nCO2-grenswaarde werkgebonden personenmobiliteit in 2050\nEED-auditplicht voor grote ondernemingen\nEnergiebeheersysteem bij meer dan 85 TJ (herziene EED)\nEnergiebesparingsplicht voor de activiteit\nEnergielabel bij verkoop, verhuur en oplevering\n\nVerder over dit onderwerp\n\nHoe warmtepomp werkt\nHoe klimaat werkt\n\nBreder kijken\n\nVerduurzaming van bedrijfspanden\nEnergiemanagementsysteem\n\n,"
         },
         {
           "kop": "Een rapportage over uw pand",
@@ -280506,10 +280506,10 @@
       "staat": "gepubliceerd",
       "soort": "overig",
       "titel": "Rapportage werkgebonden personenmobiliteit: 2 criteria uit de regeling",
-      "h1": "Rapportage werkgebonden personenmobiliteit: voor welke bedrijven geldt deze plicht?",
-      "tekst": "Rapportage werkgebonden personenmobiliteit: 2 criteria uit de regeling\n\nRapportage werkgebonden personenmobiliteit: voor welke bedrijven geldt deze plicht?\nUit de regeling: Ondernemingen en rechtspersonen met 250 werknemers of meer verstrekken jaarlijks uiterlijk 30 juni gegevens over het woon-werkv",
-      "woorden": 632,
-      "vingerafdruk": "bdb0fe59efc5ccc0f5a7b79e62aeb91b6100b2c1bba5f2728f6a84f078e567da",
+      "h1": "Rapportage werkgebonden personenmobiliteit: voor wie geldt het?",
+      "tekst": "Rapportage werkgebonden personenmobiliteit: 2 criteria uit de regeling\n\nRapportage werkgebonden personenmobiliteit: voor wie geldt het?\nUit de regeling: Ondernemingen en rechtspersonen met 250 werknemers of meer verstrekken jaarlijks uiterlijk 30 juni gegevens over het woon-werkverkeer en het zakeli",
+      "woorden": 628,
+      "vingerafdruk": "e0a7b4646fe5775d0f4ef2e33edeabc186c26dc98db339b25840cdce1e79b8a6",
       "voorbehoud": null,
       "secties": [
         {
@@ -280673,5 +280673,5 @@
       ]
     }
   ],
-  "inhoudsHash": "3dadd24c4cb49f948c85bb8fc4149c38b3bbd165c50b232d90b21c7ce600233e"
+  "inhoudsHash": "0a0d4385ae3073f21cddcdc97b3d9810bf5b292a1865f7e13631eb1e4fd82d76"
 }
