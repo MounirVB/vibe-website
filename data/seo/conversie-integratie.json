@@ -19809,7 +19809,7 @@
    "rapportagetype": "netcongestieanalyse",
    "aan": true,
    "van": "/contact",
-   "naar": "/aanvraag?van=kennis%2Fpeak-shaving&p=netcongestie&intentie=peak%20shaving&paginatype=kennis&product=peakshaving&rapportagetype=netcongestieanalyse",
+   "naar": "/aanvraag?van=kennis%2Fpeak-shaving&p=netcongestie&intentie=peak%20shaving&paginatype=kennis&product=batterij&rapportagetype=netcongestieanalyse",
    "tekst": "Vraag een netcongestieanalyse aan",
    "primaire_knoppen": 1,
    "aangesloten_knoppen": 1
@@ -20030,7 +20030,7 @@
    "paginatype": "project",
    "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-dormio-medemblik&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik",
    "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-dormio-medemblik&p=gebiedsadvies&type=gebied&gebied=Medemblik&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik&paginatype=project&product=aansluiting&rapportagetype=collectieve-verkenning",
+   "zouZijn": "/aanvraag?van=project-dormio-medemblik&p=gebiedsadvies&type=gebied&gebied=Medemblik&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik&paginatype=project&product=zon&rapportagetype=collectieve-verkenning",
    "boekingsknoppen": 1,
    "boekingsherkomst": "ONGEWIJZIGD",
    "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-dormio-medemblik&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Medemblik"
@@ -20063,7 +20063,7 @@
    "paginatype": "project",
    "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hedin-alkmaar&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar",
    "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&rapportagetype=netcongestieanalyse",
+   "zouZijn": "/aanvraag?van=project-hedin-alkmaar&p=netcongestie&gebied=Alkmaar&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
    "boekingsknoppen": 1,
    "boekingsherkomst": "ONGEWIJZIGD",
    "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-hedin-alkmaar&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Alkmaar"
@@ -20140,7 +20140,7 @@
    "paginatype": "project",
    "huidigeCta": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-ratio-16&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven",
    "waarom": "de knop boekt een afspraak in de eigen planner op /contact; dat is een bewuste commerciële keuze en vervangen door een formulier is een besluit voor directie",
-   "zouZijn": "/aanvraag?van=project-ratio-16&p=netcongestie&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=batterij&rapportagetype=netcongestieanalyse",
+   "zouZijn": "/aanvraag?van=project-ratio-16&p=netcongestie&type=bedrijfspand&gebied=Duiven&intentie=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven&paginatype=project&product=zon&rapportagetype=netcongestieanalyse",
    "boekingsknoppen": 1,
    "boekingsherkomst": "ONGEWIJZIGD",
    "boekingsurl": "/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=project-ratio-16&amp;utm_term=bewijs%20van%20een%20gerealiseerd%20systeem%20in%20Duiven"
@@ -24175,7 +24175,7 @@
    "rapportagetype": "subsidieverkenning",
    "aan": true,
    "van": "/contact",
-   "naar": "/aanvraag?van=subsidies&p=oplossingadvies&intentie=subsidies%20en%20regelingen&paginatype=overzicht&product=batterij&rapportagetype=subsidieverkenning",
+   "naar": "/aanvraag?van=subsidies&p=oplossingadvies&intentie=subsidies%20en%20regelingen&paginatype=overzicht&product=zon&rapportagetype=subsidieverkenning",
    "tekst": "Vraag de subsidieverkenning aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
