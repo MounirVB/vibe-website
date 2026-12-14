@@ -332,7 +332,7 @@ const ROUTEBESLUITEN = {
   laadplein: ['oplossing', 'laadpleinanalyse', null,
     'knop "Vraag een laadpleinontwerp aan"; h1 "Meer laadpunten op uw terrein, binnen dezelfde aansluiting"'],
   'systeem-energieopslag': ['oplossing', 'batterijverkenning', null,
-    'knop "Vraag een opslaganalyse aan"; h1 "Batterijopslag voor bedrijven: meer vermogen uit uw huidige netaansluiting."'],
+    'knop "Vraag een opslaganalyse aan"; h1 "Batterijopslag voor bedrijven: peak shaving en meer vermogen uit uw huidige aansluiting."'],
   'systeem-zonnepanelen': ['oplossing', 'zonpotentieel', null,
     'knop "Vraag een dakanalyse aan"; h1 "Een dak levert pas rendement als de opwek ook benut wordt"'],
   'systeem-laadpalen': ['oplossing', 'laadpleinanalyse', null,
