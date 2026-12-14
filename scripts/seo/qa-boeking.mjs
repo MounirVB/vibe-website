@@ -530,7 +530,7 @@ try {
       (await page.evaluate(() => !window.VIBE_PLANNER && !document.querySelector('link[href$="boeking.css"]'))))
     const voor = page.url()
     await page.locator('.ve-header a[data-boeking-popup]').click()
-    await page.waitForSelector('dialog.bk-modal[open] .bk-dag', { timeout: 10_000 })
+    await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
     check('de pop-up staat open met de dagen', true)
     check('de bezoeker blijft op de pagina', page.url() === voor, page.url())
     check('het is een modale dialoog', await page.evaluate(() =>
@@ -538,6 +538,25 @@ try {
     check('de pagina eronder schuift niet mee', await page.evaluate(() =>
       getComputedStyle(document.documentElement).overflow === 'hidden'))
 
+    /* De kalender: een maand, alleen de dagen met tijd zijn aan te klikken. */
+    check('er staat een maandkalender', /december 2026/i.test(await page.locator('.bk-kal__maand').innerText()))
+    check('alleen de twee vrije dagen zijn aan te klikken',
+      (await page.locator('.bk-modal .bk-kal__dag:not([disabled])').count()) === 2)
+    check('de andere dagen van de maand staan er wel, uitgeschakeld',
+      (await page.locator('.bk-modal .bk-kal__dag[disabled]').count()) === 29)
+    check('de eerste vrije dag toont zijn tijden ernaast',
+      (await page.locator('.bk-modal .bk-tijden .bk-slot').count()) === 2)
+    await page.locator('.bk-modal .bk-kal__dag--vrij', { hasText: /^9$/ }).click()
+    check('een klik op een andere dag wisselt de tijden',
+      (await page.locator('.bk-modal .bk-tijden .bk-slot').count()) === 1
+      && /woensdag 9 december/i.test(await page.locator('.bk-kal__daglabel').innerText()))
+    await page.locator('.bk-modal .bk-slot').first().click()
+    check('een klik op een tijd toont het formulier in plaats van de kalender',
+      (await page.locator('.bk-modal .bk-kal').count()) === 0
+      && (await page.locator('.bk-modal #bk-formulier').count()) === 1)
+    await page.locator('.bk-terug').click()
+    check('met een weg terug naar de kalender', (await page.locator('.bk-modal .bk-kal').count()) === 1)
+    await page.locator('.bk-modal .bk-kal__dag--vrij', { hasText: /^8$/ }).click()
     await page.locator('.bk-modal .bk-slot').first().click()
     await page.fill('#bk-naam', 'Jan Jansen')
     await page.fill('#bk-email', 'jan@bedrijf.nl')
@@ -565,7 +584,7 @@ try {
       .then(() => true, () => false))
 
     await page.locator('.ve-header a[data-boeking-popup]').click()
-    await page.waitForSelector('dialog.bk-modal[open] .bk-dag', { timeout: 10_000 })
+    await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
     check('opnieuw openen na een boeking geeft een verse lijst',
       (await page.locator('.bk-modal .bk-klaar').count()) === 0)
     await page.locator('.bk-modal__sluit').click()
@@ -583,7 +602,7 @@ try {
         ? 'main a[data-boekingsherkomst]' : '.ve-header a[data-boeking-popup]'
       await page.waitForSelector(sel, { timeout: 10_000 })
       await page.locator(sel).first().click()
-      await page.waitForSelector('dialog.bk-modal[open] .bk-dag', { timeout: 10_000 })
+      await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
       check(`${pad}: ${sel.split(' ')[0]}-knop opent de pop-up`, true)
       await ctx.close()
     }
@@ -671,7 +690,7 @@ try {
     check('de pop-up vult het scherm', maat.b === maat.vw && maat.h === maat.vh, JSON.stringify(maat))
     check('het mobiele menu is dicht', await page.waitForFunction(() =>
       document.getElementById('ve-mobiel').hidden, null, { timeout: 2_000 }).then(() => true, () => false))
-    const klein = await page.evaluate(() => [...document.querySelectorAll('.bk-modal .bk-dag,.bk-modal .bk-slot')]
+    const klein = await page.evaluate(() => [...document.querySelectorAll('.bk-modal .bk-kal__dag--vrij,.bk-modal .bk-slot')]
       .filter(e => e.getBoundingClientRect().height < 44).length)
     check('elke dag- en tijdknop haalt 44 px', klein === 0, String(klein))
     await page.locator('.bk-modal .bk-slot').first().click()

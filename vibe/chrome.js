@@ -479,7 +479,7 @@
   var BOEKKNOP = 'a[data-boeking-popup],a[data-boekingsherkomst]';
   var dialoog = null;
   var planner = null;
-  var plannerOpties = { formulierHier: false, herkomstUrl: '' };
+  var plannerOpties = { formulierHier: false, herkomstUrl: '', weergave: 'kalender' };
   var geladen = null;
   var terugFocus = null;
 

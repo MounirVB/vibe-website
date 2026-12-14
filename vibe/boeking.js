@@ -185,6 +185,7 @@
           stand.tijdzone = res.j.tijdzone || stand.tijdzone;
           stand.duur = res.j.duurMinuten || stand.duur;
           stand.dag = stand.dagen.length ? stand.dagen[0].datum : null;
+          stand.maand = stand.dag ? stand.dag.slice(0, 7) : null;
           stand.moment = null;
           /* `agendaLeesbaar` is het nieuwe veld; `betrouwbaar` stuurt de server er
              nog naast mee en betekent hetzelfde. Beide lezen, zodat deze pagina
@@ -208,6 +209,7 @@
     /* ----------------------------------------------------------------- scherm */
 
     function toon() {
+      if (opties.weergave === 'kalender') return toonKalender();
       leeg(houder);
 
       var intro = el('p', 've-body bk-intro');
@@ -277,6 +279,155 @@
       status.setAttribute('role', 'status');
       status.setAttribute('aria-live', 'polite');
       houder.appendChild(status);
+    }
+
+    /* ------------------------------------------------------------- kalender
+       DE WEERGAVE VAN DE POP-UP, ZOALS EEN BEZOEKER HET VAN EEN PLANNER KENT.
+       Stap 1: een maandkalender waarin alleen de dagen met een vrij moment
+       aanklikbaar zijn, met de tijden van de gekozen dag ernaast. Stap 2: na
+       de klik op een tijd alleen nog het gekozen moment en het formulier, met
+       een weg terug. Dezelfde stand, hetzelfde formulier en dezelfde regels
+       als de lijstweergave op /contact; alleen de opmaak verschilt. */
+
+    var WEEKDAGEN = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+
+    function maandLabel(maand) {
+      try {
+        return new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+          .format(new Date(maand + '-15T12:00:00Z'));
+      } catch (e) {
+        return maand;
+      }
+    }
+
+    function verschuifMaand(maand, n) {
+      var j = +maand.slice(0, 4), m = +maand.slice(5, 7) - 1 + n;
+      var d = new Date(Date.UTC(j, m, 1));
+      return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2);
+    }
+
+    function toonKalender() {
+      leeg(houder);
+      if (stand.moment) return toonFormulierStap();
+
+      var vrij = {};
+      stand.dagen.forEach(function (d) { vrij[d.datum] = d; });
+      var eerste = stand.dagen[0].datum.slice(0, 7);
+      var laatste = stand.dagen[stand.dagen.length - 1].datum.slice(0, 7);
+      var maand = stand.maand || eerste;
+
+      var intro = el('p', 've-body bk-intro');
+      intro.textContent = 'Kies een dag en een tijd. Het gesprek duurt ' + stand.duur
+        + ' minuten en gaat via Google Meet.';
+      houder.appendChild(intro);
+
+      var kal = el('div', 'bk-kal');
+
+      /* --- links: de maand --- */
+      var links = el('div', 'bk-kal__maandvak');
+      var kop = el('div', 'bk-kal__kop');
+      function navKnop(richting, label, mag) {
+        var b = el('button', 'bk-kal__nav', richting < 0 ? '‹' : '›');
+        b.type = 'button';
+        b.setAttribute('aria-label', label);
+        b.disabled = !mag;
+        b.addEventListener('click', function () {
+          stand.maand = verschuifMaand(maand, richting);
+          toonKalender();
+        });
+        return b;
+      }
+      kop.appendChild(navKnop(-1, 'Vorige maand', maand > eerste));
+      var titel = el('p', 'bk-kal__maand', maandLabel(maand));
+      titel.setAttribute('aria-live', 'polite');
+      kop.appendChild(titel);
+      kop.appendChild(navKnop(1, 'Volgende maand', maand < laatste));
+      links.appendChild(kop);
+
+      var raster = el('div', 'bk-kal__raster');
+      raster.setAttribute('role', 'group');
+      raster.setAttribute('aria-label', 'Kies een dag in ' + maandLabel(maand));
+      WEEKDAGEN.forEach(function (w) {
+        var k = el('span', 'bk-kal__wd', w);
+        k.setAttribute('aria-hidden', 'true');
+        raster.appendChild(k);
+      });
+      var j = +maand.slice(0, 4), m = +maand.slice(5, 7) - 1;
+      var start = (new Date(Date.UTC(j, m, 1)).getUTCDay() + 6) % 7;
+      var aantal = new Date(Date.UTC(j, m + 1, 0)).getUTCDate();
+      for (var i = 0; i < start; i++) raster.appendChild(el('span', 'bk-kal__leeg'));
+      for (var n = 1; n <= aantal; n++) {
+        var datum = maand + '-' + ('0' + n).slice(-2);
+        var b = el('button', 'bk-kal__dag', String(n));
+        b.type = 'button';
+        var d = vrij[datum];
+        if (!d) {
+          b.disabled = true;
+          b.setAttribute('aria-label', dagLabel(datum, true) + ', geen vrije tijden');
+        } else {
+          b.className += ' bk-kal__dag--vrij';
+          b.setAttribute('aria-label', dagLabel(datum, true) + ', ' + d.momenten.length + ' vrij');
+          var aan = datum === stand.dag;
+          b.setAttribute('aria-pressed', aan ? 'true' : 'false');
+          if (aan) b.className += ' bk-kal__dag--aan';
+          (function (datum) {
+            b.addEventListener('click', function () {
+              stand.dag = datum;
+              toonKalender();
+              var t = houder.querySelector('.bk-tijden .bk-slot');
+              if (t) t.focus();
+            });
+          })(datum);
+        }
+        raster.appendChild(b);
+      }
+      links.appendChild(raster);
+      kal.appendChild(links);
+
+      /* --- rechts: de tijden van de gekozen dag --- */
+      var rechts = el('div', 'bk-kal__tijdvak');
+      var dag = vrij[stand.dag];
+      rechts.appendChild(el('p', 'bk-kal__daglabel',
+        dag ? dagLabel(stand.dag, true) : 'Kies een dag'));
+      var tijden = el('div', 'bk-tijden');
+      tijden.setAttribute('role', 'group');
+      if (dag) tijden.setAttribute('aria-label', 'Kies een tijd op ' + dagLabel(stand.dag, true));
+      (dag ? dag.momenten : []).forEach(function (mo) {
+        var t = el('button', 'bk-slot', tijdLabel(mo.start));
+        t.type = 'button';
+        t.addEventListener('click', function () {
+          stand.moment = mo;
+          toonKalender();
+          var naam = document.getElementById('bk-naam');
+          if (naam) naam.focus();
+        });
+        tijden.appendChild(t);
+      });
+      rechts.appendChild(tijden);
+      kal.appendChild(rechts);
+      houder.appendChild(kal);
+
+      houder.appendChild(statusRegel());
+    }
+
+    function toonFormulierStap() {
+      var terug = el('button', 'bk-terug', '‹ Ander moment kiezen');
+      terug.type = 'button';
+      terug.addEventListener('click', function () {
+        stand.moment = null;
+        toonKalender();
+      });
+      houder.appendChild(terug);
+      houder.appendChild(formulier());
+      houder.appendChild(statusRegel());
+    }
+
+    function statusRegel() {
+      var status = el('p', 'bk-status', '');
+      status.id = 'bk-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      return status;
     }
 
     /* --------------------------------------------------------------- formulier */
