@@ -196376,7 +196376,7 @@
       "cta_oorspronkelijk_volledig": false,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=klimaat&rapportagetype=ems-verkenning",
+          "href": "/aanvraag?van=kennis%2Fklimaatinstallatie-en-koellast&p=oplossingadvies&intentie=koellast%2C%20ventilatie%20en%20klimaat%20als%20last%20op%20de%20aansluiting&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
           "tekst": "Vraag de EMS-verkenning aan"
         },
         {
@@ -196435,7 +196435,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "700a0706b4a2b152"
+      "vingerafdruk": "a213ee1c2e8760d6"
     },
     {
       "url": "/kennis/kw-versus-kwh",
@@ -247931,7 +247931,7 @@
       "cta_oorspronkelijk_volledig": true,
       "cta_actueel": [
         {
-          "href": "/aanvraag?van=subsidies%2Fsde-plus-plus&p=oplossingadvies&intentie=SDE%2B%2B%3A%20exploitatiesubsidie%2C%20hoe%20het%20werkt&paginatype=kennis&rapportagetype=zonpotentieel",
+          "href": "/aanvraag?van=subsidies%2Fsde-plus-plus&p=oplossingadvies&intentie=SDE%2B%2B%3A%20exploitatiesubsidie%2C%20hoe%20het%20werkt&paginatype=kennis&product=zon&rapportagetype=zonpotentieel",
           "tekst": "Vraag de zonpotentieelrapportage aan"
         },
         {
@@ -247992,14 +247992,14 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
-      "vingerafdruk": "8cd9feff1022f30b"
+      "vingerafdruk": "e65388b7d67ffc37"
     },
     {
       "url": "/subsidies/sprila",
       "bestand": "subsidies/sprila.html",
       "titel": "SPRILA: subsidie laadinfra en batterij | Vibe Energy",
       "h1": "SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen",
-      "beschrijving": "SPRILA 2026 in cijfers: loket open tot 18 december 2026, totaalbudget 122,5 miljoen euro, en twee van de drie categorieen al overtekend.",
+      "beschrijving": "SPRILA 2026 in cijfers: loket van 20 januari tot 18 december 2026, totaalbudget 122,5 miljoen euro, en twee van de drie categorieen overtekend.",
       "paginatype": "kennis",
       "paginatype_grond": "h1 \"SPRILA — subsidie voor private laadinfrastructuur en stationaire batterijen\"; de pagina draagt de loketdata, het budget van 122,5 miljoen euro en de overtekening per categorie, en vraagt de lezer om zijn investering te laten doorrekenen",
       "intentie_primair": "SPRILA: subsidie laadinfra en batterij",
@@ -248094,7 +248094,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
-      "vingerafdruk": "a3c87f0e2c1afbf8"
+      "vingerafdruk": "17d906b40d48c4cf"
     },
     {
       "url": "/subsidies/svve",
