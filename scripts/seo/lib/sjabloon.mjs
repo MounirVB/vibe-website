@@ -203,7 +203,7 @@ ${og}
 ${noscriptNav()}
 
 <main id="hoofdinhoud">
-${o.inhoud}
+${Array.isArray(o.inhoud) ? o.inhoud.filter(Boolean).join('\n\n') : o.inhoud}
 </main>
 
 <div data-chrome-footer></div>
