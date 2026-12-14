@@ -672,6 +672,19 @@
     window.dataLayer.push(payload);
   }
 
+  function ctaPositie(a) {
+    var expliciet = a.closest('[data-cta-positie]');
+    if (expliciet) return expliciet.getAttribute('data-cta-positie').slice(0, 40);
+    if (a.closest('header, nav, .ve-mobiel')) return 'navigatie';
+    if (a.closest('footer, [data-chrome-footer]')) return 'footer';
+    var sectie = a.closest('main section');
+    if (!sectie) return 'overig';
+    if (sectie.id) return sectie.id.slice(0, 40);
+    var alle = Array.prototype.slice.call(document.querySelectorAll('main section'));
+    var i = alle.indexOf(sectie);
+    return i === 0 ? 'hero' : 'sectie-' + (i + 1) + '-van-' + alle.length;
+  }
+
   /* Eén gedelegeerde listener in plaats van een listener per link: de
      regiopagina's dragen vier knoppen elk en een listener per knop is 1.400
      listeners voor niets. */
@@ -688,10 +701,18 @@
 
       /* Een CTA is een knop in de huisstijl. De bestemming gaat mee als pad,
          zodat per cluster te zien is welke propositie wordt aangeklikt. */
-      if (a.classList && a.classList.contains('ve-btn')) {
+      /* POSITIE (conversie 2026-12-14): dezelfde knop staat vaak twee keer op
+         een pagina — in de hero en onderaan. Zonder positie is niet te zien
+         wélke werkt. Een expliciete `data-cta-positie` wint; anders het id van
+         de omringende sectie, anders het volgnummer van die sectie in <main>.
+         Een submitknop zonder href krijgt de `action` van zijn formulier als
+         bestemming (de adrescheck op de homepage). */
+      if ((a.classList && a.classList.contains('ve-btn')) || a.hasAttribute('data-cta-positie')) {
+        if (!href && a.form) href = a.form.getAttribute('action') || '';
         duw('vibe_cta_klik', {
           bestemming: href.charAt(0) === '#' ? href : veiligPad(href),
           label: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+          positie: ctaPositie(a),
         });
       }
     },

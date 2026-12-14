@@ -37,6 +37,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <style>
   /* Honeypot: onzichtbaar voor mensen, zichtbaar voor bots. */
   .ct-honing{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .ct-onderwerp{border:0;padding:0;margin:0;min-width:0}
+  .ct-onderwerp legend{font-size:var(--ve-body-sm-size);font-weight:var(--ve-w-med);color:var(--ve-text);margin-bottom:.4rem;padding:0}
+  .ct-onderwerp__keuzes{display:flex;flex-wrap:wrap;gap:.5rem}
+  .ct-onderwerp__keuzes label{position:relative;cursor:pointer}
+  .ct-onderwerp__keuzes input{position:absolute;opacity:0;width:1px;height:1px}
+  .ct-onderwerp__keuzes span{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .95rem;border:1px solid var(--ve-edge-control);border-radius:var(--ve-r-pill);font-size:var(--ve-body-size);color:var(--ve-text);background:var(--ve-surface);transition:border-color var(--ve-dur) var(--ve-ease),background var(--ve-dur) var(--ve-ease)}
+  .ct-onderwerp__keuzes label:hover span{border-color:var(--ve-action)}
+  .ct-onderwerp__keuzes input:checked + span{border-color:var(--ve-action);background:var(--ve-action);color:#fff}
+  .ct-onderwerp__keuzes input:focus-visible + span{outline:2px solid var(--ve-action);outline-offset:2px}
   .ct-status{margin-top:var(--ve-s-md);font-size:var(--ve-body-size)}
   .ct-status--fout{color:var(--ve-error)}
   .ct-status--goed{color:var(--ve-tertiary,#0a7a52)}
@@ -175,7 +184,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="ve-kaart ve-kaart--ruim">
           <h2 class="ve-h3">Stuur uw vraag</h2>
           <p class="ve-small" style="margin-top:.5rem">
-            Velden met een * zijn verplicht. Wij reageren binnen één werkdag.
+            Alleen naam en e-mailadres zijn verplicht. Wij reageren binnen één werkdag, vrijblijvend.
           </p>
 
           <form id="ct-formulier" novalidate style="margin-top:var(--ve-s-xl)">
@@ -196,7 +205,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                   <input id="f-email" name="email" type="email" autocomplete="email" required>
                 </div>
                 <div class="ve-veld">
-                  <label for="f-tel">Telefoonnummer</label>
+                  <label for="f-tel">Telefoonnummer <span class="ve-veld__hint">(optioneel)</span></label>
                   <input id="f-tel" name="tel" type="tel" autocomplete="tel">
                 </div>
               </div>
@@ -205,9 +214,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 <input id="f-locatie" name="locatie" type="text" placeholder="Plaats of adres">
                 <span class="ve-veld__hint">Handig als u al weet welk pand of terrein het betreft.</span>
               </div>
+              <!-- CONVERSIE 2026-12-14 — een open, verplicht tekstveld was de
+                   zwaarste vraag van dit formulier. Eén klik op een onderwerp
+                   is genoeg; de toelichting is optioneel. Het onderwerp gaat
+                   als eerste regel mee in `bericht`, zodat het platform niets
+                   nieuws hoeft te kennen. -->
+              <fieldset class="ve-veld ct-onderwerp">
+                <legend>Waar gaat het over?</legend>
+                <div class="ct-onderwerp__keuzes">
+                  <label><input type="radio" name="onderwerp" value="Uitbreiding past niet op de aansluiting"><span>Uitbreiding past niet</span></label>
+                  <label><input type="radio" name="onderwerp" value="Pieken in verbruik of hoge vermogenskosten"><span>Pieken in verbruik</span></label>
+                  <label><input type="radio" name="onderwerp" value="Laadpunten bijplaatsen"><span>Laadpunten bijplaatsen</span></label>
+                  <label><input type="radio" name="onderwerp" value="Zonnepanelen en terugleverbeperking"><span>Zon en teruglevering</span></label>
+                  <label><input type="radio" name="onderwerp" value="Meerdere locaties of een portefeuille"><span>Meerdere locaties</span></label>
+                  <label><input type="radio" name="onderwerp" value="Iets anders"><span>Iets anders</span></label>
+                </div>
+              </fieldset>
               <div class="ve-veld">
-                <label for="f-bericht">Uw vraag *</label>
-                <textarea id="f-bericht" name="bericht" required
+                <label for="f-bericht">Toelichting <span class="ve-veld__hint">(optioneel)</span></label>
+                <textarea id="f-bericht" name="bericht" rows="4"
                   placeholder="Bijvoorbeeld: wij willen laadpunten bijplaatsen maar onze aansluiting zit vol."></textarea>
               </div>
 
@@ -341,6 +366,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     var data = Object.fromEntries(new FormData(form).entries());
     var honing = data.company || '';
     delete data.company;
+    /* Onderwerp en toelichting samen in `bericht`: het platform kent dat
+       veld al. Zonder beide gaat er een vaste zin mee in plaats van een lege
+       string, zodat een lead nooit op een leeg bericht strandt. */
+    var onderwerp = data.onderwerp || '';
+    delete data.onderwerp;
+    var toelichting = (data.bericht || '').trim();
+    data.bericht = [onderwerp ? 'Onderwerp: ' + onderwerp : '', toelichting].filter(Boolean).join('\n\n')
+      || 'Geen onderwerp of toelichting opgegeven. Graag contact opnemen.';
     data.lead_type = 'contact';
     data.site = 'vibe';
     data.page_url = location.href;
@@ -350,7 +383,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
        voor dit formulier leeg, precies zoals bij de planner. */
     if (window.VIBE_ATTRIBUTIE) data.attributie = window.VIBE_ATTRIBUTIE();
     data.landing_page = location.href;
-    data.metadata = { form_id: 'contact', elapsed_ms: Date.now() - START, company: honing };
+    data.metadata = { form_id: 'contact', elapsed_ms: Date.now() - START, company: honing, onderwerp: onderwerp };
 
     fetch(EINDPUNT, {
       method: 'POST',
@@ -363,7 +396,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         if (!res.r.ok || !res.j || res.j.ok !== true || !res.j.leadId) throw new Error('niet bevestigd');
         form.reset();
         meld('Dank u wel. Uw aanvraag is ontvangen; wij reageren binnen één werkdag.', 'goed');
-        if (window.dataLayer) window.dataLayer.push({ event: 'vibe_lead', lead_type: 'contact' });
+        if (window.dataLayer) window.dataLayer.push({ event: 'vibe_lead', lead_type: 'contact', onderwerp: onderwerp || 'geen' });
       })
       .catch(function () {
         meld('Het versturen is niet gelukt. Mail uw vraag naar info@vibeenergy.nl of bel +31 85 060 0489.', 'fout');

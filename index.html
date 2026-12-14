@@ -85,12 +85,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         Batterijopslag, zonne-energie en laadinfrastructuur werken als één gestuurd systeem,
         zodat uw locatie meer kan binnen de aansluiting die er al ligt.
       </p>
-      <div class="ve-row" style="margin-top:var(--ve-s-xl)">
-        <a class="ve-btn ve-btn--primair ve-btn--lg" href="/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=index&amp;utm_term=merknavigatie" data-boekingsherkomst="index" data-boeking-origineel="/contact">
+      <!-- CONVERSIE 2026-12-14 — een laagdrempelige eerste stap naast het gesprek.
+           De adrescheck opent /aanvraag met het adres al ingevuld; daar loopt de
+           bestaande rapportagereis verder. "Plan een gesprek" blijft voor wie al
+           weet dat hij wil praten. -->
+      <form class="ve-hero-check" id="hero-adrescheck" action="/aanvraag" method="get" style="margin-top:var(--ve-s-xl)">
+        <label class="ve-hero-check__label" for="hero-adres">Wat kan er op uw adres? <span>Gratis rapportage uit openbare registers, zonder meetdata.</span></label>
+        <div class="ve-hero-check__rij">
+          <input id="hero-adres" name="adres" type="text" autocomplete="street-address" placeholder="Straat, huisnummer en plaats" required minlength="4">
+          <input type="hidden" name="van" value="index">
+          <button class="ve-btn ve-btn--primair ve-btn--lg" type="submit" data-cta-positie="hero">
+            Check uw adres
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg>
+          </button>
+        </div>
+      </form>
+      <div class="ve-row" style="margin-top:var(--ve-s-md)">
+        <a class="ve-btn ve-btn--ghost ve-btn--lg" href="/contact?utm_source=vibeenergy.nl&amp;utm_medium=website&amp;utm_content=index&amp;utm_term=merknavigatie" data-boekingsherkomst="index" data-boeking-origineel="/contact" data-cta-positie="hero">
           Plan een gesprek
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg>
         </a>
-        <a class="ve-btn ve-btn--ghost ve-btn--lg" href="projecten">Bekijk projecten</a>
+        <a class="ve-link ve-hero-check__neven" href="projecten" data-cta-positie="hero">Bekijk projecten</a>
       </div>
 
       <div class="ve-media ve-media--21x9 ve-media--diep ve-media--overlay-onder" style="margin-top:var(--ve-s-2xl)">

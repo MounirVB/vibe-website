@@ -1340,6 +1340,57 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
 .vck-sw[aria-checked='true']{background:var(--ve-action) !important}
 .vck-sw[disabled]{background:rgba(0,82,255,.38) !important}
 
+/* ---- cookiemelding: compacte balk (conversie 2026-12-14) ----
+   De eerste melding (nog geen voorkeurenpaneel) lag op 390x844 als een kaart
+   van ruim de halve schermhoogte over de kop en de knoppen van elke pagina:
+   de padding- en lettermaten hierboven heffen de mobiele maten uit
+   _consent.js op. Hier wordt de eerste melding weer een balk. Weigeren blijft
+   even groot en even zichtbaar als accepteren (eis van de AP); alleen
+   "Instellingen" is een tekstknop, zoals hij al was.
+   Het modale voorkeurenpaneel (.pref) blijft ongemoeid. */
+.vck-ov:not(.pref) .vck{max-width:64rem !important}
+@media (min-width:768px){
+  .vck-ov:not(.pref) .vck-in{
+    display:grid;grid-template-columns:1fr auto;column-gap:var(--ve-s-xl);align-items:center;
+    padding:var(--ve-s-md) var(--ve-s-lg) !important;
+  }
+  .vck-ov:not(.pref) .vck-t{grid-column:1;font-size:var(--ve-body-size) !important;line-height:1.3 !important;margin:0 0 .15rem !important}
+  .vck-ov:not(.pref) .vck-p{grid-column:1;font-size:var(--ve-body-sm-size) !important;line-height:1.45 !important}
+  .vck-ov:not(.pref) .vck-act{grid-column:2;grid-row:1 / span 2;margin-top:0 !important;flex-wrap:nowrap !important}
+  .vck-ov:not(.pref) .vck-b{padding:.7rem 1.1rem !important}
+  .vck-ov:not(.pref) .vck-b1{min-width:0 !important}
+}
+@media (max-width:767px){
+  .vck-ov:not(.pref){padding:var(--ve-s-sm) !important}
+  .vck-ov:not(.pref) .vck-in{padding:var(--ve-s-md) !important}
+  .vck-ov:not(.pref) .vck-t{font-size:1rem !important;line-height:1.3 !important;margin:0 0 .25rem !important}
+  .vck-ov:not(.pref) .vck-p{font-size:.8125rem !important;line-height:1.45 !important}
+  .vck-ov:not(.pref) .vck-act{margin-top:.75rem !important;gap:.5rem !important;position:static !important;box-shadow:none !important;padding:0 !important}
+  .vck-ov:not(.pref) .vck-b{padding:.6rem .5rem !important;font-size:.875rem !important;min-height:44px}
+  .vck-ov:not(.pref) .vck-b1,.vck-ov:not(.pref) .vck-b2{flex:1 1 calc(50% - .25rem) !important;min-width:0 !important}
+  .vck-ov:not(.pref) .vck-b3{flex:1 1 100% !important;min-height:32px;padding:.25rem !important}
+}
+
+/* ---- adrescheck in de hero (conversie 2026-12-14) ---- */
+.ve-hero-check{max-width:44rem}
+.ve-hero-check__label{display:block;font-weight:var(--ve-w-sub);color:var(--ve-text);margin-bottom:.6rem}
+.ve-hero-check__label span{display:block;font-weight:400;color:var(--ve-text-soft);font-size:var(--ve-body-sm-size)}
+.ve-hero-check__rij{display:flex;gap:var(--ve-s-sm)}
+.ve-hero-check__rij input{
+  flex:1 1 auto;min-width:0;font:inherit;color:var(--ve-text);
+  background:var(--ve-surface);border:1px solid var(--ve-edge-control);border-radius:var(--ve-r-btn);
+  padding:.75rem 1rem;min-height:52px;
+}
+.ve-hero-check__rij input:focus{border-color:var(--ve-action)}
+.ve-hero-check__rij input:focus:not(:focus-visible){outline:none}
+.ve-hero-check__rij .ve-btn{flex:0 0 auto}
+.ve-hero-check__neven{align-self:center;margin-left:var(--ve-s-sm)}
+@media (max-width:767px){
+  .ve-hero-check__rij{flex-direction:column}
+  .ve-hero-check__rij input{font-size:16px}
+  .ve-hero-check__rij .ve-btn{justify-content:center}
+}
+
 /* ---- hulpklassen ---- */
 .ve-hide{display:none}
 @media (max-width:767px){.ve-hide-mob{display:none}}

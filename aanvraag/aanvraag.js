@@ -272,7 +272,27 @@
     kwalificatie: 'object', contact: 'contact', klaar: 'klaar',
   };
 
+  /* FUNNELMETING (conversie 2026-12-14). Tot nu toe was deze reis volledig
+     onzichtbaar in de analytics: de pagina laadde geen consent, geen GTM en
+     geen enkel event. Hier gaan alleen STAPNAMEN en de soort reis mee — nooit
+     een adres, naam of e-mailadres. GTM respecteert Consent Mode uit
+     _consent.js; zonder toestemming worden deze events niet als cookie-meting
+     verwerkt. Elk event één keer per pagina-instantie. */
+  var gemeten = {};
+  function meet(naam, extra) {
+    var sleutel = naam + '|' + JSON.stringify(extra || {});
+    if (gemeten[sleutel]) return;
+    gemeten[sleutel] = true;
+    try {
+      window.dataLayer = window.dataLayer || [];
+      var p = { event: naam, reis: staat.soort || 'pand', herkomst: staat.herkomst_url || '' };
+      for (var k in extra || {}) p[k] = extra[k];
+      window.dataLayer.push(p);
+    } catch (e) { /* meten mag de reis nooit breken */ }
+  }
+
   function toon(naam) {
+    meet('vibe_aanvraag_stap', { stap: naam });
     els('.aa-stap').forEach(function (s) { s.classList.toggle('is-nu', s.dataset.stap === naam); });
     var merk = VOORTGANG[naam];
     var bereikt = false;
@@ -1133,6 +1153,9 @@
         return;
       }
       staat.rapport_id = uit.body.rapport_id;
+      /* Pas NA een bevestigde aanvraag (ok + rapport_id), net als vibe_lead
+         op /contact: een HTTP 200 alleen is geen lead. */
+      meet('vibe_lead', { lead_type: 'rapportage' });
       toon('klaar');
       volgStatus();
     } catch (err) {
@@ -1469,7 +1492,7 @@
 
   try {
     var zp = new URLSearchParams(location.search);
-    ['van', 'rapportagetype', 'type', 'rol', 'gebied', 'bedrijventerrein', 'campagne'].forEach(function (k) {
+    ['van', 'rapportagetype', 'type', 'rol', 'gebied', 'bedrijventerrein', 'campagne', 'adres'].forEach(function (k) {
       var v = zp.get(k);
       if (!v) return;
       if (k === 'van') {
@@ -1544,6 +1567,15 @@
          Zou deze tak `staat.soort` zetten, dan zou een losse parameter de reis
          naar de gebiedsroute duwen zonder dat enige pagina dat belooft. */
       if (k === 'bedrijventerrein') staat.voorgesteldTerrein = v.slice(0, 120);
+      /* HET ADRES UIT DE ADRESCHECK OP DE HOMEPAGE (conversie 2026-12-14).
+         De bezoeker heeft het adres daar al getypt; hier nog eens vragen kost
+         een stap voor niets. Alleen bij de pandroute: wie met een gebiedstype
+         binnenkomt, krijgt geen straatadres opgedrongen. Het veld wordt alleen
+         VOORGEVULD — de zoekopdracht hieronder start pas na de API-controle. */
+      if (k === 'adres' && staat.soort !== 'gebied') {
+        el('#adres').value = v.slice(0, 160);
+        staat.adresUitUrl = true;
+      }
       /* DE CAMPAGNE WORDT HIER GEKEURD EN NIET ALLEEN DOORGEGEVEN. `valideer()`
          laat uitsluitend `[\w.-]{1,80}` door en verwijdert de rest STIL — en
          een veld dat stil wordt verwijderd, is een attributie die je kwijt bent
@@ -1597,5 +1629,10 @@
       var d = el(s);
       if (d) d.disabled = true;
     });
+  } else if (staat.adresUitUrl && staat.soort !== 'gebied') {
+    /* Het adres kwam uit de adrescheck: meteen zoeken, zodat de bezoeker op
+       "Welk adres bedoelt u?" landt in plaats van op een tweede adresveld. */
+    meet('vibe_adrescheck_start');
+    zoekLocatie();
   }
 }());
