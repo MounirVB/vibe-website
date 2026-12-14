@@ -493,6 +493,218 @@ try {
       (await page.locator('.bk-slot').count()) >= 1)
     await ctx.close()
   }
+
+  /* ══ DE POP-UP — 14 DECEMBER 2026 ═══════════════════════════════════════
+     Op elke andere pagina dan /contact opent "Plan een gesprek" dezelfde
+     planner in een <dialog>. De gevallen hieronder lopen die pop-up door op
+     de homepage, een projectpagina en een regiopagina in een submap (die
+     chrome.js met een absoluut pad laadt), en meten de uitwegen. */
+
+  async function klikZonderNavigatie(page, selector, init = {}) {
+    return page.evaluate(([sel, init]) => {
+      const a = document.querySelector(sel)
+      if (!a) return 'geen element'
+      const e = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init })
+      /* Laat de browser niet echt weggaan: alleen meten of de kliklaag hem
+         tegenhield. Een listener die als laatste op window draait. */
+      let tegen = null
+      window.addEventListener('click', ev => { tegen = ev.defaultPrevented; ev.preventDefault() }, { once: true })
+      a.dispatchEvent(e)
+      return tegen
+    }, [selector, init])
+  }
+
+  console.log('\n⑪ De headerknop op de homepage opent de planner in een pop-up')
+  {
+    modus = 'goed'
+    const { ctx, page } = await nieuwePagina()
+    let verzonden = null
+    page.on('request', r => {
+      if (r.url().includes('/nep/afspraak') && r.method() === 'POST') {
+        try { verzonden = JSON.parse(r.postData() ?? '{}') } catch { /* laat staan */ }
+      }
+    })
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.ve-header a[data-boeking-popup]', { timeout: 10_000 })
+    check('de planner is nog niet geladen vóór de klik',
+      (await page.evaluate(() => !window.VIBE_PLANNER && !document.querySelector('link[href$="boeking.css"]'))))
+    const voor = page.url()
+    await page.locator('.ve-header a[data-boeking-popup]').click()
+    await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
+    check('de pop-up staat open met de dagen', true)
+    check('de bezoeker blijft op de pagina', page.url() === voor, page.url())
+    check('het is een modale dialoog', await page.evaluate(() =>
+      document.querySelector('dialog.bk-modal').matches(':modal')))
+    check('de pagina eronder schuift niet mee', await page.evaluate(() =>
+      getComputedStyle(document.documentElement).overflow === 'hidden'))
+
+    /* De kalender: een maand, alleen de dagen met tijd zijn aan te klikken. */
+    check('er staat een maandkalender', /december 2026/i.test(await page.locator('.bk-kal__maand').innerText()))
+    check('alleen de twee vrije dagen zijn aan te klikken',
+      (await page.locator('.bk-modal .bk-kal__dag:not([disabled])').count()) === 2)
+    check('de andere dagen van de maand staan er wel, uitgeschakeld',
+      (await page.locator('.bk-modal .bk-kal__dag[disabled]').count()) === 29)
+    check('de eerste vrije dag toont zijn tijden ernaast',
+      (await page.locator('.bk-modal .bk-tijden .bk-slot').count()) === 2)
+    await page.locator('.bk-modal .bk-kal__dag--vrij', { hasText: /^9$/ }).click()
+    check('een klik op een andere dag wisselt de tijden',
+      (await page.locator('.bk-modal .bk-tijden .bk-slot').count()) === 1
+      && /woensdag 9 december/i.test(await page.locator('.bk-kal__daglabel').innerText()))
+    await page.locator('.bk-modal .bk-slot').first().click()
+    check('een klik op een tijd toont het formulier in plaats van de kalender',
+      (await page.locator('.bk-modal .bk-kal').count()) === 0
+      && (await page.locator('.bk-modal #bk-formulier').count()) === 1)
+    await page.locator('.bk-terug').click()
+    check('met een weg terug naar de kalender', (await page.locator('.bk-modal .bk-kal').count()) === 1)
+    await page.locator('.bk-modal .bk-kal__dag--vrij', { hasText: /^8$/ }).click()
+    await page.locator('.bk-modal .bk-slot').first().click()
+    await page.fill('#bk-naam', 'Jan Jansen')
+    await page.fill('#bk-email', 'jan@bedrijf.nl')
+    await page.click('#bk-verstuur')
+    await page.waitForSelector('.bk-modal .bk-klaar', { timeout: 10_000 })
+    check('de boeking wordt in de pop-up bevestigd',
+      /staat in de agenda/i.test(await page.locator('.bk-modal .bk-klaar').innerText()))
+    check('met de Meet-link', (await page.locator('.bk-modal .bk-klaar a[href^="https://meet.google.com"]').count()) === 1)
+    const pu = new URL(verzonden?.paginaUrl ?? 'http://x/')
+    check('paginaUrl is de bestemming van de knop, met de herkomst',
+      pu.pathname === '/contact' && pu.searchParams.get('utm_content') === 'index', verzonden?.paginaUrl)
+    check('de herkomstbag van attributie.js gaat mee', !!verzonden?.attributie,
+      JSON.stringify(verzonden?.attributie ?? null).slice(0, 80))
+    const sleutels = Object.keys(verzonden ?? {}).sort().join(',')
+    check('en de body heeft dezelfde velden als op /contact',
+      sleutels === 'attributie,bedrijf,email,landingPage,metadata,naam,paginaUrl,referrer,site,start,telefoon,vraag', sleutels)
+
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('dialog.bk-modal').open)
+    check('Escape sluit de pop-up', true)
+    check('de focus keert terug naar de knop', await page.evaluate(() =>
+      document.activeElement?.matches('.ve-header a[data-boeking-popup]')))
+    check('en de pagina schuift weer', await page.waitForFunction(() =>
+      getComputedStyle(document.documentElement).overflow !== 'hidden', null, { timeout: 2_000 })
+      .then(() => true, () => false))
+
+    await page.locator('.ve-header a[data-boeking-popup]').click()
+    await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
+    check('opnieuw openen na een boeking geeft een verse lijst',
+      (await page.locator('.bk-modal .bk-klaar').count()) === 0)
+    await page.locator('.bk-modal__sluit').click()
+    check('de sluitknop sluit', await page.evaluate(() => !document.querySelector('dialog.bk-modal').open))
+    check('er is maar één dialoog', (await page.locator('dialog.bk-modal').count()) === 1)
+    await ctx.close()
+  }
+
+  console.log('\n⑫ De afspraakknop in de pagina zelf, en een pagina in een submap')
+  {
+    for (const pad of ['/project-arnhem-60.html', '/regios/drenthe.html']) {
+      const { ctx, page } = await nieuwePagina()
+      await page.goto(`${BASIS}${pad}`, { waitUntil: 'domcontentloaded' })
+      const sel = (await page.locator('main a[data-boekingsherkomst]').count())
+        ? 'main a[data-boekingsherkomst]' : '.ve-header a[data-boeking-popup]'
+      await page.waitForSelector(sel, { timeout: 10_000 })
+      await page.locator(sel).first().click()
+      await page.waitForSelector('dialog.bk-modal[open] .bk-kal__dag--vrij', { timeout: 10_000 })
+      check(`${pad}: ${sel.split(' ')[0]}-knop opent de pop-up`, true)
+      await ctx.close()
+    }
+  }
+
+  console.log('\n⑬ Wat GEEN pop-up opent')
+  {
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.ve-header a[data-boeking-popup]', { timeout: 10_000 })
+    check('Ctrl-klik op de afspraakknop navigeert gewoon (nieuw tabblad)',
+      (await klikZonderNavigatie(page, '.ve-header a[data-boeking-popup]', { ctrlKey: true })) === false)
+    check('de footerlink "Plan een gesprek" is gewone navigatie',
+      (await klikZonderNavigatie(page, 'footer a[href="/contact"]')) === false)
+    check('een gewone link zonder attribuut wordt niet afgevangen',
+      (await klikZonderNavigatie(page, '.ve-header a[href="/projecten"]')) === false)
+    check('en er is geen dialoog geopend', (await page.locator('dialog.bk-modal[open]').count()) === 0)
+    await ctx.close()
+  }
+
+  console.log('\n⑭ Op /contact opent geen tweede planner')
+  {
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/contact.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.bk-dag', { timeout: 10_000 })
+    await page.locator('.ve-header a[data-boeking-popup]').click()
+    await page.waitForTimeout(400)
+    check('geen dialoog', (await page.locator('dialog.bk-modal').count()) === 0)
+    check('één planner op de pagina', (await page.locator('#bk-status').count()) === 1)
+    check('de opmaak komt uit vibe/boeking.css', await page.evaluate(() =>
+      getComputedStyle(document.querySelector('.bk-slot')).minHeight === '44px'))
+    await ctx.close()
+  }
+
+  console.log('\n⑮ Valt de agenda weg in de pop-up, dan wijst de terugval naar het formulier')
+  {
+    modus = 'stuk'
+    const { ctx, page } = await nieuwePagina()
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.locator('.ve-header a[data-boeking-popup]').click()
+    await page.waitForSelector('dialog.bk-modal[open] .bk-terugval', { timeout: 10_000 })
+    const t = await page.locator('.bk-modal .bk-terugval').innerText()
+    check('geen "hieronder" — er staat hier geen formulier', !/hieronder/i.test(t), t.replace(/\s+/g, ' ').slice(0, 100))
+    check('wel een link naar het vragenformulier',
+      (await page.locator('.bk-modal .bk-terugval a[href="/contact#ct-formulier"]').count()) === 1)
+    check('en telefoon', (await page.locator('.bk-modal .bk-terugval a[href^="tel:"]').count()) === 1)
+    await ctx.close()
+    modus = 'goed'
+  }
+
+  console.log('\n⑯ Laadt de planner niet, dan navigeert de knop alsnog naar /contact')
+  {
+    const { ctx, page } = await nieuwePagina()
+    await page.route('**/vibe/boeking.js', r => r.abort())
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.ve-header a[data-boeking-popup]', { timeout: 10_000 })
+    await Promise.all([
+      page.waitForURL(/\/contact\?/, { timeout: 10_000 }),
+      page.locator('.ve-header a[data-boeking-popup]').click(),
+    ])
+    check('de bezoeker komt op /contact met de herkomst',
+      new URL(page.url()).searchParams.get('utm_content') === 'index', page.url())
+    await ctx.close()
+  }
+
+  console.log('\n⑰ Op een telefoon: via het mobiele menu, volle breedte, niets schuift')
+  {
+    const { ctx, page } = await nieuwePagina({ width: 390, height: 844 }, true)
+    /* De cookiemelding ligt op een telefoon over het menu; een bezoeker die
+       al gekozen heeft, ziet hem niet meer. */
+    await page.addInitScript(() => localStorage.setItem('vibe_consent_v1',
+      JSON.stringify({ v: 1, analytics: false, marketing: false, t: Date.now() })))
+    await page.goto(`${BASIS}/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.ve-menubtn', { timeout: 10_000 })
+    const burger = page.locator('.ve-menubtn')
+    await burger.click()
+    const mob = page.locator('.ve-mobiel a[data-boeking-popup]')
+    await mob.waitFor({ state: 'visible', timeout: 5_000 })
+    await mob.click()
+    await page.waitForSelector('dialog.bk-modal[open] .bk-slot', { timeout: 10_000 })
+    const maat = await page.evaluate(() => {
+      const r = document.querySelector('dialog.bk-modal').getBoundingClientRect()
+      return { b: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, vh: innerHeight }
+    })
+    check('de pop-up vult het scherm', maat.b === maat.vw && maat.h === maat.vh, JSON.stringify(maat))
+    check('het mobiele menu is dicht', await page.waitForFunction(() =>
+      document.getElementById('ve-mobiel').hidden, null, { timeout: 2_000 }).then(() => true, () => false))
+    const klein = await page.evaluate(() => [...document.querySelectorAll('.bk-modal .bk-kal__dag--vrij,.bk-modal .bk-slot')]
+      .filter(e => e.getBoundingClientRect().height < 44).length)
+    check('elke dag- en tijdknop haalt 44 px', klein === 0, String(klein))
+    await page.locator('.bk-modal .bk-slot').first().click()
+    await page.waitForSelector('#bk-formulier')
+    const schuift = await page.evaluate(() => {
+      const r = document.querySelector('.bk-modal__romp')
+      return r.scrollWidth > r.clientWidth + 1
+    })
+    check('het formulier schuift niet horizontaal', schuift === false)
+    await page.locator('#bk-verstuur').scrollIntoViewIfNeeded()
+    check('de verstuurknop is bereikbaar', await page.locator('#bk-verstuur').isVisible())
+    await page.screenshot({ path: process.env.SCHERM ? `${process.env.SCHERM}/popup-390.png` : '/dev/null' }).catch(() => {})
+    await ctx.close()
+  }
 } finally {
   await browser.close()
   server.close()

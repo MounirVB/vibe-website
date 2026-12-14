@@ -22,11 +22,11 @@
     "ronden_tot_vast_punt": 2,
     "kandidaten_in_register": 3646,
     "kandidaten_met_genoeg_data": 3496,
-    "gekozen": 1776,
-    "afgewezen": 1870,
-    "gemeenten_met_pagina": 315,
+    "gekozen": 1855,
+    "afgewezen": 1791,
+    "gemeenten_met_pagina": 318,
     "woorden_min": 665,
-    "woorden_mediaan": 1563,
+    "woorden_mediaan": 1565,
     "woorden_max": 2259,
     "hoogste_jaccard_in_de_selectie": 0.5128,
     "hoogste_dekking_in_de_selectie": 0.7468
@@ -569,8 +569,8 @@
       "eigen_feiten": 15,
       "woorden": 1639,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5773,
-      "hoogste_dekking": 0.7489
+      "hoogste_jaccard": 0.5248,
+      "hoogste_dekking": 0.7139
     },
     {
       "route": "bedrijventerreinen/albrandswaard/overhoeken",
@@ -1213,7 +1213,7 @@
       "eigen_feiten": 16,
       "woorden": 1676,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5145,
+      "hoogste_jaccard": 0.5442,
       "hoogste_dekking": 0.7258
     },
     {
@@ -1328,7 +1328,7 @@
       "route": "bedrijventerreinen/alphen-aan-den-rijn/middelbrugseweg",
       "rin": "170324",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5887 / dekking 0.7848 tegen bedrijventerreinen/pijnacker-nootdorp/emerald; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5808 / dekking 0.7848 tegen bedrijventerreinen/lansingerland/boterdorpseweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/alphen-aan-den-rijn/molenwetering",
@@ -1808,7 +1808,7 @@
       "woorden": 1616,
       "interne_links": 16,
       "hoogste_jaccard": 0.5789,
-      "hoogste_dekking": 0.7601
+      "hoogste_dekking": 0.7536
     },
     {
       "route": "bedrijventerreinen/amersfoort/vathorst",
@@ -2044,7 +2044,7 @@
       "woorden": 1939,
       "interne_links": 18,
       "hoogste_jaccard": 0.4965,
-      "hoogste_dekking": 0.7043
+      "hoogste_dekking": 0.7146
     },
     {
       "route": "bedrijventerreinen/amsterdam/hamerstraat",
@@ -2308,7 +2308,7 @@
       "eigen_feiten": 13,
       "woorden": 1464,
       "interne_links": 8,
-      "hoogste_jaccard": 0.4399,
+      "hoogste_jaccard": 0.4448,
       "hoogste_dekking": 0.691
     },
     {
@@ -2340,7 +2340,7 @@
       "route": "bedrijventerreinen/apeldoorn/kayersmolen-zuid",
       "rin": "140216",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5971 / dekking 0.7728 tegen bedrijventerreinen/rheden/kanaal-i-ii; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5814 / dekking 0.7728 tegen bedrijventerreinen/druten/drutense-waarden-buitendijks; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/apeldoorn/kieveen",
@@ -2655,7 +2655,7 @@
       "route": "bedrijventerreinen/asten/asten-molenakkers",
       "rin": "2942",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5871 / dekking 0.7724 tegen bedrijventerreinen/woensdrecht/de-kooi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5824 / dekking 0.7708 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/asten/asten-t-hoogvelt",
@@ -2680,13 +2680,13 @@
       "route": "bedrijventerreinen/asten/florapark",
       "rin": "30201404",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5869 / dekking 0.7533 tegen bedrijventerreinen/woensdrecht/de-kooi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5998 / dekking 0.7533 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/asten/hazeldonk",
       "rin": "190214",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5818 / dekking 0.7467 tegen bedrijventerreinen/moerdijk/eerste-kruisweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5818 / dekking 0.7459 tegen bedrijventerreinen/moerdijk/eerste-kruisweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/asten/laarbroek-laagveld",
@@ -2698,7 +2698,7 @@
       "route": "bedrijventerreinen/asten/nobisweg",
       "rin": "2944",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5848 / dekking 0.7914 tegen bedrijventerreinen/woensdrecht/de-kooi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6003 / dekking 0.7881 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/baarle-nassau/bedrijventerrein-visweg-oost",
@@ -2806,19 +2806,19 @@
       "route": "bedrijventerreinen/barendrecht/bijdorp",
       "rin": "170844",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5839 / dekking 0.7515 tegen bedrijventerreinen/krimpenerwaard/zijdepark; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5954 / dekking 0.7650 tegen bedrijventerreinen/albrandswaard/distripark-eemhaven; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/barendrecht/cornelisland",
       "rin": "171106",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5866 / dekking 0.7589 tegen bedrijventerreinen/gorinchem/oost-i-gorinchem; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5827 / dekking 0.7602 tegen bedrijventerreinen/albrandswaard/distripark-eemhaven; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/barendrecht/de-punt-barendrecht-noord",
       "rin": "170962",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5816 / dekking 0.7537 tegen bedrijventerreinen/rheden/kanaal-i-ii; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5816 / dekking 0.7546 tegen bedrijventerreinen/rheden/kanaal-i-ii; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/barendrecht/middelweg",
@@ -2925,8 +2925,8 @@
       "eigen_feiten": 14,
       "woorden": 1602,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5798,
-      "hoogste_dekking": 0.7779
+      "hoogste_jaccard": 0.5376,
+      "hoogste_dekking": 0.7374
     },
     {
       "route": "bedrijventerreinen/barneveld/harselaar-oost",
@@ -2951,7 +2951,7 @@
       "route": "bedrijventerreinen/barneveld/harselaar-zuid",
       "rin": "25093",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5813 / dekking 0.7572 tegen bedrijventerreinen/nijkerk/de-flier-en-omgeving; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5813 / dekking 0.7713 tegen bedrijventerreinen/nijkerk/de-flier-en-omgeving; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/barneveld/harselaarweg-nijkerkerweg",
@@ -2981,7 +2981,7 @@
       "eigen_feiten": 13,
       "woorden": 1247,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5132,
+      "hoogste_jaccard": 0.5167,
       "hoogste_dekking": 0.7804
     },
     {
@@ -3166,7 +3166,7 @@
       "route": "bedrijventerreinen/berg-en-dal/de-bouwkamp",
       "rin": "140030",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6033 / dekking 0.7683 tegen bedrijventerreinen/bronckhorst/de-hoge-voort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6377 / dekking 0.7808 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/berg-en-dal/hulsbeek-fase-1",
@@ -3217,14 +3217,14 @@
       "eigen_feiten": 15,
       "woorden": 1609,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5794,
+      "hoogste_jaccard": 0.5455,
       "hoogste_dekking": 0.7567
     },
     {
       "route": "bedrijventerreinen/berg-en-dal/rijndijk",
       "rin": "1051",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5866 / dekking 0.7544 tegen bedrijventerreinen/druten/rodruza; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5863 / dekking 0.7474 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/bergeijk/de-rijt",
@@ -3249,7 +3249,7 @@
       "route": "bedrijventerreinen/bergeijk/leemskuilen",
       "rin": "190086",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5825 / dekking 0.7589 tegen bedrijventerreinen/twenterand/kroezenhoek; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5844 / dekking 0.7589 tegen bedrijventerreinen/molenlanden/polderweg-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/bergeijk/loonsebaan",
@@ -3311,7 +3311,7 @@
       "eigen_feiten": 16,
       "woorden": 1622,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5163,
+      "hoogste_jaccard": 0.5562,
       "hoogste_dekking": 0.7317
     },
     {
@@ -3331,7 +3331,7 @@
       "route": "bedrijventerreinen/bergen-nh/p-schotmanstraat",
       "rin": "1388",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5821 / dekking 0.7404 tegen bedrijventerreinen/dronten/spelwijk; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5821 / dekking 0.7440 tegen bedrijventerreinen/dronten/spelwijk; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/bergen-op-zoom/de-lage-meren",
@@ -3426,7 +3426,7 @@
       "eigen_feiten": 15,
       "woorden": 1512,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5325,
+      "hoogste_jaccard": 0.5378,
       "hoogste_dekking": 0.7496
     },
     {
@@ -3553,7 +3553,7 @@
       "route": "bedrijventerreinen/berkelland/venterkamp",
       "rin": "1115",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5993 / dekking 0.7777 tegen bedrijventerreinen/rheden/kanaal-i-ii; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5812 / dekking 0.7714 tegen bedrijventerreinen/molenlanden/polderweg-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/berkelland/vrijersmaat-uitbreiding",
@@ -3690,7 +3690,7 @@
       "route": "bedrijventerreinen/beuningen/aalsterveld",
       "rin": "850",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6042 / dekking 0.7711 tegen bedrijventerreinen/heumen/sluispoort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5835 / dekking 0.7711 tegen bedrijventerreinen/harderwijk/handelsweg-stadsdennen; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/beuningen/bedrijventerrein-klaphekstraat",
@@ -3702,7 +3702,7 @@
       "route": "bedrijventerreinen/beuningen/de-sluis-weurt",
       "rin": "848",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5870 / dekking 0.7574 tegen bedrijventerreinen/epe/kweekweg-vi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5870 / dekking 0.7589 tegen bedrijventerreinen/epe/kweekweg-vi; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/beuningen/schoenaker",
@@ -4114,7 +4114,7 @@
       "route": "bedrijventerreinen/borsele/drieweg",
       "rin": "2598",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5886 / dekking 0.7585 tegen bedrijventerreinen/baarle-nassau/bedrijventerrein-visweg-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5886 / dekking 0.7620 tegen bedrijventerreinen/baarle-nassau/bedrijventerrein-visweg-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/borsele/hertenweg",
@@ -4170,7 +4170,7 @@
       "route": "bedrijventerreinen/borsele/noordzak",
       "rin": "809128",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5806 / dekking 0.7681 tegen bedrijventerreinen/borsele/monsterweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5806 / dekking 0.7714 tegen bedrijventerreinen/borsele/monsterweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/borsele/oude-dierikpolder",
@@ -4342,7 +4342,7 @@
       "route": "bedrijventerreinen/breda/charles-petitweg",
       "rin": "3006",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6060 / dekking 0.7765 tegen bedrijventerreinen/woensdrecht/de-kooi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5840 / dekking 0.7765 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/breda/de-bunder",
@@ -4559,7 +4559,7 @@
       "eigen_feiten": 17,
       "woorden": 1642,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5197,
+      "hoogste_jaccard": 0.5565,
       "hoogste_dekking": 0.7348
     },
     {
@@ -4635,7 +4635,7 @@
       "eigen_feiten": 14,
       "woorden": 1534,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5512,
+      "hoogste_jaccard": 0.5603,
       "hoogste_dekking": 0.7406
     },
     {
@@ -4798,8 +4798,8 @@
       "eigen_feiten": 14,
       "woorden": 1639,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5797,
-      "hoogste_dekking": 0.7443
+      "hoogste_jaccard": 0.527,
+      "hoogste_dekking": 0.7299
     },
     {
       "route": "bedrijventerreinen/brunssum/bouwberg",
@@ -5091,7 +5091,7 @@
       "route": "bedrijventerreinen/buren/doejenburg-i",
       "rin": "1047",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5866 / dekking 0.7452 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5998 / dekking 0.7552 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/buren/doejenburg-ii",
@@ -5110,7 +5110,7 @@
       "route": "bedrijventerreinen/buren/homoetstraat",
       "rin": "1048",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5846 / dekking 0.7586 tegen bedrijventerreinen/bergen-nh/bedrijfsterrein-egmond-a-d-hoef; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5854 / dekking 0.7586 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/capelle-aan-den-ijssel/capelle-trade-centre",
@@ -5161,7 +5161,7 @@
       "eigen_feiten": 15,
       "woorden": 1674,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5218,
+      "hoogste_jaccard": 0.5574,
       "hoogste_dekking": 0.749
     },
     {
@@ -5226,7 +5226,7 @@
       "route": "bedrijventerreinen/castricum/castricummerwerf",
       "rin": "1541",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5810 / dekking 0.7507 tegen bedrijventerreinen/den-haag/scheveningse-1e-2e-haven; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5810 / dekking 0.7752 tegen bedrijventerreinen/den-haag/scheveningse-1e-2e-haven; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/castricum/heemstederweg",
@@ -5238,8 +5238,8 @@
       "eigen_feiten": 16,
       "woorden": 1476,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5782,
-      "hoogste_dekking": 0.7579
+      "hoogste_jaccard": 0.554,
+      "hoogste_dekking": 0.7436
     },
     {
       "route": "bedrijventerreinen/castricum/nieuwelaan-oost-en-west",
@@ -5251,7 +5251,7 @@
       "route": "bedrijventerreinen/castricum/schulpstet-stetweg",
       "rin": "1543",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5852 / dekking 0.7629 tegen bedrijventerreinen/tilburg/rhijnkant-uitbreiding; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6074 / dekking 0.7724 tegen bedrijventerreinen/castricum/heemstederweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/coevorden/bedrijventerrein-1993",
@@ -5806,7 +5806,7 @@
       "route": "bedrijventerreinen/de-bilt/rembrandtlaan",
       "rin": "4665",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5883 / dekking 0.7731 tegen bedrijventerreinen/gilze-en-rijen/van-ghertstraat; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5883 / dekking 0.7939 tegen bedrijventerreinen/gilze-en-rijen/van-ghertstraat; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/de-bilt/weltevreden",
@@ -5818,7 +5818,7 @@
       "eigen_feiten": 17,
       "woorden": 1542,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5785,
+      "hoogste_jaccard": 0.5639,
       "hoogste_dekking": 0.7928
     },
     {
@@ -6119,7 +6119,7 @@
       "eigen_feiten": 12,
       "woorden": 1304,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5205,
+      "hoogste_jaccard": 0.5453,
       "hoogste_dekking": 0.7405
     },
     {
@@ -6163,7 +6163,7 @@
       "eigen_feiten": 15,
       "woorden": 1711,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5159,
+      "hoogste_jaccard": 0.5426,
       "hoogste_dekking": 0.7424
     },
     {
@@ -6202,7 +6202,7 @@
       "eigen_feiten": 17,
       "woorden": 1318,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5045,
+      "hoogste_jaccard": 0.5114,
       "hoogste_dekking": 0.7528
     },
     {
@@ -6285,7 +6285,7 @@
       "route": "bedrijventerreinen/delft/delftechpark",
       "rin": "170025",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6148 / dekking 0.7826 tegen bedrijventerreinen/delft/ypenburgse-poort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5806 / dekking 0.7469 tegen bedrijventerreinen/albrandswaard/distripark-eemhaven; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/delft/dsm",
@@ -6304,7 +6304,7 @@
       "route": "bedrijventerreinen/delft/indische-buurt",
       "rin": "170017",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6004 / dekking 0.7575 tegen bedrijventerreinen/west-betuwe/uittenbogerd; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6004 / dekking 0.7623 tegen bedrijventerreinen/west-betuwe/uittenbogerd; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/delft/rotterdamseweg-noord",
@@ -6316,8 +6316,8 @@
       "eigen_feiten": 17,
       "woorden": 1999,
       "interne_links": 19,
-      "hoogste_jaccard": 0.5782,
-      "hoogste_dekking": 0.7569
+      "hoogste_jaccard": 0.5125,
+      "hoogste_dekking": 0.7434
     },
     {
       "route": "bedrijventerreinen/delft/rotterdamseweg-zuid",
@@ -6335,8 +6335,8 @@
       "eigen_feiten": 17,
       "woorden": 1931,
       "interne_links": 19,
-      "hoogste_jaccard": 0.5382,
-      "hoogste_dekking": 0.7295
+      "hoogste_jaccard": 0.56,
+      "hoogste_dekking": 0.7311
     },
     {
       "route": "bedrijventerreinen/delft/schieoevers-zuid",
@@ -6386,7 +6386,7 @@
       "eigen_feiten": 15,
       "woorden": 1672,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5482,
+      "hoogste_jaccard": 0.5645,
       "hoogste_dekking": 0.7401
     },
     {
@@ -6521,7 +6521,7 @@
       "route": "bedrijventerreinen/den-haag/westvlietweg-ii",
       "rin": "170261",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5835 / dekking 0.7402 tegen bedrijventerreinen/den-haag/hoornwijck-haagse-deel; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5835 / dekking 0.7411 tegen bedrijventerreinen/den-haag/hoornwijck-haagse-deel; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/den-haag/westvlietweg-iii",
@@ -6630,7 +6630,7 @@
       "woorden": 2116,
       "interne_links": 17,
       "hoogste_jaccard": 0.5498,
-      "hoogste_dekking": 0.7481
+      "hoogste_dekking": 0.7601
     },
     {
       "route": "bedrijventerreinen/den-helder/westoever",
@@ -6857,7 +6857,7 @@
       "eigen_feiten": 14,
       "woorden": 1578,
       "interne_links": 11,
-      "hoogste_jaccard": 0.4972,
+      "hoogste_jaccard": 0.5032,
       "hoogste_dekking": 0.7401
     },
     {
@@ -7480,7 +7480,7 @@
       "route": "bedrijventerreinen/drimmelen/moerseweg",
       "rin": "3213",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5822 / dekking 0.7690 tegen bedrijventerreinen/altena/bruine-kil-iii-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5822 / dekking 0.7698 tegen bedrijventerreinen/altena/bruine-kil-iii-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/drimmelen/nieuwe-jachthaven",
@@ -7696,8 +7696,8 @@
       "eigen_feiten": 14,
       "woorden": 1811,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5792,
-      "hoogste_dekking": 0.7657
+      "hoogste_jaccard": 0.5436,
+      "hoogste_dekking": 0.7402
     },
     {
       "route": "bedrijventerreinen/druten/haven",
@@ -7747,7 +7747,7 @@
       "eigen_feiten": 14,
       "woorden": 1673,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5397,
+      "hoogste_jaccard": 0.5797,
       "hoogste_dekking": 0.7513
     },
     {
@@ -7963,7 +7963,7 @@
       "woorden": 1786,
       "interne_links": 14,
       "hoogste_jaccard": 0.5464,
-      "hoogste_dekking": 0.749
+      "hoogste_dekking": 0.7521
     },
     {
       "route": "bedrijventerreinen/ede/bedrijvenpark-de-vallei",
@@ -8626,7 +8626,7 @@
       "route": "bedrijventerreinen/elburg/kruismaten-1-2",
       "rin": "937",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5923 / dekking 0.7701 tegen bedrijventerreinen/epe/kweekweg-vi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5923 / dekking 0.7709 tegen bedrijventerreinen/epe/kweekweg-vi; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/elburg/oostendorp-1-2",
@@ -8902,8 +8902,8 @@
       "eigen_feiten": 17,
       "woorden": 1526,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5792,
-      "hoogste_dekking": 0.7811
+      "hoogste_jaccard": 0.5257,
+      "hoogste_dekking": 0.7289
     },
     {
       "route": "bedrijventerreinen/enschede/de-plooy",
@@ -8915,8 +8915,8 @@
       "eigen_feiten": 17,
       "woorden": 1919,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5107,
-      "hoogste_dekking": 0.7141
+      "hoogste_jaccard": 0.53,
+      "hoogste_dekking": 0.7811
     },
     {
       "route": "bedrijventerreinen/enschede/de-reulver",
@@ -8934,8 +8934,8 @@
       "eigen_feiten": 18,
       "woorden": 1938,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5786,
-      "hoogste_dekking": 0.7809
+      "hoogste_jaccard": 0.5681,
+      "hoogste_dekking": 0.7676
     },
     {
       "route": "bedrijventerreinen/enschede/euregio-bedrijvenpark",
@@ -8992,8 +8992,8 @@
       "eigen_feiten": 17,
       "woorden": 1435,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5607,
-      "hoogste_dekking": 0.7544
+      "hoogste_jaccard": 0.562,
+      "hoogste_dekking": 0.7809
     },
     {
       "route": "bedrijventerreinen/enschede/josink-es",
@@ -9062,7 +9062,7 @@
       "woorden": 1625,
       "interne_links": 15,
       "hoogste_jaccard": 0.5743,
-      "hoogste_dekking": 0.7686
+      "hoogste_dekking": 0.766
     },
     {
       "route": "bedrijventerreinen/enschede/technology-base",
@@ -9074,7 +9074,7 @@
       "eigen_feiten": 17,
       "woorden": 1877,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5366,
+      "hoogste_jaccard": 0.5493,
       "hoogste_dekking": 0.7735
     },
     {
@@ -9212,7 +9212,7 @@
       "eigen_feiten": 15,
       "woorden": 1589,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5428,
+      "hoogste_jaccard": 0.5468,
       "hoogste_dekking": 0.7335
     },
     {
@@ -9276,7 +9276,7 @@
       "eigen_feiten": 19,
       "woorden": 1672,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5534,
+      "hoogste_jaccard": 0.5751,
       "hoogste_dekking": 0.7486
     },
     {
@@ -9435,7 +9435,7 @@
       "route": "bedrijventerreinen/gemert-bakel/beekakker",
       "rin": "2952",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5962 / dekking 0.7797 tegen bedrijventerreinen/waalre/voldijn-1971; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6110 / dekking 0.7739 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/gemert-bakel/bolle-akker",
@@ -9448,7 +9448,7 @@
       "woorden": 1361,
       "interne_links": 8,
       "hoogste_jaccard": 0.5783,
-      "hoogste_dekking": 0.7469
+      "hoogste_dekking": 0.7451
     },
     {
       "route": "bedrijventerreinen/gemert-bakel/de-smagt-abtshof",
@@ -9491,7 +9491,7 @@
       "route": "bedrijventerreinen/gemert-bakel/zandstraat-gemeentelijk-bt",
       "rin": "3134",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6114 / dekking 0.7605 tegen bedrijventerreinen/heusden/meeuwaert-i; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5886 / dekking 0.7716 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/gennep/de-brem",
@@ -9585,7 +9585,7 @@
       "route": "bedrijventerreinen/gilze-en-rijen/broekakkers-zuid",
       "rin": "3144",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5894 / dekking 0.7506 tegen bedrijventerreinen/s-hertogenbosch/high-tech-park; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5894 / dekking 0.7646 tegen bedrijventerreinen/s-hertogenbosch/high-tech-park; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/gilze-en-rijen/haansberg",
@@ -9603,8 +9603,8 @@
       "eigen_feiten": 17,
       "woorden": 1636,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5782,
-      "hoogste_dekking": 0.7449
+      "hoogste_jaccard": 0.5628,
+      "hoogste_dekking": 0.7336
     },
     {
       "route": "bedrijventerreinen/gilze-en-rijen/van-ghertstraat",
@@ -9616,8 +9616,8 @@
       "eigen_feiten": 18,
       "woorden": 1660,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5478,
-      "hoogste_dekking": 0.7613
+      "hoogste_jaccard": 0.5551,
+      "hoogste_dekking": 0.7736
     },
     {
       "route": "bedrijventerreinen/goeree-overflakkee/bedrijvenpark-oostflakkee",
@@ -9693,7 +9693,7 @@
       "eigen_feiten": 15,
       "woorden": 1620,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5496,
+      "hoogste_jaccard": 0.5637,
       "hoogste_dekking": 0.7619
     },
     {
@@ -9744,7 +9744,7 @@
       "route": "bedrijventerreinen/goeree-overflakkee/molendijk-kade",
       "rin": "170129",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5850 / dekking 0.7610 tegen bedrijventerreinen/goeree-overflakkee/lievevrouwepoldersedijk-stad-a-t-haringvliet; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5817 / dekking 0.7599 tegen bedrijventerreinen/enschede/deventerpoort; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/goeree-overflakkee/molenweg",
@@ -9763,7 +9763,7 @@
       "route": "bedrijventerreinen/goeree-overflakkee/n57",
       "rin": "170706",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5857 / dekking 0.8014 tegen bedrijventerreinen/goeree-overflakkee/stoofweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5850 / dekking 0.7473 tegen bedrijventerreinen/castricum/heemstederweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/goeree-overflakkee/oostplaat-i",
@@ -10124,7 +10124,7 @@
       "eigen_feiten": 15,
       "woorden": 1625,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5562,
+      "hoogste_jaccard": 0.5773,
       "hoogste_dekking": 0.7362
     },
     {
@@ -10174,7 +10174,7 @@
       "eigen_feiten": 16,
       "woorden": 2015,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5507,
+      "hoogste_jaccard": 0.5782,
       "hoogste_dekking": 0.7374
     },
     {
@@ -10219,7 +10219,7 @@
       "route": "bedrijventerreinen/gouda/stolwijkersluis",
       "rin": "170545",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6407 / dekking 0.7847 tegen bedrijventerreinen/gouda/goudse-poort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5801 / dekking 0.7344 tegen bedrijventerreinen/delft/rotterdamseweg-noord; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/groningen/b-geb-dijkshn",
@@ -10283,7 +10283,7 @@
       "eigen_feiten": 15,
       "woorden": 1321,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5768,
+      "hoogste_jaccard": 0.5286,
       "hoogste_dekking": 0.764
     },
     {
@@ -10296,7 +10296,7 @@
       "eigen_feiten": 13,
       "woorden": 1312,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5052,
+      "hoogste_jaccard": 0.5304,
       "hoogste_dekking": 0.8041
     },
     {
@@ -10365,7 +10365,7 @@
       "eigen_feiten": 14,
       "woorden": 1457,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5254,
+      "hoogste_jaccard": 0.5262,
       "hoogste_dekking": 0.7798
     },
     {
@@ -10455,7 +10455,7 @@
       "eigen_feiten": 16,
       "woorden": 1415,
       "interne_links": 16,
-      "hoogste_jaccard": 0.558,
+      "hoogste_jaccard": 0.5768,
       "hoogste_dekking": 0.7654
     },
     {
@@ -10481,7 +10481,7 @@
       "eigen_feiten": 14,
       "woorden": 1215,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5253,
+      "hoogste_jaccard": 0.5437,
       "hoogste_dekking": 0.7689
     },
     {
@@ -10604,13 +10604,13 @@
       "route": "bedrijventerreinen/haaksbergen/industrie-oost",
       "rin": "590",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5848 / dekking 0.8245 tegen bedrijventerreinen/haaksbergen/tolstraat-brammelo; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6562 / dekking 0.8096 tegen bedrijventerreinen/haaksbergen/t-vark; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/haaksbergen/industrie-west",
       "rin": "588",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6551 / dekking 0.8268 tegen bedrijventerreinen/haaksbergen/tolstraat-brammelo; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6264 / dekking 0.8037 tegen bedrijventerreinen/haaksbergen/t-vark; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/haaksbergen/isidorushoeve-i",
@@ -10660,8 +10660,8 @@
       "eigen_feiten": 15,
       "woorden": 1618,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5782,
-      "hoogste_dekking": 0.7998
+      "hoogste_jaccard": 0.5528,
+      "hoogste_dekking": 0.7634
     },
     {
       "route": "bedrijventerreinen/haaksbergen/tolstraat-brammelo",
@@ -10673,8 +10673,8 @@
       "eigen_feiten": 15,
       "woorden": 1362,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5605,
-      "hoogste_dekking": 0.7546
+      "hoogste_jaccard": 0.5782,
+      "hoogste_dekking": 0.7998
     },
     {
       "route": "bedrijventerreinen/haarlem/delftstraat",
@@ -10815,7 +10815,7 @@
       "route": "bedrijventerreinen/haarlemmermeer/de-hoek",
       "rin": "1591",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6215 / dekking 0.7802 tegen bedrijventerreinen/haarlemmermeer/schiphol-rijk-bedrijventerrein; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6215 / dekking 0.7817 tegen bedrijventerreinen/haarlemmermeer/schiphol-rijk-bedrijventerrein; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/haarlemmermeer/de-hoek-noord",
@@ -10976,7 +10976,7 @@
       "woorden": 1653,
       "interne_links": 17,
       "hoogste_jaccard": 0.5787,
-      "hoogste_dekking": 0.7718
+      "hoogste_dekking": 0.7672
     },
     {
       "route": "bedrijventerreinen/haarlemmermeer/lijnden-q4",
@@ -10988,7 +10988,7 @@
       "eigen_feiten": 15,
       "woorden": 1326,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5333,
+      "hoogste_jaccard": 0.5552,
       "hoogste_dekking": 0.7839
     },
     {
@@ -11140,7 +11140,7 @@
       "route": "bedrijventerreinen/haarlemmermeer/schiphol-noord",
       "rin": "4577",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6551 / dekking 0.7958 tegen bedrijventerreinen/haarlemmermeer/schiphol-zuid; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6026 / dekking 0.7994 tegen bedrijventerreinen/haarlemmermeer/lijnden-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/haarlemmermeer/schiphol-oost-bedrijventerrein",
@@ -11165,8 +11165,8 @@
       "eigen_feiten": 16,
       "woorden": 1785,
       "interne_links": 18,
-      "hoogste_jaccard": 0.5562,
-      "hoogste_dekking": 0.7485
+      "hoogste_jaccard": 0.5777,
+      "hoogste_dekking": 0.7817
     },
     {
       "route": "bedrijventerreinen/haarlemmermeer/schiphol-trade-park-a4-skyzone",
@@ -11210,8 +11210,8 @@
       "eigen_feiten": 13,
       "woorden": 1059,
       "interne_links": 10,
-      "hoogste_jaccard": 0.566,
-      "hoogste_dekking": 0.8182
+      "hoogste_jaccard": 0.5329,
+      "hoogste_dekking": 0.7549
     },
     {
       "route": "bedrijventerreinen/haarlemmermeer/schiphol-trade-park-valley",
@@ -11223,8 +11223,8 @@
       "eigen_feiten": 13,
       "woorden": 1341,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5623,
-      "hoogste_dekking": 0.75
+      "hoogste_jaccard": 0.566,
+      "hoogste_dekking": 0.8182
     },
     {
       "route": "bedrijventerreinen/haarlemmermeer/schiphol-zuid",
@@ -11236,7 +11236,7 @@
       "eigen_feiten": 15,
       "woorden": 1475,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5646,
+      "hoogste_jaccard": 0.575,
       "hoogste_dekking": 0.7739
     },
     {
@@ -11312,7 +11312,7 @@
       "eigen_feiten": 15,
       "woorden": 1650,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5486,
+      "hoogste_jaccard": 0.5488,
       "hoogste_dekking": 0.7538
     },
     {
@@ -11508,8 +11508,8 @@
       "eigen_feiten": 16,
       "woorden": 1650,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5771,
-      "hoogste_dekking": 0.7554
+      "hoogste_jaccard": 0.5485,
+      "hoogste_dekking": 0.7227
     },
     {
       "route": "bedrijventerreinen/hardenberg/broeklanden-zuid-uitbreiding",
@@ -11583,7 +11583,7 @@
       "eigen_feiten": 16,
       "woorden": 1635,
       "interne_links": 17,
-      "hoogste_jaccard": 0.513,
+      "hoogste_jaccard": 0.5294,
       "hoogste_dekking": 0.7126
     },
     {
@@ -11603,7 +11603,7 @@
       "woorden": 1302,
       "interne_links": 14,
       "hoogste_jaccard": 0.4603,
-      "hoogste_dekking": 0.6833
+      "hoogste_dekking": 0.6966
     },
     {
       "route": "bedrijventerreinen/hardenberg/holtheme",
@@ -11776,7 +11776,7 @@
       "woorden": 1384,
       "interne_links": 13,
       "hoogste_jaccard": 0.5767,
-      "hoogste_dekking": 0.7715
+      "hoogste_dekking": 0.7494
     },
     {
       "route": "bedrijventerreinen/harderwijk/de-sypel-wittenhagen-noordwest",
@@ -11794,8 +11794,8 @@
       "eigen_feiten": 15,
       "woorden": 1279,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5785,
-      "hoogste_dekking": 0.7416
+      "hoogste_jaccard": 0.5304,
+      "hoogste_dekking": 0.739
     },
     {
       "route": "bedrijventerreinen/harderwijk/lorentz-haven",
@@ -11833,7 +11833,7 @@
       "woorden": 1690,
       "interne_links": 14,
       "hoogste_jaccard": 0.5728,
-      "hoogste_dekking": 0.7474
+      "hoogste_dekking": 0.7715
     },
     {
       "route": "bedrijventerreinen/harderwijk/overveld-walstein",
@@ -11857,7 +11857,7 @@
       "eigen_feiten": 15,
       "woorden": 1198,
       "interne_links": 7,
-      "hoogste_jaccard": 0.522,
+      "hoogste_jaccard": 0.5115,
       "hoogste_dekking": 0.737
     },
     {
@@ -11999,7 +11999,7 @@
       "woorden": 1502,
       "interne_links": 8,
       "hoogste_jaccard": 0.5432,
-      "hoogste_dekking": 0.7242
+      "hoogste_dekking": 0.7258
     },
     {
       "route": "bedrijventerreinen/hattem/boertjesland",
@@ -12086,7 +12086,7 @@
       "eigen_feiten": 14,
       "woorden": 1394,
       "interne_links": 9,
-      "hoogste_jaccard": 0.5503,
+      "hoogste_jaccard": 0.5653,
       "hoogste_dekking": 0.7481
     },
     {
@@ -12544,7 +12544,7 @@
       "route": "bedrijventerreinen/heeze-leende/de-poortmannen",
       "rin": "3164",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5806 / dekking 0.7535 tegen bedrijventerreinen/altena/bruine-kil-iii-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5806 / dekking 0.7584 tegen bedrijventerreinen/altena/bruine-kil-iii-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/heeze-leende/de-poortmannen-iii",
@@ -12697,7 +12697,7 @@
       "route": "bedrijventerreinen/hellendoorn/t-lochter-zuid",
       "rin": "611",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5839 / dekking 0.7464 tegen bedrijventerreinen/haaksbergen/tolstraat-brammelo; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5839 / dekking 0.7487 tegen bedrijventerreinen/haaksbergen/tolstraat-brammelo; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/helmond/bp-schooten",
@@ -12823,8 +12823,8 @@
       "eigen_feiten": 15,
       "woorden": 1829,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5797,
-      "hoogste_dekking": 0.7424
+      "hoogste_jaccard": 0.5459,
+      "hoogste_dekking": 0.7214
     },
     {
       "route": "bedrijventerreinen/hendrik-ido-ambacht/antoniapolder",
@@ -12868,8 +12868,8 @@
       "eigen_feiten": 15,
       "woorden": 1927,
       "interne_links": 16,
-      "hoogste_jaccard": 0.4917,
-      "hoogste_dekking": 0.6966
+      "hoogste_jaccard": 0.5284,
+      "hoogste_dekking": 0.7073
     },
     {
       "route": "bedrijventerreinen/hengelo/anninks-nijhofshoek",
@@ -12927,7 +12927,7 @@
       "woorden": 1268,
       "interne_links": 16,
       "hoogste_jaccard": 0.481,
-      "hoogste_dekking": 0.6988
+      "hoogste_dekking": 0.7087
     },
     {
       "route": "bedrijventerreinen/hengelo/roershoek",
@@ -13029,7 +13029,7 @@
       "route": "bedrijventerreinen/hengelo/zeggershoek-fabelenweg",
       "rin": "4738",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5802 / dekking 0.7486 tegen bedrijventerreinen/haaksbergen/t-vark; drempel 0.58 / 0.82 (ronde 2)"
+      "waarom": "overlap jaccard 0.5802 / dekking 0.7483 tegen bedrijventerreinen/haaksbergen/t-vark; drempel 0.58 / 0.82 (ronde 2)"
     },
     {
       "route": "bedrijventerreinen/het-hogeland/bedrijvenpark-boterdiep-fase-1",
@@ -13354,7 +13354,7 @@
       "eigen_feiten": 15,
       "woorden": 1688,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5646,
+      "hoogste_jaccard": 0.5778,
       "hoogste_dekking": 0.7581
     },
     {
@@ -13367,7 +13367,7 @@
       "route": "bedrijventerreinen/heumen/molenweg",
       "rin": "1013",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6141 / dekking 0.7775 tegen bedrijventerreinen/bronckhorst/de-hoge-voort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5877 / dekking 0.7746 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/heumen/sluispoort",
@@ -13379,14 +13379,14 @@
       "eigen_feiten": 15,
       "woorden": 1251,
       "interne_links": 9,
-      "hoogste_jaccard": 0.5712,
+      "hoogste_jaccard": 0.5785,
       "hoogste_dekking": 0.7659
     },
     {
       "route": "bedrijventerreinen/heumen/sluisweg",
       "rin": "1010",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5908 / dekking 0.7558 tegen bedrijventerreinen/bronckhorst/de-hoge-voort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5868 / dekking 0.7663 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/heumen/taaiendijk",
@@ -13479,7 +13479,7 @@
       "eigen_feiten": 18,
       "woorden": 1484,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5573,
+      "hoogste_jaccard": 0.5574,
       "hoogste_dekking": 0.7549
     },
     {
@@ -13511,7 +13511,7 @@
       "eigen_feiten": 18,
       "woorden": 1219,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5776,
+      "hoogste_jaccard": 0.5751,
       "hoogste_dekking": 0.7405
     },
     {
@@ -13524,7 +13524,7 @@
       "eigen_feiten": 18,
       "woorden": 1245,
       "interne_links": 14,
-      "hoogste_jaccard": 0.4862,
+      "hoogste_jaccard": 0.5776,
       "hoogste_dekking": 0.7483
     },
     {
@@ -13569,7 +13569,7 @@
       "route": "bedrijventerreinen/hillegom/hillegommer-beek",
       "rin": "170428",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5894 / dekking 0.7637 tegen bedrijventerreinen/tiel/latenstein-tiel-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6329 / dekking 0.7775 tegen bedrijventerreinen/hillegom/treslong; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/hillegom/horst-ten-daal",
@@ -13594,7 +13594,7 @@
       "eigen_feiten": 16,
       "woorden": 1603,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5796,
+      "hoogste_jaccard": 0.5775,
       "hoogste_dekking": 0.7538
     },
     {
@@ -13638,7 +13638,7 @@
       "woorden": 1263,
       "interne_links": 8,
       "hoogste_jaccard": 0.5772,
-      "hoogste_dekking": 0.7829
+      "hoogste_dekking": 0.7763
     },
     {
       "route": "bedrijventerreinen/hilvarenbeek/slibbroek",
@@ -13984,7 +13984,7 @@
       "route": "bedrijventerreinen/hoeksche-waard/zuid-beijerland",
       "rin": "170432",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5997 / dekking 0.7740 tegen bedrijventerreinen/hoeksche-waard/zuid-beijerland-de-leeuw; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5829 / dekking 0.7447 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/hoeksche-waard/zuid-beijerland-de-leeuw",
@@ -14253,7 +14253,7 @@
       "route": "bedrijventerreinen/hollands-kroon/molenveld",
       "rin": "1781",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6309 / dekking 0.7787 tegen bedrijventerreinen/hollands-kroon/winkelerzand; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5841 / dekking 0.7755 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/hollands-kroon/nimble",
@@ -14715,7 +14715,7 @@
       "route": "bedrijventerreinen/houten/rondeel",
       "rin": "1268",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5881 / dekking 0.7449 tegen bedrijventerreinen/heeze-leende/de-poortmannen-iii; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5881 / dekking 0.7456 tegen bedrijventerreinen/heeze-leende/de-poortmannen-iii; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/houten/sport-en-werklandschap-de-meerpaal",
@@ -14765,7 +14765,7 @@
       "eigen_feiten": 16,
       "woorden": 1200,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5462,
+      "hoogste_jaccard": 0.5514,
       "hoogste_dekking": 0.7648
     },
     {
@@ -14816,7 +14816,7 @@
       "eigen_feiten": 16,
       "woorden": 1170,
       "interne_links": 9,
-      "hoogste_jaccard": 0.4826,
+      "hoogste_jaccard": 0.4935,
       "hoogste_dekking": 0.7094
     },
     {
@@ -15208,7 +15208,7 @@
       "route": "bedrijventerreinen/katwijk/klei-oost",
       "rin": "170903",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6290 / dekking 0.8101 tegen bedrijventerreinen/katwijk/veiling-flora; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5866 / dekking 0.7645 tegen bedrijventerreinen/hillegom/treslong; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/katwijk/klei-oost-zuid",
@@ -15421,7 +15421,7 @@
       "route": "bedrijventerreinen/krimpen-aan-den-ijssel/ijsseldijk",
       "rin": "170389",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5806 / dekking 0.7558 tegen bedrijventerreinen/gulpen-wittem/industrieweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5806 / dekking 0.7599 tegen bedrijventerreinen/gulpen-wittem/industrieweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/krimpen-aan-den-ijssel/parallelweg-de-krom",
@@ -15615,7 +15615,7 @@
       "route": "bedrijventerreinen/krimpenerwaard/schoonhoven-oost",
       "rin": "170502",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5811 / dekking 0.7683 tegen bedrijventerreinen/krimpenerwaard/provinciale-weg-oost-vlist; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5836 / dekking 0.7500 tegen bedrijventerreinen/hillegom/treslong; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/krimpenerwaard/stolwijk-zuid",
@@ -15670,7 +15670,7 @@
       "eigen_feiten": 16,
       "woorden": 1866,
       "interne_links": 17,
-      "hoogste_jaccard": 0.547,
+      "hoogste_jaccard": 0.5732,
       "hoogste_dekking": 0.7721
     },
     {
@@ -15689,7 +15689,7 @@
       "eigen_feiten": 15,
       "woorden": 1554,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5622,
+      "hoogste_jaccard": 0.565,
       "hoogste_dekking": 0.7776
     },
     {
@@ -15702,7 +15702,7 @@
       "eigen_feiten": 17,
       "woorden": 1706,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5614,
+      "hoogste_jaccard": 0.5701,
       "hoogste_dekking": 0.7498
     },
     {
@@ -15860,7 +15860,7 @@
       "route": "bedrijventerreinen/land-van-cuijk/de-elzen",
       "rin": "4321",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6068 / dekking 0.7939 tegen bedrijventerreinen/land-van-cuijk/brakels-eng; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5844 / dekking 0.7740 tegen bedrijventerreinen/hilvarenbeek/nieuwe-erven; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/land-van-cuijk/de-meeren",
@@ -16080,7 +16080,7 @@
       "eigen_feiten": 16,
       "woorden": 1699,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5668,
+      "hoogste_jaccard": 0.5723,
       "hoogste_dekking": 0.7581
     },
     {
@@ -16119,7 +16119,7 @@
       "route": "bedrijventerreinen/lansingerland/bergweg-zuid",
       "rin": "170059",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5895 / dekking 0.7574 tegen bedrijventerreinen/bronckhorst/de-hoge-voort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5895 / dekking 0.7610 tegen bedrijventerreinen/bronckhorst/de-hoge-voort; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/lansingerland/berkelse-poort",
@@ -16151,7 +16151,7 @@
       "woorden": 1374,
       "interne_links": 15,
       "hoogste_jaccard": 0.5781,
-      "hoogste_dekking": 0.7592
+      "hoogste_dekking": 0.7569
     },
     {
       "route": "bedrijventerreinen/lansingerland/de-hoefslag",
@@ -16170,7 +16170,7 @@
       "route": "bedrijventerreinen/lansingerland/greenparc",
       "rin": "170758",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5811 / dekking 0.7624 tegen bedrijventerreinen/teylingen/de-wetering-warmond; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5828 / dekking 0.7830 tegen bedrijventerreinen/lansingerland/boterdorpseweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/lansingerland/leeuwenakker",
@@ -16342,8 +16342,8 @@
       "eigen_feiten": 11,
       "woorden": 1140,
       "interne_links": 9,
-      "hoogste_jaccard": 0.5781,
-      "hoogste_dekking": 0.7899
+      "hoogste_jaccard": 0.4795,
+      "hoogste_dekking": 0.7032
     },
     {
       "route": "bedrijventerreinen/leeuwarden/frisia",
@@ -16374,8 +16374,8 @@
       "eigen_feiten": 12,
       "woorden": 986,
       "interne_links": 9,
-      "hoogste_jaccard": 0.5055,
-      "hoogste_dekking": 0.7254
+      "hoogste_jaccard": 0.5781,
+      "hoogste_dekking": 0.7899
     },
     {
       "route": "bedrijventerreinen/leeuwarden/grou-noordoost",
@@ -16528,7 +16528,7 @@
       "eigen_feiten": 17,
       "woorden": 2031,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5043,
+      "hoogste_jaccard": 0.5187,
       "hoogste_dekking": 0.7155
     },
     {
@@ -16567,7 +16567,7 @@
       "woorden": 1822,
       "interne_links": 13,
       "hoogste_jaccard": 0.569,
-      "hoogste_dekking": 0.7507
+      "hoogste_dekking": 0.7515
     },
     {
       "route": "bedrijventerreinen/leiden/de-waard",
@@ -16616,7 +16616,7 @@
       "eigen_feiten": 15,
       "woorden": 1598,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5652,
+      "hoogste_jaccard": 0.5771,
       "hoogste_dekking": 0.7604
     },
     {
@@ -16672,7 +16672,7 @@
       "route": "bedrijventerreinen/leidschendam-voorburg/veenpoldersweg",
       "rin": "170005",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5814 / dekking 0.7434 tegen bedrijventerreinen/leiden/hoge-morsweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5814 / dekking 0.7485 tegen bedrijventerreinen/leiden/hoge-morsweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/lelystad/bio-science-park",
@@ -16824,7 +16824,7 @@
       "eigen_feiten": 18,
       "woorden": 1574,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5519,
+      "hoogste_jaccard": 0.5748,
       "hoogste_dekking": 0.7621
     },
     {
@@ -17054,7 +17054,7 @@
       "eigen_feiten": 17,
       "woorden": 1391,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5578,
+      "hoogste_jaccard": 0.5728,
       "hoogste_dekking": 0.7496
     },
     {
@@ -17142,7 +17142,7 @@
       "route": "bedrijventerreinen/lingewaard/looveer",
       "rin": "1018",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5926 / dekking 0.7614 tegen bedrijventerreinen/zevenaar/spijksedijk-tengnagelwaard-vliegenwaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5862 / dekking 0.7433 tegen bedrijventerreinen/druten/drutense-waarden-buitendijks; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/lingewaard/pannenhuis-1",
@@ -17211,7 +17211,7 @@
       "woorden": 1613,
       "interne_links": 16,
       "hoogste_jaccard": 0.5348,
-      "hoogste_dekking": 0.7442
+      "hoogste_dekking": 0.7531
     },
     {
       "route": "bedrijventerreinen/lisse/leidsevaart",
@@ -17249,14 +17249,14 @@
       "eigen_feiten": 16,
       "woorden": 1699,
       "interne_links": 13,
-      "hoogste_jaccard": 0.548,
-      "hoogste_dekking": 0.7474
+      "hoogste_jaccard": 0.5661,
+      "hoogste_dekking": 0.7508
     },
     {
       "route": "bedrijventerreinen/lochem/aalsvoort",
       "rin": "1037",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5878 / dekking 0.7553 tegen bedrijventerreinen/bronckhorst/de-hoge-voort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5865 / dekking 0.7679 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/lochem/aalsvoort-west-i",
@@ -17401,8 +17401,8 @@
       "eigen_feiten": 17,
       "woorden": 1550,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5787,
-      "hoogste_dekking": 0.7667
+      "hoogste_jaccard": 0.5716,
+      "hoogste_dekking": 0.751
     },
     {
       "route": "bedrijventerreinen/loon-op-zand/de-kets-west-iii",
@@ -17433,7 +17433,7 @@
       "route": "bedrijventerreinen/losser/dorp",
       "rin": "4448",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5917 / dekking 0.7538 tegen bedrijventerreinen/losser/elferinkseweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5917 / dekking 0.7601 tegen bedrijventerreinen/losser/elferinkseweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/losser/elferinkseweg",
@@ -17501,7 +17501,7 @@
       "route": "bedrijventerreinen/maasdriel/de-kampen-iii",
       "rin": "990",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5864 / dekking 0.7621 tegen bedrijventerreinen/epe/kweekweg-vi; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5864 / dekking 0.7629 tegen bedrijventerreinen/epe/kweekweg-vi; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/maasdriel/de-kampen-iv",
@@ -17545,20 +17545,20 @@
       "eigen_feiten": 15,
       "woorden": 1655,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5763,
+      "hoogste_jaccard": 0.5794,
       "hoogste_dekking": 0.7918
     },
     {
       "route": "bedrijventerreinen/maasdriel/industriestraat",
       "rin": "1045",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6360 / dekking 0.7931 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5958 / dekking 0.7467 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/maasdriel/industrieterrein-hedel",
       "rin": "991",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5921 / dekking 0.7592 tegen bedrijventerreinen/haaksbergen/isidorushoeve-i; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5921 / dekking 0.7607 tegen bedrijventerreinen/haaksbergen/isidorushoeve-i; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/maasdriel/kronenburgpark",
@@ -17582,7 +17582,7 @@
       "route": "bedrijventerreinen/maasdriel/parallelweg-9",
       "rin": "140218",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5911 / dekking 0.8193 tegen bedrijventerreinen/maasdriel/de-kampen-iv; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5880 / dekking 0.7461 tegen bedrijventerreinen/castricum/heemstederweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/maasdriel/steigerboom",
@@ -17724,7 +17724,7 @@
       "route": "bedrijventerreinen/maashorst/hoogveld",
       "rin": "190180",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5888 / dekking 0.7531 tegen bedrijventerreinen/wierden/elsmoat-fase-i; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6105 / dekking 0.7593 tegen bedrijventerreinen/gilze-en-rijen/midden-brabant-poort; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/maashorst/hoogveld-zuid",
@@ -18075,13 +18075,13 @@
       "route": "bedrijventerreinen/medemblik/bedrijventerrein-andijk",
       "rin": "160000",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5996 / dekking 0.7748 tegen bedrijventerreinen/twenterand/kroezenhoek; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5835 / dekking 0.7748 tegen bedrijventerreinen/tiel/tiel-west; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/medemblik/de-kaag-oost",
       "rin": "1779",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5803 / dekking 0.7462 tegen bedrijventerreinen/den-helder/dirkx-admiraal; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5801 / dekking 0.7409 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/medemblik/overleek",
@@ -18105,7 +18105,7 @@
       "route": "bedrijventerreinen/medemblik/unda-maris-i",
       "rin": "160012",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5849 / dekking 0.7497 tegen bedrijventerreinen/medemblik/almere; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5849 / dekking 0.7563 tegen bedrijventerreinen/medemblik/almere; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/medemblik/westerspoor-spoorstraat",
@@ -18192,8 +18192,8 @@
       "eigen_feiten": 17,
       "woorden": 1632,
       "interne_links": 19,
-      "hoogste_jaccard": 0.5775,
-      "hoogste_dekking": 0.754
+      "hoogste_jaccard": 0.5434,
+      "hoogste_dekking": 0.7305
     },
     {
       "route": "bedrijventerreinen/meierijstad/dorshout",
@@ -18276,7 +18276,7 @@
       "woorden": 1254,
       "interne_links": 14,
       "hoogste_jaccard": 0.5405,
-      "hoogste_dekking": 0.723
+      "hoogste_dekking": 0.7296
     },
     {
       "route": "bedrijventerreinen/meierijstad/kerkendijk",
@@ -18332,7 +18332,7 @@
       "eigen_feiten": 18,
       "woorden": 1748,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5791,
+      "hoogste_jaccard": 0.5616,
       "hoogste_dekking": 0.7631
     },
     {
@@ -18518,7 +18518,7 @@
       "route": "bedrijventerreinen/middelburg/keetweg",
       "rin": "2571",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6028 / dekking 0.7750 tegen bedrijventerreinen/noord-beveland/haven-kats; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6028 / dekking 0.7882 tegen bedrijventerreinen/noord-beveland/haven-kats; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/middelburg/mortiere-i",
@@ -18549,7 +18549,7 @@
       "eigen_feiten": 15,
       "woorden": 1040,
       "interne_links": 6,
-      "hoogste_jaccard": 0.5767,
+      "hoogste_jaccard": 0.537,
       "hoogste_dekking": 0.7417
     },
     {
@@ -18562,7 +18562,7 @@
       "eigen_feiten": 16,
       "woorden": 1882,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5334,
+      "hoogste_jaccard": 0.5346,
       "hoogste_dekking": 0.7163
     },
     {
@@ -18576,7 +18576,7 @@
       "woorden": 1547,
       "interne_links": 10,
       "hoogste_jaccard": 0.4939,
-      "hoogste_dekking": 0.704
+      "hoogste_dekking": 0.7059
     },
     {
       "route": "bedrijventerreinen/midden-delfland/lotsweg",
@@ -19099,7 +19099,7 @@
       "woorden": 1440,
       "interne_links": 15,
       "hoogste_jaccard": 0.5774,
-      "hoogste_dekking": 0.7685
+      "hoogste_dekking": 0.7594
     },
     {
       "route": "bedrijventerreinen/moerdijk/havenkant",
@@ -19175,7 +19175,7 @@
       "woorden": 1764,
       "interne_links": 19,
       "hoogste_jaccard": 0.5776,
-      "hoogste_dekking": 0.7574
+      "hoogste_dekking": 0.7685
     },
     {
       "route": "bedrijventerreinen/moerdijk/vlietweg",
@@ -19249,7 +19249,7 @@
       "route": "bedrijventerreinen/molenlanden/giessenburg",
       "rin": "170508",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5886 / dekking 0.7464 tegen bedrijventerreinen/molenlanden/middenweg-de-vort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5820 / dekking 0.7592 tegen bedrijventerreinen/lansingerland/boterdorpseweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/molenlanden/haarweg",
@@ -19292,7 +19292,7 @@
       "eigen_feiten": 15,
       "woorden": 1492,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5423,
+      "hoogste_jaccard": 0.5442,
       "hoogste_dekking": 0.7448
     },
     {
@@ -19386,7 +19386,7 @@
       "eigen_feiten": 14,
       "woorden": 1749,
       "interne_links": 11,
-      "hoogste_jaccard": 0.579,
+      "hoogste_jaccard": 0.5511,
       "hoogste_dekking": 0.7612
     },
     {
@@ -19399,7 +19399,7 @@
       "eigen_feiten": 13,
       "woorden": 1716,
       "interne_links": 12,
-      "hoogste_jaccard": 0.58,
+      "hoogste_jaccard": 0.5676,
       "hoogste_dekking": 0.7496
     },
     {
@@ -19412,7 +19412,7 @@
       "route": "bedrijventerreinen/montferland/matjeskolk",
       "rin": "846",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6052 / dekking 0.7709 tegen bedrijventerreinen/zevenaar/giesbeek-incl-manageterrein; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6052 / dekking 0.7888 tegen bedrijventerreinen/zevenaar/giesbeek-incl-manageterrein; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/montferland/matjeskolk-uitbreiding",
@@ -19588,8 +19588,8 @@
       "eigen_feiten": 16,
       "woorden": 1645,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5773,
-      "hoogste_dekking": 0.7576
+      "hoogste_jaccard": 0.5729,
+      "hoogste_dekking": 0.7349
     },
     {
       "route": "bedrijventerreinen/nederweert/bedrijvenpark-pannenweg-west",
@@ -19614,7 +19614,7 @@
       "eigen_feiten": 16,
       "woorden": 1677,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5718,
+      "hoogste_jaccard": 0.5773,
       "hoogste_dekking": 0.7471
     },
     {
@@ -19723,7 +19723,7 @@
       "woorden": 1741,
       "interne_links": 13,
       "hoogste_jaccard": 0.5645,
-      "hoogste_dekking": 0.7378
+      "hoogste_dekking": 0.7454
     },
     {
       "route": "bedrijventerreinen/nieuwkoop/schoterhoek",
@@ -19754,8 +19754,8 @@
       "eigen_feiten": 15,
       "woorden": 1496,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5564,
-      "hoogste_dekking": 0.7446
+      "hoogste_jaccard": 0.5677,
+      "hoogste_dekking": 0.7492
     },
     {
       "route": "bedrijventerreinen/nijkerk/arkerpoort",
@@ -19781,7 +19781,7 @@
       "woorden": 1632,
       "interne_links": 13,
       "hoogste_jaccard": 0.5786,
-      "hoogste_dekking": 0.7662
+      "hoogste_dekking": 0.7511
     },
     {
       "route": "bedrijventerreinen/nijkerk/arkervaart-west",
@@ -19794,7 +19794,7 @@
       "woorden": 1343,
       "interne_links": 9,
       "hoogste_jaccard": 0.5643,
-      "hoogste_dekking": 0.7376
+      "hoogste_dekking": 0.7662
     },
     {
       "route": "bedrijventerreinen/nijkerk/bedrijvenpark-watergoor",
@@ -19874,14 +19874,14 @@
       "eigen_feiten": 15,
       "woorden": 1648,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5305,
+      "hoogste_jaccard": 0.5322,
       "hoogste_dekking": 0.7358
     },
     {
       "route": "bedrijventerreinen/nijmegen/brabantse-poort",
       "rin": "1078",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5866 / dekking 0.7483 tegen bedrijventerreinen/den-haag/hoornwijck-haagse-deel; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5866 / dekking 0.7503 tegen bedrijventerreinen/den-haag/hoornwijck-haagse-deel; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/nijmegen/de-grift",
@@ -20015,8 +20015,8 @@
       "eigen_feiten": 16,
       "woorden": 1790,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5499,
-      "hoogste_dekking": 0.7288
+      "hoogste_jaccard": 0.5797,
+      "hoogste_dekking": 0.7424
     },
     {
       "route": "bedrijventerreinen/nissewaard/halfweg-i",
@@ -20486,7 +20486,7 @@
       "woorden": 1446,
       "interne_links": 17,
       "hoogste_jaccard": 0.5389,
-      "hoogste_dekking": 0.7312
+      "hoogste_dekking": 0.7327
     },
     {
       "route": "bedrijventerreinen/noordenveld/de-westerd-1",
@@ -20595,7 +20595,7 @@
       "eigen_feiten": 18,
       "woorden": 1474,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5518,
+      "hoogste_jaccard": 0.5618,
       "hoogste_dekking": 0.7656
     },
     {
@@ -20707,7 +20707,7 @@
       "route": "bedrijventerreinen/noordoostpolder/industrieterrein-kraggenburg",
       "rin": "657",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6005 / dekking 0.7835 tegen bedrijventerreinen/noordoostpolder/bedrijventerrein-creilerpad-v-h-kavel-b61; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5909 / dekking 0.7496 tegen bedrijventerreinen/lelystad/middendreef; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/noordoostpolder/industrieterrein-luttelgeest",
@@ -20751,7 +20751,7 @@
       "eigen_feiten": 18,
       "woorden": 1629,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5674,
+      "hoogste_jaccard": 0.5785,
       "hoogste_dekking": 0.7602
     },
     {
@@ -20771,7 +20771,7 @@
       "woorden": 1599,
       "interne_links": 18,
       "hoogste_jaccard": 0.5379,
-      "hoogste_dekking": 0.7415
+      "hoogste_dekking": 0.7423
     },
     {
       "route": "bedrijventerreinen/noordoostpolder/nagelerweg-1-2",
@@ -20808,13 +20808,13 @@
       "route": "bedrijventerreinen/noordwijk/beeklaan",
       "rin": "170125",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5941 / dekking 0.7554 tegen bedrijventerreinen/leiden/hoge-morsweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5941 / dekking 0.7584 tegen bedrijventerreinen/leiden/hoge-morsweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/noordwijk/delfweg",
       "rin": "170591",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5842 / dekking 0.7544 tegen bedrijventerreinen/midden-delfland/oud-camp; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5888 / dekking 0.7585 tegen bedrijventerreinen/druten/drutense-waarden-buitendijks; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/noordwijk/estec-terrein",
@@ -20915,8 +20915,8 @@
       "eigen_feiten": 17,
       "woorden": 1625,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5624,
-      "hoogste_dekking": 0.7346
+      "hoogste_jaccard": 0.5782,
+      "hoogste_dekking": 0.7378
     },
     {
       "route": "bedrijventerreinen/nuenen-gerwen-en-nederwetten/eeneind-west",
@@ -20980,7 +20980,7 @@
       "route": "bedrijventerreinen/nunspeet/feithenhof",
       "rin": "1199",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5802 / dekking 0.7717 tegen bedrijventerreinen/oost-gelre/lichtenvoorde-de-kamp-de-kamp-1-2-3; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5865 / dekking 0.7764 tegen bedrijventerreinen/montferland/fluun-1-noord-stationsomgeving; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/nunspeet/kom-nunspeet",
@@ -20992,7 +20992,7 @@
       "route": "bedrijventerreinen/nunspeet/lepelingen",
       "rin": "1200",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5822 / dekking 0.7548 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5830 / dekking 0.7442 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/nunspeet/lepelingen-ii",
@@ -21024,7 +21024,7 @@
       "route": "bedrijventerreinen/nunspeet/plesmanlaan",
       "rin": "1201",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5824 / dekking 0.7493 tegen bedrijventerreinen/berkelland/bedrijventerrein-t-halt-rietmolen; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5824 / dekking 0.7595 tegen bedrijventerreinen/berkelland/bedrijventerrein-t-halt-rietmolen; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/oegstgeest/de-boeg",
@@ -21037,7 +21037,7 @@
       "woorden": 1735,
       "interne_links": 15,
       "hoogste_jaccard": 0.5733,
-      "hoogste_dekking": 0.7474
+      "hoogste_dekking": 0.7485
     },
     {
       "route": "bedrijventerreinen/oegstgeest/kamphuizerpolder-oegstgeest-flora",
@@ -21062,8 +21062,8 @@
       "eigen_feiten": 16,
       "woorden": 1850,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5323,
-      "hoogste_dekking": 0.7263
+      "hoogste_jaccard": 0.5332,
+      "hoogste_dekking": 0.7299
     },
     {
       "route": "bedrijventerreinen/oegstgeest/rhijnhofweg",
@@ -21183,7 +21183,7 @@
       "eigen_feiten": 17,
       "woorden": 1397,
       "interne_links": 9,
-      "hoogste_jaccard": 0.5266,
+      "hoogste_jaccard": 0.5268,
       "hoogste_dekking": 0.7511
     },
     {
@@ -21196,7 +21196,7 @@
       "route": "bedrijventerreinen/oisterwijk/laarakkers",
       "rin": "4343",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5807 / dekking 0.7578 tegen bedrijventerreinen/altena/bruine-kil-iii-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5807 / dekking 0.7602 tegen bedrijventerreinen/altena/bruine-kil-iii-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/oisterwijk/stokeind",
@@ -21503,8 +21503,8 @@
       "eigen_feiten": 13,
       "woorden": 1614,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5416,
-      "hoogste_dekking": 0.7288
+      "hoogste_jaccard": 0.5798,
+      "hoogste_dekking": 0.7353
     },
     {
       "route": "bedrijventerreinen/oldebroek/bedrijventerrein-stuivezand",
@@ -21516,7 +21516,7 @@
       "eigen_feiten": 14,
       "woorden": 1569,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5525,
+      "hoogste_jaccard": 0.5632,
       "hoogste_dekking": 0.7458
     },
     {
@@ -21536,19 +21536,19 @@
       "route": "bedrijventerreinen/oldebroek/engeland",
       "rin": "1087",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5830 / dekking 0.7407 tegen bedrijventerreinen/berkelland/schansekamp; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5830 / dekking 0.7415 tegen bedrijventerreinen/berkelland/schansekamp; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/oldebroek/mauritslaan",
       "rin": "1091",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5824 / dekking 0.7509 tegen bedrijventerreinen/berkelland/bedrijventerrein-t-halt-rietmolen; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5824 / dekking 0.7553 tegen bedrijventerreinen/berkelland/bedrijventerrein-t-halt-rietmolen; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/oldebroek/oude-dijk",
       "rin": "1089",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5808 / dekking 0.7439 tegen bedrijventerreinen/hollands-kroon/winkelerzand; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5808 / dekking 0.7565 tegen bedrijventerreinen/hollands-kroon/winkelerzand; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/oldebroek/voskuil-1979",
@@ -21831,7 +21831,7 @@
       "eigen_feiten": 15,
       "woorden": 1762,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5759,
+      "hoogste_jaccard": 0.58,
       "hoogste_dekking": 0.7691
     },
     {
@@ -21863,8 +21863,8 @@
       "eigen_feiten": 13,
       "woorden": 1665,
       "interne_links": 11,
-      "hoogste_jaccard": 0.58,
-      "hoogste_dekking": 0.752
+      "hoogste_jaccard": 0.554,
+      "hoogste_dekking": 0.7414
     },
     {
       "route": "bedrijventerreinen/oosterhout/beemdenbuurt",
@@ -21957,7 +21957,7 @@
       "eigen_feiten": 17,
       "woorden": 1724,
       "interne_links": 18,
-      "hoogste_jaccard": 0.5635,
+      "hoogste_jaccard": 0.5791,
       "hoogste_dekking": 0.7621
     },
     {
@@ -22105,7 +22105,7 @@
       "eigen_feiten": 15,
       "woorden": 1614,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5721,
+      "hoogste_jaccard": 0.5722,
       "hoogste_dekking": 0.7456
     },
     {
@@ -22503,8 +22503,8 @@
       "eigen_feiten": 17,
       "woorden": 1663,
       "interne_links": 20,
-      "hoogste_jaccard": 0.5632,
-      "hoogste_dekking": 0.737
+      "hoogste_jaccard": 0.5775,
+      "hoogste_dekking": 0.7395
     },
     {
       "route": "bedrijventerreinen/oude-ijsselstreek/akkermansweide",
@@ -22549,7 +22549,7 @@
       "woorden": 1360,
       "interne_links": 11,
       "hoogste_jaccard": 0.5682,
-      "hoogste_dekking": 0.7444
+      "hoogste_dekking": 0.7483
     },
     {
       "route": "bedrijventerreinen/oude-ijsselstreek/hofskamp-oost-2e-fase",
@@ -22586,7 +22586,7 @@
       "eigen_feiten": 15,
       "woorden": 1440,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5707,
+      "hoogste_jaccard": 0.5749,
       "hoogste_dekking": 0.7477
     },
     {
@@ -22769,7 +22769,7 @@
       "eigen_feiten": 14,
       "woorden": 1520,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5701,
+      "hoogste_jaccard": 0.5782,
       "hoogste_dekking": 0.7526
     },
     {
@@ -23158,7 +23158,7 @@
       "route": "bedrijventerreinen/putten/hoge-eng-fase-i",
       "rin": "1095",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5959 / dekking 0.7718 tegen bedrijventerreinen/putten/hoge-eng-fase-2; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5934 / dekking 0.7456 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/putten/keizerswoert",
@@ -23194,7 +23194,7 @@
       "eigen_feiten": 16,
       "woorden": 1618,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5663,
+      "hoogste_jaccard": 0.5749,
       "hoogste_dekking": 0.7547
     },
     {
@@ -23575,7 +23575,7 @@
       "woorden": 1387,
       "interne_links": 11,
       "hoogste_jaccard": 0.5784,
-      "hoogste_dekking": 0.7879
+      "hoogste_dekking": 0.7629
     },
     {
       "route": "bedrijventerreinen/renkum/groene-waarden",
@@ -23601,7 +23601,7 @@
       "woorden": 1705,
       "interne_links": 12,
       "hoogste_jaccard": 0.5656,
-      "hoogste_dekking": 0.7647
+      "hoogste_dekking": 0.7879
     },
     {
       "route": "bedrijventerreinen/renkum/parenco",
@@ -23631,7 +23631,7 @@
       "route": "bedrijventerreinen/renkum/veentjesbrug",
       "rin": "1098",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6035 / dekking 0.7743 tegen bedrijventerreinen/renkum/klingelbeekseweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5884 / dekking 0.7997 tegen bedrijventerreinen/renkum/de-hes-west; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/renkum/vogelweg",
@@ -23649,7 +23649,7 @@
       "eigen_feiten": 17,
       "woorden": 1393,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5746,
+      "hoogste_jaccard": 0.5777,
       "hoogste_dekking": 0.7451
     },
     {
@@ -23861,7 +23861,7 @@
       "woorden": 1533,
       "interne_links": 13,
       "hoogste_jaccard": 0.5652,
-      "hoogste_dekking": 0.7434
+      "hoogste_dekking": 0.7439
     },
     {
       "route": "bedrijventerreinen/ridderkerk/donkersloot-noord",
@@ -23904,8 +23904,8 @@
       "eigen_feiten": 16,
       "woorden": 1615,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5598,
-      "hoogste_dekking": 0.7348
+      "hoogste_jaccard": 0.571,
+      "hoogste_dekking": 0.7538
     },
     {
       "route": "bedrijventerreinen/ridderkerk/ridderpark",
@@ -24129,7 +24129,7 @@
       "woorden": 1606,
       "interne_links": 8,
       "hoogste_jaccard": 0.5239,
-      "hoogste_dekking": 0.7228
+      "hoogste_dekking": 0.7238
     },
     {
       "route": "bedrijventerreinen/roermond/boven-de-wolfskuil",
@@ -24547,8 +24547,8 @@
       "eigen_feiten": 15,
       "woorden": 1520,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5598,
-      "hoogste_dekking": 0.7579
+      "hoogste_jaccard": 0.5635,
+      "hoogste_dekking": 0.7592
     },
     {
       "route": "bedrijventerreinen/rotterdam/distripark-botlek",
@@ -24728,7 +24728,7 @@
       "route": "bedrijventerreinen/rotterdam/prinsenland",
       "rin": "170210",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5881 / dekking 0.7618 tegen bedrijventerreinen/delft/ypenburgse-poort; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5911 / dekking 0.7558 tegen bedrijventerreinen/albrandswaard/distripark-eemhaven; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/rotterdam/rdm",
@@ -24810,7 +24810,7 @@
       "eigen_feiten": 15,
       "woorden": 1798,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5759,
+      "hoogste_jaccard": 0.5688,
       "hoogste_dekking": 0.7706
     },
     {
@@ -24942,8 +24942,8 @@
       "eigen_feiten": 18,
       "woorden": 1757,
       "interne_links": 19,
-      "hoogste_jaccard": 0.5472,
-      "hoogste_dekking": 0.7288
+      "hoogste_jaccard": 0.5609,
+      "hoogste_dekking": 0.7389
     },
     {
       "route": "bedrijventerreinen/s-hertogenbosch/de-kruithoorn",
@@ -25019,8 +25019,8 @@
       "eigen_feiten": 18,
       "woorden": 1543,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5605,
-      "hoogste_dekking": 0.7376
+      "hoogste_jaccard": 0.5792,
+      "hoogste_dekking": 0.7378
     },
     {
       "route": "bedrijventerreinen/s-hertogenbosch/ertveld",
@@ -25089,7 +25089,7 @@
       "route": "bedrijventerreinen/s-hertogenbosch/orthenpoort",
       "rin": "4336",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5814 / dekking 0.7760 tegen bedrijventerreinen/s-hertogenbosch/de-vutter; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6051 / dekking 0.8077 tegen bedrijventerreinen/meierijstad/nieuwe-molenheide; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/s-hertogenbosch/rosmalense-plas",
@@ -25191,7 +25191,7 @@
       "route": "bedrijventerreinen/schagen/huisweid",
       "rin": "1625",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6069 / dekking 0.7967 tegen bedrijventerreinen/schagen/witte-paal; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5908 / dekking 0.7484 tegen bedrijventerreinen/hillegom/treslong; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/schagen/jeweldijk",
@@ -25228,7 +25228,7 @@
       "route": "bedrijventerreinen/schagen/trambaan",
       "rin": "1798",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6049 / dekking 0.7926 tegen bedrijventerreinen/schagen/de-groet-i; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5850 / dekking 0.7389 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/schagen/witte-paal",
@@ -25247,7 +25247,7 @@
       "route": "bedrijventerreinen/scherpenzeel/bedrijventerreinen",
       "rin": "1117",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5814 / dekking 0.7515 tegen bedrijventerreinen/scherpenzeel/hogekamp-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5896 / dekking 0.7535 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/scherpenzeel/bedrijventerrrein-stationsweg-scherpenzeel",
@@ -25417,7 +25417,7 @@
       "eigen_feiten": 15,
       "woorden": 1053,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5173,
+      "hoogste_jaccard": 0.5185,
       "hoogste_dekking": 0.7325
     },
     {
@@ -25905,7 +25905,7 @@
       "woorden": 1683,
       "interne_links": 12,
       "hoogste_jaccard": 0.5731,
-      "hoogste_dekking": 0.7507
+      "hoogste_dekking": 0.7546
     },
     {
       "route": "bedrijventerreinen/sluis/boerenhol-o",
@@ -25918,7 +25918,7 @@
       "woorden": 1346,
       "interne_links": 11,
       "hoogste_jaccard": 0.4652,
-      "hoogste_dekking": 0.6948
+      "hoogste_dekking": 0.7207
     },
     {
       "route": "bedrijventerreinen/sluis/brugse-vaart",
@@ -26062,7 +26062,7 @@
       "eigen_feiten": 14,
       "woorden": 1061,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5417,
+      "hoogste_jaccard": 0.5767,
       "hoogste_dekking": 0.7933
     },
     {
@@ -26151,7 +26151,7 @@
       "route": "bedrijventerreinen/soest/centurionbaan",
       "rin": "26201002",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5822 / dekking 0.7628 tegen bedrijventerreinen/hardenberg/katingerveld; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5822 / dekking 0.7681 tegen bedrijventerreinen/hardenberg/katingerveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/soest/soestdijkse-grachten",
@@ -26411,7 +26411,7 @@
       "eigen_feiten": 15,
       "woorden": 1667,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5636,
+      "hoogste_jaccard": 0.5682,
       "hoogste_dekking": 0.7549
     },
     {
@@ -26525,7 +26525,7 @@
       "eigen_feiten": 16,
       "woorden": 1819,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5712,
+      "hoogste_jaccard": 0.5713,
       "hoogste_dekking": 0.7665
     },
     {
@@ -26558,7 +26558,7 @@
       "woorden": 1693,
       "interne_links": 15,
       "hoogste_jaccard": 0.5776,
-      "hoogste_dekking": 0.7712
+      "hoogste_dekking": 0.7619
     },
     {
       "route": "bedrijventerreinen/steenbergen/franseweg",
@@ -26576,7 +26576,7 @@
       "route": "bedrijventerreinen/steenbergen/molenkreek",
       "rin": "4613",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5995 / dekking 0.7616 tegen bedrijventerreinen/waalre/voldijn-1971; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5995 / dekking 0.7718 tegen bedrijventerreinen/waalre/voldijn-1971; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/steenbergen/molenkreek-ii",
@@ -26646,8 +26646,8 @@
       "eigen_feiten": 16,
       "woorden": 1549,
       "interne_links": 19,
-      "hoogste_jaccard": 0.5724,
-      "hoogste_dekking": 0.7709
+      "hoogste_jaccard": 0.5581,
+      "hoogste_dekking": 0.7417
     },
     {
       "route": "bedrijventerreinen/steenwijkerland/de-weyert",
@@ -26780,7 +26780,7 @@
       "route": "bedrijventerreinen/steenwijkerland/novac-terrein",
       "rin": "130026",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5814 / dekking 0.7542 tegen bedrijventerreinen/steenwijkerland/hooidijk; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6610 / dekking 0.8033 tegen bedrijventerreinen/steenwijkerland/concrelitlocatie; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/steenwijkerland/oostermeentherand",
@@ -26792,7 +26792,7 @@
       "eigen_feiten": 17,
       "woorden": 1731,
       "interne_links": 18,
-      "hoogste_jaccard": 0.5638,
+      "hoogste_jaccard": 0.5724,
       "hoogste_dekking": 0.774
     },
     {
@@ -26848,8 +26848,8 @@
       "eigen_feiten": 17,
       "woorden": 1724,
       "interne_links": 19,
-      "hoogste_jaccard": 0.5406,
-      "hoogste_dekking": 0.725
+      "hoogste_jaccard": 0.5412,
+      "hoogste_dekking": 0.7417
     },
     {
       "route": "bedrijventerreinen/steenwijkerland/woldmeentherand",
@@ -27050,7 +27050,7 @@
       "eigen_feiten": 13,
       "woorden": 1139,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5258,
+      "hoogste_jaccard": 0.5544,
       "hoogste_dekking": 0.7441
     },
     {
@@ -27133,7 +27133,7 @@
       "eigen_feiten": 11,
       "woorden": 1114,
       "interne_links": 14,
-      "hoogste_jaccard": 0.4797,
+      "hoogste_jaccard": 0.5,
       "hoogste_dekking": 0.7238
     },
     {
@@ -27146,8 +27146,8 @@
       "eigen_feiten": 13,
       "woorden": 1065,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5789,
-      "hoogste_dekking": 0.7994
+      "hoogste_jaccard": 0.5533,
+      "hoogste_dekking": 0.7424
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/de-klokslag",
@@ -27243,7 +27243,7 @@
       "woorden": 1398,
       "interne_links": 15,
       "hoogste_jaccard": 0.5626,
-      "hoogste_dekking": 0.7494
+      "hoogste_dekking": 0.7768
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/de-welle-i",
@@ -27269,7 +27269,7 @@
       "woorden": 1578,
       "interne_links": 15,
       "hoogste_jaccard": 0.5579,
-      "hoogste_dekking": 0.7624
+      "hoogste_dekking": 0.7994
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/de-welle-ii-uitbreiding",
@@ -27301,7 +27301,7 @@
       "route": "bedrijventerreinen/sudwest-fryslan/de-wymerts",
       "rin": "281",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6005 / dekking 0.7768 tegen bedrijventerreinen/tytsjerksteradiel/bedrijventerrein-noord; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5879 / dekking 0.7933 tegen bedrijventerreinen/sudwest-fryslan/de-joodyk; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/draeisleat",
@@ -27313,7 +27313,7 @@
       "route": "bedrijventerreinen/sudwest-fryslan/epemastins",
       "rin": "4093",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6147 / dekking 0.7976 tegen bedrijventerreinen/sudwest-fryslan/rondweg-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6229 / dekking 0.7896 tegen bedrijventerreinen/sudwest-fryslan/de-joodyk; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/fabrykswei",
@@ -27416,7 +27416,7 @@
       "route": "bedrijventerreinen/sudwest-fryslan/jacobidyk",
       "rin": "2722",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5874 / dekking 0.8012 tegen bedrijventerreinen/sudwest-fryslan/rondweg-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6656 / dekking 0.8072 tegen bedrijventerreinen/sudwest-fryslan/de-joodyk; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/johan-friso-bedrijvenpark",
@@ -27428,14 +27428,14 @@
       "eigen_feiten": 12,
       "woorden": 1274,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5353,
-      "hoogste_dekking": 0.7471
+      "hoogste_jaccard": 0.5618,
+      "hoogste_dekking": 0.7906
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/krommesloot",
       "rin": "4078",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5862 / dekking 0.7952 tegen bedrijventerreinen/sudwest-fryslan/rondweg-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6573 / dekking 0.8012 tegen bedrijventerreinen/sudwest-fryslan/de-joodyk; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/legedyk",
@@ -27453,7 +27453,7 @@
       "eigen_feiten": 13,
       "woorden": 1146,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5383,
+      "hoogste_jaccard": 0.5789,
       "hoogste_dekking": 0.7621
     },
     {
@@ -27524,7 +27524,7 @@
       "route": "bedrijventerreinen/sudwest-fryslan/tramstrjitte",
       "rin": "2721",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6184 / dekking 0.8061 tegen bedrijventerreinen/sudwest-fryslan/rondweg-oost; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6361 / dekking 0.7909 tegen bedrijventerreinen/sudwest-fryslan/de-joodyk; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/sudwest-fryslan/trekdyk",
@@ -27567,8 +27567,8 @@
       "eigen_feiten": 15,
       "woorden": 1101,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5591,
-      "hoogste_dekking": 0.7365
+      "hoogste_jaccard": 0.5626,
+      "hoogste_dekking": 0.7417
     },
     {
       "route": "bedrijventerreinen/terneuzen/axelse-sassing",
@@ -27756,7 +27756,7 @@
       "route": "bedrijventerreinen/terneuzen/pottenbakkerstraat",
       "rin": "2790",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6127 / dekking 0.7798 tegen bedrijventerreinen/terneuzen/langeweg-2828; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5883 / dekking 0.7798 tegen bedrijventerreinen/schouwen-duiveland/oosterschelde-jachtwerf; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/terneuzen/ravelijnstraat",
@@ -27899,8 +27899,8 @@
       "eigen_feiten": 16,
       "woorden": 1590,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5542,
-      "hoogste_dekking": 0.7541
+      "hoogste_jaccard": 0.5741,
+      "hoogste_dekking": 0.7579
     },
     {
       "route": "bedrijventerreinen/texel/de-mars",
@@ -27919,7 +27919,7 @@
       "route": "bedrijventerreinen/texel/den-burg-noord",
       "rin": "1745",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5938 / dekking 0.7540 tegen bedrijventerreinen/texel/de-koog-texel; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5827 / dekking 0.7402 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/texel/nioz-haven",
@@ -27938,7 +27938,7 @@
       "route": "bedrijventerreinen/texel/oosterend",
       "rin": "1749",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5815 / dekking 0.7482 tegen bedrijventerreinen/goeree-overflakkee/molenweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5815 / dekking 0.7553 tegen bedrijventerreinen/goeree-overflakkee/molenweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/texel/oudeschild",
@@ -28022,13 +28022,13 @@
       "woorden": 1618,
       "interne_links": 14,
       "hoogste_jaccard": 0.5791,
-      "hoogste_dekking": 0.7507
+      "hoogste_dekking": 0.7546
     },
     {
       "route": "bedrijventerreinen/teylingen/industriekade",
       "rin": "170612",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5802 / dekking 0.7894 tegen bedrijventerreinen/zevenaar/halve-maan-2; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5959 / dekking 0.7533 tegen bedrijventerreinen/castricum/heemstederweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/teylingen/jagtlust",
@@ -28230,7 +28230,7 @@
       "eigen_feiten": 13,
       "woorden": 1856,
       "interne_links": 18,
-      "hoogste_jaccard": 0.5491,
+      "hoogste_jaccard": 0.5624,
       "hoogste_dekking": 0.7434
     },
     {
@@ -28445,7 +28445,7 @@
       "woorden": 1751,
       "interne_links": 17,
       "hoogste_jaccard": 0.5658,
-      "hoogste_dekking": 0.7757
+      "hoogste_dekking": 0.7829
     },
     {
       "route": "bedrijventerreinen/tilburg/quirijnstok",
@@ -28694,8 +28694,8 @@
       "eigen_feiten": 17,
       "woorden": 1697,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5691,
-      "hoogste_dekking": 0.7538
+      "hoogste_jaccard": 0.5709,
+      "hoogste_dekking": 0.7606
     },
     {
       "route": "bedrijventerreinen/twenterand/linderflier",
@@ -29335,7 +29335,7 @@
       "eigen_feiten": 17,
       "woorden": 1805,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5619,
+      "hoogste_jaccard": 0.562,
       "hoogste_dekking": 0.755
     },
     {
@@ -29419,7 +29419,7 @@
       "route": "bedrijventerreinen/vaals/selzerbeek",
       "rin": "203922",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5934 / dekking 0.7562 tegen bedrijventerreinen/krimpenerwaard/zaag; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5802 / dekking 0.7546 tegen bedrijventerreinen/enschede/deventerpoort; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/valkenburg-aan-de-geul/de-valkenberg",
@@ -29438,7 +29438,7 @@
       "woorden": 1399,
       "interne_links": 9,
       "hoogste_jaccard": 0.5777,
-      "hoogste_dekking": 0.753
+      "hoogste_dekking": 0.747
     },
     {
       "route": "bedrijventerreinen/valkenswaard/dommelen",
@@ -29463,7 +29463,7 @@
       "woorden": 1596,
       "interne_links": 10,
       "hoogste_jaccard": 0.5735,
-      "hoogste_dekking": 0.7455
+      "hoogste_dekking": 0.753
     },
     {
       "route": "bedrijventerreinen/valkenswaard/van-linschotenstraat",
@@ -29482,7 +29482,7 @@
       "woorden": 1802,
       "interne_links": 16,
       "hoogste_jaccard": 0.5618,
-      "hoogste_dekking": 0.7412
+      "hoogste_dekking": 0.7431
     },
     {
       "route": "bedrijventerreinen/veendam/beneden-verlaat",
@@ -29626,7 +29626,7 @@
       "eigen_feiten": 16,
       "woorden": 1506,
       "interne_links": 12,
-      "hoogste_jaccard": 0.5361,
+      "hoogste_jaccard": 0.5374,
       "hoogste_dekking": 0.7293
     },
     {
@@ -29684,7 +29684,7 @@
       "woorden": 1303,
       "interne_links": 16,
       "hoogste_jaccard": 0.5758,
-      "hoogste_dekking": 0.7864
+      "hoogste_dekking": 0.7476
     },
     {
       "route": "bedrijventerreinen/veere/molenweg",
@@ -29721,7 +29721,7 @@
       "eigen_feiten": 15,
       "woorden": 1304,
       "interne_links": 16,
-      "hoogste_jaccard": 0.5239,
+      "hoogste_jaccard": 0.5468,
       "hoogste_dekking": 0.7585
     },
     {
@@ -29886,7 +29886,7 @@
       "eigen_feiten": 17,
       "woorden": 1905,
       "interne_links": 17,
-      "hoogste_jaccard": 0.559,
+      "hoogste_jaccard": 0.5733,
       "hoogste_dekking": 0.7788
     },
     {
@@ -29925,7 +29925,7 @@
       "woorden": 2023,
       "interne_links": 18,
       "hoogste_jaccard": 0.5779,
-      "hoogste_dekking": 0.7582
+      "hoogste_dekking": 0.7628
     },
     {
       "route": "bedrijventerreinen/velsen/haringhaven-en-vissershaven-e-o-niet-kadegebonden",
@@ -30425,7 +30425,7 @@
       "eigen_feiten": 17,
       "woorden": 1712,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5623,
+      "hoogste_jaccard": 0.5779,
       "hoogste_dekking": 0.7553
     },
     {
@@ -30560,7 +30560,7 @@
       "eigen_feiten": 17,
       "woorden": 1555,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5578,
+      "hoogste_jaccard": 0.563,
       "hoogste_dekking": 0.7531
     },
     {
@@ -30624,7 +30624,7 @@
       "woorden": 1668,
       "interne_links": 15,
       "hoogste_jaccard": 0.5774,
-      "hoogste_dekking": 0.7726
+      "hoogste_dekking": 0.7479
     },
     {
       "route": "bedrijventerreinen/vlaardingen/hoogstad",
@@ -30656,7 +30656,7 @@
       "woorden": 2059,
       "interne_links": 18,
       "hoogste_jaccard": 0.5509,
-      "hoogste_dekking": 0.765
+      "hoogste_dekking": 0.7726
     },
     {
       "route": "bedrijventerreinen/vlaardingen/vergulde-hand-west",
@@ -30865,7 +30865,7 @@
       "woorden": 1676,
       "interne_links": 9,
       "hoogste_jaccard": 0.5602,
-      "hoogste_dekking": 0.7403
+      "hoogste_dekking": 0.7421
     },
     {
       "route": "bedrijventerreinen/vught/de-baarzen-1970",
@@ -30877,7 +30877,7 @@
       "eigen_feiten": 17,
       "woorden": 1583,
       "interne_links": 10,
-      "hoogste_jaccard": 0.5733,
+      "hoogste_jaccard": 0.5787,
       "hoogste_dekking": 0.7586
     },
     {
@@ -31430,7 +31430,7 @@
       "eigen_feiten": 18,
       "woorden": 1636,
       "interne_links": 18,
-      "hoogste_jaccard": 0.5521,
+      "hoogste_jaccard": 0.5682,
       "hoogste_dekking": 0.7636
     },
     {
@@ -31572,7 +31572,7 @@
       "woorden": 1541,
       "interne_links": 15,
       "hoogste_jaccard": 0.571,
-      "hoogste_dekking": 0.7679
+      "hoogste_dekking": 0.7652
     },
     {
       "route": "bedrijventerreinen/wageningen/business-en-science-park-agro-business-park-1",
@@ -31623,7 +31623,7 @@
       "woorden": 1653,
       "interne_links": 14,
       "hoogste_jaccard": 0.5616,
-      "hoogste_dekking": 0.7479
+      "hoogste_dekking": 0.757
     },
     {
       "route": "bedrijventerreinen/wageningen/nudepark-2",
@@ -31945,8 +31945,8 @@
       "eigen_feiten": 14,
       "woorden": 1510,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5055,
-      "hoogste_dekking": 0.7193
+      "hoogste_jaccard": 0.5575,
+      "hoogste_dekking": 0.7231
     },
     {
       "route": "bedrijventerreinen/west-betuwe/oude-waag",
@@ -32078,8 +32078,8 @@
       "eigen_feiten": 15,
       "woorden": 1574,
       "interne_links": 14,
-      "hoogste_jaccard": 0.547,
-      "hoogste_dekking": 0.734
+      "hoogste_jaccard": 0.58,
+      "hoogste_dekking": 0.752
     },
     {
       "route": "bedrijventerreinen/west-betuwe/zeiving-zuid",
@@ -32250,14 +32250,14 @@
       "eigen_feiten": 15,
       "woorden": 1217,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5791,
-      "hoogste_dekking": 0.8064
+      "hoogste_jaccard": 0.5331,
+      "hoogste_dekking": 0.7487
     },
     {
       "route": "bedrijventerreinen/westerkwartier/industrie-terrein-aduard",
       "rin": "251",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5801 / dekking 0.7621 tegen bedrijventerreinen/westerkwartier/marumerlage; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5801 / dekking 0.7686 tegen bedrijventerreinen/westerkwartier/marumerlage; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westerkwartier/industriepark-leek",
@@ -32270,7 +32270,7 @@
       "woorden": 1672,
       "interne_links": 18,
       "hoogste_jaccard": 0.5315,
-      "hoogste_dekking": 0.7457
+      "hoogste_dekking": 0.7461
     },
     {
       "route": "bedrijventerreinen/westerkwartier/kokswijk",
@@ -32308,7 +32308,7 @@
       "route": "bedrijventerreinen/westerkwartier/marum-de-hoek",
       "rin": "3795",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5962 / dekking 0.7816 tegen bedrijventerreinen/westerkwartier/marumerlage; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5962 / dekking 0.7832 tegen bedrijventerreinen/westerkwartier/marumerlage; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westerkwartier/marumerlage",
@@ -32320,8 +32320,8 @@
       "eigen_feiten": 16,
       "woorden": 1266,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5416,
-      "hoogste_dekking": 0.7411
+      "hoogste_jaccard": 0.5791,
+      "hoogste_dekking": 0.7496
     },
     {
       "route": "bedrijventerreinen/westerkwartier/mokkenburg-i",
@@ -32346,7 +32346,7 @@
       "woorden": 1738,
       "interne_links": 18,
       "hoogste_jaccard": 0.5246,
-      "hoogste_dekking": 0.7279
+      "hoogste_dekking": 0.7952
     },
     {
       "route": "bedrijventerreinen/westerkwartier/noorderringweg",
@@ -32371,13 +32371,13 @@
       "route": "bedrijventerreinen/westerkwartier/oldehove-noord",
       "rin": "257",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5898 / dekking 0.7519 tegen bedrijventerreinen/westerkwartier/rietlanden-i; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6358 / dekking 0.8351 tegen bedrijventerreinen/westerkwartier/grijpskerk-zz; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westerkwartier/oldehove-oost",
       "rin": "256",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5877 / dekking 0.7624 tegen bedrijventerreinen/westerkwartier/rietlanden-i; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6786 / dekking 0.8480 tegen bedrijventerreinen/westerkwartier/grijpskerk-zz; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westerkwartier/park-west-i",
@@ -32429,7 +32429,7 @@
       "woorden": 1490,
       "interne_links": 15,
       "hoogste_jaccard": 0.5463,
-      "hoogste_dekking": 0.7576
+      "hoogste_dekking": 0.7651
     },
     {
       "route": "bedrijventerreinen/westerkwartier/terrein-noorderweg",
@@ -32442,7 +32442,7 @@
       "woorden": 1661,
       "interne_links": 15,
       "hoogste_jaccard": 0.5557,
-      "hoogste_dekking": 0.7454
+      "hoogste_dekking": 0.8064
     },
     {
       "route": "bedrijventerreinen/westerveld/de-valderse",
@@ -32557,7 +32557,7 @@
       "woorden": 1410,
       "interne_links": 15,
       "hoogste_jaccard": 0.5775,
-      "hoogste_dekking": 0.7617
+      "hoogste_dekking": 0.7454
     },
     {
       "route": "bedrijventerreinen/westerwolde/bedrijventerrein-weite",
@@ -32601,8 +32601,8 @@
       "eigen_feiten": 17,
       "woorden": 1557,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5686,
-      "hoogste_dekking": 0.7488
+      "hoogste_jaccard": 0.5706,
+      "hoogste_dekking": 0.7617
     },
     {
       "route": "bedrijventerreinen/westerwolde/simdorf",
@@ -32717,7 +32717,7 @@
       "woorden": 1730,
       "interne_links": 15,
       "hoogste_jaccard": 0.5748,
-      "hoogste_dekking": 0.7471
+      "hoogste_dekking": 0.7523
     },
     {
       "route": "bedrijventerreinen/westland/de-planeten",
@@ -32761,7 +32761,7 @@
       "route": "bedrijventerreinen/westland/galgeweg",
       "rin": "170085",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5804 / dekking 0.7454 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5804 / dekking 0.7538 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westland/handelscentrum-westerlee",
@@ -32830,13 +32830,13 @@
       "route": "bedrijventerreinen/westland/rijnvaart",
       "rin": "170086",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5852 / dekking 0.7448 tegen bedrijventerreinen/enschede/het-sander; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5802 / dekking 0.7448 tegen bedrijventerreinen/castricum/heemstederweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westland/suydervelt",
       "rin": "170634",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5830 / dekking 0.7459 tegen bedrijventerreinen/leiden/hoge-morsweg; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5830 / dekking 0.7531 tegen bedrijventerreinen/leiden/hoge-morsweg; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/westland/teylingen",
@@ -33052,7 +33052,7 @@
       "eigen_feiten": 17,
       "woorden": 1615,
       "interne_links": 17,
-      "hoogste_jaccard": 0.5589,
+      "hoogste_jaccard": 0.563,
       "hoogste_dekking": 0.7546
     },
     {
@@ -33092,7 +33092,7 @@
       "woorden": 1373,
       "interne_links": 11,
       "hoogste_jaccard": 0.5437,
-      "hoogste_dekking": 0.7249
+      "hoogste_dekking": 0.7269
     },
     {
       "route": "bedrijventerreinen/wierden/kluinveen",
@@ -33130,7 +33130,7 @@
       "route": "bedrijventerreinen/wijchen/breekwagen",
       "rin": "1176",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5878 / dekking 0.7721 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6074 / dekking 0.7741 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/wijchen/kraanvogel",
@@ -33277,7 +33277,7 @@
       "woorden": 1025,
       "interne_links": 10,
       "hoogste_jaccard": 0.5095,
-      "hoogste_dekking": 0.7228
+      "hoogste_dekking": 0.7523
     },
     {
       "route": "bedrijventerreinen/winterswijk/bedrijvenpark-arrisveld",
@@ -33296,7 +33296,7 @@
       "route": "bedrijventerreinen/winterswijk/dennenoord",
       "rin": "140051",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5863 / dekking 0.7684 tegen bedrijventerreinen/winterswijk/europark-handelscentrum; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5942 / dekking 0.7648 tegen bedrijventerreinen/tiel/tiel-west; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/winterswijk/europark-handelscentrum",
@@ -33308,7 +33308,7 @@
       "eigen_feiten": 15,
       "woorden": 1877,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5638,
+      "hoogste_jaccard": 0.5714,
       "hoogste_dekking": 0.7576
     },
     {
@@ -33334,7 +33334,7 @@
       "eigen_feiten": 15,
       "woorden": 1648,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5575,
+      "hoogste_jaccard": 0.563,
       "hoogste_dekking": 0.7594
     },
     {
@@ -33397,7 +33397,7 @@
       "route": "bedrijventerreinen/woerden/breeveld",
       "rin": "4671",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5863 / dekking 0.7710 tegen bedrijventerreinen/renswoude/de-hooge-hoek; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5882 / dekking 0.7645 tegen bedrijventerreinen/gemert-bakel/bolle-akker; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/woerden/de-putkop",
@@ -33542,8 +33542,8 @@
       "eigen_feiten": 17,
       "woorden": 1490,
       "interne_links": 9,
-      "hoogste_jaccard": 0.5509,
-      "hoogste_dekking": 0.7315
+      "hoogste_jaccard": 0.5525,
+      "hoogste_dekking": 0.7356
     },
     {
       "route": "bedrijventerreinen/woudenberg/parallelweg",
@@ -33636,7 +33636,7 @@
       "route": "bedrijventerreinen/zaanstad/kogerveld-noord",
       "rin": "706177",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6008 / dekking 0.7885 tegen bedrijventerreinen/zwartewaterland/zomerdijk; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6478 / dekking 0.8057 tegen bedrijventerreinen/zaanstad/stationsstraat-koog; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/zaanstad/krommenie-oost-incl-noordervaartdijk",
@@ -33760,7 +33760,7 @@
       "eigen_feiten": 14,
       "woorden": 1759,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5737,
+      "hoogste_jaccard": 0.579,
       "hoogste_dekking": 0.7595
     },
     {
@@ -33786,7 +33786,7 @@
       "eigen_feiten": 15,
       "woorden": 1797,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5697,
+      "hoogste_jaccard": 0.5751,
       "hoogste_dekking": 0.7542
     },
     {
@@ -33806,7 +33806,7 @@
       "route": "bedrijventerreinen/zaltbommel/de-hoef",
       "rin": "1021",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6103 / dekking 0.7681 tegen bedrijventerreinen/maasdriel/hogewaard; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5823 / dekking 0.7572 tegen bedrijventerreinen/berg-en-dal/molenveld; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/zaltbommel/de-neswaarden",
@@ -33850,7 +33850,7 @@
       "woorden": 1643,
       "interne_links": 15,
       "hoogste_jaccard": 0.5753,
-      "hoogste_dekking": 0.761
+      "hoogste_dekking": 0.7735
     },
     {
       "route": "bedrijventerreinen/zaltbommel/de-wildeman-1-veilingweg",
@@ -33918,7 +33918,7 @@
       "eigen_feiten": 17,
       "woorden": 1716,
       "interne_links": 11,
-      "hoogste_jaccard": 0.5671,
+      "hoogste_jaccard": 0.5685,
       "hoogste_dekking": 0.7431
     },
     {
@@ -34232,7 +34232,7 @@
       "eigen_feiten": 12,
       "woorden": 1823,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5594,
+      "hoogste_jaccard": 0.5792,
       "hoogste_dekking": 0.7672
     },
     {
@@ -34308,7 +34308,7 @@
       "eigen_feiten": 15,
       "woorden": 1604,
       "interne_links": 13,
-      "hoogste_jaccard": 0.5722,
+      "hoogste_jaccard": 0.5796,
       "hoogste_dekking": 0.7461
     },
     {
@@ -34327,7 +34327,7 @@
       "eigen_feiten": 15,
       "woorden": 1708,
       "interne_links": 14,
-      "hoogste_jaccard": 0.5471,
+      "hoogste_jaccard": 0.5502,
       "hoogste_dekking": 0.738
     },
     {
@@ -34340,7 +34340,7 @@
       "route": "bedrijventerreinen/zoetermeer/rokkeveen-oost",
       "rin": "170285",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5820 / dekking 0.7530 tegen bedrijventerreinen/midden-delfland/oud-camp; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5820 / dekking 0.7538 tegen bedrijventerreinen/midden-delfland/oud-camp; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/zoetermeer/zoeterhage",
@@ -34403,7 +34403,7 @@
       "eigen_feiten": 16,
       "woorden": 1725,
       "interne_links": 15,
-      "hoogste_jaccard": 0.5767,
+      "hoogste_jaccard": 0.5776,
       "hoogste_dekking": 0.7588
     },
     {
@@ -34481,7 +34481,7 @@
       "route": "bedrijventerreinen/zuidplas/moerkapelle",
       "rin": "170446",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.6414 / dekking 0.7871 tegen bedrijventerreinen/zuidplas/de-vijf-boeken; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.6000 / dekking 0.7598 tegen bedrijventerreinen/molenlanden/polderweg-oost; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/zuidplas/nijverheidscentrum",
@@ -34570,7 +34570,7 @@
       "woorden": 1530,
       "interne_links": 10,
       "hoogste_jaccard": 0.5652,
-      "hoogste_dekking": 0.7402
+      "hoogste_dekking": 0.7697
     },
     {
       "route": "bedrijventerreinen/zundert/molenzicht",
@@ -34620,7 +34620,7 @@
       "route": "bedrijventerreinen/zutphen/revelhorst-i",
       "rin": "1197",
       "staat": "PENDING",
-      "waarom": "overlap jaccard 0.5845 / dekking 0.7589 tegen bedrijventerreinen/twenterand/kroezenhoek; drempel 0.58 / 0.82 (ronde 1)"
+      "waarom": "overlap jaccard 0.5818 / dekking 0.7589 tegen bedrijventerreinen/tiel/tiel-west; drempel 0.58 / 0.82 (ronde 1)"
     },
     {
       "route": "bedrijventerreinen/zutphen/revelhorst-ii",
@@ -34818,7 +34818,7 @@
       "woorden": 1852,
       "interne_links": 17,
       "hoogste_jaccard": 0.572,
-      "hoogste_dekking": 0.7594
+      "hoogste_dekking": 0.7679
     },
     {
       "route": "bedrijventerreinen/zwijndrecht/groote-lindt",
