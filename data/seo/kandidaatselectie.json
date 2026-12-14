@@ -12,7 +12,7 @@
   "_bevroren_waarom": "STOND OP TRUE TOT 8 DECEMBER 2026 en is opgeheven. De bevriezing was de noodgreep tegen zelfvergelijking: een gepubliceerde pagina keurde zichzelf af omdat zij in het corpus zat. Sinds eigenPaginas() in scripts/seo/pseo/overlap.mjs de eigen canonieke url uitsluit bij P2, P3 en P6, is die noodgreep niet meer nodig — en §6 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md verbiedt haar met zoveel woorden: \"Gebruik _bevroren niet als permanente vrijstelling van inhoudelijke kwaliteitscontrole.\" Elke ketenrun beoordeelt nu elke kandidaat opnieuw, inclusief de gepubliceerde; valt er een om, dan staat hij als HERBEOORDELING_VEREIST in dit bestand.",
   "_invoer": "1133",
   "_invoer_waarom": "het aantal beoordeelde kandidaten, als leesbaar kenmerk. Het is GEEN vingerafdruk meer: of er wordt geschreven, hangt af van de UITKOMST van de poorten en niet van dit getal. Zie het blok bij uitkomstVan() in scripts/seo/kies-kandidaten.mjs.",
-  "_gemeten_op": "2026-12-09",
+  "_gemeten_op": "2026-12-14",
   "gemeten": {
     "kandidaten": 1133,
     "gekozen": 14,
@@ -2644,7 +2644,7 @@
       "route": "regios/drenthe",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): URL_BESTAAT met /regios/drenthe; ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/drenthe",
       "haalt_alle_poorten": false
     },
     {
@@ -2819,7 +2819,7 @@
       "route": "regios/flevoland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): URL_BESTAAT met /regios/flevoland; ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/flevoland",
       "haalt_alle_poorten": false
     },
     {
@@ -2910,7 +2910,7 @@
       "route": "regios/fryslan",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): URL_BESTAAT met /regios/fryslan; ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/fryslan",
       "haalt_alle_poorten": false
     },
     {
@@ -3169,7 +3169,7 @@
       "route": "regios/gelderland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): URL_BESTAAT met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 1 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/gelderland",
       "haalt_alle_poorten": false
     },
     {
@@ -3890,7 +3890,7 @@
       "route": "regios/groningen",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; URL_BESTAAT met /regios/groningen; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/groningen",
       "haalt_alle_poorten": false
     },
     {
@@ -4037,7 +4037,7 @@
       "route": "regios/limburg",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; URL_BESTAAT met /regios/limburg; ZELFDE_KERNSIGNAAL met /regios/noord-brabant en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/limburg",
       "haalt_alle_poorten": false
     },
     {
@@ -4478,7 +4478,7 @@
       "route": "regios/noord-brabant",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; URL_BESTAAT met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 1 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/noord-brabant",
       "haalt_alle_poorten": false
     },
     {
@@ -5269,7 +5269,7 @@
       "route": "regios/noord-holland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; URL_BESTAAT met /regios/noord-holland en 1 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/noord-holland",
       "haalt_alle_poorten": false
     },
     {
@@ -5892,7 +5892,7 @@
       "route": "regios/overijssel",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 4 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 1 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/overijssel",
       "haalt_alle_poorten": false
     },
     {
@@ -6249,7 +6249,7 @@
       "route": "regios/utrecht",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/utrecht",
       "haalt_alle_poorten": false
     },
     {
@@ -6620,7 +6620,7 @@
       "route": "regios/zeeland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/zeeland",
       "haalt_alle_poorten": false
     },
     {
@@ -6809,7 +6809,7 @@
       "route": "regios/zuid-holland",
       "familie": "provincie",
       "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 5 botsing(en): ZELFDE_KERNSIGNAAL met /regios/gelderland; ZELFDE_KERNSIGNAAL met /regios/noord-brabant; ZELFDE_KERNSIGNAAL met /regios/noord-holland en 2 meer",
+      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /regios/zuid-holland",
       "haalt_alle_poorten": false
     },
     {
