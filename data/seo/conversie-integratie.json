@@ -24043,7 +24043,7 @@
    "rapportagetype": "laadpleinanalyse",
    "aan": true,
    "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
+   "naar": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
    "tekst": "Vraag de laadpleinanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 1
@@ -24054,7 +24054,7 @@
    "rapportagetype": "bedrijventerreinrapportage",
    "aan": true,
    "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fbedrijventerreinen&p=gebiedsadvies&type=bedrijventerrein&intentie=bedrijventerreinen%20en%20parkmanagement&paginatype=sector&product=collectief&rapportagetype=bedrijventerreinrapportage",
+   "naar": "/aanvraag?van=sectoren%2Fbedrijventerreinen&p=gebiedsadvies&type=bedrijventerrein&intentie=bedrijventerreinen%20en%20parkmanagement&paginatype=sector&product=aansluiting&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 1
@@ -24098,7 +24098,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/contact",
-   "naar": "/aanvraag?van=sectoren%2Fopslag-en-distributie&p=pandadvies&type=logistiek&intentie=warehousing%2C%20distributiecentra&paginatype=sector&product=laden&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=sectoren%2Fopslag-en-distributie&p=pandadvies&type=logistiek&intentie=warehousing%2C%20distributiecentra&paginatype=sector&product=zon&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 1

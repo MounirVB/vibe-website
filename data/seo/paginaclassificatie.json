@@ -401,10 +401,10 @@
       "nieuws": 1
     },
     "per_product": {
-      "laden": 2161,
-      "zon": 2157,
-      "batterij": 2156,
-      "aansluiting": 403,
+      "laden": 2162,
+      "batterij": 2159,
+      "zon": 2159,
+      "aansluiting": 405,
       "ems": 51,
       "peakshaving": 17,
       "collectief": 15,
@@ -196320,7 +196320,7 @@
       "url": "/energieadvies",
       "bestand": "energieadvies.html",
       "titel": "Energieadvies en energiescan bedrijven | Vibe Energy",
-      "h1": "Eerst meten. Daarna weten welke ingreep bij u iets doet.",
+      "h1": "Energiescan voor bedrijven: meten waar uw netaansluiting knelt en wat helpt",
       "beschrijving": "Een energiescan meet het kwartiersprofiel, de aansluitwaarde en het transportvermogen. Daaruit volgt welke ingreep effect heeft, en in welke orde.",
       "paginatype": "dienst",
       "paginatype_grond": "beschrijving: \"Een energiescan meet het kwartiersprofiel, de aansluitwaarde en het transportvermogen\" — exact de invoer van een netcongestieanalyse",
@@ -196335,7 +196335,7 @@
       ],
       "product_herkomst": {
         "peakshaving": "beschrijving",
-        "aansluiting": "beschrijving"
+        "aansluiting": "h1"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -196427,7 +196427,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EIGEN_FORMULIER: de pagina draagt zelf een <form>; of dat een rapportage oplevert, zegt dit veld niet",
-      "vingerafdruk": "19c77346fd36e8d9"
+      "vingerafdruk": "829ab5a37aeaab8c"
     },
     {
       "url": "/energiehandel-flexmarkten",
@@ -196591,7 +196591,7 @@
       "url": "/energy-hubs",
       "bestand": "energy-hubs.html",
       "titel": "Energy Hubs — één energiecentrale voor meerdere gebouwen | Vibe Energy",
-      "h1": "Eén energiecentrale voor meerdere gebouwen.",
+      "h1": "Energy hub: meerdere gebouwen delen één netaansluiting, batterij en opwek.",
       "beschrijving": "Een Energy Hub bundelt meerdere gebouwen, aansluitingen en assets tot één lokale energiecentrale. Via cable pooling en gedeelde opwek en opslag ontstaat ruimte op gebiedsniveau, in plaats van per pand.",
       "paginatype": "oplossing",
       "paginatype_grond": "beschrijving: \"bundelt meerdere gebouwen, aansluitingen en assets\" en \"ruimte op gebiedsniveau, in plaats van per pand\"",
@@ -196610,10 +196610,10 @@
         "collectief"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
         "ems": "og:description",
-        "aansluiting": "beschrijving",
+        "aansluiting": "h1",
         "collectief": "titel"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -196723,7 +196723,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "bbaed310e502fb7f"
+      "vingerafdruk": "deac2b4dba99c69c"
     },
     {
       "url": "/exploitatie-zonder-investering",
@@ -196809,15 +196809,15 @@
       "url": "/",
       "bestand": "index.html",
       "titel": "Lokale energie-infrastructuur achter de meter | Vibe Energy",
-      "h1": "Ruimte voor groei. Zonder te wachten op het net.",
+      "h1": "Batterijopslag, zonnepanelen en laadpalen voor bedrijven met een volle netaansluiting.",
       "beschrijving": "Vibe Energy ontwerpt, bouwt en beheert lokale energie-infrastructuur achter de meter. Batterijopslag, zonne-energie en laadinfrastructuur als één gestuurd systeem — binnen uw bestaande aansluiting.",
       "paginatype": "home",
-      "paginatype_grond": "h1 \"Ruimte voor groei. Zonder te wachten op het net.\" en de beschrijving \"binnen uw bestaande aansluiting\" maken de aansluiting het onderwerp",
+      "paginatype_grond": "h1 \"Batterijopslag, zonnepanelen en laadpalen voor bedrijven met een volle netaansluiting.\" en de beschrijving \"binnen uw bestaande aansluiting\" maken de aansluiting het onderwerp",
       "intentie_primair": "merknavigatie",
       "intentie_secundair": [],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
-      "doelgroep": null,
-      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "doelgroep": "bedrijven met een eigen zakelijke aansluiting",
+      "doelgroep_grond": "signaal \"\\bbedrijven\\b\" in titel, h1, beschrijving of knoptekst",
       "product": [
         "zon",
         "batterij",
@@ -196827,11 +196827,11 @@
         "collectief"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "ems": "beschrijving",
-        "aansluiting": "beschrijving",
+        "aansluiting": "h1",
         "collectief": "knoptekst"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -196964,13 +196964,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "9af53ed0c8d94f6b"
+      "vingerafdruk": "ff8be6fddc6d77fe"
     },
     {
       "url": "/industrie-logistiek",
       "bestand": "industrie-logistiek.html",
       "titel": "Logistiek — elektrificeren binnen de bestaande aansluiting | Vibe Energy",
-      "h1": "Klaar voor een elektrische vloot. Niet voor een grotere aansluiting.",
+      "h1": "Wagenpark en koeling elektrificeren zonder grotere netaansluiting.",
       "beschrijving": "Voor transportbedrijven en distributiecentra: laden, koelen en groeien binnen de aansluiting die er al ligt. Opslag, eigen opwek en gestuurde laadinfrastructuur in plaats van wachten op netverzwaring.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Klaar voor een elektrische vloot. Niet voor een grotere aansluiting.\"; beschrijving \"Voor transportbedrijven en distributiecentra\"",
@@ -196992,7 +196992,7 @@
         "batterij": "beschrijving",
         "laden": "h1",
         "ems": "beschrijving",
-        "klimaat": "beschrijving",
+        "klimaat": "h1",
         "aansluiting": "titel"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -197107,13 +197107,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "2142063e15673a4f"
+      "vingerafdruk": "40c677904fe5a4ab"
     },
     {
       "url": "/industrie-recreatie",
       "bestand": "industrie-recreatie.html",
       "titel": "Recreatie — het park laten groeien binnen de bestaande aansluiting | Vibe Energy",
-      "h1": "Laat het park meegroeien met uw gasten. Binnen de aansluiting die er al ligt.",
+      "h1": "Laadpalen, zonnepanelen en opslag voor vakantieparken met een volle aansluiting.",
       "beschrijving": "Voor vakantieparken, resorts en recreatieondernemers: accommodaties, comfort en laden voor gasten binnen de aansluiting die er al ligt. Opslag, eigen opwek en sturing die het seizoen volgt.",
       "paginatype": "sector",
       "paginatype_grond": "beschrijving \"Voor vakantieparken, resorts en recreatieondernemers: accommodaties, comfort en laden binnen de aansluiting die er al ligt\" — meerdere objecten op één aansluiting",
@@ -197130,9 +197130,9 @@
         "aansluiting"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "ems": "beschrijving",
         "aansluiting": "titel"
       },
@@ -197247,13 +197247,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "8d9501a029fcf3bf"
+      "vingerafdruk": "0aa771bead34d7b7"
     },
     {
       "url": "/industrie-residentieel",
       "bestand": "industrie-residentieel.html",
       "titel": "Woningportefeuilles — een hele portefeuille in één traject | Vibe Energy",
-      "h1": "Een hele portefeuille in één traject. Niet woning voor woning.",
+      "h1": "Woningportefeuille verduurzamen met zonnepanelen en opslag, in één traject.",
       "beschrijving": "Voor woningcorporaties, beleggers en verhuurders: complexen portefeuillebreed verduurzamen in plaats van woning voor woning. Opwek op het dak, een beter energielabel en lagere energiekosten voor bewoners.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Een hele portefeuille in één traject. Niet woning voor woning.\"; beschrijving \"Voor woningcorporaties, beleggers en verhuurders\"",
@@ -197264,11 +197264,13 @@
       "doelgroep_grond": "de beschrijving begint met \"Voor ...:\" en benoemt de lezer zelf",
       "product": [
         "zon",
+        "batterij",
         "ems",
         "collectief"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
         "ems": "knoptekst",
         "collectief": "beschrijving"
       },
@@ -197374,13 +197376,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "d6e64fff1bf3d5b7"
+      "vingerafdruk": "b381afd9c91af62f"
     },
     {
       "url": "/industrie-vastgoed",
       "bestand": "industrie-vastgoed.html",
       "titel": "Kantoren & vastgoed — energie als onderdeel van de exploitatie | Vibe Energy",
-      "h1": "Energie is geen kostenpost. Het hoort bij de exploitatie.",
+      "h1": "Zonnepanelen, opslag en laadpalen voor kantoren en commercieel vastgoed.",
       "beschrijving": "Voor eigenaren en assetmanagers van kantoren en portefeuilles: dak, aansluiting en parkeerterrein als stuurbaar onderdeel van het pand. Opwek, opslag, laden en sturing als één pakket.",
       "paginatype": "sector",
       "paginatype_grond": "beschrijving \"Voor eigenaren en assetmanagers van kantoren en portefeuilles: dak, aansluiting en parkeerterrein\"",
@@ -197397,9 +197399,9 @@
         "aansluiting"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "ems": "beschrijving",
         "aansluiting": "beschrijving"
       },
@@ -197510,13 +197512,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "818fc7ab9206d569"
+      "vingerafdruk": "328005198bfad0ee"
     },
     {
       "url": "/industrie-vve",
       "bestand": "industrie-vve.html",
       "titel": "VvE's & wooncomplexen — één voorziening voor het hele complex | Vibe Energy",
-      "h1": "Eén voorziening voor het hele complex. Niet voor elk appartement apart.",
+      "h1": "Laadpalen en zonnepanelen voor uw VvE, voor het hele complex tegelijk.",
       "beschrijving": "Voor VvE-besturen en bewoners: zonnepanelen, opslag en laadplekken die in één keer voor het hele complex worden aangelegd en aangestuurd, in plaats van per appartement apart.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Eén voorziening voor het hele complex\"; beschrijving \"Voor VvE-besturen en bewoners\"",
@@ -197533,9 +197535,9 @@
         "collectief"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
+        "zon": "h1",
         "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "laden": "h1",
         "ems": "beschrijving",
         "collectief": "titel"
       },
@@ -197646,7 +197648,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "94149d9259a2fbab"
+      "vingerafdruk": "b5200cda02b85a67"
     },
     {
       "url": "/kennis",
@@ -199949,7 +199951,7 @@
       "url": "/klimaat-en-koeling",
       "bestand": "klimaat-en-koeling.html",
       "titel": "Klimaat en koeling binnen uw aansluiting | Vibe Energy",
-      "h1": "Koeling staat nooit stil. Uw aansluiting merkt dat als eerste.",
+      "h1": "Koeling en klimaatinstallaties uitbreiden binnen uw huidige netaansluiting",
       "beschrijving": "Koeling, ventilatie en verwarming bepalen samen de bodem onder uw piek. Wat daaraan te doen is binnen uw aansluiting, en wat eerst gemeten moet worden.",
       "paginatype": "oplossing",
       "paginatype_grond": "h1 \"Koeling staat nooit stil. Uw aansluiting merkt dat als eerste.\"; de beschrijving noemt koeling, ventilatie en verwarming als bodem onder de piek en vraagt wat sturing daaraan verandert. INTENTIES[\"ems-verkenning\"].rand draagt het product `klimaat`, en /kennis/klimaatinstallatie-en-koellast droeg dit rapportagetype al",
@@ -200065,7 +200067,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "662f4945f0d6e4f6"
+      "vingerafdruk": "f749d37d4cc8335d"
     },
     {
       "url": "/laadplein-zonder-verzwaring",
@@ -200153,7 +200155,7 @@
       "url": "/laadplein",
       "bestand": "laadplein.html",
       "titel": "Laadplein realiseren of laten exploiteren | Vibe Energy",
-      "h1": "Meer laadpunten op uw terrein, binnen dezelfde aansluiting.",
+      "h1": "Een laadplein laten bouwen of exploiteren, zonder zwaardere netaansluiting",
       "beschrijving": "Een laadplein met opslag en sturing binnen de aansluiting die er al ligt: dimensioneren op gelijktijdigheid, zelf realiseren of laten exploiteren.",
       "paginatype": "oplossing",
       "paginatype_grond": "knop \"Vraag een laadpleinontwerp aan\"; h1 \"Meer laadpunten op uw terrein, binnen dezelfde aansluiting\"",
@@ -200277,13 +200279,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "42afe709a7fc1292"
+      "vingerafdruk": "86c7c7d8ce382c38"
     },
     {
       "url": "/microgrids",
       "bestand": "microgrids.html",
       "titel": "Microgrids — losse assets verbonden tot één lokale centrale | Vibe Energy",
-      "h1": "Losse assets naast elkaar. Of één systeem dat zichzelf in balans houdt.",
+      "h1": "Microgrid voor bedrijven: zonnepanelen, batterij en laadpalen als één systeem.",
       "beschrijving": "Een microgrid is een samenhangend energiesysteem op één locatie dat zelfstandig kan balanceren. Opwek, opslag en laden sturen elkaar aan via één regelaar — meer bruikbare capaciteit op de aansluiting die er al ligt.",
       "paginatype": "oplossing",
       "paginatype_grond": "beschrijving: \"een samenhangend energiesysteem op één locatie\" dat via \"één regelaar\" balanceert — één locatie, dus geen collectief",
@@ -200292,8 +200294,8 @@
         "energiecentrale achter de meter"
       ],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
-      "doelgroep": null,
-      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "doelgroep": "bedrijven met een eigen zakelijke aansluiting",
+      "doelgroep_grond": "signaal \"\\bbedrijven\\b\" in titel, h1, beschrijving of knoptekst",
       "product": [
         "zon",
         "batterij",
@@ -200303,9 +200305,9 @@
         "collectief"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "ems": "knoptekst",
         "aansluiting": "beschrijving",
         "collectief": "titel"
@@ -200410,7 +200412,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "f41b50bd529e909c"
+      "vingerafdruk": "8106214cda0eae8c"
     },
     {
       "url": "/netbeheerders/enexis",
@@ -200678,7 +200680,7 @@
       "url": "/netcongestie",
       "bestand": "netcongestie.html",
       "titel": "Netcongestie oplossen voor bedrijven | Vibe Energy",
-      "h1": "Het net zit vol. Uw plannen hoeven niet stil te staan.",
+      "h1": "Netcongestie oplossen: meer stroom zonder grotere netaansluiting",
       "beschrijving": "Geen extra transportvermogen beschikbaar? Met opslag, opwek en sturing achter de meter groeit uw verbruik binnen de aansluiting die er al ligt.",
       "paginatype": "oplossing",
       "paginatype_grond": "de pagina draagt zelf de knop \"Vraag een netcongestieanalyse aan\"",
@@ -200804,7 +200806,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "74c1f70b9ae7b7d7"
+      "vingerafdruk": "0044bd56f62819c2"
     },
     {
       "url": "/nieuws",
@@ -201388,7 +201390,7 @@
       "url": "/over-ons",
       "bestand": "over-ons.html",
       "titel": "Over Vibe Energy — ontwerp, bouw en beheer onder één dak | Vibe Energy",
-      "h1": "Eén partij voor het hele energiesysteem.",
+      "h1": "Eén partij die batterijopslag, zonnepanelen en laadpalen ontwerpt, bouwt en beheert.",
       "beschrijving": "Vibe Energy ontwerpt, bouwt en beheert lokale energie-infrastructuur achter de meter. Eén partij voor het hele systeem, die betrokken blijft zolang de installatie draait.",
       "paginatype": "overig",
       "paginatype_grond": "h1 \"Eén partij voor het hele energiesysteem.\" — een bedrijfspagina; nationaal-doel.json noemt het type \"bedrijf\", dat niet in de vaste paginatypelijst staat",
@@ -201398,9 +201400,15 @@
       "doelgroep": null,
       "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
       "product": [
+        "zon",
+        "batterij",
+        "laden",
         "ems"
       ],
       "product_herkomst": {
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "ems": "knoptekst"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -201488,7 +201496,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "1305ca8acb0b79d6"
+      "vingerafdruk": "64fee51b7ff7cc02"
     },
     {
       "url": "/privacy",
@@ -203351,15 +203359,15 @@
       "url": "/projecten",
       "bestand": "projecten.html",
       "titel": "Projecten — gerealiseerde energiesystemen | Vibe Energy",
-      "h1": "Geen theorie. Gerealiseerd.",
+      "h1": "Opgeleverde projecten: batterijopslag, zonnepanelen en laadpalen bij bedrijven.",
       "beschrijving": "Gerealiseerde projecten van Vibe Energy: batterijopslag, zonne-energie en laadinfrastructuur op bedrijfslocaties, wooncomplexen en recreatieparken in Nederland.",
       "paginatype": "overzicht",
-      "paginatype_grond": "h1 \"Geen theorie. Gerealiseerd.\" — een bewijsoverzicht; de pagina vraagt geen gegevens over een locatie van de bezoeker",
+      "paginatype_grond": "h1 \"Opgeleverde projecten: batterijopslag, zonnepanelen en laadpalen bij bedrijven.\" — een bewijsoverzicht; de pagina vraagt geen gegevens over een locatie van de bezoeker",
       "intentie_primair": "projectoverzicht",
       "intentie_secundair": [],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
-      "doelgroep": null,
-      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "doelgroep": "bedrijven met een eigen zakelijke aansluiting",
+      "doelgroep_grond": "signaal \"\\bbedrijven\\b\" in titel, h1, beschrijving of knoptekst",
       "product": [
         "zon",
         "batterij",
@@ -203367,9 +203375,9 @@
         "collectief"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "collectief": "beschrijving"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -203449,7 +203457,7 @@
       "datavereisten_grond": "geen rapportagetype, dus geen datavraag",
       "publicatiestatus": "bestaand",
       "publicatiestatus_grond": "zonder rapportagetype is er geen propositie om de knop aan af te meten",
-      "vingerafdruk": "ccb2e3e692588c45"
+      "vingerafdruk": "9da7e92fddf243b4"
     },
     {
       "url": "/regios",
@@ -248186,7 +248194,7 @@
       "url": "/sectoren",
       "bestand": "sectoren.html",
       "titel": "Sectoren en hun energieprobleem | Vibe Energy",
-      "h1": "Elke sector loopt op een eigen manier tegen de aansluiting aan",
+      "h1": "Energieoplossingen per sector: waar uw netaansluiting knelt",
       "beschrijving": "Per sector het energieprobleem dat eronder zit: de vorm van het verbruiksprofiel, de gelijktijdigheid, en of er dak of terrein is. Kies uw sector.",
       "paginatype": "overzicht",
       "paginatype_grond": "h1 \"Elke sector loopt op een eigen manier tegen de aansluiting aan\"; knop \"Laat uw profiel doorrekenen\"",
@@ -248301,13 +248309,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "172e4d9e6374eceb"
+      "vingerafdruk": "680a286d00657721"
     },
     {
       "url": "/sectoren/automotive",
       "bestand": "sectoren/automotive.html",
       "titel": "Energie-infrastructuur voor dealerbedrijven | Vibe Energy",
-      "h1": "Uw aansluiting is ontworpen voor een showroom, niet voor een laadplein",
+      "h1": "Laadpleinen en batterijopslag voor autobedrijven en dealers",
       "beschrijving": "Showroom, werkplaats en een groeiende laadvraag op één aansluiting. Hoe dealerbedrijven voorraad, demo's en klanten laden binnen het vermogen dat er ligt.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Uw aansluiting is ontworpen voor een showroom, niet voor een laadplein\"; knop \"Vraag een laadanalyse aan\"",
@@ -248317,12 +248325,14 @@
       "doelgroep": "dealerbedrijven",
       "doelgroep_grond": "signaal \"dealerbedrijven\" in titel, h1, beschrijving of knoptekst",
       "product": [
+        "batterij",
         "laden",
         "aansluiting"
       ],
       "product_herkomst": {
+        "batterij": "h1",
         "laden": "h1",
-        "aansluiting": "h1"
+        "aansluiting": "beschrijving"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -248365,7 +248375,7 @@
           "tekst": "Waarom het aantal punten niet de vraag is"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=laden&rapportagetype=laadpleinanalyse",
+          "href": "/aanvraag?van=sectoren%2Fautomotive&p=oplossingadvies&type=bedrijfspand&intentie=dealerbedrijven%20en%20automotive&paginatype=sector&product=batterij&rapportagetype=laadpleinanalyse",
           "tekst": "Vraag de laadpleinanalyse aan"
         },
         {
@@ -248425,13 +248435,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "2997c54f9b326f51"
+      "vingerafdruk": "fccd003591cd7556"
     },
     {
       "url": "/sectoren/bedrijventerreinen",
       "bestand": "sectoren/bedrijventerreinen.html",
       "titel": "Bedrijventerreinen en parkmanagement | Vibe Energy",
-      "h1": "Eén terrein, één voedingsgebied, allemaal apart in de rij",
+      "h1": "Netcongestie op bedrijventerreinen: samen transportvermogen regelen",
       "beschrijving": "Op een bedrijventerrein vraagt elk bedrijf apart capaciteit in hetzelfde voedingsgebied. Wat collectief organiseren oplevert, en wat een energy hub vraagt.",
       "paginatype": "sector",
       "paginatype_grond": "knop \"Vraag een terreinanalyse aan\"; h1 \"Eén terrein, één voedingsgebied, allemaal apart in de rij\"",
@@ -248441,9 +248451,11 @@
       "doelgroep": "parkmanagement en terreinbesturen",
       "doelgroep_grond": "signaal \"parkmanagement\" in titel, h1, beschrijving of knoptekst",
       "product": [
+        "aansluiting",
         "collectief"
       ],
       "product_herkomst": {
+        "aansluiting": "h1",
         "collectief": "titel"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -248487,7 +248499,7 @@
           "tekst": "Waarom samen hier anders rekent"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fbedrijventerreinen&p=gebiedsadvies&type=bedrijventerrein&intentie=bedrijventerreinen%20en%20parkmanagement&paginatype=sector&product=collectief&rapportagetype=bedrijventerreinrapportage",
+          "href": "/aanvraag?van=sectoren%2Fbedrijventerreinen&p=gebiedsadvies&type=bedrijventerrein&intentie=bedrijventerreinen%20en%20parkmanagement&paginatype=sector&product=aansluiting&rapportagetype=bedrijventerreinrapportage",
           "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
         },
         {
@@ -248549,13 +248561,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "3b0833e47fe01886"
+      "vingerafdruk": "f5fd38a29c37412b"
     },
     {
       "url": "/sectoren/bouw",
       "bestand": "sectoren/bouw.html",
       "titel": "Tijdelijke stroom op de bouwplaats | Vibe Energy",
-      "h1": "De bouwplaats vraagt vermogen voordat er een aansluiting ligt.",
+      "h1": "Bouwstroom met batterijopslag, voordat de netaansluiting er ligt",
       "beschrijving": "Een bouwplaats vraagt weken tot maanden vermogen zonder definitieve aansluiting. Wat de tijdelijke voorziening bepaalt: piekvermogen en kWh per werkdag.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"De bouwplaats vraagt vermogen voordat er een aansluiting ligt.\" — vermogen zonder aansluiting; een bouwplaats is geen van de dertien vastgoedtypen",
@@ -248570,7 +248582,7 @@
         "aansluiting"
       ],
       "product_herkomst": {
-        "batterij": "knoptekst",
+        "batterij": "h1",
         "peakshaving": "beschrijving",
         "aansluiting": "h1"
       },
@@ -248672,13 +248684,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "1244b87e63497232"
+      "vingerafdruk": "a9c2360aecc0a4f8"
     },
     {
       "url": "/sectoren/gebiedsontwikkeling",
       "bestand": "sectoren/gebiedsontwikkeling.html",
       "titel": "Gebiedsontwikkeling en nieuwbouw | Vibe Energy",
-      "h1": "Bij nieuwbouw is de aansluiting het eerste ontwerpbesluit.",
+      "h1": "Energie voor nieuwbouw en gebiedsontwikkeling in een congestiegebied",
       "beschrijving": "Bij nieuwbouw wordt de aansluiting aangevraagd voordat de huurder bekend is. Hoe u capaciteit vroeg vastlegt en op een lagere aansluiting ontwerpt.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Bij nieuwbouw is de aansluiting het eerste ontwerpbesluit.\"; knop \"Laat uw plan op capaciteit toetsen\"",
@@ -248691,7 +248703,7 @@
         "aansluiting"
       ],
       "product_herkomst": {
-        "aansluiting": "h1"
+        "aansluiting": "beschrijving"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -248787,13 +248799,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "52cc8616d12dd6eb"
+      "vingerafdruk": "23224fc48305f262"
     },
     {
       "url": "/sectoren/horeca",
       "bestand": "sectoren/horeca.html",
       "titel": "Energie voor hotels en restaurants | Vibe Energy",
-      "h1": "Twee keukenpieken per dag, en de gasten laden ertussendoor.",
+      "h1": "Horeca en hotels: keukenpieken en laadpalen op één netaansluiting",
       "beschrijving": "Twee keukenpieken per dag, klimaat dat per seizoen verschuift en gasten die laden tijdens de service. Hoe dat profiel binnen de bestaande aansluiting past.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Twee keukenpieken per dag, en de gasten laden ertussendoor.\"; knop \"Laat uw keukenprofiel doorrekenen\" — de piek op de aansluiting is het onderwerp",
@@ -248810,7 +248822,7 @@
       "product_herkomst": {
         "laden": "h1",
         "klimaat": "h1",
-        "aansluiting": "beschrijving"
+        "aansluiting": "h1"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -248910,13 +248922,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "a6e63085600fe487"
+      "vingerafdruk": "06f2a19add4383e0"
     },
     {
       "url": "/sectoren/opslag-en-distributie",
       "bestand": "sectoren/opslag-en-distributie.html",
       "titel": "Energie voor distributiecentra en koelhuizen | Vibe Energy",
-      "h1": "Een groot dak, een volle aansluiting en koeling die nooit stopt",
+      "h1": "Distributiecentra: zonnepanelen, koeling en laden op een volle netaansluiting",
       "beschrijving": "Groot dak, vlakke koellast en laadpieken op één aansluiting. Wat opslag, voorkoelen en sturing in een distributiecentrum doen, en waar de grens ligt.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Een groot dak, een volle aansluiting en koeling die nooit stopt\"; knop \"Vraag een locatieanalyse aan\"",
@@ -248926,13 +248938,15 @@
       "doelgroep": "distributiecentra en koelhuizen",
       "doelgroep_grond": "signaal \"distributiecentr\" in titel, h1, beschrijving of knoptekst",
       "product": [
+        "zon",
         "laden",
         "ems",
         "klimaat",
         "aansluiting"
       ],
       "product_herkomst": {
-        "laden": "beschrijving",
+        "zon": "h1",
+        "laden": "h1",
         "ems": "beschrijving",
         "klimaat": "h1",
         "aansluiting": "h1"
@@ -248978,7 +248992,7 @@
           "tekst": "Begin bij het verbruiksprofiel"
         },
         {
-          "href": "/aanvraag?van=sectoren%2Fopslag-en-distributie&p=pandadvies&type=logistiek&intentie=warehousing%2C%20distributiecentra&paginatype=sector&product=laden&rapportagetype=vastgoedenergieanalyse",
+          "href": "/aanvraag?van=sectoren%2Fopslag-en-distributie&p=pandadvies&type=logistiek&intentie=warehousing%2C%20distributiecentra&paginatype=sector&product=zon&rapportagetype=vastgoedenergieanalyse",
           "tekst": "Vraag de vastgoedenergieanalyse aan"
         },
         {
@@ -249040,13 +249054,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "cfacc86dde5c1c00"
+      "vingerafdruk": "2daf2e35faac12e2"
     },
     {
       "url": "/sectoren/parkeren",
       "bestand": "sectoren/parkeren.html",
       "titel": "Parkeergarages en terreinen: laden en opslag | Vibe Energy",
-      "h1": "Een parkeerplaats wordt een laadplaats. De aansluiting weet dat nog niet.",
+      "h1": "Laadpunten in parkeergarages en op parkeerterreinen zonder zwaardere aansluiting",
       "beschrijving": "Een parkeergarage is elektrisch ontworpen voor licht en ventilatie, niet voor laden. Hoe bezettingsduur, sturing en opslag bepalen hoeveel laadpunten passen.",
       "paginatype": "sector",
       "paginatype_grond": "beschrijving \"Hoe bezettingsduur, sturing en opslag bepalen hoeveel laadpunten passen\"; een parkeergarage is geen van de dertien vastgoedtypen",
@@ -249170,13 +249184,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "1e941b255e4ea177"
+      "vingerafdruk": "fcccbff1ec4fb016"
     },
     {
       "url": "/sectoren/productie-en-industrie",
       "bestand": "sectoren/productie-en-industrie.html",
       "titel": "Energie voor maakindustrie en productie | Vibe Energy",
-      "h1": "Een productielocatie piekt op aanloop, niet op jaarverbruik.",
+      "h1": "Productie uitbreiden bij netcongestie: pieken van het machinepark afvlakken",
       "beschrijving": "Aanloopstroom, batches en ploegwissels bepalen uw kwartierpiek. Hoe opslag en sturing een productielocatie binnen de bestaande aansluiting laten groeien.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Een productielocatie piekt op aanloop, niet op jaarverbruik.\"; knop \"Laat uw kwartiersprofiel doorrekenen\"",
@@ -249195,7 +249209,7 @@
         "batterij": "beschrijving",
         "ems": "beschrijving",
         "peakshaving": "h1",
-        "aansluiting": "beschrijving"
+        "aansluiting": "h1"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -249295,13 +249309,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "eed4ab47deaee5be"
+      "vingerafdruk": "b4f02572829c2058"
     },
     {
       "url": "/sectoren/retail",
       "bestand": "sectoren/retail.html",
       "titel": "Energie voor winkels en winkelcentra | Vibe Energy",
-      "h1": "Koeling, licht en laden op één winkelaansluiting.",
+      "h1": "Winkels en winkelcentra: koeling, licht en laadpalen op één netaansluiting",
       "beschrijving": "Koeling, verlichting en laadpunten op het parkeerterrein hangen aan één aansluiting. Wat er in winkels, winkelcentra en retailvastgoed speelt en wie beslist.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Koeling, licht en laden op één winkelaansluiting.\"; de beschrijving noemt winkels, winkelcentra en retailvastgoed",
@@ -249423,13 +249437,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "47b9dd1e497d4a25"
+      "vingerafdruk": "933c3fad90cbf77d"
     },
     {
       "url": "/sectoren/transport-en-wagenparken",
       "bestand": "sectoren/transport-en-wagenparken.html",
       "titel": "Transport en wagenparken elektrificeren | Vibe Energy",
-      "h1": "De hele vloot thuis, één nachtvenster, één aansluiting.",
+      "h1": "Elektrische bedrijfswagens en vrachtwagens laden op uw eigen depot",
       "beschrijving": "De hele vloot staat 's nachts tegelijk aan de kabel. Hoe u het nachtvenster, de aansluiting, de laadpunten en opslag op elkaar afstemt.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"De hele vloot thuis, één nachtvenster, één aansluiting.\"; knop \"Laat uw wagenpark doorrekenen\"",
@@ -249448,7 +249462,7 @@
         "batterij": "beschrijving",
         "laden": "titel",
         "ems": "schema.org Service.name",
-        "aansluiting": "h1"
+        "aansluiting": "beschrijving"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -249546,13 +249560,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "0dd751748871cec0"
+      "vingerafdruk": "84316f3bac6bc50d"
     },
     {
       "url": "/sectoren/zorgvastgoed",
       "bestand": "sectoren/zorgvastgoed.html",
       "titel": "Energie voor zorgvastgoed en zorginstellingen | Vibe Energy",
-      "h1": "Zorgvastgoed: 24 uur belast, en een deel mag niet uitvallen",
+      "h1": "Zorgvastgoed verduurzamen: dag en nacht verbruik op een volle netaansluiting",
       "beschrijving": "Een zorgpand heeft geen nachtdip. Wat dat betekent voor piekafvlakking, noodstroom, de scheiding van kritische groepen en laden bij thuiszorg.",
       "paginatype": "sector",
       "paginatype_grond": "h1 \"Zorgvastgoed: 24 uur belast, en een deel mag niet uitvallen\"; zorgvastgoed is geen van de dertien vastgoedtypen",
@@ -249564,12 +249578,14 @@
       "product": [
         "laden",
         "noodstroom",
-        "peakshaving"
+        "peakshaving",
+        "aansluiting"
       ],
       "product_herkomst": {
         "laden": "beschrijving",
-        "noodstroom": "h1",
-        "peakshaving": "beschrijving"
+        "noodstroom": "beschrijving",
+        "peakshaving": "beschrijving",
+        "aansluiting": "h1"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -249670,13 +249686,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "335b05cd33edf955"
+      "vingerafdruk": "4712a62fcab8a8fc"
     },
     {
       "url": "/solar-carports",
       "bestand": "solar-carports.html",
       "titel": "Solar carports boven het parkeerterrein | Vibe Energy",
-      "h1": "Een tweede dak, boven de auto's die er toch al staan.",
+      "h1": "Solar carports: zonnepanelen boven uw eigen parkeerplaatsen",
       "beschrijving": "Een overkapping met zonnepanelen boven de parkeerplaatsen die er al liggen. Wat erop past, wat het net ermee doet en welke gegevens daarvoor nodig zijn.",
       "paginatype": "oplossing",
       "paginatype_grond": "h1 \"Een tweede dak, boven de auto's die er toch al staan.\"; een carport is opwek, en INTENTIES[\"zonpotentieel\"].rand draagt het product `carport`. Geen vastgoedcontext: een carport staat bij een kantoor, een hal en een winkel, en de bezoeker kiest het type zelf",
@@ -249693,7 +249709,7 @@
         "carport"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
+        "zon": "h1",
         "carport": "titel"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -249790,7 +249806,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "b0dae1b67ca48226"
+      "vingerafdruk": "005cab825441a42f"
     },
     {
       "url": "/subsidies",
@@ -250595,17 +250611,17 @@
       "url": "/systeem-energieopslag",
       "bestand": "systeem-energieopslag.html",
       "titel": "Energieopslag — batterijopslag binnen uw bestaande aansluiting | Vibe Energy",
-      "h1": "Batterijopslag die capaciteit vrijspeelt op uw eigen aansluiting.",
+      "h1": "Batterijopslag voor bedrijven: meer vermogen uit uw huidige netaansluiting.",
       "beschrijving": "Een modulair batterijsysteem, gedimensioneerd op het kwartiersprofiel van uw locatie. Vlakt pieken af, benut eigen opwek en maakt ruimte voor laden en groei — binnen de aansluiting die er al ligt.",
       "paginatype": "oplossing",
-      "paginatype_grond": "knop \"Vraag een opslaganalyse aan\"; h1 \"Batterijopslag die capaciteit vrijspeelt op uw eigen aansluiting\"",
+      "paginatype_grond": "knop \"Vraag een opslaganalyse aan\"; h1 \"Batterijopslag voor bedrijven: meer vermogen uit uw huidige netaansluiting.\"",
       "intentie_primair": "zakelijke batterij",
       "intentie_secundair": [
         "energieopslag"
       ],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
-      "doelgroep": null,
-      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "doelgroep": "bedrijven met een eigen zakelijke aansluiting",
+      "doelgroep_grond": "signaal \"\\bbedrijven\\b\" in titel, h1, beschrijving of knoptekst",
       "product": [
         "zon",
         "batterij",
@@ -250747,13 +250763,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar contact, contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "c850776313c3efd1"
+      "vingerafdruk": "2d9c725deacc1fa9"
     },
     {
       "url": "/systeem-laadpalen",
       "bestand": "systeem-laadpalen.html",
       "titel": "Laadinfrastructuur — meer laadpunten op het vermogen dat er al is | Vibe Energy",
-      "h1": "Meer laadpunten op het vermogen dat er al is.",
+      "h1": "Laadpalen voor bedrijven, ook als uw netaansluiting te klein is.",
       "beschrijving": "AC-laden voor personeel en bezoek, DC-snelladen voor vloot en zwaarder materieel. Dynamische lastverdeling verdeelt het beschikbare vermogen over de laadpunten, binnen de aansluiting die er al ligt.",
       "paginatype": "oplossing",
       "paginatype_grond": "h1 \"Meer laadpunten op het vermogen dat er al is\"; de beschrijving noemt dynamische lastverdeling over laadpunten",
@@ -250770,7 +250786,7 @@
       "product_herkomst": {
         "laden": "titel",
         "ems": "knoptekst",
-        "aansluiting": "beschrijving"
+        "aansluiting": "h1"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -250889,21 +250905,21 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "3601cb7eb6d4d2b7"
+      "vingerafdruk": "8d6a694f27af9ba3"
     },
     {
       "url": "/systeem-zonnepanelen",
       "bestand": "systeem-zonnepanelen.html",
       "titel": "Zonne-energie — opwek die op uw eigen locatie landt | Vibe Energy",
-      "h1": "Een dak levert pas rendement als de opwek ook benut wordt.",
+      "h1": "Zonnepanelen voor bedrijven, met opslag zodat u de stroom zelf gebruikt.",
       "beschrijving": "Een dak levert pas rendement als de opgewekte stroom ook benut wordt. Vibe ontwerpt de opstelling — plat dak, schuin dak, carport of veld — op uw verbruiksprofiel en brengt opwek, opslag en verbruik onder één sturing.",
       "paginatype": "oplossing",
       "paginatype_grond": "knop \"Vraag een dakanalyse aan\"; h1 \"Een dak levert pas rendement als de opwek ook benut wordt\"",
       "intentie_primair": "zonnepanelen voor bedrijven",
       "intentie_secundair": [],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
-      "doelgroep": null,
-      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
+      "doelgroep": "bedrijven met een eigen zakelijke aansluiting",
+      "doelgroep_grond": "signaal \"\\bbedrijven\\b\" in titel, h1, beschrijving of knoptekst",
       "product": [
         "zon",
         "batterij",
@@ -250912,7 +250928,7 @@
       ],
       "product_herkomst": {
         "zon": "titel",
-        "batterij": "beschrijving",
+        "batterij": "h1",
         "ems": "beschrijving",
         "carport": "beschrijving"
       },
@@ -251034,13 +251050,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "027d5dd50af60af6"
+      "vingerafdruk": "0e26536e208b104a"
     },
     {
       "url": "/toepassingen",
       "bestand": "toepassingen.html",
       "titel": "Toepassingen: welk probleem heeft u? | Vibe Energy",
-      "h1": "Welk probleem heeft u? Vermogen, energie of gelijktijdigheid.",
+      "h1": "Welk probleem heeft u met uw netaansluiting? Kies uw situatie.",
       "beschrijving": "Begin bij uw knelpunt, niet bij een product. Gaat het over vermogen, over energie of over gelijktijdigheid? Die drie leiden naar andere ingrepen.",
       "paginatype": "overzicht",
       "paginatype_grond": "h1 \"Welk probleem heeft u? Vermogen, energie of gelijktijdigheid.\"; knop \"Laat uw knelpunt doorrekenen\"",
@@ -251054,8 +251070,8 @@
         "aansluiting"
       ],
       "product_herkomst": {
-        "peakshaving": "h1",
-        "aansluiting": "knoptekst"
+        "peakshaving": "beschrijving",
+        "aansluiting": "h1"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
       "geografie": {
@@ -251155,13 +251171,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "8453177d31000dfb"
+      "vingerafdruk": "372302851848b52d"
     },
     {
       "url": "/toepassingen/batterij-slim-inzetten",
       "bestand": "toepassingen/batterij-slim-inzetten.html",
       "titel": "Bestaande batterij slimmer inzetten | Vibe Energy",
-      "h1": "De batterij staat er. De vraag is wat hij moet doen.",
+      "h1": "Een bedrijfsbatterij slim inzetten: welke taak gaat voor",
       "beschrijving": "Uw batterij levert minder op dan verwacht. Welke vier taken hij kan hebben, waarom die om dezelfde capaciteit vechten en wie de rangorde stelt.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"De batterij staat er. De vraag is wat hij moet doen.\"; de beschrijving noemt vier taken die om dezelfde capaciteit vechten",
@@ -251275,13 +251291,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "75957d1e94b078ae"
+      "vingerafdruk": "ae42592735507cda"
     },
     {
       "url": "/toepassingen/bestaande-aansluiting-optimaliseren",
       "bestand": "toepassingen/bestaande-aansluiting-optimaliseren.html",
       "titel": "Bestaande aansluiting optimaliseren | Vibe Energy",
-      "h1": "Meer uit de aansluiting halen die er al ligt",
+      "h1": "Bestaande netaansluiting optimaliseren: vaak kan het zonder verzwaring",
       "beschrijving": "Drie dingen begrenzen uw aansluiting: fysieke capaciteit, gecontracteerd transportvermogen en de interne verdeling. Elk vraagt een andere ingreep.",
       "paginatype": "toepassing",
       "paginatype_grond": "knop \"Laat uw aansluiting doorrekenen\"; beschrijving \"Drie dingen begrenzen uw aansluiting\"",
@@ -251394,13 +251410,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, /energieadvies, maar zonder enige context over de pagina",
-      "vingerafdruk": "49ef713b14a69e72"
+      "vingerafdruk": "af7380deb047b940"
     },
     {
       "url": "/toepassingen/elektrificatie-bedrijfswagens",
       "bestand": "toepassingen/elektrificatie-bedrijfswagens.html",
       "titel": "Bedrijfswagens en wagenpark elektrificeren | Vibe Energy",
-      "h1": "Uw bedrijfswagens worden elektrisch. Uw aansluiting weet dat nog niet.",
+      "h1": "Bedrijfswagens elektrificeren zonder grotere netaansluiting",
       "beschrijving": "Bedrijfswagens elektrificeren raakt eerst de aansluiting. Van ritprofiel naar energie per voertuig per dag, en waarom het laadvenster het vermogen bepaalt.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"Uw bedrijfswagens worden elektrisch. Uw aansluiting weet dat nog niet.\"",
@@ -251513,13 +251529,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "dea60e88d2f0bf70"
+      "vingerafdruk": "48bda9baa216cc1b"
     },
     {
       "url": "/toepassingen/geen-extra-transportvermogen",
       "bestand": "toepassingen/geen-extra-transportvermogen.html",
       "titel": "Geen extra transportvermogen beschikbaar | Vibe Energy",
-      "h1": "Geen extra transportvermogen. De wachtrij is een feit, stilstand niet.",
+      "h1": "Geen extra transportvermogen van de netbeheerder? Zo kunt u toch verder.",
       "beschrijving": "In de wachtrij voor extra transportvermogen? Wat een wachtrij betekent, wat u bij de netbeheerder kunt opvragen en wat binnen uw aansluiting al kan.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"Geen extra transportvermogen. De wachtrij is een feit, stilstand niet.\"",
@@ -251632,13 +251648,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "a23351e8b87c902d"
+      "vingerafdruk": "67f548331d93fe9e"
     },
     {
       "url": "/toepassingen/laden-met-beperkte-aansluiting",
       "bestand": "toepassingen/laden-met-beperkte-aansluiting.html",
       "titel": "Laden met een beperkte aansluiting | Vibe Energy",
-      "h1": "De aansluiting zit vol. De laadpunten kunnen er toch komen.",
+      "h1": "Laadpunten plaatsen met een beperkte netaansluiting",
       "beschrijving": "Laadpunten plaatsen terwijl de aansluiting vol zit: wat dynamische load balancing verdeelt, wat standtijd oplevert en wanneer er echt meer vermogen nodig is.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"De aansluiting zit vol. De laadpunten kunnen er toch komen.\"; knop \"Laat uw laadplan doorrekenen\"",
@@ -251752,21 +251768,21 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "e5b5c5860b9d3ec4"
+      "vingerafdruk": "722d2c7e72098493"
     },
     {
       "url": "/toepassingen/meerdere-locaties",
       "bestand": "toepassingen/meerdere-locaties.html",
       "titel": "Energiebeheer op meerdere locaties | Vibe Energy",
-      "h1": "Eén portefeuille. Per locatie een ander antwoord.",
+      "h1": "Energiebeheer voor meerdere locaties: per vestiging de juiste oplossing",
       "beschrijving": "Tien, vijftig of honderd adressen, elk met een eigen profiel en netbeheerder. Wat u centraal standaardiseert, wat per locatie verschilt en hoe u faseert.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"Eén portefeuille. Per locatie een ander antwoord.\"; knop \"Vraag een portefeuille-analyse aan\"",
       "intentie_primair": "energiebeheer op meerdere locaties",
       "intentie_secundair": [],
       "intentie_bron": "data/seo/nationaal-doel.json, veld bezit",
-      "doelgroep": "vastgoedeigenaren en assetmanagers",
-      "doelgroep_grond": "signaal \"portefeuille\" in titel, h1, beschrijving of knoptekst",
+      "doelgroep": null,
+      "doelgroep_grond": "titel, h1, beschrijving, knopteksten en schema.org benoemen geen lezer",
       "product": [
         "aansluiting"
       ],
@@ -251871,13 +251887,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "69b6c2c0a3e2a73a"
+      "vingerafdruk": "00c72db264a4911c"
     },
     {
       "url": "/toepassingen/netcongestie-bij-uitbreiding",
       "bestand": "toepassingen/netcongestie-bij-uitbreiding.html",
       "titel": "Netcongestie bij bedrijfsuitbreiding | Vibe Energy",
-      "h1": "De uitbreiding is getekend. Het net geeft geen extra vermogen.",
+      "h1": "Uitbreiden ondanks netcongestie: als de netbeheerder geen extra vermogen geeft",
       "beschrijving": "De netbeheerder levert geen extra transportvermogen voor uw uitbreiding. Zo brengt u de nieuwe en de bestaande piek samen onder de grens die er al ligt.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"De uitbreiding is getekend. Het net geeft geen extra vermogen.\"",
@@ -251994,13 +252010,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "c28d9626d795bca5"
+      "vingerafdruk": "e120a00bb01032a7"
     },
     {
       "url": "/toepassingen/pieken-in-verbruik",
       "bestand": "toepassingen/pieken-in-verbruik.html",
       "titel": "Pieken in verbruik en wat ze kosten | Vibe Energy",
-      "h1": "Een korte piek bepaalt uw rekening en uw ruimte.",
+      "h1": "Pieken in stroomverbruik afvlakken en uw netkosten verlagen",
       "beschrijving": "Eén hoog kwartier bepaalt uw transportkosten en uw ruimte op de aansluiting. Hoe u die piek vindt in uw kwartiersprofiel en in welke volgorde u hem verlaagt.",
       "paginatype": "toepassing",
       "paginatype_grond": "beschrijving \"Eén hoog kwartier bepaalt uw transportkosten en uw ruimte op de aansluiting\"",
@@ -252115,13 +252131,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "eb2fb0e04337d976"
+      "vingerafdruk": "751cc5e9a756a008"
     },
     {
       "url": "/toepassingen/processen-sturen-met-ems",
       "bestand": "toepassingen/processen-sturen-met-ems.html",
       "titel": "Bedrijfsprocessen sturen met een EMS | Vibe Energy",
-      "h1": "Uw processen laten meebewegen met de ruimte op de aansluiting",
+      "h1": "Bedrijfsprocessen sturen met een EMS, binnen de ruimte op uw aansluiting",
       "beschrijving": "Welke lasten een EMS kan begrenzen, verschuiven of uitschakelen, wat het systeem daarvoor nodig heeft en wie binnen uw organisatie de rangorde vaststelt.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"Uw processen laten meebewegen met de ruimte op de aansluiting\"; knop \"Laat uw lasten inventariseren\"",
@@ -252234,13 +252250,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "a6230d5d1881deac"
+      "vingerafdruk": "a193b1d4ccd5b0e6"
     },
     {
       "url": "/toepassingen/terugleverbeperking",
       "bestand": "toepassingen/terugleverbeperking.html",
       "titel": "Terugleverbeperking bij zonnepanelen | Vibe Energy",
-      "h1": "Uw dak produceert meer dan u mag terugleveren",
+      "h1": "Terugleverbeperking bij zonnepanelen: opslaan in plaats van wegregelen",
       "beschrijving": "Uw zonnedak mag niet alles terugleveren. Wat de grens is, wie hem oplegt, waarom het verlies per locatie verschilt en wat opslag en sturing eraan veranderen.",
       "paginatype": "toepassing",
       "paginatype_grond": "h1 \"Uw dak produceert meer dan u mag terugleveren\"; knop \"Laat uw teruglevering doorrekenen\"",
@@ -252357,7 +252373,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "65bcb0fec172fbd6"
+      "vingerafdruk": "db3822590ec8e3eb"
     },
     {
       "url": "/transportvormen/congestieverzachter",
@@ -252567,7 +252583,7 @@
       "url": "/vastgoedportefeuille",
       "bestand": "vastgoedportefeuille.html",
       "titel": "Vastgoedportefeuille verduurzamen op rangorde | Vibe Energy",
-      "h1": "Een portefeuille is geen groot pand. Het is een rangorde.",
+      "h1": "Vastgoedportefeuille verduurzamen: per pand bepalen waar u begint",
       "beschrijving": "Een portefeuille is geen groot pand maar een rangorde: per object de aansluiting, het voedingsgebied en de ruimte voor opwek. Begin met uw objectlijst.",
       "paginatype": "oplossing",
       "paginatype_grond": "h1 \"Een portefeuille is geen groot pand. Het is een rangorde.\"; de pagina gaat over de objectlijst en de rangorde daarover. GEMETEN grond voor de vastgoedcontext: van de dertien VASTGOEDTYPEN dragen `portefeuille` en `corporatiebezit` entiteit `portefeuille`, en `portefeuille` staat op in_aanvraagreis: false. `corporatiebezit` is daarmee de enige keuze die de aanvraagreis kan voorstellen en die het BEZIT als onderwerp neemt in plaats van één pand; zonder deze context stelt de pagina een portefeuillescan voor en levert de reis een pandrapportage (zie de toelichting bij in_aanvraagreis in scripts/rapport/contracten.mjs)",
@@ -252676,13 +252692,13 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "084efbaa39c61c95"
+      "vingerafdruk": "f11137848ba52dad"
     },
     {
       "url": "/verduurzaming-bedrijfspanden",
       "bestand": "verduurzaming-bedrijfspanden.html",
       "titel": "Bedrijfspand verduurzamen en label C | Vibe Energy",
-      "h1": "Het energielabel is een berekening. De meter is de werkelijkheid.",
+      "h1": "Bedrijfspanden verduurzamen op gemeten verbruik, niet alleen op het energielabel",
       "beschrijving": "Het energielabel is een berekening, de meter is de werkelijkheid. Wat opwek, opslag en sturing doen voor uw label, uw exploitatie en Paris Proof.",
       "paginatype": "oplossing",
       "paginatype_grond": "knop \"Vraag een energieprestatie-analyse aan\"; titel \"Bedrijfspand verduurzamen en label C\"",
@@ -252807,7 +252823,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg GENERIEK: er is een weg naar /contact, maar zonder enige context over de pagina",
-      "vingerafdruk": "03e2df618498a3c1"
+      "vingerafdruk": "a1ff5259c4df6dbd"
     },
     {
       "url": "/verplichtingen/co2-grenswaarde-werkgebonden-mobiliteit",
@@ -253914,7 +253930,7 @@
       "url": "/vibe-control",
       "bestand": "vibe-control.html",
       "titel": "VIBE.CONTROL — de stuurlaag over uw energie-assets | Vibe Energy",
-      "h1": "Eén systeem. Volledige controle.",
+      "h1": "Energiemanagementsysteem dat zonnepanelen, batterij en laadpalen automatisch stuurt.",
       "beschrijving": "VIBE.CONTROL stuurt zonne-energie, opslag, laden en gebouwinstallaties aan als één systeem, binnen vooraf vastgelegde grenzen. Geen dashboard, maar een besturingslaag die ingrijpt.",
       "paginatype": "oplossing",
       "paginatype_grond": "beschrijving: \"een besturingslaag die ingrijpt\" over opslag, laden en gebouwinstallaties",
@@ -253933,9 +253949,9 @@
         "ems"
       ],
       "product_herkomst": {
-        "zon": "beschrijving",
-        "batterij": "beschrijving",
-        "laden": "beschrijving",
+        "zon": "h1",
+        "batterij": "h1",
+        "laden": "h1",
         "ems": "titel"
       },
       "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
@@ -254038,7 +254054,7 @@
       "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
       "publicatiestatus": "bestaand-te-verbeteren",
       "publicatiestatus_grond": "bij de nulmeting was de conversieweg EXTERN: de enige weg is extern en draagt geen herkomst: https://calendly.com/vibeenergy-sales/30min?hide_gdpr_banner=1",
-      "vingerafdruk": "c6e53cf2543107ef"
+      "vingerafdruk": "8f3e4a04b04cbfd3"
     },
     {
       "url": "/waarom-vibe",

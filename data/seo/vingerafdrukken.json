@@ -8,8 +8,8 @@
   "aantal": 2579,
   "routes": {
     "": {
-      "hash": "d2cac0761d19380d",
-      "gewijzigd": "2026-12-07"
+      "hash": "b571a929f13dea62",
+      "gewijzigd": "2026-12-14"
     },
     "algemene-voorwaarden": {
       "hash": "9f1bdd66a277c6ee",
@@ -8480,32 +8480,32 @@
       "gewijzigd": "2026-12-03"
     },
     "energieadvies": {
-      "hash": "1e51e3f173e1f3b8",
-      "gewijzigd": "2026-12-07"
+      "hash": "0445c98f34105e1d",
+      "gewijzigd": "2026-12-14"
     },
     "energy-hubs": {
-      "hash": "2319d8237d6cadb2",
-      "gewijzigd": "2026-12-07"
+      "hash": "78d4103a2915a9ce",
+      "gewijzigd": "2026-12-14"
     },
     "industrie-logistiek": {
-      "hash": "c11569215c7851b9",
-      "gewijzigd": "2026-12-07"
+      "hash": "32e7540e382b61b4",
+      "gewijzigd": "2026-12-14"
     },
     "industrie-recreatie": {
-      "hash": "4c73be281fca163d",
-      "gewijzigd": "2026-12-07"
+      "hash": "759c7a5d5a1da3e4",
+      "gewijzigd": "2026-12-14"
     },
     "industrie-residentieel": {
-      "hash": "bb62c1c8a70674d8",
-      "gewijzigd": "2026-12-07"
+      "hash": "e0ce298161395925",
+      "gewijzigd": "2026-12-14"
     },
     "industrie-vastgoed": {
-      "hash": "92331679404c9810",
-      "gewijzigd": "2026-12-07"
+      "hash": "1044c68ddad42fee",
+      "gewijzigd": "2026-12-14"
     },
     "industrie-vve": {
-      "hash": "23ac83950eadfbec",
-      "gewijzigd": "2026-12-07"
+      "hash": "c8905d185c49ed6e",
+      "gewijzigd": "2026-12-14"
     },
     "kennis": {
       "hash": "afaa18c395df5dbf",
@@ -8592,16 +8592,16 @@
       "gewijzigd": "2026-12-07"
     },
     "klimaat-en-koeling": {
-      "hash": "8087e4dde138a7f7",
-      "gewijzigd": "2026-12-07"
+      "hash": "e38fe1d8226caa58",
+      "gewijzigd": "2026-12-14"
     },
     "laadplein": {
-      "hash": "ce905123e5922bb8",
-      "gewijzigd": "2026-12-07"
+      "hash": "5fa4fba51f96e0af",
+      "gewijzigd": "2026-12-14"
     },
     "microgrids": {
-      "hash": "6d5e64aa2576ba4f",
-      "gewijzigd": "2026-12-07"
+      "hash": "1940edbeb7d9cb3e",
+      "gewijzigd": "2026-12-14"
     },
     "netbeheerders/enexis": {
       "hash": "2b0f0f00558f7071",
@@ -8612,8 +8612,8 @@
       "gewijzigd": "2026-12-07"
     },
     "netcongestie": {
-      "hash": "7acc5c36ed5c2cd7",
-      "gewijzigd": "2026-12-08"
+      "hash": "4bd65e8dc3de36ec",
+      "gewijzigd": "2026-12-14"
     },
     "nieuws": {
       "hash": "1ac3e3e07dd8b245",
@@ -8624,8 +8624,8 @@
       "gewijzigd": "2026-11-10"
     },
     "over-ons": {
-      "hash": "0131ae3970149122",
-      "gewijzigd": "2026-12-07"
+      "hash": "0868aacbee672ffc",
+      "gewijzigd": "2026-12-14"
     },
     "privacy": {
       "hash": "b97655c1bca4de5a",
@@ -8696,8 +8696,8 @@
       "gewijzigd": "2026-12-07"
     },
     "projecten": {
-      "hash": "2cee06b54e894b19",
-      "gewijzigd": "2026-12-07"
+      "hash": "9d71a4c8ca9b4a40",
+      "gewijzigd": "2026-12-14"
     },
     "regios": {
       "hash": "630fc11e283797c1",
@@ -10100,56 +10100,56 @@
       "gewijzigd": "2026-12-11"
     },
     "sectoren": {
-      "hash": "edf84b92edf4dad9",
-      "gewijzigd": "2026-12-07"
+      "hash": "c1275af259d73f65",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/automotive": {
-      "hash": "14ec00c6cec9b924",
-      "gewijzigd": "2026-12-07"
+      "hash": "1f8bb04e3c742603",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/bedrijventerreinen": {
-      "hash": "78bb5ea62a2fc412",
-      "gewijzigd": "2026-12-07"
+      "hash": "fec93d3e6c78ce6a",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/bouw": {
-      "hash": "fa5dc44f12f68cc6",
-      "gewijzigd": "2026-12-07"
+      "hash": "38de30e28efe8aa5",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/gebiedsontwikkeling": {
-      "hash": "d79d8331a4a15c89",
-      "gewijzigd": "2026-12-07"
+      "hash": "09ff36dd2133f90f",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/horeca": {
-      "hash": "88f06f5ff1c312b9",
-      "gewijzigd": "2026-12-07"
+      "hash": "a5dc94196bed611d",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/opslag-en-distributie": {
-      "hash": "b2eda22b41b696db",
-      "gewijzigd": "2026-12-07"
+      "hash": "01cb6b724136e5c6",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/parkeren": {
-      "hash": "1b9affc51adc6ebe",
-      "gewijzigd": "2026-12-07"
+      "hash": "9ecc6cee8e36c8a2",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/productie-en-industrie": {
-      "hash": "9695a5f78a66106d",
-      "gewijzigd": "2026-12-07"
+      "hash": "56496930b9f6fbe9",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/retail": {
-      "hash": "ab5be121024f644f",
-      "gewijzigd": "2026-12-07"
+      "hash": "e045aa19bb020999",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/transport-en-wagenparken": {
-      "hash": "b324c2633c3d3429",
-      "gewijzigd": "2026-12-07"
+      "hash": "9a2f18e70d12d16a",
+      "gewijzigd": "2026-12-14"
     },
     "sectoren/zorgvastgoed": {
-      "hash": "c6e7bf4c270388b9",
-      "gewijzigd": "2026-12-07"
+      "hash": "bbae21f16a26b79c",
+      "gewijzigd": "2026-12-14"
     },
     "solar-carports": {
-      "hash": "6a4c6d75a3a1be24",
-      "gewijzigd": "2026-12-07"
+      "hash": "d8011715a2350826",
+      "gewijzigd": "2026-12-14"
     },
     "subsidies": {
       "hash": "c16a508b39ce9b95",
@@ -10184,60 +10184,60 @@
       "gewijzigd": "2026-12-08"
     },
     "systeem-energieopslag": {
-      "hash": "30d1d0cb8b0b2532",
-      "gewijzigd": "2026-12-07"
+      "hash": "cf035669947260c4",
+      "gewijzigd": "2026-12-14"
     },
     "systeem-laadpalen": {
-      "hash": "782575762d821ab8",
-      "gewijzigd": "2026-12-07"
+      "hash": "03c18651ff1f2eb5",
+      "gewijzigd": "2026-12-14"
     },
     "systeem-zonnepanelen": {
-      "hash": "70b60a6664738151",
-      "gewijzigd": "2026-12-07"
+      "hash": "8f5c27c890b043f6",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen": {
-      "hash": "ba81ae5da8533e7d",
-      "gewijzigd": "2026-12-07"
+      "hash": "b0f94d8729eac35a",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/batterij-slim-inzetten": {
-      "hash": "3ee03b0ad9051d0a",
-      "gewijzigd": "2026-12-07"
+      "hash": "826b71e780626aed",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/bestaande-aansluiting-optimaliseren": {
-      "hash": "2f3c0223f2a73b4c",
-      "gewijzigd": "2026-12-07"
+      "hash": "05543a0e3df013b4",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/elektrificatie-bedrijfswagens": {
-      "hash": "f9123d78314d6053",
-      "gewijzigd": "2026-12-07"
+      "hash": "92de9073ef728fc3",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/geen-extra-transportvermogen": {
-      "hash": "c8ca6f8a9f6a005e",
-      "gewijzigd": "2026-12-07"
+      "hash": "c5fd006c43939de2",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/laden-met-beperkte-aansluiting": {
-      "hash": "e85b2a8421b794be",
-      "gewijzigd": "2026-12-07"
+      "hash": "92428c9ad96e8a5f",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/meerdere-locaties": {
-      "hash": "71be0e8b8f2217de",
-      "gewijzigd": "2026-12-07"
+      "hash": "8892cc8fcb80f38e",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/netcongestie-bij-uitbreiding": {
-      "hash": "08804465db9012f1",
-      "gewijzigd": "2026-12-07"
+      "hash": "3a5540a13bfc0496",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/pieken-in-verbruik": {
-      "hash": "584919e9d4775083",
-      "gewijzigd": "2026-12-07"
+      "hash": "6963a8fad7b55d58",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/processen-sturen-met-ems": {
-      "hash": "97d2d557e3443352",
-      "gewijzigd": "2026-12-07"
+      "hash": "e716c42e4f486f80",
+      "gewijzigd": "2026-12-14"
     },
     "toepassingen/terugleverbeperking": {
-      "hash": "698b0a6cf03d3937",
-      "gewijzigd": "2026-12-07"
+      "hash": "e8b642a78b3ac585",
+      "gewijzigd": "2026-12-14"
     },
     "transportvormen/blokstroom-liander": {
       "hash": "ec2574ae24bff9c2",
@@ -10264,12 +10264,12 @@
       "gewijzigd": "2026-12-14"
     },
     "vastgoedportefeuille": {
-      "hash": "ccc26399df018f00",
-      "gewijzigd": "2026-12-07"
+      "hash": "23724b8aecb34358",
+      "gewijzigd": "2026-12-14"
     },
     "verduurzaming-bedrijfspanden": {
-      "hash": "e11da46f24212364",
-      "gewijzigd": "2026-12-07"
+      "hash": "d223561b7fe49370",
+      "gewijzigd": "2026-12-14"
     },
     "verplichtingen/co2-grenswaarde-werkgebonden-mobiliteit": {
       "hash": "33bd0474fe1551a8",
@@ -10320,8 +10320,8 @@
       "gewijzigd": "2026-12-14"
     },
     "vibe-control": {
-      "hash": "363bc0c744957036",
-      "gewijzigd": "2026-12-07"
+      "hash": "1dc18cddfb7735a5",
+      "gewijzigd": "2026-12-14"
     }
   }
 }
