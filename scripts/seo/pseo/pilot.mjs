@@ -148,7 +148,18 @@ export const BATCHSTAND = Object.freeze({
      en bedrijventerrein 1 van 3 (was 0 van 3). Een stijging die uit een
      AANGEZETTE vlag komt, leest anders dan een stijging door een verzwakte
      poort: P5 is niet veranderd, de vlag eronder wel. */
-  door_alle_poorten: 14,
+  /* 14 -> 15 OP 14 DECEMBER 2026, EN GEEN POORT IS AANGERAAKT. De H1 van de
+     verplichting-, transportvorm- en netbeheerderkandidaten is herschreven op
+     zoekintentie (kandidaten.mjs): korter, met de zoekterm voorop en zonder de
+     bronnaam. Daarmee verschuiven P3 en P6, die beide de tekst meten:
+       · /verplichtingen/onderzoeksplicht-energiebesparing: P3 -> door
+       · /transportvormen/deelnameverplichting-congestiemanagement: P6 -> door
+       · /verplichtingen/co2-grenswaarde-werkgebonden-mobiliteit: door -> P6
+         (jaccard 0,1784 met onderzoeksplicht, boven de pilotdrempel 0,16; die
+         pagina staat al live en blijft dat, dit gaat over nieuwe vrijgave)
+       · /netbeheerders/stedin: P3 -> P6, blijft geweigerd.
+     Per saldo één meer door alle poorten. */
+  door_alle_poorten: 15,
   /* Hoeveel van de goedgekeurde bestanden alle TWAALF controles van §24 halen,
      per variant. In de pilotvorm is dat met opzet niet alles: een pilotbestand
      hoort geen canonical en geen JSON-LD te dragen, maar het haalt dan ook de
@@ -489,8 +500,9 @@ export const VOLLEDIGE_HERBEOORDELING = Object.freeze({
      ander terrein (almere, groningen of stadskanaal) — in de volle run claimt
      het eerste terrein in de lijst hem, en de rest valt op P6_UNICITEIT tegen
      die eerste. Dat is de poort die zijn werk doet, niet een verschil tussen
-     de twee runs. */
-  door_alle_poorten: 14,
+     de twee runs.
+     14 -> 15 OP 14 DECEMBER 2026: zie de toelichting bij BATCHSTAND. */
+  door_alle_poorten: 15,
   /* 1407 -> 727 OP 7 DECEMBER 2026, EN HET VERSCHIL IS EXACT TE VERANTWOORDEN.
      §1 van docs/strategisch-dossier/12-opdracht-strategische-correctie.md geeft
      de registerrijen `Bedrijventerrein (IBIS)` en `Gemeente` vrij. P1 weigerde

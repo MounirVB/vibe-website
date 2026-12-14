@@ -284,7 +284,7 @@ function tekstVerplichting(e) {
   const open = e.aantal_niet_vastgesteld;
   return {
     titel: `${e.label}: ${tel(crit.length, 'criterium', 'criteria')} uit de regeling zelf | Vibe Energy`,
-    h1: `${e.label}: voor welke bedrijven geldt deze plicht?`,
+    h1: `${e.label}: voor wie geldt het?`,
     /* De CRITERIASLEUTELS staan in de beschrijving, want die verschillen per
        verplichting: `oppervlakte_kantoorfuncties_min_m2` bij label C,
        `aantal_parkeerplaatsen_min` bij de laadpuntverplichting,
