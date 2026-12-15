@@ -1634,26 +1634,40 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
 }
 
 /* ---- uitlegsecties als accordeon (metAccordeon in lib/sjabloon.mjs) ----
-   De h2 staat in de summary; de tekst blijft in de HTML. Opeenvolgende
-   uitlegsecties lezen als één lijst met haarlijnen. */
-[data-sjabloon] main .ve-sec--uitleg{padding-block:0 !important;border-top:0 !important}
-[data-sjabloon] main .ve-sec--uitleg + .ve-sec:not(.ve-sec--uitleg){border-top:1px solid var(--ve-line)}
-[data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg{padding-top:2rem !important}
-[data-sjabloon] main .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)){padding-bottom:2rem !important}
-.ve-uitleg{border-bottom:1px solid var(--ve-line)}
-:not(.ve-sec--uitleg) + .ve-sec--uitleg .ve-uitleg{border-top:1px solid var(--ve-line)}
-.ve-uitleg__kop{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px;padding:1rem 0}
+   Variant "paneel": opeenvolgende uitlegsecties vormen samen één witte kaart
+   met rijen. De h2 staat in de summary; de tekst blijft in de HTML. */
+[data-sjabloon] main .ve-sec--uitleg{padding-block:0 !important;border-top:0 !important;background:var(--ve-surface-sunken)}
+[data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg{padding-top:3rem !important}
+[data-sjabloon] main .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)){padding-bottom:3rem !important}
+[data-sjabloon] main .ve-sec--uitleg > .ve-wrap{max-width:880px;padding:0 !important;background:var(--ve-surface);border-inline:1px solid var(--ve-line)}
+[data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg > .ve-wrap{border-top:1px solid var(--ve-line);border-radius:20px 20px 0 0}
+[data-sjabloon] main .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)) > .ve-wrap{border-bottom:1px solid var(--ve-line);border-radius:0 0 20px 20px;box-shadow:0 18px 40px -24px rgba(15,23,42,.25)}
+[data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)) > .ve-wrap{border-radius:20px}
+[data-sjabloon] main .ve-sec--uitleg + .ve-sec--uitleg .ve-uitleg{border-top:1px solid var(--ve-line)}
+.ve-uitleg{transition:background-color .2s}
+.ve-uitleg[open]{background:#f3f6ff}
+[data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg .ve-uitleg{border-radius:20px 20px 0 0}
+[data-sjabloon] main .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)) .ve-uitleg{border-radius:0 0 20px 20px}
+.ve-uitleg__kop{list-style:none;cursor:pointer;display:flex;align-items:center;gap:1.25rem;min-height:56px;padding:22px 28px}
 .ve-uitleg__kop::-webkit-details-marker{display:none}
-.ve-uitleg__kop .ve-head{margin:0 !important;max-width:46rem}
+.ve-uitleg__kop .ve-head{flex:1;margin:0 !important;max-width:none}
 .ve-uitleg__kop .ve-h2{margin:0;font-size:var(--ve-h4-size) !important;line-height:var(--ve-h4-lh) !important;letter-spacing:-.01em}
 .ve-uitleg:not([open]) .ve-uitleg__kop .ve-lead{display:none}
-.ve-uitleg__kop .ve-lead{font-size:var(--ve-body-size);line-height:var(--ve-body-lh);color:var(--ve-text-muted)}
-.ve-uitleg__kop::after{content:"";flex:none;width:28px;height:28px;border-radius:999px;background:var(--ve-surface-sunken) no-repeat center/12px 12px;background-image:linear-gradient(var(--ve-action-ink),var(--ve-action-ink)),linear-gradient(var(--ve-action-ink),var(--ve-action-ink));background-size:12px 2px,2px 12px}
-.ve-uitleg[open] .ve-uitleg__kop::after{background-size:12px 2px,0 0}
+.ve-uitleg__kop .ve-lead{margin-top:.5rem;font-size:var(--ve-body-size);line-height:var(--ve-body-lh);color:var(--ve-text-muted)}
+.ve-uitleg__kop::after{content:"";flex:none;width:36px;height:36px;border-radius:999px;background:var(--ve-action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .25s,background-color .2s}
+.ve-uitleg[open] .ve-uitleg__kop::after{transform:rotate(180deg)}
+.ve-uitleg__kop:hover::after{background-color:var(--ve-action-hover)}
 .ve-uitleg__kop:hover .ve-h2{color:var(--ve-action-ink)}
-.ve-uitleg__kop:focus-visible{outline:2px solid var(--ve-action-ink);outline-offset:2px;border-radius:4px}
-.ve-uitleg > .ve-prose{padding:0 0 1.75rem}
-@media (min-width:1024px){.ve-uitleg > .ve-prose{margin-left:calc(33.333% + 1.33rem)}}
+.ve-uitleg__kop:focus-visible{outline:2px solid var(--ve-action-ink);outline-offset:-4px;border-radius:16px}
+.ve-uitleg > .ve-prose{padding:0 28px 28px}
+@media (max-width:759px){
+  [data-sjabloon] main .ve-sec--uitleg > .ve-wrap{width:auto;margin-inline:14px}
+  [data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg{padding-top:2rem !important}
+  [data-sjabloon] main .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)){padding-bottom:2rem !important}
+  .ve-uitleg__kop{padding:18px;gap:1rem}
+  .ve-uitleg > .ve-prose{padding:0 18px 22px}
+}
+@media (prefers-reduced-motion:reduce){.ve-uitleg,.ve-uitleg__kop::after{transition:none}}
 
 /* ---- bronregels: verantwoording, geen verhaal ---- */
 [data-sjabloon] main [data-bron]{font-size:13px;line-height:20px;color:var(--ve-text-muted)}
