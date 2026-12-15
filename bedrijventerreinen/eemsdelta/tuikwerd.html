@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="">
+<body data-pagina="" data-sjabloon="terrein">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -74,10 +74,38 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Feemsdelta%2Ftuikwerd&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Eemsdelta&amp;bedrijventerrein=TUIKWERD&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Eemsdelta&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Feemsdelta%2Ftuikwerd&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="bedrijventerreinen/eemsdelta/tuikwerd">
+        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op Tuikwerd.</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-voor-bedrijventerrein-is-tuikwerd">Wat voor bedrijventerrein is Tuikwerd?</a></li>
+        <li><a href="#tuikwerd-in-cijfers">Tuikwerd in cijfers</a></li>
+        <li><a href="#de-economie-om-tuikwerd-heen">De economie om Tuikwerd heen</a></li>
+        <li><a href="#dit-terrein-is-vol">Dit terrein is vol</a></li>
+        <li><a href="#wat-milieucategorie-2-toelaat">Wat milieucategorie 2 toelaat</a></li>
+        <li><a href="#geen-parkmanagement-wat-dat-betekent-voor-een-co">Geen parkmanagement — wat dat betekent voor een collectief plan</a></li>
+        <li><a href="#wat-de-registergegevens-over-tuikwerd-aanwijzen">Wat de registergegevens over Tuikwerd aanwijzen</a></li>
+        <li><a href="#wat-het-register-niet-zegt">Wat het register niet zegt</a></li>
+        <li><a href="#vragen">Vragen over Tuikwerd</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-voor-bedrijventerrein-is-tuikwerd">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Wat voor bedrijventerrein is Tuikwerd?</h2>
@@ -143,31 +171,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
   <!-- probleemkiezer:eind -->
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="tuikwerd-in-cijfers">
     <div class="ve-wrap">
-      <div class="ve-spec ve-measure-wide">
+      <div class="ve-spec ve-measure-wide ve-spec--cijfers">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">Tuikwerd in cijfers</h2></div>
         <dl>
-          <dt class="ve-small">Bruto oppervlak</dt>
-          <dd class="ve-body">8,0 ha</dd>
-          <dt class="ve-small">Netto uitgeefbaar terrein</dt>
-          <dd class="ve-body">7,5 ha</dd>
-          <dt class="ve-small">Reeds uitgegeven</dt>
-          <dd class="ve-body">7,5 ha</dd>
-          <dt class="ve-small">Nog uitgeefbaar</dt>
-          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd>
-          <dt class="ve-small">Terreintype (IBIS-code)</dt>
-          <dd class="ve-body">B</dd>
-          <dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
-          <dd class="ve-body">2</dd>
-          <dt class="ve-small">Startjaar van uitgifte</dt>
-          <dd class="ve-body">1997</dd>
-          <dt class="ve-small">Planfase</dt>
-          <dd class="ve-body">2</dd>
-          <dt class="ve-small">Kern</dt>
-          <dd class="ve-body">Delfzijl</dd>
-          <dt class="ve-small">Vol volgens IBIS</dt>
-          <dd class="ve-body">ja</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Bruto oppervlak</dt>
+          <dd class="ve-body">8,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Netto uitgeefbaar terrein</dt>
+          <dd class="ve-body">7,5 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Reeds uitgegeven</dt>
+          <dd class="ve-body">7,5 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Nog uitgeefbaar</dt>
+          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Terreintype (IBIS-code)</dt>
+          <dd class="ve-body">B</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
+          <dd class="ve-body">2</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Startjaar van uitgifte</dt>
+          <dd class="ve-body">1997</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Planfase</dt>
+          <dd class="ve-body">2</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Kern</dt>
+          <dd class="ve-body">Delfzijl</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vol volgens IBIS</dt>
+          <dd class="ve-body">ja</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Een regel die hier niet staat, draagt het register voor dit terrein niet.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2022</a> (2026-12-03)</p></div>
@@ -175,7 +203,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-economie-om-tuikwerd-heen">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">De economie om Tuikwerd heen</h2>
@@ -187,7 +215,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="dit-terrein-is-vol">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Dit terrein is vol</h2>
@@ -199,7 +227,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-2-toelaat">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 2 toelaat</h2>
@@ -211,7 +239,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="geen-parkmanagement-wat-dat-betekent-voor-een-co">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Geen parkmanagement — wat dat betekent voor een collectief plan</h2>
@@ -223,7 +251,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-tuikwerd-aanwijzen">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Tuikwerd aanwijzen</h2>
@@ -235,7 +263,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-het-register-niet-zegt">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat het register niet zegt</h2>

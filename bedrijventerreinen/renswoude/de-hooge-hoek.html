@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="">
+<body data-pagina="" data-sjabloon="terrein">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -74,10 +74,41 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Frenswoude%2Fde-hooge-hoek&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Renswoude&amp;bedrijventerrein=De%20Hooge%20Hoek&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Renswoude&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Frenswoude%2Fde-hooge-hoek&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="bedrijventerreinen/renswoude/de-hooge-hoek">
+        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op De Hooge Hoek.</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-voor-bedrijventerrein-is-de-hooge-hoek">Wat voor bedrijventerrein is De Hooge Hoek?</a></li>
+        <li><a href="#de-hooge-hoek-in-cijfers">De Hooge Hoek in cijfers</a></li>
+        <li><a href="#de-vorm-van-de-hooge-hoek-op-de-kaart">De vorm van De Hooge Hoek op de kaart</a></li>
+        <li><a href="#de-bebouwing-op-de-hooge-hoek">De bebouwing op De Hooge Hoek</a></li>
+        <li><a href="#de-economie-om-de-hooge-hoek-heen">De economie om De Hooge Hoek heen</a></li>
+        <li><a href="#wat-de-bebouwing-betekent-voor-een-energieplan">Wat de bebouwing betekent voor een energieplan</a></li>
+        <li><a href="#dit-terrein-is-vol">Dit terrein is vol</a></li>
+        <li><a href="#wat-de-gemeten-stand-van-de-hooge-hoek-betekent">Wat de gemeten stand van De Hooge Hoek betekent</a></li>
+        <li><a href="#wat-milieucategorie-3-toelaat">Wat milieucategorie 3 toelaat</a></li>
+        <li><a href="#geen-parkmanagement-wat-dat-betekent-voor-een-co">Geen parkmanagement — wat dat betekent voor een collectief plan</a></li>
+        <li><a href="#wat-de-registergegevens-over-de-hooge-hoek-aanwi">Wat de registergegevens over De Hooge Hoek aanwijzen</a></li>
+        <li><a href="#vragen">Vragen over De Hooge Hoek</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-voor-bedrijventerrein-is-de-hooge-hoek">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Wat voor bedrijventerrein is De Hooge Hoek?</h2>
@@ -143,31 +174,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
   <!-- probleemkiezer:eind -->
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-hooge-hoek-in-cijfers">
     <div class="ve-wrap">
-      <div class="ve-spec ve-measure-wide">
+      <div class="ve-spec ve-measure-wide ve-spec--cijfers">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De Hooge Hoek in cijfers</h2></div>
         <dl>
-          <dt class="ve-small">Bruto oppervlak</dt>
-          <dd class="ve-body">8,4 ha</dd>
-          <dt class="ve-small">Netto uitgeefbaar terrein</dt>
-          <dd class="ve-body">6,0 ha</dd>
-          <dt class="ve-small">Reeds uitgegeven</dt>
-          <dd class="ve-body">6,0 ha</dd>
-          <dt class="ve-small">Nog uitgeefbaar</dt>
-          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd>
-          <dt class="ve-small">Terreintype (IBIS-code)</dt>
-          <dd class="ve-body">B</dd>
-          <dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
-          <dd class="ve-body">3</dd>
-          <dt class="ve-small">Startjaar van uitgifte</dt>
-          <dd class="ve-body">1999</dd>
-          <dt class="ve-small">Planfase</dt>
-          <dd class="ve-body">1</dd>
-          <dt class="ve-small">Kern</dt>
-          <dd class="ve-body">Renswoude</dd>
-          <dt class="ve-small">Vol volgens IBIS</dt>
-          <dd class="ve-body">ja</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Bruto oppervlak</dt>
+          <dd class="ve-body">8,4 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Netto uitgeefbaar terrein</dt>
+          <dd class="ve-body">6,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Reeds uitgegeven</dt>
+          <dd class="ve-body">6,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Nog uitgeefbaar</dt>
+          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Terreintype (IBIS-code)</dt>
+          <dd class="ve-body">B</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
+          <dd class="ve-body">3</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Startjaar van uitgifte</dt>
+          <dd class="ve-body">1999</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Planfase</dt>
+          <dd class="ve-body">1</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Kern</dt>
+          <dd class="ve-body">Renswoude</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vol volgens IBIS</dt>
+          <dd class="ve-body">ja</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Een regel die hier niet staat, draagt het register voor dit terrein niet.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p></div>
@@ -175,19 +206,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-vorm-van-de-hooge-hoek-op-de-kaart">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De vorm van De Hooge Hoek op de kaart</h2></div>
         <dl>
-          <dt class="ve-small">Oppervlak volgens de ingetekende grens</dt>
-          <dd class="ve-body">8,7 ha</dd>
-          <dt class="ve-small">Verschil met het bruto-oppervlak uit het register</dt>
-          <dd class="ve-body">+0,2 ha</dd>
-          <dt class="ve-small">Omtrek van de grens</dt>
-          <dd class="ve-body">1.546 m</dd>
-          <dt class="ve-small">Vorm</dt>
-          <dd class="ve-body">gewoon van vorm (compactheid 0,455 op een schaal waarop 1,0 een cirkel is)</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Oppervlak volgens de ingetekende grens</dt>
+          <dd class="ve-body">8,7 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Verschil met het bruto-oppervlak uit het register</dt>
+          <dd class="ve-body">+0,2 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Omtrek van de grens</dt>
+          <dd class="ve-body">1.546 m</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vorm</dt>
+          <dd class="ve-body">gewoon van vorm (compactheid 0,455 op een schaal waarop 1,0 een cirkel is)</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De oppervlakte, de omtrek en de vorm zijn gerekend op de ingetekende terreingrens uit dezelfde IBIS-laag; de veelhoek zelf staat niet op deze pagina. Het bruto-oppervlak uit het register meet de administratieve omvang en de grens meet het ingetekende vlak — waar die twee verschillen, staat dat verschil erbij.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p></div>
@@ -195,27 +226,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-bebouwing-op-de-hooge-hoek">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De bebouwing op De Hooge Hoek</h2></div>
         <dl>
-          <dt class="ve-small">Panden binnen de terreingrens</dt>
-          <dd class="ve-body">50 — waarvan 49 met de status 'in gebruik'</dd>
-          <dt class="ve-small">Gezamenlijk dakvlak (plat gerekend)</dt>
-          <dd class="ve-body">38.094 m² — 3,8 ha</dd>
-          <dt class="ve-small">Bebouwingsgraad</dt>
-          <dd class="ve-body">44,0 % van het oppervlak binnen de grens is bebouwd</dd>
-          <dt class="ve-small">Grootste pand</dt>
-          <dd class="ve-body">4.454 m² grondvlak</dd>
-          <dt class="ve-small">Bouwjaren</dt>
-          <dd class="ve-body">1938 tot 2024, mediaan 2001</dd>
-          <dt class="ve-small">Panden van vóór 1992</dt>
-          <dd class="ve-body">7 — gebouwd vóór de eerste landelijke isolatie-eis in het Bouwbesluit</dd>
-          <dt class="ve-small">Verblijfsobjecten (bedrijfseenheden)</dt>
-          <dd class="ve-body">68</dd>
-          <dt class="ve-small">Gebruiksfuncties van de panden</dt>
-          <dd class="ve-body">industriefunctie 26× · woonfunctie 18× · kantoorfunctie 7× · winkelfunctie 3×</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Panden binnen de terreingrens</dt>
+          <dd class="ve-body">50 — waarvan 49 met de status 'in gebruik'</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Gezamenlijk dakvlak (plat gerekend)</dt>
+          <dd class="ve-body">38.094 m² — 3,8 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Bebouwingsgraad</dt>
+          <dd class="ve-body">44,0 % van het oppervlak binnen de grens is bebouwd</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Grootste pand</dt>
+          <dd class="ve-body">4.454 m² grondvlak</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Bouwjaren</dt>
+          <dd class="ve-body">1938 tot 2024, mediaan 2001</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Panden van vóór 1992</dt>
+          <dd class="ve-body">7 — gebouwd vóór de eerste landelijke isolatie-eis in het Bouwbesluit</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Verblijfsobjecten (bedrijfseenheden)</dt>
+          <dd class="ve-body">68</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Gebruiksfuncties van de panden</dt>
+          <dd class="ve-body">industriefunctie 26× · woonfunctie 18× · kantoorfunctie 7× · winkelfunctie 3×</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Geteld uit de BAG: elk pand hoort bij het terrein waarin zijn zwaartepunt ligt. Het dakvlak is de som van de pandvoetafdrukken en geldt dus voor een plat dak; de werkelijke dakvorm per pand staat in 3DBAG en is in deze laag niet meegenomen. Wat dit dakvlak aan zonvermogen kan dragen, hangt af van de paneelmaat en de dakconstructie, en dat staat in de gebiedsrapportage en niet op deze pagina.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03) &middot; <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p></div>
@@ -223,7 +254,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-economie-om-de-hooge-hoek-heen">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">De economie om De Hooge Hoek heen</h2>
@@ -235,7 +266,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de bebouwing betekent voor een energieplan</h2>
@@ -247,7 +278,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="dit-terrein-is-vol">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Dit terrein is vol</h2>
@@ -259,7 +290,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-gemeten-stand-van-de-hooge-hoek-betekent">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de gemeten stand van De Hooge Hoek betekent</h2>
@@ -271,7 +302,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-3-toelaat">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 3 toelaat</h2>
@@ -283,7 +314,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="geen-parkmanagement-wat-dat-betekent-voor-een-co">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Geen parkmanagement — wat dat betekent voor een collectief plan</h2>
@@ -295,7 +326,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-de-hooge-hoek-aanwi">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over De Hooge Hoek aanwijzen</h2>

@@ -1292,8 +1292,14 @@ poort('11 Duplicaat-inhoud tussen gepubliceerde pagina\'s', true, () => {
        0,5945 naar 0,6087 zonder dat één pagina op een andere is gaan lijken.
        Alleen dit blok gaat eruit; alle overige tekst in <main> telt zoals
        voorheen. */
+    /* Zelfde regel voor de twee UI-blokken van de leessjablonen (15 december
+       2026): het adresblok (conversie-ui) en de inhoudsopgave
+       (paginanavigatie). Het adresblok is sitebrede formulier-UI; de
+       inhoudsopgave herhaalt alleen de h2's die verderop op dezelfde pagina
+       al meetellen. Geen van beide is inhoud die tussen pagina's kan
+       overlappen zonder dat de tekst zelf al overlapt. */
     const zonderKiezer = mainVan(s).replace(
-      /<!-- probleemkiezer:begin -->[\s\S]*?<!-- probleemkiezer:eind -->/, ' ');
+      /<!-- (probleemkiezer|conversie-ui|paginanavigatie):begin -->[\s\S]*?<!-- \1:eind -->/g, ' ');
     const woorden = tekstVan(zonderKiezer).toLowerCase().split(' ').filter(Boolean);
     const set = new Set();
     for (let i = 0; i + N <= woorden.length; i++) set.add(woorden.slice(i, i + N).join(' '));

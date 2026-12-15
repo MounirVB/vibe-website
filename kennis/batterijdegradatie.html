@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="kennis">
+<body data-pagina="kennis" data-sjabloon="artikel">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -74,69 +74,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div><span class="ve-feit__l">Gepubliceerd</span><span class="ve-feit__w">10 oktober 2026</span></div>
         <div><span class="ve-feit__l">Rubriek</span><span class="ve-feit__w" style="color:var(--ve-action-ink)">Kennisbank</span></div>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="kennis/batterijdegradatie">
+        <label class="ve-adres__l" for="adres-opening">Ontdek wat dit betekent voor uw bedrijfslocatie.</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
       <div class="ve-media ve-media--21x9 ve-media--diep" style="margin-top:var(--ve-s-2xl)">
         <img src="/img/batterij-binnenwerk-1800.webp" srcset="/img/batterij-binnenwerk-880.webp 880w, /img/batterij-binnenwerk-1400.webp 1400w, /img/batterij-binnenwerk-1800.webp 1800w" sizes="(min-width:1200px) 1216px, 100vw" width="1800" height="1351" alt="Het open binnenwerk van een batterijsysteem, met de modules en de oranje verbindingskabels" decoding="async" fetchpriority="high">
         <div class="ve-media__voet"><p class="ve-small">Het open binnenwerk van een batterijsysteem, met de modules en de oranje verbindingskabels</p></div>
       </div>
     </div>
   </section>
-  <!-- probleemkiezer:begin -->
-  <section class="ve-sec ve-sec--lg kz" id="plan-een-gesprek" data-kiezer aria-labelledby="kz-vraag">
-    <div class="ve-wrap">
-      <div class="kz-kop">
-        <div>
-          <p class="kz-stap">Stap <span data-kiezer-teller>1</span> van 4</p>
-          <h2 class="kz-vraag" id="kz-vraag" data-kiezer-vraag>Met welk probleem <span class="kz-vraag__licht">komt u?</span></h2>
-        </div>
-        <button type="button" class="kz-terug" data-kiezer-terug hidden>← Vorige stap</button>
-      </div>
-      <div class="kz-balken" aria-hidden="true"><span class="kz-balk kz-balk--aan" data-kiezer-balk></span><span class="kz-balk" data-kiezer-balk></span><span class="kz-balk" data-kiezer-balk></span><span class="kz-balk" data-kiezer-balk></span></div>
-      <div class="kz-raster" data-kiezer-stap>
-          <a class="kz-kaart" href="/contact?probleem=vol#plan" data-kiezer-keuze="vol">
-            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M8 34a16 16 0 0 1 29.9-8M24 34l9-7M11.9 24.6l2.3 1.6M17.5 19.4l1.3 2.4M24 17.5v3M30.5 19.4l-1.3 2.4M22 34a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path class="kz-acc" d="M37.9 26A16 16 0 0 1 40 34"/></svg></span>
-            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Aansluiting zit vol</span><span class="kz-kaart__s">Groei zonder zwaardere netaansluiting.</span></span>
-            <span class="kz-kaart__radio"></span>
-          </a>
-          <a class="kz-kaart" href="/contact?probleem=laden#plan" data-kiezer-keuze="laden">
-            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M14 41V10a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v31M9 41h28M32 19h3a3 3 0 0 1 3 3v9a2 2 0 0 0 4 0V17l-3-3"/><path class="kz-acc" d="M24 15l-4 7h6l-4 7"/></svg></span>
-            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Laden zonder vermogen</span><span class="kz-kaart__s">Meer laadpunten op uw bestaande aansluiting.</span></span>
-            <span class="kz-kaart__radio"></span>
-          </a>
-          <a class="kz-kaart" href="/contact?probleem=sturing#plan" data-kiezer-keuze="sturing">
-            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M24 7L6 17l18 10 18-10zM6 26l18 10 18-10"/><path class="kz-acc" d="M6 34l18 10 18-10"/></svg></span>
-            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Assets slim aansturen</span><span class="kz-kaart__s">Batterij, zon en laden als één intelligent systeem.</span></span>
-            <span class="kz-kaart__radio"></span>
-          </a>
-          <a class="kz-kaart" href="/contact?probleem=pieken#plan" data-kiezer-keuze="pieken">
-            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M12 38v-6M19 38V26M26 38V20"/><path class="kz-acc" d="M33 38V10"/></svg></span>
-            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Pieken in verbruik</span><span class="kz-kaart__s">Verlaag uw vermogenspieken en voorkom extra kosten.</span></span>
-            <span class="kz-kaart__radio"></span>
-          </a>
-          <a class="kz-kaart" href="/contact?probleem=terug#plan" data-kiezer-keuze="terug">
-            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M7 41l5-14h24l5 14zM9.5 34h29M20 27l-2 14M28 27l2 14"/><path class="kz-acc" d="M24 7v3M15 11l2 2M33 11l-2 2M18 21a6 6 0 0 1 12 0"/></svg></span>
-            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Zonnestroom kan niet weg</span><span class="kz-kaart__s">Benut uw eigen opgewekte energie optimaal.</span></span>
-            <span class="kz-kaart__radio"></span>
-          </a>
-          <a class="kz-kaart" href="/contact?probleem=groei#plan" data-kiezer-keuze="groei">
-            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M7 42h34M10 42V14l14-6v34M24 42V20h14v22M15 19h4M15 26h4M15 33h4M29 27h4M29 34h4"/><path class="kz-acc" d="M39 5v8M35 9h8"/></svg></span>
-            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Uitbreiding of meer locaties</span><span class="kz-kaart__s">Maak uw vastgoed toekomstbestendig.</span></span>
-            <span class="kz-kaart__radio"></span>
-          </a>
-      </div>
-      <div class="kz-voet">
-        <ul class="kz-beloften">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--ve-action)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>Binnen 60 seconden</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Vrijblijvend advies</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg>Reactie binnen één werkdag</li>
-        </ul>
-        <button type="button" class="ve-btn ve-btn--primair ve-btn--lg kz-verder" data-kiezer-verder hidden disabled><span data-kiezer-label>Volgende stap</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></button>
-      </div>
-      <p class="kz-status" data-kiezer-status role="status" aria-live="polite"></p>
-    </div>
-  </section>
-  <!-- probleemkiezer:eind -->
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-bepaalt-de-levensduur-van-een-zakelijke-batt">Wat bepaalt de levensduur van een zakelijke batterij?</a></li>
+        <li><a href="#twee-klokken">Twee klokken lopen tegelijk: gebruik en tijd</a></li>
+        <li><a href="#welke-bedrijfsvoering-de-veroudering-versnelt">Welke bedrijfsvoering de veroudering versnelt</a></li>
+        <li><a href="#temperatuurbeheersing-hoort-bij-het-systeem-niet">Temperatuurbeheersing hoort bij het systeem, niet erbij</a></li>
+        <li><a href="#state-of-health">State of health: wat het betekent en hoe het wordt vastgesteld</a></li>
+        <li><a href="#end-of-life-is-een-afspraak-geen-moment">End of life is een afspraak, geen moment</a></li>
+        <li><a href="#batterijdegradatie-wat-een-opslagsysteem-laat-ve">Batterijdegradatie: wat een opslagsysteem laat verouderen</a></li>
+        <li><a href="#overdimensioneren">Dimensioneren op de laatste dag van de looptijd, niet op de eerste</a></li>
+        <li><a href="#wat-dit-niet-oplost">Wat dit niet oplost</a></li>
+        <li><a href="#waar-dit-in-het-ontwerp-terugkomt">Waar dit in het ontwerp terugkomt</a></li>
+        <li><a href="#vragen">Vragen over degradatie en levensduur</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-bepaalt-de-levensduur-van-een-zakelijke-batt">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Wat bepaalt de levensduur van een zakelijke batterij?</h2>
@@ -161,18 +136,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="welke-bedrijfsvoering-de-veroudering-versnelt">
     <div class="ve-wrap">
       <div class="ve-grid12" style="align-items:start">
       <div class="ve-sp-7" style="min-width:0">
         <div class="ve-spec">
           <div class="ve-spec__kop"><h2 class="ve-h4">Welke bedrijfsvoering de veroudering versnelt</h2></div>
           <dl>
-            <dt>Diepe ontlading</dt><dd>Het laatste stuk van de ontlading en het laatste stuk van de lading belasten de cel het zwaarst. Een regelstrategie die het werkvenster meer in het midden houdt, spaart de cel maar levert minder bruikbare kWh per cyclus. Dat is een ontwerpafweging, geen instelling die u er later gratis bij krijgt.</dd>
-            <dt>Hoog laad- en ontlaadvermogen (C-rate)</dt><dd>De C-rate is vermogen gedeeld door capaciteit. Een systeem van 200 kWh dat op 100 kW werkt, zit op 0,5 C; op 200 kW is dat 1 C. Hoe hoger de C-rate, hoe meer warmte en spanningsval in de cel en hoe sneller de veroudering. Veel kWh achter weinig kW veroudert bij gelijke doorzet rustiger dan het omgekeerde.</dd>
-            <dt>Hoge celtemperatuur</dt><dd>Vrijwel elke chemische nevenreactie in een cel versnelt bij hogere temperatuur. Temperatuur werkt daarmee op beide sporen tegelijk: op de kalenderdegradatie en op de cyclische degradatie. Hij versterkt bovendien de andere factoren uit deze lijst, want een hoge C-rate maakt zelf warmte.</dd>
-            <dt>Lang volledig geladen staan</dt><dd>Een cel die weken aan de bovenkant van zijn spanningsvenster staat, veroudert sneller dan een cel die op een lagere laadtoestand wacht. Voor reserve- en noodstroomfuncties is dat een reëel conflict: de functie vraagt een volle batterij, de levensduur vraagt het tegendeel.</dd>
-            <dt>Stilstand zonder beheer</dt><dd>Een systeem dat maandenlang uit staat, veroudert op de kalender door en kan door het eigen verbruik van de elektronica te diep weglopen. Opslag die buiten bedrijf is, hoort een beheerde laadtoestand te houden.</dd>
+            <div class="ve-spec__rij"><dt>Diepe ontlading</dt><dd>Het laatste stuk van de ontlading en het laatste stuk van de lading belasten de cel het zwaarst. Een regelstrategie die het werkvenster meer in het midden houdt, spaart de cel maar levert minder bruikbare kWh per cyclus. Dat is een ontwerpafweging, geen instelling die u er later gratis bij krijgt.</dd></div>
+            <div class="ve-spec__rij"><dt>Hoog laad- en ontlaadvermogen (C-rate)</dt><dd>De C-rate is vermogen gedeeld door capaciteit. Een systeem van 200 kWh dat op 100 kW werkt, zit op 0,5 C; op 200 kW is dat 1 C. Hoe hoger de C-rate, hoe meer warmte en spanningsval in de cel en hoe sneller de veroudering. Veel kWh achter weinig kW veroudert bij gelijke doorzet rustiger dan het omgekeerde.</dd></div>
+            <div class="ve-spec__rij"><dt>Hoge celtemperatuur</dt><dd>Vrijwel elke chemische nevenreactie in een cel versnelt bij hogere temperatuur. Temperatuur werkt daarmee op beide sporen tegelijk: op de kalenderdegradatie en op de cyclische degradatie. Hij versterkt bovendien de andere factoren uit deze lijst, want een hoge C-rate maakt zelf warmte.</dd></div>
+            <div class="ve-spec__rij"><dt>Lang volledig geladen staan</dt><dd>Een cel die weken aan de bovenkant van zijn spanningsvenster staat, veroudert sneller dan een cel die op een lagere laadtoestand wacht. Voor reserve- en noodstroomfuncties is dat een reëel conflict: de functie vraagt een volle batterij, de levensduur vraagt het tegendeel.</dd></div>
+            <div class="ve-spec__rij"><dt>Stilstand zonder beheer</dt><dd>Een systeem dat maandenlang uit staat, veroudert op de kalender door en kan door het eigen verbruik van de elektronica te diep weglopen. Opslag die buiten bedrijf is, hoort een beheerde laadtoestand te houden.</dd></div>
           </dl>
           <p class="ve-small" style="margin-top:var(--ve-s-md)">Deze vijf werken op elkaar in. Een hoge C-rate maakt warmte, warmte versnelt de kalenderdegradatie, en een krap gedimensioneerd systeem moet per cyclus dieper en harder werken dan een ruim gedimensioneerd systeem met dezelfde taak.</p>
         </div>
@@ -186,7 +161,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="temperatuurbeheersing-hoort-bij-het-systeem-niet">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Temperatuurbeheersing hoort bij het systeem, niet erbij</h2>
@@ -221,7 +196,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="end-of-life-is-een-afspraak-geen-moment">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">End of life is een afspraak, geen moment</h2>
@@ -237,7 +212,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--dark">
+  <section class="ve-sec ve-sec--lg ve-sec--dark" id="batterijdegradatie-wat-een-opslagsysteem-laat-ve">
     <div class="ve-wrap ve-wrap--wide">
       <div class="ve-canvas">
         <div class="ve-canvas__binnen">
@@ -271,7 +246,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-dit-niet-oplost">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -288,7 +263,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="waar-dit-in-het-ontwerp-terugkomt">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Waar dit in het ontwerp terugkomt</h2>
@@ -360,6 +335,61 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
+  <!-- probleemkiezer:begin -->
+  <section class="ve-sec ve-sec--lg kz" id="plan-een-gesprek" data-kiezer aria-labelledby="kz-vraag">
+    <div class="ve-wrap">
+      <div class="kz-kop">
+        <div>
+          <p class="kz-stap">Stap <span data-kiezer-teller>1</span> van 4</p>
+          <h2 class="kz-vraag" id="kz-vraag" data-kiezer-vraag>Met welk probleem <span class="kz-vraag__licht">komt u?</span></h2>
+        </div>
+        <button type="button" class="kz-terug" data-kiezer-terug hidden>← Vorige stap</button>
+      </div>
+      <div class="kz-balken" aria-hidden="true"><span class="kz-balk kz-balk--aan" data-kiezer-balk></span><span class="kz-balk" data-kiezer-balk></span><span class="kz-balk" data-kiezer-balk></span><span class="kz-balk" data-kiezer-balk></span></div>
+      <div class="kz-raster" data-kiezer-stap>
+          <a class="kz-kaart" href="/contact?probleem=vol#plan" data-kiezer-keuze="vol">
+            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M8 34a16 16 0 0 1 29.9-8M24 34l9-7M11.9 24.6l2.3 1.6M17.5 19.4l1.3 2.4M24 17.5v3M30.5 19.4l-1.3 2.4M22 34a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path class="kz-acc" d="M37.9 26A16 16 0 0 1 40 34"/></svg></span>
+            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Aansluiting zit vol</span><span class="kz-kaart__s">Groei zonder zwaardere netaansluiting.</span></span>
+            <span class="kz-kaart__radio"></span>
+          </a>
+          <a class="kz-kaart" href="/contact?probleem=laden#plan" data-kiezer-keuze="laden">
+            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M14 41V10a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v31M9 41h28M32 19h3a3 3 0 0 1 3 3v9a2 2 0 0 0 4 0V17l-3-3"/><path class="kz-acc" d="M24 15l-4 7h6l-4 7"/></svg></span>
+            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Laden zonder vermogen</span><span class="kz-kaart__s">Meer laadpunten op uw bestaande aansluiting.</span></span>
+            <span class="kz-kaart__radio"></span>
+          </a>
+          <a class="kz-kaart" href="/contact?probleem=sturing#plan" data-kiezer-keuze="sturing">
+            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M24 7L6 17l18 10 18-10zM6 26l18 10 18-10"/><path class="kz-acc" d="M6 34l18 10 18-10"/></svg></span>
+            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Assets slim aansturen</span><span class="kz-kaart__s">Batterij, zon en laden als één intelligent systeem.</span></span>
+            <span class="kz-kaart__radio"></span>
+          </a>
+          <a class="kz-kaart" href="/contact?probleem=pieken#plan" data-kiezer-keuze="pieken">
+            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M12 38v-6M19 38V26M26 38V20"/><path class="kz-acc" d="M33 38V10"/></svg></span>
+            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Pieken in verbruik</span><span class="kz-kaart__s">Verlaag uw vermogenspieken en voorkom extra kosten.</span></span>
+            <span class="kz-kaart__radio"></span>
+          </a>
+          <a class="kz-kaart" href="/contact?probleem=terug#plan" data-kiezer-keuze="terug">
+            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M7 41l5-14h24l5 14zM9.5 34h29M20 27l-2 14M28 27l2 14"/><path class="kz-acc" d="M24 7v3M15 11l2 2M33 11l-2 2M18 21a6 6 0 0 1 12 0"/></svg></span>
+            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Zonnestroom kan niet weg</span><span class="kz-kaart__s">Benut uw eigen opgewekte energie optimaal.</span></span>
+            <span class="kz-kaart__radio"></span>
+          </a>
+          <a class="kz-kaart" href="/contact?probleem=groei#plan" data-kiezer-keuze="groei">
+            <span class="kz-kaart__ic"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="kz-ink" d="M7 42h34M10 42V14l14-6v34M24 42V20h14v22M15 19h4M15 26h4M15 33h4M29 27h4M29 34h4"/><path class="kz-acc" d="M39 5v8M35 9h8"/></svg></span>
+            <span class="kz-kaart__tekst"><span class="kz-kaart__t">Uitbreiding of meer locaties</span><span class="kz-kaart__s">Maak uw vastgoed toekomstbestendig.</span></span>
+            <span class="kz-kaart__radio"></span>
+          </a>
+      </div>
+      <div class="kz-voet">
+        <ul class="kz-beloften">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--ve-action)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>Binnen 60 seconden</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>Vrijblijvend advies</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg>Reactie binnen één werkdag</li>
+        </ul>
+        <button type="button" class="ve-btn ve-btn--primair ve-btn--lg kz-verder" data-kiezer-verder hidden disabled><span data-kiezer-label>Volgende stap</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></button>
+      </div>
+      <p class="kz-status" data-kiezer-status role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <!-- probleemkiezer:eind -->
   <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-t" id="verwant">
     <div class="ve-wrap">
       <div class="ve-head">

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { url, href } from './lib/paden.mjs';
 import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, aanvraagformulier, esc, bronregel, ic,
          mediaBlok, projectband, statement, beeldband, canvasband,
-         railsectie, kaartrij12, specblok, feitenstrook, artikelrij, uitspraakband, noot, artikelkop } from './lib/sjabloon.mjs';
+         railsectie, kaartrij12, specblok, feitenstrook, artikelrij, uitspraakband, noot, artikelkop, adresblok } from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor, projectFiltersVoor } from './lib/beeld.mjs';
 import { artikel, dienst, faq as faqLd } from './lib/schema.mjs';
 import { naamVan } from './lib/links.mjs';
@@ -490,6 +490,10 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
             }),
             bijschrift: beeld.alt,
             breedte: '56rem',
+            adres: adresblok({
+              route,
+              label: 'Ontdek wat dit betekent voor uw bedrijfslocatie.',
+            }),
           })
         : opening({
         kruimels,
@@ -648,6 +652,10 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         ogBeschrijving: j.og_beschrijving || j.beschrijving,
         ogBeeld: j.og_beeld || null,
         dataPagina: j.data_pagina || route.split('/')[0],
+        /* Leessjabloon: zie metNavigatie() en de LEESSJABLONEN in vibe.css.
+           Alleen kennisartikelen en de kennisbank; de commerciele nationale
+           pagina's (oplossingen, sectoren, toepassingen) blijven ongemoeid. */
+        sjabloon: j.type === 'kennis' ? 'artikel' : route === 'kennis' ? 'kennisbank' : null,
         kruimels,
         kruimelLabel: j.kruimel_label || j.og_titel || j.h1,
         gewijzigd: j.gewijzigd || reg._gegenereerd,

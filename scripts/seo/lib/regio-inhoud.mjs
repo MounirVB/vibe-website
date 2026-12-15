@@ -369,6 +369,9 @@ export function bedrijfstakProfielBlok(gebiedsnaam, profiel, bron) {
      ander totaal, en dan verschilt het percentage alsnog. */
   const metWaarde = profiel.takken.filter((t) => t.vestigingen > 0);
   if (metWaarde.length) {
+    /* Een staafje in de kolom Aandeel, relatief aan de grootste tak. Het
+       percentage blijft de tekst in de cel; het staafje is alleen vorm. */
+    const maxAandeel = Math.max(0, ...metWaarde.map((t) => Number(t.aandeel_pct) || 0));
     h +=
       /* EEN TABEL, EN GEEN ZIN MET MIDDELPUNTEN.
          Dit stond als <ul class="ve-footer__lijst"> met per regel
@@ -402,7 +405,7 @@ export function bedrijfstakProfielBlok(gebiedsnaam, profiel, bron) {
           (t) =>
             `            <tr><th scope="row">${esc(t.naam)}</th>` +
             `<td>${getal(t.vestigingen)}</td>` +
-            `<td>${komma(t.aandeel_pct)}%</td>` +
+            `<td class="ve-cijfers__aandeel" style="--aandeel:${maxAandeel ? Math.round((t.aandeel_pct / maxAandeel) * 1000) / 10 : 0}%">${komma(t.aandeel_pct)}%</td>` +
             `<td>${t.lq_publiceerbaar ? `${lqTekst(t.lq)}&times;` : ''}</td></tr>`
         )
         .join('\n') +

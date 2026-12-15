@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="kennis">
+<body data-pagina="kennis" data-sjabloon="artikel">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -74,12 +74,261 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div><span class="ve-feit__l">Gepubliceerd</span><span class="ve-feit__w">10 oktober 2026</span></div>
         <div><span class="ve-feit__l">Rubriek</span><span class="ve-feit__w" style="color:var(--ve-action-ink)">Kennisbank</span></div>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="kennis/netaansluiting-aanvragen">
+        <label class="ve-adres__l" for="adres-opening">Ontdek wat dit betekent voor uw bedrijfslocatie.</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
       <div class="ve-media ve-media--21x9 ve-media--diep" style="margin-top:var(--ve-s-2xl)">
         <img src="/img/monteurs-werktekening-1200.webp" srcset="/img/monteurs-werktekening-640.webp 640w, /img/monteurs-werktekening-1200.webp 1200w" sizes="(min-width:1200px) 1216px, 100vw" width="1200" height="901" alt="Twee medewerkers van Vibe Energy buigen zich over een werktekening" decoding="async" fetchpriority="high">
         <div class="ve-media__voet"><p class="ve-small">Twee medewerkers van Vibe Energy buigen zich over een werktekening</p></div>
       </div>
     </div>
   </section>
+
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#hoe-vraagt-u-een-netaansluiting-aan-of-laat-u-di">Hoe vraagt u een netaansluiting aan of laat u die verzwaren?</a></li>
+        <li><a href="#netbeheerder">Eerst vaststellen wie uw netbeheerder is</a></li>
+        <li><a href="#kleine-of-grote-aansluiting-waar-de-grens-ligt">Kleine of grote aansluiting: waar de grens ligt</a></li>
+        <li><a href="#de-aansluiting-en-het-transport-zijn-twee-dingen">De aansluiting en het transport zijn twee dingen</a></li>
+        <li><a href="#gegevens">Wat een aanvraag van u vraagt</a></li>
+        <li><a href="#wat-er-gebeurt-als-het-adres-in-een-congestiegeb">Wat er gebeurt als het adres in een congestiegebied ligt</a></li>
+        <li><a href="#netaansluiting-aanvragen-of-verzwaren">Netaansluiting aanvragen of verzwaren</a></li>
+        <li><a href="#als-de-aanvraag-niet-snel-kan-vier-keuzes">Als de aanvraag niet snel kan: vier keuzes</a></li>
+        <li><a href="#twee-locaties-waar-de-aanvraag-niet-de-uitkomst-">Twee locaties waar de aanvraag niet de uitkomst bepaalde</a></li>
+        <li><a href="#wat-dit-niet-oplost">Wat dit niet oplost</a></li>
+        <li><a href="#vragen">Veelgestelde vragen over aanvragen en verzwaren</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="hoe-vraagt-u-een-netaansluiting-aan-of-laat-u-di">
+    <div class="ve-wrap">
+      <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
+        <h2 class="ve-h4">Hoe vraagt u een netaansluiting aan of laat u die verzwaren?</h2>
+        <p class="ve-body" style="margin-top:var(--ve-s-md)">Een netaansluiting aanvragen of verzwaren gaat via de regionale netbeheerder van het adres. Die ligt per adres vast en is niet te kiezen. De aanvraag bestaat uit twee delen: de fysieke aansluiting, uitgedrukt in ampère per fase of in kVA, en het transportvermogen in kW dat daarover mag worden afgenomen of ingevoed. Aansluitingen tot en met 3 × 80 A gelden als kleine aansluiting; daarboven is het een grote aansluiting, met een eigen transportovereenkomst en een eigen meetinrichting. Ligt het adres in een congestiegebied, dan kan de netbeheerder de aansluiting meestal wel aanleggen maar het gevraagde transport niet toezeggen. Het verzoek komt dan in de wachtrij van dat voedingsgebied.</p>
+        <p class="ve-small" style="margin-top:var(--ve-s-md)">Een aanvraag indienen is geen toezegging: pas een aanbod van de netbeheerder dat u ondertekent legt iets vast. Een jaartal dat een netbeheerder voor netverzwaring noemt, is een planning. Doorlooptijden en tarieven verschillen per netbeheerder en per gebied en staan niet in deze uitleg.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="netbeheerder">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Eerst vaststellen wie uw netbeheerder is</h2>
+        <p class="ve-lead">Niet uw gemeente bepaalt dat, en niet uw leverancier. Het adres bepaalt het.</p>
+      </div>
+      <div class="ve-prose">
+        <p>Voor elektriciteit zijn er zes regionale netbeheerders: Liander, Enexis, Stedin, Westland Infra, Coteq en Rendo. Welke van de zes uw aansluiting beheert, volgt uit het adres van de aansluiting. U kiest daar niet in, zoals u wel in een leverancier kiest. Een bedrijf met vestigingen in meerdere provincies heeft daardoor vaak met meerdere netbeheerders te maken, elk met eigen portalen, eigen formulieren en een eigen stand van zaken per gebied.</p>
+        <p>Zoek het op per adres. Op eancodeboek.nl voert u postcode en huisnummer in en ziet u welke netbeheerder bij dat adres hoort en welke EAN-code de aansluiting heeft. Die EAN-code is het nummer waarmee netbeheerder, leverancier, meetbedrijf en installateur over dezelfde aansluiting praten. Houd hem bij elke aanvraag en elke vraag over capaciteit bij de hand; zonder dat nummer gaat een gesprek over het pand, niet over de aansluiting.</p>
+        <p>Verwar de netbeheerder niet met de leverancier. De leverancier verkoopt u energie. De netbeheerder legt de aansluiting aan, beheert het net, meet en bepaalt of er transportcapaciteit beschikbaar is. Het landelijke hoogspanningsnet is de taak van TenneT, maar uw aanvraag loopt via de regionale netbeheerder — tenzij u rechtstreeks op het hoogspanningsnet wordt aangesloten. Ook als de krapte verderop in de keten zit, blijft de regionale netbeheerder uw aanspreekpunt.</p>
+        <p><a class="ve-link" href="https://www.eancodeboek.nl/" rel="nofollow noopener" target="_blank">eancodeboek.nl — netbeheerder en EAN-code per adres</a></p>
+        <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.eancodeboek.nl/" rel="nofollow noopener" target="_blank">EAN Codeboek — netbeheerder en EAN-code opzoeken per adres</a> (2026-10-10)</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="kleine-of-grote-aansluiting-waar-de-grens-ligt">
+    <div class="ve-wrap">
+      <div class="ve-grid12" style="align-items:start">
+      <div class="ve-sp-7" style="min-width:0">
+        <div class="ve-spec">
+          <div class="ve-spec__kop"><h2 class="ve-h4">Kleine of grote aansluiting: waar de grens ligt</h2></div>
+          <dl>
+            <div class="ve-spec__rij"><dt>Doorlaatwaarde</dt><dd>Wat de aansluiting fysiek mag doorlaten, in ampère per fase of in kVA. Dit staat in de aansluitovereenkomst en bepaalt in welke categorie de aansluiting valt.</dd></div>
+            <div class="ve-spec__rij"><dt>De grens</dt><dd>Tot en met 3 × 80 A is het een kleine aansluiting. Daarboven een grote aansluiting. Huishoudens hebben vaak 1 × 35 A of 3 × 25 A; een bedrijfspand met koeling, laadpunten of proceslast zit er meestal boven.</dd></div>
+            <div class="ve-spec__rij"><dt>Rekenvoorbeeld</dt><dd>3 × 80 A bij 400 V is √3 × 400 V × 80 A, ongeveer 55 kVA. Dat is rekenkunde, geen aanbod: of die 80 A per fase er werkelijk ligt, hangt af van de kabel, de transformator en de ruimte in het voedingsgebied.</dd></div>
+            <div class="ve-spec__rij"><dt>Meten bij een grote aansluiting</dt><dd>Bij een grote aansluiting contracteert u zelf een erkend meetbedrijf. Dat plaatst en onderhoudt de meetinrichting, verzamelt de meetdata — waaronder de kwartierwaarden — en levert die aan de netbeheerder.</dd></div>
+            <div class="ve-spec__rij"><dt>Transport bij een grote aansluiting</dt><dd>Naast de aansluiting komt er een transportovereenkomst met een gecontracteerd transportvermogen in kW. Dat getal kan in een congestiegebied geblokkeerd raken; de kabel zelf is daar niet het probleem.</dd></div>
+          </dl>
+          <p class="ve-small" style="margin-top:var(--ve-s-md)">De grens gaat over de doorlaatwaarde van de aansluiting, niet over uw jaarverbruik in kWh. Een pand met een lage jaarafname en een korte, hoge gelijktijdige piek kan een grote aansluiting nodig hebben, terwijl een pand met een vlak profiel en een hogere jaarafname onder de grens blijft.</p>
+        </div>
+      </div>
+      <div class="ve-sp-5" style="min-width:0">
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/img/control-meting-1200.webp" srcset="/img/control-meting-640.webp 640w, /img/control-meting-900.webp 900w, /img/control-meting-1200.webp 1200w" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="1200" height="901" alt="Monteur van Vibe Energy bedient een installatie in een technische ruimte" loading="lazy" decoding="async">
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="de-aansluiting-en-het-transport-zijn-twee-dingen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">De aansluiting en het transport zijn twee dingen</h2>
+        <p class="ve-lead">Dit onderscheid bepaalt wat u aanvraagt, wat u krijgt en wat u betaalt.</p>
+      </div>
+      <div class="ve-prose">
+        <p>De <strong>aansluiting</strong> is het fysieke deel: de kabel van het net naar uw pand, de aansluitkast, bij zwaardere waarden een transformator en soms een eigen ruimte daarvoor. Dit deel is grondwerk, materiaal en soms een vergunning. Het is vastgelegd in de aansluitovereenkomst, met de doorlaatwaarde als harde grens.</p>
+        <p>Het <strong>transport</strong> is het recht om over die aansluiting vermogen af te nemen of in te voeden. Dat staat in de transportovereenkomst, als gecontracteerd transportvermogen in kW. Aansluiten is een wettelijke taak van de netbeheerder; transport toezeggen kan hij niet als het net in dat gebied daar fysiek geen ruimte voor heeft. Daarom kan een aanvraag voor een zwaardere aansluiting technisch haalbaar zijn en toch stranden: niet op de kabel, maar op het transportrecht.</p>
+        <p>Een verzwaring raakt meestal beide delen, maar niet altijd. Soms is de bestaande kabel ruim genoeg en vraagt u alleen een hoger transportvermogen aan. Dan komt er geen schop in de grond en gaat het om een wijziging van de overeenkomst — die in een congestiegebied net zo goed in de wachtrij komt. Omgekeerd kan een zwaardere kabel nodig zijn zonder dat u meer vermogen wilt contracteren, bijvoorbeeld bij een andere inrichting van het pand.</p>
+        <p>Afname en invoeding zijn twee aparte vragen met twee aparte getallen. Komen er zonnepanelen of een batterij die kan terugleveren, dan vraagt u invoedingsvermogen aan, en dat kan apart vol zitten. In veel gebieden is er voor invoeding minder ruimte dan voor afname; dan volgt een beperking op wat u mag terugleveren.</p>
+        <p>Het verschil tussen de twee grootheden staat uitgebreider in <a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">transportvermogen en aansluitwaarde</a>, en wat een beperking op teruglevering praktisch betekent in <a class="ve-link" href="/toepassingen/terugleverbeperking">terugleverbeperking</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="gegevens">
+    <div class="ve-wrap">
+      <div class="ve-split ve-split--7-5 ve-split--top">
+        <div>
+          <h2 class="ve-h2">Wat een aanvraag van u vraagt</h2>
+          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><ul><li><strong>Adres en EAN-code</strong> van de bestaande aansluiting. Bij nieuwbouw de kadastrale aanduiding en de bouwlocatie.</li><li><strong>Gewenste doorlaatwaarde</strong> in ampère per fase of in kVA, en of het gaat om een nieuwe aansluiting, een verzwaring, een verlaging of een verplaatsing.</li><li><strong>Gevraagd transportvermogen in kW</strong>, apart voor afname en voor invoeding. Één getal voor beide richtingen is vrijwel altijd verkeerd.</li><li><strong>De aard van de last:</strong> welke installaties, welk vermogen per stuk, en hoeveel daarvan gelijktijdig aan staan. Gelijktijdigheid maakt de piek, niet de som van de typeplaatjes.</li><li><strong>Verbruikshistorie.</strong> Bij een bestaande grote aansluiting het kwartiersprofiel; bij een kleine aansluiting de jaarafname plus een onderbouwing van de nieuwe last.</li><li><strong>Opwek, opslag en laden:</strong> komt er een zonnedak, een batterij of laadinfrastructuur bij, en worden die gestuurd? Een gestuurde installatie vraagt een andere onderbouwing dan een ongestuurde.</li><li><strong>Een situatietekening:</strong> waar de aansluiting het pand binnenkomt en waar ruimte is voor een aansluitkast of een transformatorruimte. Bij zwaardere waarden stelt u die ruimte vaak zelf beschikbaar, op uw eigen terrein.</li><li><strong>Wie de aanvrager is.</strong> Bij een gehuurd pand loopt een wijziging van de aansluiting via de eigenaar; leg vooraf vast wie aanvraagt en wie de kosten draagt.</li><li><strong>Gewenste datum</strong> en wat er van die datum afhangt: een verhuizing, een productielijn, een huurcontract.</li></ul>
+        <p>Vraag niet ruim "voor de zekerheid" aan. Een te hoog gecontracteerd transportvermogen betaalt u ook als u het niet gebruikt, en in een congestiegebied vraagt u ruimte die een ander ook nodig heeft. Een te laag aangevraagde waarde levert een aansluiting waar uw plan niet in past, en een tweede traject achteraan de rij. Dimensioneer op het gemeten profiel en op de gelijktijdigheid die u werkelijk verwacht, niet op de som van alle vermogens in het pand.</p>
+        <p>Dat gemeten profiel is ook het materiaal waarmee u de aanvraag onderbouwt. Een netbeheerder die ziet dat uw piek gestuurd wordt en hoe hoog hij werkelijk is, beoordeelt een ander verzoek dan een netbeheerder die alleen een optelsom krijgt.</p></div>
+        </div>
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/assets/ems-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1333" alt="Een rij kilowattuurmeters met digitale displays" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="wat-er-gebeurt-als-het-adres-in-een-congestiegeb">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Wat er gebeurt als het adres in een congestiegebied ligt</h2>
+        <p class="ve-lead">Dan verschuift de vraag van "kan het technisch" naar "is er transportruimte en wanneer".</p>
+      </div>
+      <div class="ve-prose">
+        <p>Voorziet een netbeheerder een structureel tekort aan transportcapaciteit in een gebied, dan doet hij daarvan een formele melding bij de ACM: de vooraankondiging. Daarna volgt een congestieonderzoek, waarin hij nagaat wat de aard van het tekort is en of congestiemanagement ruimte kan vrijmaken. De uitkomst publiceert hij in een congestierapport. Zo'n onderzoek kan ook starten zonder dat er al een wachtrij is, bijvoorbeeld wanneer de netbeheerder fysieke congestie verwacht door autonome groei van bestaande aangeslotenen.</p>
+        <p>Een <strong>wachtrij</strong> bestaat uit de transportverzoeken in een voedingsgebied die nog niet zijn toegekend. Uw aanvraag komt daar dan in te staan. Belangrijk om te weten: de volgorde in een congestiegebied is niet alleen de datum van uw aanvraag. Netbeheerders zijn sinds 1 januari 2026 verplicht in congestiegebieden een prioriteringskader toe te passen, met drie categorieën die voorrang krijgen op de rest: partijen die congestie verzachten, veiligheidsfuncties zoals acute zorg, defensie en waterbeheer, en basisbehoeften zoals wonen, onderwijs, telecom en openbaar vervoer. Wie aanspraak maakt op een categorie, moet dat onderbouwen.</p>
+        <p>Of er in uw gebied ruimte is, en voor welke richting, staat op de Capaciteitskaart van Netbeheer Nederland. Zoek daar op uw postcode, niet op uw plaats: de status geldt per voedingsgebied, en dat is een verzameling postcodes rond één onderstation die geen gemeentegrens volgt. Afname en invoeding hebben elk hun eigen status. Een genoemd jaartal voor een netuitbreiding is een planning, geen toezegging.</p>
+        <p><a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet — zoek op uw postcode</a> · achtergrond in <a class="ve-link" href="/kennis/netcongestie-uitgelegd">netcongestie uitgelegd</a></p>
+        <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/info/definities/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet, Netbeheer Nederland — Definities</a> (2026-10-10) &middot; <a class="ve-link" href="https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-transportverzoeken-2025" rel="nofollow noopener" target="_blank">ACM — Codebesluit prioriteringsruimte transportverzoeken 2025</a> (2026-10-10)</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--dark" id="netaansluiting-aanvragen-of-verzwaren">
+    <div class="ve-wrap ve-wrap--wide">
+      <div class="ve-canvas">
+        <div class="ve-canvas__binnen">
+          <div class="ve-media ve-media--21x9" style="border-radius:0;box-shadow:none">
+          <img src="/assets/laadpalen-hero-2400.webp" srcset="/assets/laadpalen-hero-960.webp 960w, /assets/laadpalen-hero-1600.webp 1600w, /assets/laadpalen-hero-2400.webp 2400w" sizes="(min-width:1200px) 1216px, 100vw" width="2400" height="1801" alt="Een auto aan een laadpunt, met de laadkabel aangesloten" loading="lazy" decoding="async">
+          <div class="ve-overlay">
+            <h2 class="ve-overlay__t">Netaansluiting aanvragen of verzwaren</h2>
+            <p class="ve-overlay__d">Welke netbeheerder bij uw adres hoort, waar de grens van 3 × 80 A ligt, wat een transportverzoek vraagt en wat er in een congestiegebied gebeurt.</p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="als-de-aanvraag-niet-snel-kan-vier-keuzes">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Als de aanvraag niet snel kan: vier keuzes</h2>
+        <p class="ve-lead">Ze sluiten elkaar niet uit. Meestal is het een combinatie, met de aanvraag die blijft staan.</p>
+      </div>
+      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
+        <div class="ve-sp-7" style="min-width:0">
+          <div class="ve-kaart ve-kaart--ruim">
+          <h3 class="ve-h3">Dien hem toch in, en houd hem actueel</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Zonder aanvraag bestaat uw vraag niet voor de netbeheerder en komt uw gebied niet in beeld bij een congestieonderzoek. Wijzigt uw plan, pas dan de gevraagde waarden aan in plaats van een tweede aanvraag te openen.</p>
+        </div>
+          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
+            <img src="/assets/netcongestie-hero-2400.webp" srcset="/assets/netcongestie-hero-960.webp 960w, /assets/netcongestie-hero-1600.webp 1600w, /assets/netcongestie-hero-2400.webp 2400w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="2400" height="1801" alt="Drie witte batterijkasten van Vibe Energy op betonnen voeten naast een bedrijfspand" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
+          <div class="ve-kaart ve-kaart--sunken">
+          <h3 class="ve-h4">Vraag naar een alternatief transportrecht</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Sommige netbeheerders bieden transport in afgesproken tijdblokken, bijvoorbeeld de nachtelijke uren, of een volledig variabel recht waarmee u transporteert wanneer er ruimte is. U ruilt zekerheid in voor eerdere toegang. Gebied en voorwaarden verschillen per netbeheerder; vraag het bij de uwe na.</p>
+        </div>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/load-balancing" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Vraag minder, door gelijktijdigheid te sturen</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Dynamische load balancing bij laadpunten en een energiemanagementsysteem dat processen verschuift, verlagen het vermogen dat u werkelijk nodig heeft. Dat verkleint de aanvraag of maakt hem overbodig.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Load balancing<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/toepassingen/geen-extra-transportvermogen" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Doe het binnen de aansluiting die er ligt</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Opslag en sturing vangen de piek op, zodat zon, laden of een extra machine onder de bestaande grens passen. Dit werkt op pieken, niet op een structureel te hoge gemiddelde vraag.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Zonder extra transportvermogen<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="twee-locaties-waar-de-aanvraag-niet-de-uitkomst-">
+    <div class="ve-wrap">
+      <div class="ve-split ve-split--5-7 ve-split--top">
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/assets/waarom-vibe-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1501" alt="Monteur op een ladder bij een staalconstructie" loading="lazy" decoding="async">
+        </div>
+        <div>
+          <h2 class="ve-h2">Twee locaties waar de aanvraag niet de uitkomst bepaalde</h2>
+          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><p>Bij <a class="ve-link" href="/project-hedin-amsterdam">Hedin Amsterdam</a> was netverzwaring alleen op de lange termijn mogelijk. Het plan is daar binnen de bestaande aansluiting gerealiseerd, met opslag, eigen opwek en sturing onder één regelaar. Bij <a class="ve-link" href="/project-ratio-16">Ratio 16 in Duiven</a> kwamen zon, opslag en een laadplein op een pand met een krappe aansluiting; die aansluiting bleef ongewijzigd.</p>
+        <p>Beide trajecten begonnen niet bij een formulier, maar bij een profiel: hoe hoog de piek is, hoe lang hij duurt en hoeveel daarvan gelijktijdigheid is. Dat profiel bepaalt of u een zwaardere aansluiting nodig heeft of alleen een andere verdeling binnen de aansluiting die er al ligt.</p>
+        <p>Meer over de route binnen de bestaande aansluiting: <a class="ve-link" href="/netcongestie">netcongestie oplossen achter de meter</a>.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="wat-dit-niet-oplost">
+    <div class="ve-wrap">
+      <div class="ve-split ve-split--7-5 ve-split--top">
+        <div>
+          <h2 class="ve-h2">Wat dit niet oplost</h2>
+          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><p>Een aanvraag indienen is geen toezegging. Er ligt pas iets vast als de netbeheerder een aanbod doet en u dat ondertekent. En een jaartal dat in een planning of op een capaciteitskaart staat, is een planning: zet er geen investeringsbesluit op zonder terugvalscenario.</p>
+        <p>Wij zijn niet uw netbeheerder. Een wachtrij kunnen wij niet versnellen en vermogen kunnen wij niet toewijzen. Wat wij kunnen, is uw vraag meten en verlagen: de piek, de gelijktijdigheid en het vermogen dat u werkelijk moet contracteren. Dat maakt de aanvraag kleiner en beter onderbouwd — het maakt hem niet sneller.</p>
+        <p>Een batterij achter de meter verhoogt uw aansluitwaarde niet en creëert geen extra gecontracteerd transportvermogen. Hij maakt ruimte binnen wat er al is. Ligt uw <strong>gemiddelde</strong> vraag over de dag boven wat de aansluiting kan leveren, dan is verzwaren de enige echte route; opslag is dan hoogstens een overbrugging.</p>
+        <p>Een alternatief transportrecht is geen gratis extra capaciteit. U krijgt eerder toegang in ruil voor minder zekerheid: op de momenten dat het net vol zit, kunt u niet of minder transporteren. Dat werkt alleen als uw proces kan wijken of als opslag het gat vult. Reken dat door voordat u ondertekent.</p></div>
+        </div>
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/assets/energielabel-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2400" height="1350" alt="Luchtfoto van een gebouwencomplex met zonnepanelen op de daken" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg" id="vragen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Veelgestelde vragen over aanvragen en verzwaren</h2>
+      </div>
+      <div class="ve-faq">
+        <details>
+          <summary>Hoe weet ik wie mijn netbeheerder is?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Dat volgt uit het adres van de aansluiting. Voor elektriciteit zijn er zes regionale netbeheerders: Liander, Enexis, Stedin, Westland Infra, Coteq en Rendo. Op eancodeboek.nl zoekt u op postcode en huisnummer welke netbeheerder bij het adres hoort en wat de EAN-code van de aansluiting is. U kunt niet van netbeheerder wisselen; van leverancier wel.</p>
+        </details>
+        <details>
+          <summary>Waar ligt de grens tussen een kleine en een grote aansluiting?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Bij de doorlaatwaarde. Tot en met 3 × 80 A is het een kleine aansluiting, daarboven een grote. Bij een grote aansluiting hoort een transportovereenkomst met een gecontracteerd transportvermogen in kW en contracteert u zelf een erkend meetbedrijf voor de meetinrichting.</p>
+        </details>
+        <details>
+          <summary>Kan de netbeheerder mijn aanvraag weigeren?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Aansluiten is een wettelijke taak van de netbeheerder. Het transport over die aansluiting is iets anders: is er in het voedingsgebied fysiek geen ruimte, dan kan het gevraagde transportvermogen niet worden toegezegd en komt het verzoek in de wachtrij. In congestiegebieden geldt sinds 1 januari 2026 bovendien een prioriteringskader, waardoor de datum van uw aanvraag niet het enige is dat de volgorde bepaalt.</p>
+        </details>
+        <details>
+          <summary>Is er iets veranderd nu de Energiewet geldt?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>De Elektriciteitswet 1998 en de Gaswet zijn per 1 januari 2026 ingetrokken. In de nieuwe terminologie heet het een kleine of een grote aansluiting in plaats van kleinverbruik en grootverbruik. De grens zelf is onveranderd: de ACM omschrijft een kleine aansluiting als elektriciteit tot en met 3 × 80 A.</p>
+        </details>
+        <details>
+          <summary>Moet ik ruim aanvragen, voor het geval ik later groei?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Nee. Gecontracteerd transportvermogen betaalt u ook als u het niet gebruikt, en in een congestiegebied vraagt u ruimte die een ander ook nodig heeft. Dimensioneer op het gemeten kwartiersprofiel en op de werkelijke gelijktijdigheid, en leg vast hoe u groeit: met sturing binnen dezelfde aansluiting, of met een tweede traject op het moment dat het nodig is.</p>
+        </details>
+        <details>
+          <summary>Krijg ik met een batterij een zwaardere aansluiting?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Nee. Uw doorlaatwaarde en uw gecontracteerd transportvermogen blijven ongewijzigd. Een batterij verandert wat u binnen die grenzen kunt doen, door de piek af te vlakken en energie in de tijd te verschuiven. Hij vervangt geen verzwaring die u structureel nodig heeft.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- probleemkiezer:begin -->
   <section class="ve-sec ve-sec--lg kz" id="plan-een-gesprek" data-kiezer aria-labelledby="kz-vraag">
     <div class="ve-wrap">
@@ -135,225 +384,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
   <!-- probleemkiezer:eind -->
-
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
-        <h2 class="ve-h4">Hoe vraagt u een netaansluiting aan of laat u die verzwaren?</h2>
-        <p class="ve-body" style="margin-top:var(--ve-s-md)">Een netaansluiting aanvragen of verzwaren gaat via de regionale netbeheerder van het adres. Die ligt per adres vast en is niet te kiezen. De aanvraag bestaat uit twee delen: de fysieke aansluiting, uitgedrukt in ampère per fase of in kVA, en het transportvermogen in kW dat daarover mag worden afgenomen of ingevoed. Aansluitingen tot en met 3 × 80 A gelden als kleine aansluiting; daarboven is het een grote aansluiting, met een eigen transportovereenkomst en een eigen meetinrichting. Ligt het adres in een congestiegebied, dan kan de netbeheerder de aansluiting meestal wel aanleggen maar het gevraagde transport niet toezeggen. Het verzoek komt dan in de wachtrij van dat voedingsgebied.</p>
-        <p class="ve-small" style="margin-top:var(--ve-s-md)">Een aanvraag indienen is geen toezegging: pas een aanbod van de netbeheerder dat u ondertekent legt iets vast. Een jaartal dat een netbeheerder voor netverzwaring noemt, is een planning. Doorlooptijden en tarieven verschillen per netbeheerder en per gebied en staan niet in deze uitleg.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg " id="netbeheerder">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Eerst vaststellen wie uw netbeheerder is</h2>
-        <p class="ve-lead">Niet uw gemeente bepaalt dat, en niet uw leverancier. Het adres bepaalt het.</p>
-      </div>
-      <div class="ve-prose">
-        <p>Voor elektriciteit zijn er zes regionale netbeheerders: Liander, Enexis, Stedin, Westland Infra, Coteq en Rendo. Welke van de zes uw aansluiting beheert, volgt uit het adres van de aansluiting. U kiest daar niet in, zoals u wel in een leverancier kiest. Een bedrijf met vestigingen in meerdere provincies heeft daardoor vaak met meerdere netbeheerders te maken, elk met eigen portalen, eigen formulieren en een eigen stand van zaken per gebied.</p>
-        <p>Zoek het op per adres. Op eancodeboek.nl voert u postcode en huisnummer in en ziet u welke netbeheerder bij dat adres hoort en welke EAN-code de aansluiting heeft. Die EAN-code is het nummer waarmee netbeheerder, leverancier, meetbedrijf en installateur over dezelfde aansluiting praten. Houd hem bij elke aanvraag en elke vraag over capaciteit bij de hand; zonder dat nummer gaat een gesprek over het pand, niet over de aansluiting.</p>
-        <p>Verwar de netbeheerder niet met de leverancier. De leverancier verkoopt u energie. De netbeheerder legt de aansluiting aan, beheert het net, meet en bepaalt of er transportcapaciteit beschikbaar is. Het landelijke hoogspanningsnet is de taak van TenneT, maar uw aanvraag loopt via de regionale netbeheerder — tenzij u rechtstreeks op het hoogspanningsnet wordt aangesloten. Ook als de krapte verderop in de keten zit, blijft de regionale netbeheerder uw aanspreekpunt.</p>
-        <p><a class="ve-link" href="https://www.eancodeboek.nl/" rel="nofollow noopener" target="_blank">eancodeboek.nl — netbeheerder en EAN-code per adres</a></p>
-        <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.eancodeboek.nl/" rel="nofollow noopener" target="_blank">EAN Codeboek — netbeheerder en EAN-code opzoeken per adres</a> (2026-10-10)</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-grid12" style="align-items:start">
-      <div class="ve-sp-7" style="min-width:0">
-        <div class="ve-spec">
-          <div class="ve-spec__kop"><h2 class="ve-h4">Kleine of grote aansluiting: waar de grens ligt</h2></div>
-          <dl>
-            <dt>Doorlaatwaarde</dt><dd>Wat de aansluiting fysiek mag doorlaten, in ampère per fase of in kVA. Dit staat in de aansluitovereenkomst en bepaalt in welke categorie de aansluiting valt.</dd>
-            <dt>De grens</dt><dd>Tot en met 3 × 80 A is het een kleine aansluiting. Daarboven een grote aansluiting. Huishoudens hebben vaak 1 × 35 A of 3 × 25 A; een bedrijfspand met koeling, laadpunten of proceslast zit er meestal boven.</dd>
-            <dt>Rekenvoorbeeld</dt><dd>3 × 80 A bij 400 V is √3 × 400 V × 80 A, ongeveer 55 kVA. Dat is rekenkunde, geen aanbod: of die 80 A per fase er werkelijk ligt, hangt af van de kabel, de transformator en de ruimte in het voedingsgebied.</dd>
-            <dt>Meten bij een grote aansluiting</dt><dd>Bij een grote aansluiting contracteert u zelf een erkend meetbedrijf. Dat plaatst en onderhoudt de meetinrichting, verzamelt de meetdata — waaronder de kwartierwaarden — en levert die aan de netbeheerder.</dd>
-            <dt>Transport bij een grote aansluiting</dt><dd>Naast de aansluiting komt er een transportovereenkomst met een gecontracteerd transportvermogen in kW. Dat getal kan in een congestiegebied geblokkeerd raken; de kabel zelf is daar niet het probleem.</dd>
-          </dl>
-          <p class="ve-small" style="margin-top:var(--ve-s-md)">De grens gaat over de doorlaatwaarde van de aansluiting, niet over uw jaarverbruik in kWh. Een pand met een lage jaarafname en een korte, hoge gelijktijdige piek kan een grote aansluiting nodig hebben, terwijl een pand met een vlak profiel en een hogere jaarafname onder de grens blijft.</p>
-        </div>
-      </div>
-      <div class="ve-sp-5" style="min-width:0">
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/img/control-meting-1200.webp" srcset="/img/control-meting-640.webp 640w, /img/control-meting-900.webp 900w, /img/control-meting-1200.webp 1200w" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="1200" height="901" alt="Monteur van Vibe Energy bedient een installatie in een technische ruimte" loading="lazy" decoding="async">
-        </div>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">De aansluiting en het transport zijn twee dingen</h2>
-        <p class="ve-lead">Dit onderscheid bepaalt wat u aanvraagt, wat u krijgt en wat u betaalt.</p>
-      </div>
-      <div class="ve-prose">
-        <p>De <strong>aansluiting</strong> is het fysieke deel: de kabel van het net naar uw pand, de aansluitkast, bij zwaardere waarden een transformator en soms een eigen ruimte daarvoor. Dit deel is grondwerk, materiaal en soms een vergunning. Het is vastgelegd in de aansluitovereenkomst, met de doorlaatwaarde als harde grens.</p>
-        <p>Het <strong>transport</strong> is het recht om over die aansluiting vermogen af te nemen of in te voeden. Dat staat in de transportovereenkomst, als gecontracteerd transportvermogen in kW. Aansluiten is een wettelijke taak van de netbeheerder; transport toezeggen kan hij niet als het net in dat gebied daar fysiek geen ruimte voor heeft. Daarom kan een aanvraag voor een zwaardere aansluiting technisch haalbaar zijn en toch stranden: niet op de kabel, maar op het transportrecht.</p>
-        <p>Een verzwaring raakt meestal beide delen, maar niet altijd. Soms is de bestaande kabel ruim genoeg en vraagt u alleen een hoger transportvermogen aan. Dan komt er geen schop in de grond en gaat het om een wijziging van de overeenkomst — die in een congestiegebied net zo goed in de wachtrij komt. Omgekeerd kan een zwaardere kabel nodig zijn zonder dat u meer vermogen wilt contracteren, bijvoorbeeld bij een andere inrichting van het pand.</p>
-        <p>Afname en invoeding zijn twee aparte vragen met twee aparte getallen. Komen er zonnepanelen of een batterij die kan terugleveren, dan vraagt u invoedingsvermogen aan, en dat kan apart vol zitten. In veel gebieden is er voor invoeding minder ruimte dan voor afname; dan volgt een beperking op wat u mag terugleveren.</p>
-        <p>Het verschil tussen de twee grootheden staat uitgebreider in <a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">transportvermogen en aansluitwaarde</a>, en wat een beperking op teruglevering praktisch betekent in <a class="ve-link" href="/toepassingen/terugleverbeperking">terugleverbeperking</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg " id="gegevens">
-    <div class="ve-wrap">
-      <div class="ve-split ve-split--7-5 ve-split--top">
-        <div>
-          <h2 class="ve-h2">Wat een aanvraag van u vraagt</h2>
-          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><ul><li><strong>Adres en EAN-code</strong> van de bestaande aansluiting. Bij nieuwbouw de kadastrale aanduiding en de bouwlocatie.</li><li><strong>Gewenste doorlaatwaarde</strong> in ampère per fase of in kVA, en of het gaat om een nieuwe aansluiting, een verzwaring, een verlaging of een verplaatsing.</li><li><strong>Gevraagd transportvermogen in kW</strong>, apart voor afname en voor invoeding. Één getal voor beide richtingen is vrijwel altijd verkeerd.</li><li><strong>De aard van de last:</strong> welke installaties, welk vermogen per stuk, en hoeveel daarvan gelijktijdig aan staan. Gelijktijdigheid maakt de piek, niet de som van de typeplaatjes.</li><li><strong>Verbruikshistorie.</strong> Bij een bestaande grote aansluiting het kwartiersprofiel; bij een kleine aansluiting de jaarafname plus een onderbouwing van de nieuwe last.</li><li><strong>Opwek, opslag en laden:</strong> komt er een zonnedak, een batterij of laadinfrastructuur bij, en worden die gestuurd? Een gestuurde installatie vraagt een andere onderbouwing dan een ongestuurde.</li><li><strong>Een situatietekening:</strong> waar de aansluiting het pand binnenkomt en waar ruimte is voor een aansluitkast of een transformatorruimte. Bij zwaardere waarden stelt u die ruimte vaak zelf beschikbaar, op uw eigen terrein.</li><li><strong>Wie de aanvrager is.</strong> Bij een gehuurd pand loopt een wijziging van de aansluiting via de eigenaar; leg vooraf vast wie aanvraagt en wie de kosten draagt.</li><li><strong>Gewenste datum</strong> en wat er van die datum afhangt: een verhuizing, een productielijn, een huurcontract.</li></ul>
-        <p>Vraag niet ruim "voor de zekerheid" aan. Een te hoog gecontracteerd transportvermogen betaalt u ook als u het niet gebruikt, en in een congestiegebied vraagt u ruimte die een ander ook nodig heeft. Een te laag aangevraagde waarde levert een aansluiting waar uw plan niet in past, en een tweede traject achteraan de rij. Dimensioneer op het gemeten profiel en op de gelijktijdigheid die u werkelijk verwacht, niet op de som van alle vermogens in het pand.</p>
-        <p>Dat gemeten profiel is ook het materiaal waarmee u de aanvraag onderbouwt. Een netbeheerder die ziet dat uw piek gestuurd wordt en hoe hoog hij werkelijk is, beoordeelt een ander verzoek dan een netbeheerder die alleen een optelsom krijgt.</p></div>
-        </div>
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/assets/ems-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1333" alt="Een rij kilowattuurmeters met digitale displays" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Wat er gebeurt als het adres in een congestiegebied ligt</h2>
-        <p class="ve-lead">Dan verschuift de vraag van "kan het technisch" naar "is er transportruimte en wanneer".</p>
-      </div>
-      <div class="ve-prose">
-        <p>Voorziet een netbeheerder een structureel tekort aan transportcapaciteit in een gebied, dan doet hij daarvan een formele melding bij de ACM: de vooraankondiging. Daarna volgt een congestieonderzoek, waarin hij nagaat wat de aard van het tekort is en of congestiemanagement ruimte kan vrijmaken. De uitkomst publiceert hij in een congestierapport. Zo'n onderzoek kan ook starten zonder dat er al een wachtrij is, bijvoorbeeld wanneer de netbeheerder fysieke congestie verwacht door autonome groei van bestaande aangeslotenen.</p>
-        <p>Een <strong>wachtrij</strong> bestaat uit de transportverzoeken in een voedingsgebied die nog niet zijn toegekend. Uw aanvraag komt daar dan in te staan. Belangrijk om te weten: de volgorde in een congestiegebied is niet alleen de datum van uw aanvraag. Netbeheerders zijn sinds 1 januari 2026 verplicht in congestiegebieden een prioriteringskader toe te passen, met drie categorieën die voorrang krijgen op de rest: partijen die congestie verzachten, veiligheidsfuncties zoals acute zorg, defensie en waterbeheer, en basisbehoeften zoals wonen, onderwijs, telecom en openbaar vervoer. Wie aanspraak maakt op een categorie, moet dat onderbouwen.</p>
-        <p>Of er in uw gebied ruimte is, en voor welke richting, staat op de Capaciteitskaart van Netbeheer Nederland. Zoek daar op uw postcode, niet op uw plaats: de status geldt per voedingsgebied, en dat is een verzameling postcodes rond één onderstation die geen gemeentegrens volgt. Afname en invoeding hebben elk hun eigen status. Een genoemd jaartal voor een netuitbreiding is een planning, geen toezegging.</p>
-        <p><a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet — zoek op uw postcode</a> · achtergrond in <a class="ve-link" href="/kennis/netcongestie-uitgelegd">netcongestie uitgelegd</a></p>
-        <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/info/definities/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet, Netbeheer Nederland — Definities</a> (2026-10-10) &middot; <a class="ve-link" href="https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-transportverzoeken-2025" rel="nofollow noopener" target="_blank">ACM — Codebesluit prioriteringsruimte transportverzoeken 2025</a> (2026-10-10)</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--dark">
-    <div class="ve-wrap ve-wrap--wide">
-      <div class="ve-canvas">
-        <div class="ve-canvas__binnen">
-          <div class="ve-media ve-media--21x9" style="border-radius:0;box-shadow:none">
-          <img src="/assets/laadpalen-hero-2400.webp" srcset="/assets/laadpalen-hero-960.webp 960w, /assets/laadpalen-hero-1600.webp 1600w, /assets/laadpalen-hero-2400.webp 2400w" sizes="(min-width:1200px) 1216px, 100vw" width="2400" height="1801" alt="Een auto aan een laadpunt, met de laadkabel aangesloten" loading="lazy" decoding="async">
-          <div class="ve-overlay">
-            <h2 class="ve-overlay__t">Netaansluiting aanvragen of verzwaren</h2>
-            <p class="ve-overlay__d">Welke netbeheerder bij uw adres hoort, waar de grens van 3 × 80 A ligt, wat een transportverzoek vraagt en wat er in een congestiegebied gebeurt.</p>
-          </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Als de aanvraag niet snel kan: vier keuzes</h2>
-        <p class="ve-lead">Ze sluiten elkaar niet uit. Meestal is het een combinatie, met de aanvraag die blijft staan.</p>
-      </div>
-      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
-        <div class="ve-sp-7" style="min-width:0">
-          <div class="ve-kaart ve-kaart--ruim">
-          <h3 class="ve-h3">Dien hem toch in, en houd hem actueel</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Zonder aanvraag bestaat uw vraag niet voor de netbeheerder en komt uw gebied niet in beeld bij een congestieonderzoek. Wijzigt uw plan, pas dan de gevraagde waarden aan in plaats van een tweede aanvraag te openen.</p>
-        </div>
-          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
-            <img src="/assets/netcongestie-hero-2400.webp" srcset="/assets/netcongestie-hero-960.webp 960w, /assets/netcongestie-hero-1600.webp 1600w, /assets/netcongestie-hero-2400.webp 2400w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="2400" height="1801" alt="Drie witte batterijkasten van Vibe Energy op betonnen voeten naast een bedrijfspand" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
-          <div class="ve-kaart ve-kaart--sunken">
-          <h3 class="ve-h4">Vraag naar een alternatief transportrecht</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Sommige netbeheerders bieden transport in afgesproken tijdblokken, bijvoorbeeld de nachtelijke uren, of een volledig variabel recht waarmee u transporteert wanneer er ruimte is. U ruilt zekerheid in voor eerdere toegang. Gebied en voorwaarden verschillen per netbeheerder; vraag het bij de uwe na.</p>
-        </div>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/load-balancing" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Vraag minder, door gelijktijdigheid te sturen</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Dynamische load balancing bij laadpunten en een energiemanagementsysteem dat processen verschuift, verlagen het vermogen dat u werkelijk nodig heeft. Dat verkleint de aanvraag of maakt hem overbodig.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Load balancing<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/toepassingen/geen-extra-transportvermogen" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Doe het binnen de aansluiting die er ligt</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Opslag en sturing vangen de piek op, zodat zon, laden of een extra machine onder de bestaande grens passen. Dit werkt op pieken, niet op een structureel te hoge gemiddelde vraag.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Zonder extra transportvermogen<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-split ve-split--5-7 ve-split--top">
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/assets/waarom-vibe-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1501" alt="Monteur op een ladder bij een staalconstructie" loading="lazy" decoding="async">
-        </div>
-        <div>
-          <h2 class="ve-h2">Twee locaties waar de aanvraag niet de uitkomst bepaalde</h2>
-          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><p>Bij <a class="ve-link" href="/project-hedin-amsterdam">Hedin Amsterdam</a> was netverzwaring alleen op de lange termijn mogelijk. Het plan is daar binnen de bestaande aansluiting gerealiseerd, met opslag, eigen opwek en sturing onder één regelaar. Bij <a class="ve-link" href="/project-ratio-16">Ratio 16 in Duiven</a> kwamen zon, opslag en een laadplein op een pand met een krappe aansluiting; die aansluiting bleef ongewijzigd.</p>
-        <p>Beide trajecten begonnen niet bij een formulier, maar bij een profiel: hoe hoog de piek is, hoe lang hij duurt en hoeveel daarvan gelijktijdigheid is. Dat profiel bepaalt of u een zwaardere aansluiting nodig heeft of alleen een andere verdeling binnen de aansluiting die er al ligt.</p>
-        <p>Meer over de route binnen de bestaande aansluiting: <a class="ve-link" href="/netcongestie">netcongestie oplossen achter de meter</a>.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-split ve-split--7-5 ve-split--top">
-        <div>
-          <h2 class="ve-h2">Wat dit niet oplost</h2>
-          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><p>Een aanvraag indienen is geen toezegging. Er ligt pas iets vast als de netbeheerder een aanbod doet en u dat ondertekent. En een jaartal dat in een planning of op een capaciteitskaart staat, is een planning: zet er geen investeringsbesluit op zonder terugvalscenario.</p>
-        <p>Wij zijn niet uw netbeheerder. Een wachtrij kunnen wij niet versnellen en vermogen kunnen wij niet toewijzen. Wat wij kunnen, is uw vraag meten en verlagen: de piek, de gelijktijdigheid en het vermogen dat u werkelijk moet contracteren. Dat maakt de aanvraag kleiner en beter onderbouwd — het maakt hem niet sneller.</p>
-        <p>Een batterij achter de meter verhoogt uw aansluitwaarde niet en creëert geen extra gecontracteerd transportvermogen. Hij maakt ruimte binnen wat er al is. Ligt uw <strong>gemiddelde</strong> vraag over de dag boven wat de aansluiting kan leveren, dan is verzwaren de enige echte route; opslag is dan hoogstens een overbrugging.</p>
-        <p>Een alternatief transportrecht is geen gratis extra capaciteit. U krijgt eerder toegang in ruil voor minder zekerheid: op de momenten dat het net vol zit, kunt u niet of minder transporteren. Dat werkt alleen als uw proces kan wijken of als opslag het gat vult. Reken dat door voordat u ondertekent.</p></div>
-        </div>
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/assets/energielabel-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2400" height="1350" alt="Luchtfoto van een gebouwencomplex met zonnepanelen op de daken" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg" id="vragen">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Veelgestelde vragen over aanvragen en verzwaren</h2>
-      </div>
-      <div class="ve-faq">
-        <details>
-          <summary>Hoe weet ik wie mijn netbeheerder is?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Dat volgt uit het adres van de aansluiting. Voor elektriciteit zijn er zes regionale netbeheerders: Liander, Enexis, Stedin, Westland Infra, Coteq en Rendo. Op eancodeboek.nl zoekt u op postcode en huisnummer welke netbeheerder bij het adres hoort en wat de EAN-code van de aansluiting is. U kunt niet van netbeheerder wisselen; van leverancier wel.</p>
-        </details>
-        <details>
-          <summary>Waar ligt de grens tussen een kleine en een grote aansluiting?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Bij de doorlaatwaarde. Tot en met 3 × 80 A is het een kleine aansluiting, daarboven een grote. Bij een grote aansluiting hoort een transportovereenkomst met een gecontracteerd transportvermogen in kW en contracteert u zelf een erkend meetbedrijf voor de meetinrichting.</p>
-        </details>
-        <details>
-          <summary>Kan de netbeheerder mijn aanvraag weigeren?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Aansluiten is een wettelijke taak van de netbeheerder. Het transport over die aansluiting is iets anders: is er in het voedingsgebied fysiek geen ruimte, dan kan het gevraagde transportvermogen niet worden toegezegd en komt het verzoek in de wachtrij. In congestiegebieden geldt sinds 1 januari 2026 bovendien een prioriteringskader, waardoor de datum van uw aanvraag niet het enige is dat de volgorde bepaalt.</p>
-        </details>
-        <details>
-          <summary>Is er iets veranderd nu de Energiewet geldt?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>De Elektriciteitswet 1998 en de Gaswet zijn per 1 januari 2026 ingetrokken. In de nieuwe terminologie heet het een kleine of een grote aansluiting in plaats van kleinverbruik en grootverbruik. De grens zelf is onveranderd: de ACM omschrijft een kleine aansluiting als elektriciteit tot en met 3 × 80 A.</p>
-        </details>
-        <details>
-          <summary>Moet ik ruim aanvragen, voor het geval ik later groei?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Nee. Gecontracteerd transportvermogen betaalt u ook als u het niet gebruikt, en in een congestiegebied vraagt u ruimte die een ander ook nodig heeft. Dimensioneer op het gemeten kwartiersprofiel en op de werkelijke gelijktijdigheid, en leg vast hoe u groeit: met sturing binnen dezelfde aansluiting, of met een tweede traject op het moment dat het nodig is.</p>
-        </details>
-        <details>
-          <summary>Krijg ik met een batterij een zwaardere aansluiting?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Nee. Uw doorlaatwaarde en uw gecontracteerd transportvermogen blijven ongewijzigd. Een batterij verandert wat u binnen die grenzen kunt doen, door de piek af te vlakken en energie in de tijd te verschuiven. Hij vervangt geen verzwaring die u structureel nodig heeft.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
   <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-t" id="verwant">
     <div class="ve-wrap">
       <div class="ve-head">

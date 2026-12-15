@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -78,10 +78,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=regios%2Ffryslan%2Fnoardeast-fryslan&amp;p=gebiedsadvies&amp;type=gebied&amp;gebied=Noardeast-Frysl%C3%A2n&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Noardeast-Frysl%C3%A2n&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=gebiedsrapportage" data-conversie="gebiedsrapportage" data-cta-origineel="/energieadvies?van=regios%2Ffryslan%2Fnoardeast-fryslan&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de gebiedsrapportage aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
         <a class="ve-btn ve-btn--ghost ve-btn--lg" href="#profiel">Bekijk de cijfers</a>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="regios/fryslan/noardeast-fryslan">
+        <label class="ve-adres__l" for="adres-opening">Wat kan er op uw bedrijfslocatie in Noardeast-Fryslân? Analyseer uw adres.</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-noardeast-fryslan-uitbreiden-">Kan een bedrijf in Noardeast-Fryslân uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Noardeast-Fryslân?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-noardeast-frysla">De zakelijke energiecontext van Noardeast-Fryslân</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Noardeast-Fryslân?</a></li>
+        <li><a href="#de-panden-in-noardeast-fryslan-per-bouwjaarklass">De panden in Noardeast-Fryslân per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-noardeast-fryslan">Is er transportcapaciteit in Noardeast-Fryslân?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-noardeast-fryslan-uitbreiden-">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Noardeast-Fryslân uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +185,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">handel</th><td>875</td><td>15,4%</td><td>1,19&times;</td></tr>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>755</td><td>13,3%</td><td>0,64&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>745</td><td>13,1%</td><td>1,25&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>670</td><td>11,8%</td><td>3,84&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>520</td><td>9,1%</td><td>0,86&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>340</td><td>6%</td><td>1,11&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>320</td><td>5,6%</td><td>1,6&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>265</td><td>4,7%</td><td>0,84&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>260</td><td>4,6%</td><td>0,78&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>240</td><td>4,2%</td><td>0,79&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>220</td><td>3,9%</td><td>1,12&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>140</td><td>2,5%</td><td>0,47&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>115</td><td>2%</td><td>0,72&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>110</td><td>1,9%</td><td>0,69&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>85</td><td>1,5%</td><td>0,88&times;</td></tr>
-            <tr><th scope="row">energievoorziening</th><td>15</td><td>0,3%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td>0,2%</td><td></td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">handel</th><td>875</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">15,4%</td><td>1,19&times;</td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>755</td><td class="ve-cijfers__aandeel" style="--aandeel:86.4%">13,3%</td><td>0,64&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>745</td><td class="ve-cijfers__aandeel" style="--aandeel:85.1%">13,1%</td><td>1,25&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>670</td><td class="ve-cijfers__aandeel" style="--aandeel:76.6%">11,8%</td><td>3,84&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>520</td><td class="ve-cijfers__aandeel" style="--aandeel:59.1%">9,1%</td><td>0,86&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>340</td><td class="ve-cijfers__aandeel" style="--aandeel:39%">6%</td><td>1,11&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>320</td><td class="ve-cijfers__aandeel" style="--aandeel:36.4%">5,6%</td><td>1,6&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>265</td><td class="ve-cijfers__aandeel" style="--aandeel:30.5%">4,7%</td><td>0,84&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>260</td><td class="ve-cijfers__aandeel" style="--aandeel:29.9%">4,6%</td><td>0,78&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>240</td><td class="ve-cijfers__aandeel" style="--aandeel:27.3%">4,2%</td><td>0,79&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>220</td><td class="ve-cijfers__aandeel" style="--aandeel:25.3%">3,9%</td><td>1,12&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>140</td><td class="ve-cijfers__aandeel" style="--aandeel:16.2%">2,5%</td><td>0,47&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>115</td><td class="ve-cijfers__aandeel" style="--aandeel:13%">2%</td><td>0,72&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>110</td><td class="ve-cijfers__aandeel" style="--aandeel:12.3%">1,9%</td><td>0,69&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>85</td><td class="ve-cijfers__aandeel" style="--aandeel:9.7%">1,5%</td><td>0,88&times;</td></tr>
+            <tr><th scope="row">energievoorziening</th><td>15</td><td class="ve-cijfers__aandeel" style="--aandeel:1.9%">0,3%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:1.3%">0,2%</td><td></td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.6%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (5.690); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 5.700. Bij 3 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,7 +210,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
@@ -194,7 +221,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-noardeast-frysla">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -236,30 +263,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-noardeast-fryslan-per-bouwjaarklass">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Noardeast-Fryslân per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">7.175 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">9.340 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">6.726 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">6.508 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">4.148 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">5.370 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:76.8%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">7.175 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">9.340 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:72%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">6.726 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:69.7%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">6.508 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:44.4%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">4.148 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:57.5%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">5.370 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Bij 11 panden staat in de bron geen bouwjaar. De verdeling loopt over 39.267 van de 39.278 panden (99,9 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-noardeast-fryslan">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Noardeast-Fryslân?</h2>

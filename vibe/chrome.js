@@ -877,4 +877,95 @@
     kz.defer = true;
     document.head.appendChild(kz);
   }
+
+  /* ------------------------------------------------------- leessjablonen */
+  /* Alleen op pagina's met een leessjabloon (data-sjabloon op <body>, gezet
+     door scripts/seo/lib/sjabloon.mjs): provincie, gemeente, bedrijventerrein,
+     netbeheer, kennisartikel, kennisbank en nieuws. De commerciele pagina's
+     dragen het attribuut niet en zien hier niets van. Alles hieronder is
+     verbetering bovenop werkende HTML: zonder dit script verstuurt het
+     adresblok gewoon `van` en `adres` naar /aanvraag. */
+  var sjabloon = document.body && document.body.getAttribute('data-sjabloon');
+  if (sjabloon) {
+    var hoofd = document.querySelector('main');
+    /* De primaire knop van de pagina, zoals scripts/seo/integreer-conversie.mjs
+       hem heeft aangesloten: die draagt rapportagetype, type en herkomst. */
+    var primair = hoofd && (hoofd.querySelector('a.ve-btn--primair[data-conversie][href^="/aanvraag"]')
+      || hoofd.querySelector('a.ve-btn--primair[href^="/aanvraag"]'));
+
+    /* 1. Adresblok: dezelfde parameters als de knop, plus het adres. */
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f || !f.matches || !f.matches('form.ve-adres')) return;
+      if (primair) {
+        try {
+          var q = new URL(primair.getAttribute('href'), location.href).searchParams;
+          q.forEach(function (v, k) {
+            if (k === 'adres' || f.querySelector('input[name="' + k + '"]')) return;
+            var h = document.createElement('input');
+            h.type = 'hidden'; h.name = k; h.value = v;
+            f.appendChild(h);
+          });
+        } catch (er) { /* dan alleen van + adres */ }
+      }
+      duw('vibe_adresblok', { formulier: f.getAttribute('data-adresblok') || 'onbenoemd', sjabloon: sjabloon });
+    }, true);
+
+    /* 2. Compacte vaste knop op mobiel. Verschijnt pas als de knop in de
+       paginakop uit beeld is, en verdwijnt zodra er een ander
+       conversieblok (kiezer, slotband, adresblok) of de footer in beeld
+       komt — hij dekt dus nooit een eigen knop af. De body krijgt
+       onderaan ruimte zodat ook de laatste regel tekst vrij blijft. */
+    if (primair && 'IntersectionObserver' in window && window.matchMedia) {
+      var mq = window.matchMedia('(max-width: 759px)');
+      var balk = document.createElement('div');
+      balk.className = 've-plakcta';
+      balk.setAttribute('role', 'region');
+      balk.setAttribute('aria-label', 'Aanvraag');
+      balk.hidden = true;
+      var kopie = primair.cloneNode(true);
+      kopie.classList.remove('ve-btn--lg');
+      kopie.removeAttribute('id');
+      kopie.setAttribute('data-plakcta', '');
+      balk.appendChild(kopie);
+      document.body.appendChild(balk);
+      var zichtbaar = {};
+      var bekeken = [primair].concat(Array.prototype.slice.call(
+        document.querySelectorAll('[data-kiezer], .ve-slot--dark, form.ve-adres, footer, .ve-footer, [data-formulier], form[action="/aanvraag"]:not(.ve-adres)')));
+      var io = new IntersectionObserver(function (items) {
+        items.forEach(function (it) { zichtbaar[bekeken.indexOf(it.target)] = it.isIntersecting; });
+        var ietsInBeeld = Object.keys(zichtbaar).some(function (k) { return zichtbaar[k]; });
+        /* Pas tonen nadat de bezoeker voorbij de paginakop is gescrold. */
+        var voorbij = primair.getBoundingClientRect().bottom < 0;
+        var toon = mq.matches && voorbij && !ietsInBeeld;
+        if (balk.hidden === toon) {
+          balk.hidden = !toon;
+          document.body.classList.toggle('ve-heeft-plakcta', toon);
+        }
+      });
+      bekeken.forEach(function (n) { io.observe(n); });
+    }
+
+    /* 3. Inhoudsopgave: de sectie die nu in beeld is, krijgt aria-current. */
+    var inhoud = document.querySelector('nav.ve-inhoud');
+    if (inhoud && 'IntersectionObserver' in window) {
+      var links = Array.prototype.slice.call(inhoud.querySelectorAll('a[href^="#"]'));
+      var doelen = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+      var io2 = new IntersectionObserver(function (items) {
+        items.forEach(function (it) {
+          if (!it.isIntersecting) return;
+          var i = doelen.indexOf(it.target);
+          links.forEach(function (a, j) {
+            if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          });
+          var actief = links[i];
+          var lijst = actief && actief.closest('ol');
+          if (lijst && lijst.scrollWidth > lijst.clientWidth) {
+            lijst.scrollTo({ left: actief.offsetLeft - 16, behavior: 'smooth' });
+          }
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      doelen.forEach(function (d) { if (d) io2.observe(d); });
+    }
+  }
 })();

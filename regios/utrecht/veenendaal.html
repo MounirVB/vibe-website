@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -78,10 +78,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=regios%2Futrecht%2Fveenendaal&amp;p=gebiedsadvies&amp;type=gebied&amp;gebied=Veenendaal&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Veenendaal&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=gebiedsrapportage" data-conversie="gebiedsrapportage" data-cta-origineel="/energieadvies?van=regios%2Futrecht%2Fveenendaal&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de gebiedsrapportage aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
         <a class="ve-btn ve-btn--ghost ve-btn--lg" href="#profiel">Bekijk de cijfers</a>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="regios/utrecht/veenendaal">
+        <label class="ve-adres__l" for="adres-opening">Wat kan er op uw bedrijfslocatie in Veenendaal? Analyseer uw adres.</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-veenendaal-uitbreiden-zonder-">Kan een bedrijf in Veenendaal uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Veenendaal?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-veenendaal">De zakelijke energiecontext van Veenendaal</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Veenendaal?</a></li>
+        <li><a href="#de-panden-in-veenendaal-per-bouwjaarklasse">De panden in Veenendaal per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-veenendaal">Is er transportcapaciteit in Veenendaal?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-veenendaal-uitbreiden-zonder-">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Veenendaal uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +185,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>2.025</td><td>21,9%</td><td>1,05&times;</td></tr>
-            <tr><th scope="row">handel</th><td>1.435</td><td>15,5%</td><td>1,2&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>1.110</td><td>12%</td><td>1,14&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>845</td><td>9,1%</td><td>0,87&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>580</td><td>6,3%</td><td>1,19&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>555</td><td>6%</td><td>1,12&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>525</td><td>5,7%</td><td>0,97&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>480</td><td>5,2%</td><td>0,97&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>360</td><td>3,9%</td><td>0,7&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>335</td><td>3,6%</td><td>1,03&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>305</td><td>3,3%</td><td>1,18&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>235</td><td>2,5%</td><td>0,74&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>215</td><td>2,3%</td><td>0,83&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>180</td><td>1,9%</td><td>1,15&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>35</td><td>0,4%</td><td></td></tr>
-            <tr><th scope="row">energievoorziening</th><td>10</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>2.025</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">21,9%</td><td>1,05&times;</td></tr>
+            <tr><th scope="row">handel</th><td>1.435</td><td class="ve-cijfers__aandeel" style="--aandeel:70.8%">15,5%</td><td>1,2&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>1.110</td><td class="ve-cijfers__aandeel" style="--aandeel:54.8%">12%</td><td>1,14&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>845</td><td class="ve-cijfers__aandeel" style="--aandeel:41.6%">9,1%</td><td>0,87&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>580</td><td class="ve-cijfers__aandeel" style="--aandeel:28.8%">6,3%</td><td>1,19&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>555</td><td class="ve-cijfers__aandeel" style="--aandeel:27.4%">6%</td><td>1,12&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>525</td><td class="ve-cijfers__aandeel" style="--aandeel:26%">5,7%</td><td>0,97&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>480</td><td class="ve-cijfers__aandeel" style="--aandeel:23.7%">5,2%</td><td>0,97&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>360</td><td class="ve-cijfers__aandeel" style="--aandeel:17.8%">3,9%</td><td>0,7&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>335</td><td class="ve-cijfers__aandeel" style="--aandeel:16.4%">3,6%</td><td>1,03&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>305</td><td class="ve-cijfers__aandeel" style="--aandeel:15.1%">3,3%</td><td>1,18&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>235</td><td class="ve-cijfers__aandeel" style="--aandeel:11.4%">2,5%</td><td>0,74&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>215</td><td class="ve-cijfers__aandeel" style="--aandeel:10.5%">2,3%</td><td>0,83&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>180</td><td class="ve-cijfers__aandeel" style="--aandeel:8.7%">1,9%</td><td>1,15&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>35</td><td class="ve-cijfers__aandeel" style="--aandeel:1.8%">0,4%</td><td></td></tr>
+            <tr><th scope="row">energievoorziening</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (9.240); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 9.245. Bij 4 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,7 +210,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
@@ -194,7 +221,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-veenendaal">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -236,30 +263,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-veenendaal-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Veenendaal per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">3.824 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">6.739 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">11.836 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">6.692 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">2.327 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">8.374 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:32.3%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">3.824 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:56.9%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">6.739 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">11.836 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:56.5%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">6.692 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:19.7%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">2.327 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:70.8%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">8.374 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Bij 192 panden staat in de bron geen bouwjaar. De verdeling loopt over 39.792 van de 39.984 panden (99,5 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-veenendaal">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Veenendaal?</h2>

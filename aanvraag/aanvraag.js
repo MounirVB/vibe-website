@@ -1555,6 +1555,20 @@
         if (/^[\w.-]{1,80}$/.test(c)) staat.campagne = c;
       }
     });
+    /* HET ADRES UIT HET ADRESBLOK OP EEN GEO- OF KENNISPAGINA. Wie daar zelf
+       een adres intypt, vraagt om een analyse van DAT pand — ook als de knop
+       van die pagina `type=gebied` meegeeft. Dus: adres voorvullen en de
+       pandroute houden. De bezoeker drukt zelf op zoeken; deze pagina doet
+       namens hem geen verzoek naar de API. */
+    var meegegevenAdres = (zp.get('adres') || '').trim().slice(0, 160);
+    if (meegegevenAdres && el('#adres')) {
+      el('#adres').value = meegegevenAdres;
+      if (staat.soort === 'gebied') staat.soort = 'pand';
+      if (staat.voorgesteldType
+          && TYPEN_GEBIED.some(function (x) { return x[0] === staat.voorgesteldType; })) {
+        staat.voorgesteldType = null;
+      }
+    }
     if (staat.soort === 'gebied') {
       var g = els('.aa-kaart').filter(function (x) { return x.dataset.soort === 'gebied'; })[0];
       if (g) g.click();

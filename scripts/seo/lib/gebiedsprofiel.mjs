@@ -238,7 +238,11 @@ export function bouwjaarklassen(profiel) {
 export function bouwjaarRijen(profiel) {
   const klassen = bouwjaarklassen(profiel);
   if (!klassen.length) return [];
-  return klassen.map((k) => [esc(k.label), `${getal(k.aantal)} panden`]);
+  /* Het derde element tekent een staafje per klasse, relatief aan de grootste
+     klasse: de verdeling in één oogopslag. Het is presentatie; de tekst van
+     elke rij blijft exact zoals hij was. */
+  const max = Math.max(...klassen.map((k) => k.aantal));
+  return klassen.map((k) => [esc(k.label), `${getal(k.aantal)} panden`, { aandeel: max ? k.aantal / max : 0 }]);
 }
 
 /**

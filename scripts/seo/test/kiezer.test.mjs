@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { plaatsKiezer, verwijderKiezer, eindVanSectie, isPlekpagina } from '../plaats-kiezer.mjs';
+import { plaatsKiezer, verwijderKiezer, eindVanSectie, isPlekpagina, isRedactioneel } from '../plaats-kiezer.mjs';
 import { probleemkiezer, PROBLEMEN, KIEZER_MARKER_BEGIN } from '../lib/kiezer.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -28,12 +28,24 @@ const kiezerNa = (html) => {
 };
 
 test('gewone pagina: de kiezer staat direct na de hero', () => {
-  const uit = plaatsKiezer(pagina(['hero', 'een', 'twee']), 'kennis/peak-shaving.html');
+  const uit = plaatsKiezer(pagina(['hero', 'een', 'twee']), 'netcongestie.html');
   assert.deepEqual(kiezerNa(uit), ['hero']);
 });
 
+test('redactionele pagina: de kiezer staat na het artikel, vóór "verwant"', () => {
+  for (const rel of ['kennis/peak-shaving.html', 'kennis.html', 'nieuws.html', 'nieuws/x.html']) {
+    assert.ok(isRedactioneel(rel), rel);
+    const uit = plaatsKiezer(pagina(['hero', 'een', 'twee', 'verwant', 'slot']), rel);
+    assert.deepEqual(kiezerNa(uit), ['hero', 'een', 'twee'], rel);
+    assert.equal(plaatsKiezer(uit, rel), uit, `${rel}: idempotent`);
+    assert.equal(verwijderKiezer(uit), pagina(['hero', 'een', 'twee', 'verwant', 'slot']), rel);
+  }
+  const zonder = plaatsKiezer(pagina(['hero', 'een', 'slot']), 'kennis/x.html');
+  assert.deepEqual(kiezerNa(zonder), ['hero', 'een']);
+});
+
 test('plekpagina: de kiezer staat na de tweede sectie', () => {
-  for (const rel of ['regios/groningen/pekela.html', 'regios/groningen.html', 'regios.html', 'bedrijventerreinen/pekela/west.html']) {
+  for (const rel of ['regios/groningen/pekela.html', 'regios/groningen.html', 'regios.html', 'bedrijventerreinen/pekela/west.html', 'netbeheerders/enexis.html', 'transportvormen/gto-liander.html']) {
     assert.ok(isPlekpagina(rel), `${rel} hoort een plekpagina te zijn`);
     const uit = plaatsKiezer(pagina(['hero', 'antwoord', 'profiel']), rel);
     assert.deepEqual(kiezerNa(uit), ['hero', 'antwoord'], rel);

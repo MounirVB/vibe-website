@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="">
+<body data-pagina="" data-sjabloon="terrein">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -74,10 +74,44 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Famsterdam%2Fcd-0-1-kadegebonden&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Amsterdam&amp;bedrijventerrein=CD%200-1%20(KADEGEBONDEN)&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Amsterdam&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Famsterdam%2Fcd-0-1-kadegebonden&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
+      <!-- conversie-ui:begin -->
+      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
+        <input type="hidden" name="van" value="bedrijventerreinen/amsterdam/cd-0-1-kadegebonden">
+        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op Cd 0-1 (Kadegebonden).</label>
+        <div class="ve-adres__rij">
+          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
+          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
+        </div>
+      </form>
+<!-- conversie-ui:eind -->
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-voor-bedrijventerrein-is-cd-0-1-kadegebonden">Wat voor bedrijventerrein is Cd 0-1 (Kadegebonden)?</a></li>
+        <li><a href="#cd-0-1-kadegebonden-in-cijfers">Cd 0-1 (Kadegebonden) in cijfers</a></li>
+        <li><a href="#de-vorm-van-cd-0-1-kadegebonden-op-de-kaart">De vorm van Cd 0-1 (Kadegebonden) op de kaart</a></li>
+        <li><a href="#de-bebouwing-op-cd-0-1-kadegebonden">De bebouwing op Cd 0-1 (Kadegebonden)</a></li>
+        <li><a href="#de-economie-om-cd-0-1-kadegebonden-heen">De economie om Cd 0-1 (Kadegebonden) heen</a></li>
+        <li><a href="#wat-de-vorm-betekent-voor-een-gezamenlijke-voorz">Wat de vorm betekent voor een gezamenlijke voorziening</a></li>
+        <li><a href="#wat-de-bebouwing-betekent-voor-een-energieplan">Wat de bebouwing betekent voor een energieplan</a></li>
+        <li><a href="#dit-terrein-is-vol">Dit terrein is vol</a></li>
+        <li><a href="#wat-de-gemeten-stand-van-cd-0-1-kadegebonden-bet">Wat de gemeten stand van Cd 0-1 (Kadegebonden) betekent</a></li>
+        <li><a href="#wat-milieucategorie-4-toelaat">Wat milieucategorie 4 toelaat</a></li>
+        <li><a href="#geen-parkmanagement-wat-dat-betekent-voor-een-co">Geen parkmanagement — wat dat betekent voor een collectief plan</a></li>
+        <li><a href="#ontsluiting-en-waarom-die-de-laadvraag-bepaalt">Ontsluiting, en waarom die de laadvraag bepaalt</a></li>
+        <li><a href="#wat-de-registergegevens-over-cd-0-1-kadegebonden">Wat de registergegevens over Cd 0-1 (Kadegebonden) aanwijzen</a></li>
+        <li><a href="#wat-het-register-niet-zegt">Wat het register niet zegt</a></li>
+        <li><a href="#vragen">Vragen over Cd 0-1 (Kadegebonden)</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-voor-bedrijventerrein-is-cd-0-1-kadegebonden">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Wat voor bedrijventerrein is Cd 0-1 (Kadegebonden)?</h2>
@@ -143,29 +177,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
   <!-- probleemkiezer:eind -->
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="cd-0-1-kadegebonden-in-cijfers">
     <div class="ve-wrap">
-      <div class="ve-spec ve-measure-wide">
+      <div class="ve-spec ve-measure-wide ve-spec--cijfers">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">Cd 0-1 (Kadegebonden) in cijfers</h2></div>
         <dl>
-          <dt class="ve-small">Bruto oppervlak</dt>
-          <dd class="ve-body">12,5 ha</dd>
-          <dt class="ve-small">Netto uitgeefbaar terrein</dt>
-          <dd class="ve-body">10,0 ha</dd>
-          <dt class="ve-small">Reeds uitgegeven</dt>
-          <dd class="ve-body">10,0 ha</dd>
-          <dt class="ve-small">Nog uitgeefbaar</dt>
-          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd>
-          <dt class="ve-small">Terreintype (IBIS-code)</dt>
-          <dd class="ve-body">B</dd>
-          <dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
-          <dd class="ve-body">4</dd>
-          <dt class="ve-small">Planfase</dt>
-          <dd class="ve-body">1</dd>
-          <dt class="ve-small">Kern</dt>
-          <dd class="ve-body">Amsterdam</dd>
-          <dt class="ve-small">Vol volgens IBIS</dt>
-          <dd class="ve-body">ja</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Bruto oppervlak</dt>
+          <dd class="ve-body">12,5 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Netto uitgeefbaar terrein</dt>
+          <dd class="ve-body">10,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Reeds uitgegeven</dt>
+          <dd class="ve-body">10,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Nog uitgeefbaar</dt>
+          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Terreintype (IBIS-code)</dt>
+          <dd class="ve-body">B</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
+          <dd class="ve-body">4</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Planfase</dt>
+          <dd class="ve-body">1</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Kern</dt>
+          <dd class="ve-body">Amsterdam</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vol volgens IBIS</dt>
+          <dd class="ve-body">ja</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Een regel die hier niet staat, draagt het register voor dit terrein niet.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p></div>
@@ -173,17 +207,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-vorm-van-cd-0-1-kadegebonden-op-de-kaart">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De vorm van Cd 0-1 (Kadegebonden) op de kaart</h2></div>
         <dl>
-          <dt class="ve-small">Oppervlak volgens de ingetekende grens</dt>
-          <dd class="ve-body">12,5 ha</dd>
-          <dt class="ve-small">Omtrek van de grens</dt>
-          <dd class="ve-body">2.587 m</dd>
-          <dt class="ve-small">Vorm</dt>
-          <dd class="ve-body">langgerekt (compactheid 0,2354 op een schaal waarop 1,0 een cirkel is)</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Oppervlak volgens de ingetekende grens</dt>
+          <dd class="ve-body">12,5 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Omtrek van de grens</dt>
+          <dd class="ve-body">2.587 m</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vorm</dt>
+          <dd class="ve-body">langgerekt (compactheid 0,2354 op een schaal waarop 1,0 een cirkel is)</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De oppervlakte, de omtrek en de vorm zijn gerekend op de ingetekende terreingrens uit dezelfde IBIS-laag; de veelhoek zelf staat niet op deze pagina. Het bruto-oppervlak uit het register meet de administratieve omvang en de grens meet het ingetekende vlak — waar die twee verschillen, staat dat verschil erbij.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p></div>
@@ -191,25 +225,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-bebouwing-op-cd-0-1-kadegebonden">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De bebouwing op Cd 0-1 (Kadegebonden)</h2></div>
         <dl>
-          <dt class="ve-small">Panden binnen de terreingrens</dt>
-          <dd class="ve-body">15</dd>
-          <dt class="ve-small">Gezamenlijk dakvlak (plat gerekend)</dt>
-          <dd class="ve-body">13.868 m² — 1,4 ha</dd>
-          <dt class="ve-small">Bebouwingsgraad</dt>
-          <dd class="ve-body">11,1 % van het oppervlak binnen de grens is bebouwd</dd>
-          <dt class="ve-small">Grootste pand</dt>
-          <dd class="ve-body">4.776 m² grondvlak</dd>
-          <dt class="ve-small">Bouwjaren</dt>
-          <dd class="ve-body">2002 tot 2023, mediaan 2006</dd>
-          <dt class="ve-small">Verblijfsobjecten (bedrijfseenheden)</dt>
-          <dd class="ve-body">14</dd>
-          <dt class="ve-small">Gebruiksfuncties van de panden</dt>
-          <dd class="ve-body">industriefunctie 3× · kantoorfunctie 2× · overige gebruiksfunctie 1× · winkelfunctie 1×</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Panden binnen de terreingrens</dt>
+          <dd class="ve-body">15</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Gezamenlijk dakvlak (plat gerekend)</dt>
+          <dd class="ve-body">13.868 m² — 1,4 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Bebouwingsgraad</dt>
+          <dd class="ve-body">11,1 % van het oppervlak binnen de grens is bebouwd</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Grootste pand</dt>
+          <dd class="ve-body">4.776 m² grondvlak</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Bouwjaren</dt>
+          <dd class="ve-body">2002 tot 2023, mediaan 2006</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Verblijfsobjecten (bedrijfseenheden)</dt>
+          <dd class="ve-body">14</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Gebruiksfuncties van de panden</dt>
+          <dd class="ve-body">industriefunctie 3× · kantoorfunctie 2× · overige gebruiksfunctie 1× · winkelfunctie 1×</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Geteld uit de BAG: elk pand hoort bij het terrein waarin zijn zwaartepunt ligt. Het dakvlak is de som van de pandvoetafdrukken en geldt dus voor een plat dak; de werkelijke dakvorm per pand staat in 3DBAG en is in deze laag niet meegenomen. Wat dit dakvlak aan zonvermogen kan dragen, hangt af van de paneelmaat en de dakconstructie, en dat staat in de gebiedsrapportage en niet op deze pagina.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03) &middot; <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p></div>
@@ -217,7 +251,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-economie-om-cd-0-1-kadegebonden-heen">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">De economie om Cd 0-1 (Kadegebonden) heen</h2>
@@ -229,7 +263,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-vorm-betekent-voor-een-gezamenlijke-voorz">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de vorm betekent voor een gezamenlijke voorziening</h2>
@@ -241,7 +275,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de bebouwing betekent voor een energieplan</h2>
@@ -253,7 +287,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="dit-terrein-is-vol">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Dit terrein is vol</h2>
@@ -265,7 +299,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-gemeten-stand-van-cd-0-1-kadegebonden-bet">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de gemeten stand van Cd 0-1 (Kadegebonden) betekent</h2>
@@ -277,7 +311,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-4-toelaat">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 4 toelaat</h2>
@@ -289,7 +323,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="geen-parkmanagement-wat-dat-betekent-voor-een-co">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Geen parkmanagement — wat dat betekent voor een collectief plan</h2>
@@ -301,7 +335,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Ontsluiting, en waarom die de laadvraag bepaalt</h2>
@@ -313,7 +347,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-cd-0-1-kadegebonden">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Cd 0-1 (Kadegebonden) aanwijzen</h2>
@@ -325,7 +359,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="wat-het-register-niet-zegt">
     <div class="ve-wrap">
       <div class="ve-head">
         <h2 class="ve-h2">Wat het register niet zegt</h2>
