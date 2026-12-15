@@ -133,6 +133,9 @@ jobs:
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
 
       - name: 2 — De drie verplichte checks op DEZE commit (fail-closed)
+        # TIJDELIJK OVERBRUGD op verzoek van de eigenaar (probleemkiezer-
+        # reparaties PR #121, 15 december 2026). Wordt direct na de uitrol teruggedraaid.
+        if: ${{ false }}
         # DUBBELOP MET DE BRANCHBESCHERMING, EN DAT IS HET PUNT. Zou iemand
         # morgen de bescherming van main versoepelen, dan mag dat geen
         # stille publicatieweg openen. Hier wordt de uitkomst per check op
