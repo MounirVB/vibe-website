@@ -23,6 +23,15 @@
    uitgebreide algemene configurator heen voordat hij het artikel kan
    lezen." Het artikel zelf draagt in zijn kop al een compacte adresingang.
 
+   AANPASSING (eigenaar, 15 december 2026) — gaat vóór de twee regels hierboven:
+
+     - oplossingen (de acht uit het menu), doelgroepen (de vijf industrie-
+       pagina's en /sectoren), de kennisbank /kennis en elk kennisartikel
+       /kennis/…: de kiezer is de DERDE sectie, dus na de tweede;
+     - /projecten: direct onder het overzicht van alle projecten;
+     - elke projectpagina /project-…: direct onder de sectie "voor en na".
+     /nieuws en /nieuws/… houden de kiezer na het artikel.
+
    WAAR NIET: /contact (heeft de agenda zelf), /aanvraag, de juridische
    pagina's, 404, en elke pagina zonder <main> of zonder vibe/chrome.js — de
    doorverwijsstubs en de rapportbijlagen vallen daar vanzelf onder.
@@ -49,6 +58,33 @@ const NIET_DOORZOEKEN = new Set([
 const NIET_PLAATSEN = new Set([
   'contact.html', '404.html', 'privacy.html', 'algemene-voorwaarden.html', 'cookiebeleid.html',
 ]);
+
+/** De pagina's waar de kiezer de derde sectie is (aanpassing 15 december). */
+const DERDE_SECTIE = new Set([
+  // oplossingen — dezelfde acht als OPLOSSINGEN in vibe/chrome.js
+  'netcongestie.html', 'systeem-energieopslag.html', 'systeem-zonnepanelen.html',
+  'systeem-laadpalen.html', 'laadplein.html', 'vibe-control.html', 'microgrids.html',
+  'energy-hubs.html',
+  // doelgroepen — dezelfde zes als DOELGROEPEN in vibe/chrome.js
+  'industrie-logistiek.html', 'industrie-vastgoed.html', 'industrie-vve.html',
+  'industrie-recreatie.html', 'industrie-residentieel.html', 'sectoren.html',
+  // de kennisbank als overzichtspagina
+  'kennis.html',
+]);
+
+export function isDerdeSectie(rel) {
+  const p = rel.split(sep).join('/');
+  return DERDE_SECTIE.has(p) || p.startsWith('kennis/');
+}
+
+/** Waar de kiezer direct onder een bepaalde sectie hoort: de sectie die dit
+    kenmerk bevat. */
+export function kenmerkVan(rel) {
+  const p = rel.split(sep).join('/');
+  if (p === 'projecten.html') return /class="ve-proj__t"/;   // het projectenoverzicht
+  if (/^project-[^/]+\.html$/.test(p)) return /class="ve-vn"/;  // voor en na
+  return null;
+}
 
 /** Plekpagina's krijgen de kiezer na de tweede sectie. */
 export function isPlekpagina(rel) {
@@ -133,17 +169,46 @@ export function eindVanSectie(html, n) {
   return -1;
 }
 
+/** Het einde van de eerste sectie op het hoogste niveau binnen <main> die
+    het kenmerk bevat, of -1. */
+export function eindVanSectieMet(html, kenmerk) {
+  const main = html.indexOf('<main');
+  if (main === -1) return -1;
+  const mainEind = html.indexOf('</main>', main);
+  const re = /<section\b|<\/section>/g;
+  re.lastIndex = main;
+  let diepte = 0;
+  let begin = -1;
+  let m;
+  while ((m = re.exec(html))) {
+    if (mainEind !== -1 && m.index > mainEind) break;
+    if (m[0] === '</section>') {
+      diepte -= 1;
+      if (diepte === 0) {
+        const eind = m.index + '</section>'.length;
+        if (kenmerk.test(html.slice(begin, eind))) return eind;
+      }
+    } else {
+      if (diepte === 0) begin = m.index;
+      diepte += 1;
+    }
+  }
+  return -1;
+}
+
 /** Zet de kiezer op zijn plek; geeft de HTML ongewijzigd terug waar hij niet hoort. */
 export function plaatsKiezer(html, rel) {
   const p = rel.split(sep).join('/');
   const schoon = verwijderKiezer(html);
   if (NIET_PLAATSEN.has(p)) return schoon;
   if (!/vibe\/chrome\.js/.test(schoon) || schoon.indexOf('<main') === -1) return schoon;
-  if (isRedactioneel(p)) {
+  const kenmerk = kenmerkVan(p);
+  let na = kenmerk ? eindVanSectieMet(schoon, kenmerk) : -1;
+  if (na === -1 && isRedactioneel(p) && !isDerdeSectie(p)) {
     const voor = voorSlot(schoon);
     if (voor > 0) return schoon.slice(0, voor) + probleemkiezer() + '\n' + schoon.slice(voor);
   }
-  const na = eindVanSectie(schoon, isPlekpagina(p) ? 2 : 1);
+  if (na === -1) na = eindVanSectie(schoon, isPlekpagina(p) || isDerdeSectie(p) ? 2 : 1);
   if (na === -1) return schoon;
   /* De rest van de regel na </section> (bij sommige generatoren staat daar
      nog tekst) blijft waar hij is; het blok komt op een eigen regel erna. */
