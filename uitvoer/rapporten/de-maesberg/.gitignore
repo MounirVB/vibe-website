@@ -1,0 +1,7 @@
+# Reproduceerbaar met model/simulatie.py (circa 7 MB); niet committen.
+resultaten/kwartierprofiel.csv
+resultaten/dispatch_basis.csv
+# Persoonsgegevens van bewoners horen niet in de repository.
+invoer/*
+!invoer/.gitkeep
+__pycache__/

@@ -1,0 +1,212 @@
+{
+ "_toelichting": "Uitgangspunten De Maesberg. Herkomst: VAST = vastgesteld uitgangspunt opdracht; AANN = ontwerpaanname Vibe Energy; VAL = nog te valideren (meting/specificatie nodig); INV = uit bewonersinventarisatie (ontbreekt in deze versie).",
+ "project": {
+  "naam": "De Maesberg",
+  "huisjes": 45,
+  "jaar": 2025,
+  "seed": 20261215
+ },
+ "net": {
+  "fasen": 3,
+  "stroom_A": 35,
+  "spanning_V": 400,
+  "cos_phi": 0.95,
+  "fase_benutting": 0.9,
+  "veiligheidsmarge": 0.9,
+  "_herkomst": {
+   "fasen": "VAST",
+   "stroom_A": "VAST",
+   "spanning_V": "VAST",
+   "cos_phi": "AANN",
+   "fase_benutting": "AANN",
+   "veiligheidsmarge": "AANN"
+  }
+ },
+ "batterij": {
+  "capaciteit_kWh": 232,
+  "vermogen_kW": 100,
+  "dod": 0.9,
+  "rte": 0.9,
+  "hulpenergie_kW": 0.4,
+  "soh_jaarlijks_verlies": 0.0175,
+  "_herkomst": {
+   "capaciteit_kWh": "VAST",
+   "vermogen_kW": "VAST",
+   "dod": "VAST",
+   "rte": "VAST",
+   "hulpenergie_kW": "AANN",
+   "soh_jaarlijks_verlies": "AANN",
+   "flex_uitstel_uren": "AANN"
+  },
+  "flex_uitstel_uren": 10
+ },
+ "generator": {
+  "nominaal_kVA": 60,
+  "cos_phi": 0.8,
+  "brandstof_F0_l_per_h_per_kWnom": 0.08145,
+  "brandstof_F1_l_per_kWh": 0.246,
+  "min_belasting": 0.3,
+  "min_draaitijd_kwartier": 4,
+  "min_stilstand_kwartier": 1,
+  "onderhoud_eur_per_uur": 3.0,
+  "onderhoud_eur_per_start": 2.0,
+  "_herkomst": {
+   "nominaal_kVA": "VAL",
+   "cos_phi": "AANN",
+   "brandstof_F0_l_per_h_per_kWnom": "AANN",
+   "brandstof_F1_l_per_kWh": "AANN",
+   "min_belasting": "AANN",
+   "min_draaitijd_kwartier": "AANN",
+   "min_stilstand_kwartier": "AANN",
+   "onderhoud_eur_per_uur": "VAL",
+   "onderhoud_eur_per_start": "VAL",
+   "service_eur_jaar": "VAL",
+   "huur_eur_jaar": "VAL",
+   "vervanging_eur": "VAL",
+   "vervanging_jaar": "VAL",
+   "overig_eur_jaar": "VAL"
+  },
+  "service_eur_jaar": 1500,
+  "huur_eur_jaar": 0,
+  "vervanging_eur": 35000,
+  "vervanging_jaar": 8,
+  "overig_eur_jaar": 500
+ },
+ "pv": {
+  "panelen": 146,
+  "wp_per_paneel": 450,
+  "specifieke_opbrengst": {
+   "laag": 820,
+   "gemiddeld": 900,
+   "hoog": 980
+  },
+  "breedtegraad": 50.85,
+  "teruglevering_toegestaan": true,
+  "terugleververgoeding_eur_kWh": 0.03,
+  "_herkomst": {
+   "panelen": "VAST",
+   "wp_per_paneel": "VAST",
+   "specifieke_opbrengst": "AANN",
+   "breedtegraad": "AANN",
+   "teruglevering_toegestaan": "VAL",
+   "terugleververgoeding_eur_kWh": "AANN"
+  }
+ },
+ "prijzen": {
+  "elektriciteit_eur_kWh": 0.25,
+  "diesel_eur_l": 1.6,
+  "indicatief_diesel_l_kWh": 0.35,
+  "indexatie_energie": 0.02,
+  "indexatie_opex": 0.02,
+  "discontovoet": 0.06,
+  "analyseperiode_jaar": 15,
+  "_herkomst": {
+   "elektriciteit_eur_kWh": "VAST",
+   "diesel_eur_l": "VAST",
+   "indicatief_diesel_l_kWh": "VAST",
+   "indexatie_energie": "AANN",
+   "indexatie_opex": "AANN",
+   "discontovoet": "VAST",
+   "analyseperiode_jaar": "VAST"
+  }
+ },
+ "investering": {
+  "batterij_eur_per_kWh": 250,
+  "ems_eur": 7500,
+  "installatie_schakeltechniek_beveiliging_eur": 14000,
+  "bekabeling_civiel_eur": 9000,
+  "engineering_eur": 6000,
+  "inbedrijfstelling_eur": 3500,
+  "meerprijs_200kW_omvormer_eur": 6000,
+  "pv_eur_per_kWp": 750,
+  "batterij_onderhoud_pct_capex": 0.01,
+  "ems_licentie_eur_jaar": 1200,
+  "pv_onderhoud_eur_kWp_jaar": 12,
+  "omvormer_vervanging_jaar": 12,
+  "omvormer_vervanging_eur": 9000,
+  "_herkomst": {
+   "batterij_eur_per_kWh": "VAL",
+   "ems_eur": "VAL",
+   "installatie_schakeltechniek_beveiliging_eur": "VAL",
+   "bekabeling_civiel_eur": "VAL",
+   "engineering_eur": "VAL",
+   "inbedrijfstelling_eur": "VAL",
+   "meerprijs_200kW_omvormer_eur": "VAL",
+   "pv_eur_per_kWp": "VAL",
+   "batterij_onderhoud_pct_capex": "AANN",
+   "ems_licentie_eur_jaar": "VAL",
+   "pv_onderhoud_eur_kWp_jaar": "AANN",
+   "omvormer_vervanging_jaar": "AANN",
+   "omvormer_vervanging_eur": "AANN",
+   "boilersturing_eur_per_woning": "VAL"
+  },
+  "boilersturing_eur_per_woning": 250
+ },
+ "bewoning": {
+  "aandeel_permanent": 0.6,
+  "personen_permanent": 1.8,
+  "personen_incidenteel": 2.2,
+  "afwezigheid_permanent_dagen": 21,
+  "kans_aanwezig_incidenteel": {
+   "werkdag": 0.12,
+   "weekend": 0.45,
+   "vakantie": 0.6
+  },
+  "_herkomst": {
+   "aandeel_permanent": "INV",
+   "personen_permanent": "INV",
+   "personen_incidenteel": "INV",
+   "afwezigheid_permanent_dagen": "AANN",
+   "kans_aanwezig_incidenteel": "AANN"
+  }
+ },
+ "warmte": {
+  "UA_kW_per_K": 0.13,
+  "UA_spreiding": 0.25,
+  "setpoint_dag": 20.0,
+  "setpoint_nacht": 16.0,
+  "setpoint_vorst": 8.0,
+  "interne_winst_K": 3.0,
+  "warmwater_kWh_th_pp_dag": 1.9,
+  "boilerverlies_kWh_dag": 0.9,
+  "_herkomst": {
+   "UA_kW_per_K": "AANN",
+   "UA_spreiding": "AANN",
+   "setpoint_dag": "AANN",
+   "setpoint_nacht": "AANN",
+   "setpoint_vorst": "AANN",
+   "interne_winst_K": "AANN",
+   "warmwater_kWh_th_pp_dag": "AANN",
+   "boilerverlies_kWh_dag": "AANN"
+  }
+ },
+ "netverzwaring": {
+  "opties": {
+   "3x35": {
+    "A": 35,
+    "eenmalig_eur": 0,
+    "extra_jaar_eur": 0
+   },
+   "3x50": {
+    "A": 50,
+    "eenmalig_eur": 2500,
+    "extra_jaar_eur": 250
+   },
+   "3x63": {
+    "A": 63,
+    "eenmalig_eur": 3000,
+    "extra_jaar_eur": 600
+   },
+   "3x80": {
+    "A": 80,
+    "eenmalig_eur": 3500,
+    "extra_jaar_eur": 900
+   }
+  },
+  "interne_aanpassing_eur": 8000,
+  "_toelichting": "Kleinverbruik tot 3x80 A. Bedragen zijn indicatief en moeten bij de netbeheerder worden opgevraagd (VAL). Fasebalans verbeteren: fase_benutting 0,90 -> 0,97 tegen eenmalig herverdelen van groepen.",
+  "fasebalans_verbeterd": 0.97,
+  "fasebalans_kosten_eur": 6000,
+  "_herkomst": "VAL"
+ }
+}
