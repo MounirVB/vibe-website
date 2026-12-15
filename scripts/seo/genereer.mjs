@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { HOST, href, url, bestand, routeGemeente, routeGemeenteFamilie, routeProvincie, routeProvincieFamilie, REGIO_WORTEL } from './lib/paden.mjs';
 import { conversieVoor, PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { omschrijvingGemeente, omschrijvingProvincie } from './lib/zoekfragment.mjs';
-import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot} from './lib/sjabloon.mjs';
+import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot } from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor } from './lib/beeld.mjs';
 /* ============================================================================
    SEO-03 — DE GENERATOR LEEST DE GEBIEDSPROFIELEN
@@ -743,6 +743,7 @@ function bouwRegioWortel() {
         'over bedrijvigheid, bedrijventerreinen en netbeheerder per gebied.',
       ogTitel: "Regio's — waar Vibe Energy heeft gebouwd",
       dataPagina: 'regios',
+      sjabloon: 'regio-overzicht',
       kruimels: [],
       kruimelLabel: "Regio's",
       gewijzigd: VINGER_PLAATSHOUDER,
@@ -1016,6 +1017,7 @@ ${gemLijst}
       }),
       ogTitel: `Zakelijke energie-infrastructuur in ${p.naam}`,
       dataPagina: 'regios',
+      sjabloon: 'provincie',
       kruimels: [{ naam: "Regio's", route: REGIO_WORTEL }],
       kruimelLabel: p.naam,
       gewijzigd: VINGER_PLAATSHOUDER,
@@ -1131,6 +1133,7 @@ function bouwProvincieFamilie(p, f) {
         `cijfers over bedrijventerreinen en netbeheer.`,
       ogTitel: `${f.naam} in ${p.naam}`,
       dataPagina: 'regios',
+      sjabloon: 'provincie',
       kruimels: [
         { naam: "Regio's", route: REGIO_WORTEL },
         { naam: p.naam, route: routeProvincie(p.slug) },
@@ -1590,6 +1593,7 @@ function bouwGemeente(g) {
       }),
       ogTitel: `Zakelijke energie-infrastructuur in ${gemeenteInTitel}`,
       dataPagina: 'regios',
+      sjabloon: 'gemeente',
       kruimels: [
         { naam: "Regio's", route: REGIO_WORTEL },
         { naam: p.naam, route: routeProvincie(p.slug) },
@@ -1729,6 +1733,7 @@ function bouwGemeenteFamilie(g, f) {
         `hoe de lokale zakelijke markt eruitziet.`,
       ogTitel: `${f.naam} in ${g.naam}`,
       dataPagina: 'regios',
+      sjabloon: 'gemeente',
       kruimels: [
         { naam: "Regio's", route: REGIO_WORTEL },
         { naam: p.naam, route: routeProvincie(p.slug) },

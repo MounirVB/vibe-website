@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-beekdaelen-uitbreiden-zonder-">Kan een bedrijf in Beekdaelen uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Beekdaelen?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-beekdaelen">De zakelijke energiecontext van Beekdaelen</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Beekdaelen?</a></li>
+        <li><a href="#de-panden-in-beekdaelen-per-bouwjaarklasse">De panden in Beekdaelen per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-beekdaelen">Is er transportcapaciteit in Beekdaelen?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-beekdaelen-uitbreiden-zonder-">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Beekdaelen uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,23 +175,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>865</td><td>20,2%</td><td>0,97&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>575</td><td>13,5%</td><td>1,27&times;</td></tr>
-            <tr><th scope="row">handel</th><td>555</td><td>13%</td><td>1,01&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>445</td><td>10,4%</td><td>0,99&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>295</td><td>6,9%</td><td>1,28&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>230</td><td>5,4%</td><td>0,97&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>225</td><td>5,3%</td><td>0,9&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>180</td><td>4,2%</td><td>0,78&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>175</td><td>4,1%</td><td>1,19&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>155</td><td>3,6%</td><td>1,18&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>155</td><td>3,6%</td><td>1,03&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>145</td><td>3,4%</td><td>0,65&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>125</td><td>2,9%</td><td>1,04&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>80</td><td>1,9%</td><td>0,66&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>60</td><td>1,4%</td><td>0,83&times;</td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>865</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">20,2%</td><td>0,97&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>575</td><td class="ve-cijfers__aandeel" style="--aandeel:66.8%">13,5%</td><td>1,27&times;</td></tr>
+            <tr><th scope="row">handel</th><td>555</td><td class="ve-cijfers__aandeel" style="--aandeel:64.4%">13%</td><td>1,01&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>445</td><td class="ve-cijfers__aandeel" style="--aandeel:51.5%">10,4%</td><td>0,99&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>295</td><td class="ve-cijfers__aandeel" style="--aandeel:34.2%">6,9%</td><td>1,28&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>230</td><td class="ve-cijfers__aandeel" style="--aandeel:26.7%">5,4%</td><td>0,97&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>225</td><td class="ve-cijfers__aandeel" style="--aandeel:26.2%">5,3%</td><td>0,9&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>180</td><td class="ve-cijfers__aandeel" style="--aandeel:20.8%">4,2%</td><td>0,78&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>175</td><td class="ve-cijfers__aandeel" style="--aandeel:20.3%">4,1%</td><td>1,19&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>155</td><td class="ve-cijfers__aandeel" style="--aandeel:17.8%">3,6%</td><td>1,18&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>155</td><td class="ve-cijfers__aandeel" style="--aandeel:17.8%">3,6%</td><td>1,03&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>145</td><td class="ve-cijfers__aandeel" style="--aandeel:16.8%">3,4%</td><td>0,65&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>125</td><td class="ve-cijfers__aandeel" style="--aandeel:14.4%">2,9%</td><td>1,04&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>80</td><td class="ve-cijfers__aandeel" style="--aandeel:9.4%">1,9%</td><td>0,66&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>60</td><td class="ve-cijfers__aandeel" style="--aandeel:6.9%">1,4%</td><td>0,83&times;</td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (4.275); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 4.275. Bij 2 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -182,18 +199,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Beekdaelen zitten <strong>575 vestigingen</strong> in gezondheids- en welzijnszorg, 1,27 keer het landelijke aandeel. Zorgvastgoed kan niet uit. Continuïteit is hier de eis, en dat maakt sturing over opslag en opwek belangrijker dan het laatste procent rendement.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/zorgvastgoed">Zorgvastgoed</a> en op <a class="ve-link" href="/toepassingen/processen-sturen-met-ems">Processen sturen met een EMS</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-beekdaelen">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -220,52 +239,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Beekdaelen?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Beekdaelen staan <strong>30.262 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Beekdaelen dateren <strong>4.267</strong> uit de klasse tot 1945 en <strong>2.811</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Beekdaelen staat <strong>55.682 kWp</strong> aan zonvermogen in 9.547 installaties. In dit cijfer zit ook vermogen dat op een VELD staat en niet op een dak; de bron levert die splitsing voor Beekdaelen niet. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-beekdaelen-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Beekdaelen per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">4.267 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">10.250 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">5.213 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">2.179 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">5.542 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">2.811 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:41.6%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">4.267 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">10.250 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:50.9%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">5.213 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:21.3%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">2.179 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:54.1%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">5.542 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:27.4%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">2.811 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 30.262 van de 30.262 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-beekdaelen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Beekdaelen?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Beekdaelen daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

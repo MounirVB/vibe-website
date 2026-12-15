@@ -12,8 +12,16 @@
      - gewone pagina's: direct onder de paginakop, dus na de eerste <section>
        in <main>;
      - plekpagina's — /regios, /regios/<provincie>, /regios/<provincie>/<gemeente>
-       en /bedrijventerreinen/… : na de TWEEDE sectie, zodat het directe
+       en /bedrijventerreinen/… (sinds 15 december ook /netbeheerders/… en
+       /transportvormen/…): na de TWEEDE sectie, zodat het directe
        antwoord over die plek eerst komt.
+
+   AANVULLING (opdracht SEO-veilige UX-ronde, 15 december 2026): redactionele
+   pagina's — /kennis, /kennis/…, /nieuws en /nieuws/… — krijgen de kiezer
+   NA het artikel, direct vóór de sectie "verwant" (of, zonder die sectie,
+   vóór de laatste sectie). "De bezoeker moet niet eerst door een
+   uitgebreide algemene configurator heen voordat hij het artikel kan
+   lezen." Het artikel zelf draagt in zijn kop al een compacte adresingang.
 
    WAAR NIET: /contact (heeft de agenda zelf), /aanvraag, de juridische
    pagina's, 404, en elke pagina zonder <main> of zonder vibe/chrome.js — de
@@ -45,7 +53,43 @@ const NIET_PLAATSEN = new Set([
 /** Plekpagina's krijgen de kiezer na de tweede sectie. */
 export function isPlekpagina(rel) {
   const p = rel.split(sep).join('/');
-  return p === 'regios.html' || p.startsWith('regios/') || p.startsWith('bedrijventerreinen/');
+  return p === 'regios.html' || p.startsWith('regios/') || p.startsWith('bedrijventerreinen/')
+    /* De geografische netbeheerder- en transportvormpagina's (UX-ronde 15
+       december 2026): ook daar eerst het directe antwoord, dan de kiezer. */
+    || p.startsWith('netbeheerders/') || p.startsWith('transportvormen/');
+}
+
+/** Redactionele pagina's krijgen de kiezer na het artikel. */
+export function isRedactioneel(rel) {
+  const p = rel.split(sep).join('/');
+  return p === 'kennis.html' || p.startsWith('kennis/') || p === 'nieuws.html' || p.startsWith('nieuws/');
+}
+
+/** Het begin van de regel waarop sectie#verwant opent, anders van de laatste
+    sectie op het hoogste niveau in <main>; -1 als er minder dan twee zijn. */
+export function voorSlot(html) {
+  const main = html.indexOf('<main');
+  if (main === -1) return -1;
+  const mainEind = html.indexOf('</main>', main);
+  const verwant = /<section\b[^>]*\bid="verwant"/.exec(html.slice(main, mainEind === -1 ? undefined : mainEind));
+  let doel = verwant ? main + verwant.index : -1;
+  if (doel === -1) {
+    const re = /<section\b|<\/section>/g;
+    re.lastIndex = main;
+    let diepte = 0;
+    let aantal = 0;
+    let m;
+    while ((m = re.exec(html))) {
+      if (mainEind !== -1 && m.index > mainEind) break;
+      if (m[0] === '</section>') diepte -= 1;
+      else {
+        if (diepte === 0) { aantal += 1; doel = m.index; }
+        diepte += 1;
+      }
+    }
+    if (aantal < 2) return -1;
+  }
+  return html.lastIndexOf('\n', doel) + 1;
 }
 
 /** Haalt een eerder geplaatst blok weg, inclusief de regel waarop het stond. */
@@ -95,6 +139,10 @@ export function plaatsKiezer(html, rel) {
   const schoon = verwijderKiezer(html);
   if (NIET_PLAATSEN.has(p)) return schoon;
   if (!/vibe\/chrome\.js/.test(schoon) || schoon.indexOf('<main') === -1) return schoon;
+  if (isRedactioneel(p)) {
+    const voor = voorSlot(schoon);
+    if (voor > 0) return schoon.slice(0, voor) + probleemkiezer() + '\n' + schoon.slice(voor);
+  }
   const na = eindVanSectie(schoon, isPlekpagina(p) ? 2 : 1);
   if (na === -1) return schoon;
   /* De rest van de regel na </section> (bij sommige generatoren staat daar

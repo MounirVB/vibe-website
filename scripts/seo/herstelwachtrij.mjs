@@ -60,7 +60,11 @@ const tekstVan = (html) => String(html)
   .trim();
 
 function shinglesVan(html) {
-  const w = tekstVan(mainVan(html)).toLowerCase().split(' ').filter(Boolean);
+  /* Dezelfde UI-blokken die poort 11 overslaat (audit.mjs), zodat de wachtrij
+     dezelfde tekst meet als de poort die haar daarna beoordeelt. */
+  const inhoud = mainVan(html)
+    .replace(/<!-- (probleemkiezer|conversie-ui|paginanavigatie):begin -->[\s\S]*?<!-- \1:eind -->/g, ' ');
+  const w = tekstVan(inhoud).toLowerCase().split(' ').filter(Boolean);
   const n = POORT11_DREMPELS.shingelengte;
   const s = new Set();
   for (let i = 0; i + n <= w.length; i += 1) s.add(w.slice(i, i + n).join(' '));

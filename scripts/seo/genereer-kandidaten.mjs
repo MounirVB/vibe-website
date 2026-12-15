@@ -302,6 +302,9 @@ export function bouwKandidaten({ motor, schrijf, reg }) {
       beschrijving: String(k.beschrijving || '').slice(0, 158),
       kruimels,
       kruimelLabel: kort,
+      /* Leessjabloon voor de geografische productpagina's (netbeheerders,
+         transportvormen); verplichtingen houden hun huidige weergave. */
+      sjabloon: /^(netbeheerders|transportvormen)\//.test(route) ? 'netbeheer' : null,
       gewijzigd: reg._gegenereerd,
       extraKnopen: [
         dienst(url(route), {

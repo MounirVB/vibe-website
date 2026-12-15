@@ -305,6 +305,7 @@ function sectieOmvang(r, naam) {
      draagt; `noot` rendert gewone tekst en telt dus niet. Gemeten gevolg
      zonder deze regel: 863 blokkerende bevindingen, één per terreinpagina. */
   return specs({
+    variant: 'cijfers',
     kop: `${naam} in cijfers`,
     rijen: regels,
     noot: `Een regel die hier niet staat, draagt het register voor dit terrein niet.`,
@@ -1137,6 +1138,7 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
 
     const html = pagina({
       route: t.route,
+      sjabloon: 'terrein',
       /* DE GEMEENTE HOORT IN DE TITEL, en poort 12 heeft dat gevonden: zonder
          haar deelden `ijsseldijk` in Capelle aan den IJssel en Kampen,
          `zeehaven-sloegebied` in Borsele en Vlissingen, en `west` in Pekela en
