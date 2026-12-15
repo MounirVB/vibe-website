@@ -8,6 +8,7 @@ Alle getallen komen uit resultaten/resultaten.json; er staan geen losse uitkomst
 """
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,7 +72,7 @@ uitsluitend de bestaande 3 × 35 A-netaansluiting en een centrale batterij van 1
 <div><dt>Datum</dt><dd>{DATUM}</dd></div>
 <div><dt>Status</dt><dd>Voorlopig advies — geen definitief technisch ontwerp</dd></div>
 <div><dt>Simulatie</dt><dd>35.040 kwartieren · synthetisch jaarprofiel · seed {R['meta']['seed']}</dd></div>
-<div><dt>Bijlage</dt><dd>Excel-rekenmodel (22 tabbladen) en simulatiescript</dd></div>
+<div><dt>Bijlage</dt><dd>Excel-rekenmodel (23 tabbladen) en simulatiescript</dd></div>
 <div><dt>Opgesteld door</dt><dd>Vibe Energy — energieadvies &amp; engineering</dd></div>
 </dl>
 ''', donker=True)
@@ -81,12 +82,12 @@ toc = ['Managementsamenvatting', 'Huidige situatie en probleemstelling', 'Bewone
        'Huidig en verwacht elektriciteitsverbruik', 'Beperkingen van de netaansluiting', 'Verbruiksprofielen en vermogenspieken',
        'Vermogenstekort of energietekort', 'Huidige generatorinzet (referentie)', 'Batterijopslag en Vibe EMS',
        'Resultaten: batterij zonder zonnepanelen', 'Winterstresstest', 'Resultaten: batterij met zonnepanelen',
-       'Vergelijking batterijcapaciteiten', 'Wat is minimaal nodig om de generator te verwijderen?', 'Eliminatie van diesel en kosten',
+       'Vergelijking batterijcapaciteiten', 'Wat is minimaal nodig om de generator te verwijderen?', 'Variant zuinig gebruik', 'Eliminatie van diesel en kosten',
        'Financiële businesscase', 'Cumulatieve cashflow', 'Gevoeligheidsanalyse', 'Technische risico’s en randvoorwaarden',
        'Gefaseerd implementatieplan', 'Definitief advies', 'Bronnen en uitgangspunten']
 blad('Inhoud', f'''
 <p class="eyebrow">Inhoud</p><h2>Opbouw van deze rapportage</h2>
-<ol class="toc">{''.join(f'<li>{esc(t)}<span>{i + 3:02d}</span></li>' for i, t in enumerate(toc))}</ol>
+<ol class="toc">{''.join(f'<li>{esc(t)}<span>@@TOC{i}@@</span></li>' for i, t in enumerate(toc))}</ol>
 <h3 style="margin-top:9mm">Leeswijzer — herkomst van gegevens</h3>
 <p class="klein">Elk getal in dit rapport heeft één van onderstaande herkomsten. Waar het onderscheid ertoe doet, staat het label bij de tabel of grafiek.</p>
 <table><tbody>
@@ -109,10 +110,10 @@ adv_c = ADV['config']; min_c = MIN['config'] if MIN else None
 diesel_l = REF['fuel']
 vragen = [
     ('Kan de generator volledig worden verwijderd?',
-     'Ja, maar <b>niet met de huidige 3 × 35 A-aansluiting</b> bij normaal gebruik. Wél na netverzwaring naar 3 × 80 A in combinatie met een centrale batterij en slimme boilersturing.',
-     '<span class="nee">Niet binnen 3 × 35 A</span>'),
+     'Bij normaal gebruik <b>niet met de huidige 3 × 35 A</b>; wél na netverzwaring naar 3 × 80 A met batterij en boilersturing. Blijven bewoners zo zuinig als nu (scenario A), dan lukt het ook binnen 3 × 35 A — met een marge van maar 10 kWh op de drukste dag (§15).',
+     '<span class="nee">Normaal: niet binnen 3 × 35 A</span><br><span class="ja">Zuinig: ja</span>'),
     ('Is een batterij van 232 kWh daarvoor voldoende?',
-     f'Binnen 3 × 35 A niet: {nl(ongedekt)} kWh ongedekte vraag op {LZ["dagen_tekort"]} winterdagen. Na verzwaring naar 3 × 80 A wel — dan is zelfs {MIN["config"]["E"] if MIN else 100} kWh technisch voldoende.',
+     f'Binnen 3 × 35 A niet: {nl(ongedekt)} kWh ongedekte vraag op {LZ["dagen_tekort"]} winterdagen. Na verzwaring naar 3 × 80 A wel — dan is zelfs {MIN["config"]["E"] if MIN else 100} kWh technisch voldoende. Bij zuinig gebruik volstaat 232 kWh ook binnen 3 × 35 A.',
      '<span class="nee">Nee</span> / <span class="ja">ja na verzwaring</span>'),
     ('Is de bestaande 3 × 35 A-aansluiting voldoende?',
      f'Nee. Realistisch levert zij {nl(e_dag)} kWh per dag; op {EB["dagen_energietekort"]} dagen is de vraag hoger (max. {nl(EB["max_vraag_dag_kWh"])} kWh). Dat is een <b>energietekort</b>, dat een batterij niet oplost.',
@@ -133,7 +134,7 @@ vragen = [
      f'Advies 232 kWh + 3 × 80 A: <b>{eur(ADV["capex"], -2)}</b> turnkey (indicatief). Minimale variant {MIN["config"]["E"] if MIN else 100} kWh + 3 × 80 A: {eur(MIN["capex"], -2) if MIN else "–"}. Binnen 3 × 35 A zou {eur(B35["capex"], -3) if B35 else "–"} nodig zijn.',
      eur(ADV['capex'], -2)),
     ('Wat is de terugverdientijd?',
-     f'{nl(ADV["tvt"], 1)} jaar eenvoudig, {nl(ADV["dtvt"], 1)} jaar gedisconteerd (NCW 15 jaar {eur(ADV["ncw"], -3)}). Met de vaste 0,35 l/kWh-referentie loopt dit op; zie §17–18.',
+     f'{nl(ADV["tvt"], 1)} jaar eenvoudig, {nl(ADV["dtvt"], 1)} jaar gedisconteerd (NCW 15 jaar {eur(ADV["ncw"], -3)}). Met de vaste 0,35 l/kWh-referentie loopt dit op; zie §18–19.',
      f'{nl(ADV["tvt"], 1)} jaar'),
     ('Welke aanvullende maatregelen zijn noodzakelijk?',
      'Netverzwaring naar 3 × 80 A (aanvraag netbeheerder), slimme boilersturing, vermogensmeting per fase, inspectie van het interne distributienet en vastleggen van de werkelijke generatorkosten.',
@@ -141,7 +142,7 @@ vragen = [
 ]
 blad('Managementsamenvatting', f'''
 <p class="eyebrow">01 · Managementsamenvatting</p><h2>Tien vragen, tien antwoorden</h2>
-<p class="lead" style="margin-bottom:3mm">De batterij kan de generator <b>niet alleen</b> vervangen: de bestaande aansluiting levert in de winter structureel te weinig energie. Met netverzwaring wordt volledige verwijdering haalbaar en financieel aantrekkelijk.</p>
+<p class="lead" style="margin-bottom:3mm">Bij normaal gebruik kan de batterij de generator <b>niet alleen</b> vervangen: de aansluiting levert in de winter structureel te weinig energie. Bij zuinig gebruik zoals nu lukt het wel, met een kleine marge. Met netverzwaring wordt volledige verwijdering haalbaar en financieel aantrekkelijk.</p>
 <style>.vraag{{padding:1.55mm 0}} .vraag .v{{font-size:8.3pt;line-height:1.42}}</style>{''.join(f'<div class="vraag"><span class="nr">{i + 1:02d}</span><span class="v"><b class="q">{q}</b>{a}</span><span class="a">{k}</span></div>' for i, (q, a, k) in enumerate(vragen))}
 ''')
 
@@ -457,7 +458,7 @@ blad('Maatregelen', f'''
 <ul class="punten"><li>3 × 80 A is de hoogste kleinverbruikaansluiting; daarboven volgt een grootverbruikaansluiting met eigen traject en mogelijke wachttijd.</li>
 <li>Scenario D (verregaande elektrificatie) is ook met 3 × 80 A niet haalbaar zonder grootverbruikaansluiting.</li>
 <li>Gefaseerd elektrificeren: nieuwe warmtepompen en boilers pas aansluiten als de aansluiting dat toelaat.</li>
-<li>Verbetering faseverdeling en intern net: noodzakelijk ongeacht de keuze (§19).</li></ul>
+<li>Verbetering faseverdeling en intern net: noodzakelijk ongeacht de keuze (§20).</li></ul>
 </div></div>
 ''')
 
@@ -467,8 +468,13 @@ gen_k = KREF['totaal'] - KREF['Elektriciteit (net)']
 kst = staven(['Huidige situatie', 'Advies (232 kWh, 3 × 80 A)'], [dict(naam='net', waarden=[KREF['Elektriciteit (net)'], kn['Elektriciteit (net, incl. verliezen en hulpenergie)']], kleur=STROOM['net']),
              dict(naam='gen', waarden=[gen_k, 0], kleur=STROOM['generator']), dict(naam='bat', waarden=[0, kn['totaal'] - kn['Elektriciteit (net, incl. verliezen en hulpenergie)']], kleur=STROOM['batterij'])],
              b=86, h=62, gestapeld=True, ytitel='€ per jaar', fmt=lambda v: eur(v, -2))
+import zuinig_blad as ZB
+ZA = ZB.A; ZBC = ZB.BC
+blad('Zuinig gebruik', ZB.blad1.replace('Rekenblad · Zuinig gebruik', '15 · Variant zuinig gebruik — 232 kWh binnen 3 × 35 A'))
+blad('Zuinig gebruik', ZB.blad2.replace('Rekenblad · Zuinig gebruik — financieel', '15 · Variant zuinig gebruik — financieel'))
+
 blad('Diesel en kosten', f'''
-<p class="eyebrow">15 · Eliminatie van diesel en kosten {chip('BER')}</p><h2>Alle generatorkosten vervallen — alleen bij een haalbare configuratie</h2>
+<p class="eyebrow">16 · Eliminatie van diesel en kosten {chip('BER')}</p><h2>Alle generatorkosten vervallen — alleen bij een haalbare configuratie</h2>
 {kpis([(f'{nl(REF["fuel"], -2)}<small> l</small>', 'diesel geëlimineerd per jaar', 'groen'), (f'{nl(REF["uren"])}<small> h</small>', 'generatoruren vervallen'), (f'{nl(REF["starts"])}', 'starts per jaar vervallen'), (eur(gen_k, -2), 'generatorkosten per jaar vervallen', 'groen')])}
 <div class="twee-1-2"><div class="grafiek">{kst}{legenda([('Elektriciteit', STROOM['net']), ('Generator', STROOM['generator']), ('Batterij, EMS, net', STROOM['batterij'])])}</div>
 <div>{tabel(['Kostenpost jaar 1', 'Huidig', 'Advies'], [
@@ -494,7 +500,7 @@ fin_rijen = [['Investering (turnkey)'] + [eur(b['capex']) for _, b in cand],
              ['TCO 15 jaar huidige situatie'] + [eur(b['tco_ref']) for _, b in cand],
              ['TCO 15 jaar nieuwe situatie'] + [eur(b['tco_nieuw']) for _, b in cand]]
 blad('Businesscase', f'''
-<p class="eyebrow">16 · Financiële businesscase {chip('BER')} {chip('VAL')}</p><h2>Rendabel, mits de aansluiting wordt verzwaard</h2>
+<p class="eyebrow">17 · Financiële businesscase {chip('BER')} {chip('VAL')}</p><h2>Rendabel, mits de aansluiting wordt verzwaard</h2>
 <div class="twee"><div>
 <h3>Turnkey-investering advies</h3>
 {tabel(['Post', 'Bedrag'], [[k, eur(v)] for k, v in cx.items() if k != 'totaal'] + [['<b>Totaal turnkey</b>', f'<b>{eur(cx["totaal"])}</b>']], rechts=(1,))}
@@ -533,7 +539,7 @@ for g in gv:
 mi = R['max_investering']
 ref035 = [p for g in gv if g['parameter'].startswith('Referentie') for p in g['punten']][1]
 blad('Cashflow', f'''
-<p class="eyebrow">17 · Cumulatieve cashflow {chip('BER')}</p><h2>Wanneer de investering zich terugverdient</h2>
+<p class="eyebrow">18 · Cumulatieve cashflow {chip('BER')}</p><h2>Wanneer de investering zich terugverdient</h2>
 <div class="grafiek">{cfl}<p class="bijschrift">Cumulatieve kasstroom advies (blauw, gestippeld = gedisconteerd 6 %){' en minimale variant (groen)' if cf_m else ''}. Sprong in jaar {P['generator']['vervanging_jaar']}: vermeden generatorvervanging; dip in jaar {P['investering']['omvormer_vervanging_jaar']}: vervanging omvormer.</p></div>
 {tabel(['Jaar'] + [str(r['jaar']) for r in ADV['rijen'][:8]], [['Kosten huidig'] + [eur(r['kosten_ref'] + r['vervanging_generator'], -2) for r in ADV['rijen'][:8]], ['Kosten nieuw'] + [eur(r['kosten_nieuw'] + r['vervanging_omvormer'], -2) for r in ADV['rijen'][:8]], ['Netto kasstroom'] + [eur(r['besparing'], -2) for r in ADV['rijen'][:8]], ['Cumulatief'] + [eur(x, -2) for x in ADV['cum'][1:9]]], rechts=tuple(range(1, 9)))}
 {tabel(['Jaar'] + [str(r['jaar']) for r in ADV['rijen'][8:]], [['Kosten huidig'] + [eur(r['kosten_ref'] + r['vervanging_generator'], -2) for r in ADV['rijen'][8:]], ['Kosten nieuw'] + [eur(r['kosten_nieuw'] + r['vervanging_omvormer'], -2) for r in ADV['rijen'][8:]], ['Netto kasstroom'] + [eur(r['besparing'], -2) for r in ADV['rijen'][8:]], ['Cumulatief'] + [eur(x, -2) for x in ADV['cum'][9:]]], rechts=tuple(range(1, 8)))}
@@ -549,7 +555,7 @@ Bij dieselprijzen boven € 2,00/l en een generator die veel op deellast draait 
 
 verb = R['verbruik_vs_zekerheid']; elr = R['elektrificatie']
 blad('Gevoeligheid', f'''
-<p class="eyebrow">18 · Gevoeligheidsanalyse {chip('BER')}</p><h2>Wat de uitkomst bepaalt — en wat niet</h2>
+<p class="eyebrow">19 · Gevoeligheidsanalyse {chip('BER')}</p><h2>Wat de uitkomst bepaalt — en wat niet</h2>
 <div class="twee"><div>
 <h3>Financieel — advies (232 kWh, 3 × 80 A)</h3>
 {tabel(['Parameter', 'Waarde', 'Besp. j1 k€', 'NCW k€', 'TVT j'], g_comp, rechts=(1, 2, 3, 4))}
@@ -568,7 +574,7 @@ blad('Gevoeligheid', f'''
 
 # ======================================================================= 21 RISICO'S
 blad('Risico’s', f'''
-<p class="eyebrow">19 · Technische risico’s en randvoorwaarden</p><h2>Een centrale batterij lost het interne net niet op</h2>
+<p class="eyebrow">20 · Technische risico’s en randvoorwaarden</p><h2>Een centrale batterij lost het interne net niet op</h2>
 <p class="lead">Bewoners melden problemen die achter de hoofdaansluiting ontstaan. De batterij en het EMS sturen op de hoofdverdeler; zij verhelpen geen zwakke kabels, slechte verbindingen of verouderde beveiligingen in het park.</p>
 {tabel(['Gemelde of verwachte klacht', 'Waarschijnlijke oorzaak', 'Lost de batterij dit op?'], [
  ['Flikkerende verlichting', 'Spanningsval over lange, dunne kabels bij inschakelpieken', 'Nauwelijks — lokaal probleem'],
@@ -590,9 +596,9 @@ blad('Risico’s', f'''
 
 # ======================================================================= 22 IMPLEMENTATIE
 blad('Implementatieplan', f'''
-<p class="eyebrow">20 · Gefaseerd implementatieplan</p><h2>Eerst meten, dan bouwen, dan pas de generator weg</h2>
+<p class="eyebrow">21 · Gefaseerd implementatieplan</p><h2>Eerst meten, dan bouwen, dan pas de generator weg</h2>
 <ol class="stappen">
-<li><span class="fase">Fase 1<br>Meten en valideren<br><span class="mini">winter 2026–2027</span></span><div><p class="wat">Werkelijke vraag en kosten vastleggen</p><ul><li>Kwartiermeting op de hoofdaansluiting, per fase</li><li>Generatorregistratie: urenteller, starts, last; brandstofregistratie uit tankbonnen</li><li>Verwerking bewonersinventarisatie in het rekenmodel</li><li>Inspectie interne elektriciteitsdistributie (§19)</li><li>Aanvraag en offerte netverzwaring 3 × 80 A</li></ul></div></li>
+<li><span class="fase">Fase 1<br>Meten en valideren<br><span class="mini">winter 2026–2027</span></span><div><p class="wat">Werkelijke vraag en kosten vastleggen</p><ul><li>Kwartiermeting op de hoofdaansluiting, per fase</li><li>Generatorregistratie: urenteller, starts, last; brandstofregistratie uit tankbonnen</li><li>Verwerking bewonersinventarisatie in het rekenmodel</li><li>Inspectie interne elektriciteitsdistributie (§20)</li><li>Aanvraag en offerte netverzwaring 3 × 80 A</li></ul></div></li>
 <li><span class="fase">Fase 2<br>Ontwerp en besluit</span><div><p class="wat">Definitief technisch ontwerp</p><ul><li>Herberekening met gemeten profiel; definitieve batterijcapaciteit (100–232 kWh)</li><li>Turnkey-offerte, beveiligingsconcept, opstelplaats en vergunningen</li><li>Besluit op basis van gemeten businesscase</li></ul></div></li>
 <li><span class="fase">Fase 3<br>Realisatie</span><div><p class="wat">Netverzwaring, batterij en Vibe EMS</p><ul><li>Netverzwaring en aanpassing hoofdverdeler</li><li>Plaatsing batterij, EMS, meting per fase, slimme boilersturing</li><li>Inbedrijfstelling — generator blijft nog stand-by</li></ul></div></li>
 <li><span class="fase">Fase 4<br>Proefwinter</span><div><p class="wat">Aantonen van leveringszekerheid</p><ul><li>Eén winter generatorloos bedrijf met generator als niet-ingezette reserve</li><li>Toets: nul ongedekte vraag, SoC-reserve vóór koude perioden</li></ul></div></li>
@@ -602,14 +608,14 @@ blad('Implementatieplan', f'''
 
 # ======================================================================= 23 ADVIES
 blad('Advies', f'''
-<p class="eyebrow">21 · Definitief advies</p><h2>Verzwaar de aansluiting, plaats de batterij, meet eerst</h2>
+<p class="eyebrow">22 · Definitief advies</p><h2>Verzwaar de aansluiting, plaats de batterij, meet eerst</h2>
 <div class="kaart kaart--blauw" style="margin-bottom:5mm"><h3>Advies Vibe Energy</h3>
 <p style="font-size:10pt;color:var(--ink)">De dieselgenerator kan volledig worden vervangen door een centrale batterij met Vibe EMS — <b>op voorwaarde dat de netaansluiting wordt verzwaard naar 3 × 80 A</b>.
 Binnen de huidige 3 × 35 A is volledige verwijdering bij normaal gebruik niet verantwoord: in koude perioden ontstaat een energietekort van honderden kilowattuur dat geen realistische batterij kan opvangen.</p></div>
 <div class="drie">
-<div class="kaart"><h3>1 · Niet doen</h3><p>De generator verwijderen op basis van alleen 232 kWh binnen 3 × 35 A. Dat geeft {nl(LZ['uren_tekort'])} uur per jaar zonder stroom, en meer in koude winters.</p></div>
+<div class="kaart"><h3>1 · Niet doen</h3><p>De generator verwijderen op basis van alleen 232 kWh binnen 3 × 35 A zonder meting. Bij normaal gebruik geeft dat {nl(LZ['uren_tekort'])} uur per jaar zonder stroom, en meer in koude winters.</p></div>
 <div class="kaart"><h3>2 · Wel doen</h3><p>Netverzwaring 3 × 80 A + centrale batterij 100 kW / 232 kWh + Vibe EMS + slimme boilersturing. Investering circa {eur(ADV['capex'], -3)}, besparing {eur(ADV['besparing_j1'], -2)} per jaar, terugverdientijd {nl(ADV['tvt'], 1)} jaar.</p></div>
-<div class="kaart"><h3>3 · Eerst meten</h3><p>Een winter meten per kwartier en per fase, plus de werkelijke generatorkosten. Daarna de batterij definitief dimensioneren; {MIN['config']['E'] if MIN else 100} kWh kan technisch volstaan ({eur(MIN['capex'], -3) if MIN else '–'}).</p></div>
+<div class="kaart"><h3>3 · Eerst meten</h3><p>Een winter meten per kwartier en per fase, plus de werkelijke generatorkosten. Blijft de drukste dag onder circa 430 kWh, dan volstaat 232 kWh binnen 3 × 35 A met vermogensbegrenzing per huisje ({eur(ZBC['capex'], -3)}, §15). Anders verzwaren.</p></div>
 </div>
 <h3>Voorlopig advies versus definitief ontwerp</h3>
 {tabel(['', 'Voorlopig advies (dit rapport)', 'Definitief technisch ontwerp (fase 2)'], [
@@ -626,7 +632,7 @@ Binnen de huidige 3 × 35 A is volledige verwijdering bij normaal gebruik niet v
 
 # ======================================================================= 24 BRONNEN
 blad('Bronnen', f'''
-<p class="eyebrow">22 · Bronnen en uitgangspunten</p><h2>Verantwoording</h2>
+<p class="eyebrow">23 · Bronnen en uitgangspunten</p><h2>Verantwoording</h2>
 <div class="twee"><div>
 <h3>Bronnen</h3>
 {tabel(['Bron', 'Gebruik'], [['KNMI', 'Klimaatnormalen De Bilt 1991–2020; maandgemiddelden van het synthetische temperatuurjaar'], ['HOMER Energy (UL)', 'Lineaire brandstofcurve dieselgenerator (F0 = 0,08145; F1 = 0,246)'],
@@ -640,13 +646,20 @@ blad('Bronnen', f'''
  ['Batterijprijs (indicatief)', f'{eur(P["investering"]["batterij_eur_per_kWh"])}/kWh'], ['PV turnkey', f'{eur(P["investering"]["pv_eur_per_kWp"])}/kWp'], ['Netverzwaring 3 × 80 A', f'{eur(P["netverzwaring"]["opties"]["3x80"]["eenmalig_eur"])} + {eur(P["netverzwaring"]["interne_aanpassing_eur"])} intern; {eur(P["netverzwaring"]["opties"]["3x80"]["extra_jaar_eur"])}/jaar'],
  ['Slimme boilersturing', f'{eur(P["investering"]["boilersturing_eur_per_woning"])} per huisje'], ['Uitstel boilerlast', f'max. {P["batterij"]["flex_uitstel_uren"]} uur'], ['Synthetisch kalenderjaar', f'{R["meta"]["jaar"]}, vorstperiode 4–12 februari']], rechts=(1,))}
 <h3>Bijlagen</h3>
-<ul class="punten"><li>De-Maesberg_rekenmodel_Vibe-Energy.xlsx — 22 tabbladen</li><li>model/simulatie.py — reproduceerbare kwartiersimulatie</li><li>resultaten/kwartierprofiel.csv en dispatch_basis.csv</li></ul>
+<ul class="punten"><li>De-Maesberg_rekenmodel_Vibe-Energy.xlsx — 23 tabbladen</li><li>model/simulatie.py — reproduceerbare kwartiersimulatie</li><li>resultaten/kwartierprofiel.csv en dispatch_basis.csv</li></ul>
 </div></div>
 <div class="voorbehoud" style="margin-top:4mm"><p>Bewonersgegevens worden in klantrapportages uitsluitend geaggregeerd weergegeven. Dit rapport bevat geen persoonsgegevens. Gegevens van De Maesberg zijn niet gecombineerd met andere parken.</p></div>
 ''')
 
 # ======================================================================= HTML
 N_BL = len(bladen)
+# inhoudsopgave: paginanummer = eerste blad van elke sectie (in volgorde, na de inhoud)
+_eerste = []
+for _i, (_s, _x, _d) in enumerate(bladen):
+    if _i >= 2 and (not _eerste or bladen[_i - 1][0] != _s):
+        _eerste.append(_i + 1)
+assert len(_eerste) == len(toc), (len(_eerste), len(toc))
+bladen = [(a, re.sub(r'@@TOC(\d+)@@', lambda m: f'{_eerste[int(m.group(1))]:02d}', b), c) for a, b, c in bladen]
 html = [f'<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>De Maesberg × Vibe Energy — van dieselgenerator naar centrale energieopslag</title><style>{fonts()}{CSS}</style></head><body>']
 for i, (sectie, inhoud, donker) in enumerate(bladen):
     voet = (f'<div class="voet"><span><b>De Maesberg × Vibe Energy</b> · Energieanalyse en businesscase · voorlopig advies · {DATUM}</span><span>{i + 1} / {N_BL}</span></div>')

@@ -575,6 +575,59 @@ for s, d in R['robuustheid'].items():
             zet(ws_m, r, j + 1, v, EUR if j == 6 else KWH if j in (2, 4, 5) else None, 'BER' if j >= 4 else None)
         r += 1
 
+# =========================================================== Zuinig gebruik (scenario A)
+Z = json.load(open(os.path.join(RES, 'zuinig_scenario_A.json'), encoding='utf-8'))
+ZA = Z['varianten']['realistisch']
+ws_z = blad('Zuinig gebruik', 'Variant zuinig gebruik — 232 kWh binnen 3 × 35 A, zonder generator (scenario A)',
+            'Lukt het zonder generator als iedereen zuinig blijft? Rekenstappen herberekenen met de netparameters; profiel en stresstest uit model/zuinig.py.')
+kop(ws_z, 4, ['Rekenstap', 'Waarde', 'Eenheid', 'Toelichting'])
+ws_z.column_dimensions['D'].width = 60
+stappen = [
+    ('1. Netvermogen realistisch', '=plim', DEC1, 'kW', 'BER', 'Tabblad Netcapaciteit'),
+    ('2. Netenergie per dag', '=e_dag_oper', KWH, 'kWh/dag', 'BER', 'stap 1 × 24 uur'),
+    ('3. Drukste dag bij zuinig gebruik', ZA['max_dag_kWh'], KWH, 'kWh', 'BER', 'Synthetisch profiel scenario A-realistisch — nieuwe Python-run bij wijziging'),
+    ('4. Energie over op de drukste dag', '=B6-B7', KWH, 'kWh', 'BER', 'Positief = geen energietekort'),
+    ('5. Pieken boven de netlimiet per jaar', ZA['energie_boven_limiet_kWh'], KWH, 'kWh/jaar', 'BER', 'Vermogenstekort; door de batterij op te vangen'),
+    ('6. Hoogste piekvraag', ZA['piek_kW'], DEC1, 'kW', 'BER', ''),
+    ('7. Benodigd batterijvermogen', '=MAX(0,B10-B5)', DEC1, 'kW', 'BER', 'piek − netlimiet'),
+    ('8. Beschikbaar batterijvermogen', '=bat_P', DEC1, 'kW', 'VAST', ''),
+    ('Energietekort op de drukste dag?', '=IF(B8>=0,"nee","JA")', None, '', 'BER', ''),
+    ('Vermogen batterij voldoende?', '=IF(B12>=B11,"ja","NEE")', None, '', 'BER', ''),
+]
+for i, (lab, f, fmt, e, h, t) in enumerate(stappen):
+    rr = 5 + i
+    zet(ws_z, rr, 1, lab, herk=h); zet(ws_z, rr, 2, f, fmt, h, F_VET); zet(ws_z, rr, 3, e); zet(ws_z, rr, 4, t)
+r = 17
+zet(ws_z, r, 1, 'Stresstest — ongedekte vraag in kWh/jaar (232 kWh / 100 kW, 3 × 35 A, geen PV, geen generator)', font=F_VET); r += 1
+koppen_t = ['Basis', '14 koude dagen', 'Degradatie jaar 15', '14 koud + degradatie', '14 koud + degr. + boilersturing']
+sleutels = ['basisjaar|zonder', '14 koude dagen|zonder', 'degradatie jaar 15|zonder', '14 koude dagen + degradatie|zonder', '14 koude dagen + degradatie|boilersturing']
+kop(ws_z, r, ['Variant scenario A', 'Jaarverbruik kWh', 'Max. dag kWh'] + koppen_t + ['Laagste SoC zwaarste geval']); r += 1
+for v, x in Z['varianten'].items():
+    vals = [f'A-{v}', x['jaar_kWh'], x['max_dag_kWh']] + [x['toets'][k]['ongedekt_kWh'] for k in sleutels] + [x['toets'][sleutels[3]]['min_soc_pct'] / 100]
+    for j, val in enumerate(vals):
+        zet(ws_z, r, j + 1, val, PCT if j == 8 else KWH if j else None, 'BER')
+    r += 1
+r += 1
+zet(ws_z, r, 1, 'Kosten jaar 1 (A-realistisch)', font=F_VET); r += 1
+kop(ws_z, r, ['Kostenpost', 'Met generator', 'Batterij 232 kWh']); r += 1
+KR = Z['kosten_ref_j1']; KN = Z['kosten_nieuw_j1']; r0 = r
+for lab, a, b in [('Elektriciteit uit het net', KR['Elektriciteit (net)'], KN['Elektriciteit (net, incl. verliezen en hulpenergie)']),
+                  ('Diesel', KR['Diesel'], 0), ('Generatoronderhoud (uren en starts)', KR['Generatoronderhoud (uren en starts)'], 0),
+                  ('Generatorservice, huur en overig', KR['Generatorservice en keuring'] + KR['Generatorhuur'] + KR['Overige generatorkosten'], 0),
+                  ('Batterijonderhoud', 0, KN['Batterijonderhoud']), ('Vibe EMS-licentie', 0, KN['Vibe EMS-licentie'])]:
+    zet(ws_z, r, 1, lab); zet(ws_z, r, 2, a, EUR, 'BER'); zet(ws_z, r, 3, b, EUR, 'BER'); r += 1
+zet(ws_z, r, 1, 'Totaal', font=F_VET); zet(ws_z, r, 2, f'=SUM(B{r0}:B{r - 1})', EUR, 'BER', F_VET); zet(ws_z, r, 3, f'=SUM(C{r0}:C{r - 1})', EUR, 'BER', F_VET); r += 1
+zet(ws_z, r, 1, 'Netto besparing jaar 1', font=F_VET); zet(ws_z, r, 2, f'=B{r - 1}-C{r - 1}', EUR, 'BER', F_VET); r += 2
+G = Z['generator_ref']; BCz = Z['businesscase']
+kop(ws_z, r, ['Businesscase 15 jaar (Python, incl. indexatie en vermeden generatorvervanging)', 'Waarde']); r += 1
+for lab, v, fmt in [('Dieselverbruik referentie (liter/jaar)', G['fuel'], KWH), ('Draaiuren generator referentie', G['uren'], KWH),
+                    ('Investering turnkey (indicatief)', BCz['capex'], EUR), ('Terugverdientijd (jaar)', BCz['tvt'], DEC1),
+                    ('Netto contante waarde', BCz['ncw'], EUR), ('IRR', BCz['irr'], PCT)]:
+    zet(ws_z, r, 1, lab); zet(ws_z, r, 2, v, fmt, 'BER'); r += 1
+r += 1
+zet(ws_z, r, 1, 'Conclusie: technisch haalbaar bij zuinig gebruik, met een marge van circa 10 kWh op de drukste dag; financieel ongeveer kostenneutraal. '
+                'Voorwaarde: één winter meten, vermogensbegrenzing per huisje en boilersturing via het Vibe EMS.', font=F_VET)
+
 # =========================================================== 17 Financiële businesscase
 ws_f = blad('Businesscase', 'Financiële businesscase — volledige vervanging van de generator',
             'De generatorbesparing telt alleen als de configuratie technisch haalbaar is (nul ongedekte vraag). Kies de configuratie in B5.')
@@ -787,7 +840,7 @@ ws_d['A26'] = 'Vibe Energy – Eén systeem. Eén partij.'; ws_d['A26'].font = F
 # volgorde volgens opdracht
 volgorde = ['Dashboard', 'Uitgangspunten', 'Bewonersinventarisatie', 'Datakwaliteit', 'Apparaatbibliotheek', 'Verbruik per woning',
             'Extrapolatie 45 woningen', "Verbruiksscenario's", 'Kwartierprofiel', 'Netcapaciteit', 'Generatorreferentie',
-            'Batterijsim 232 kWh', 'Batterij en PV', 'Winterstresstest', 'Vergelijking capaciteiten', 'Energiebalans', 'Maatregelen',
+            'Batterijsim 232 kWh', 'Batterij en PV', 'Winterstresstest', 'Vergelijking capaciteiten', 'Energiebalans', 'Maatregelen', 'Zuinig gebruik',
             'Businesscase', 'Cashflow 15 jaar', 'Gevoeligheidsanalyse', 'Technische validatie', 'Bronnen']
 wb._sheets = [wb[n] for n in volgorde]
 for ws in wb.worksheets:

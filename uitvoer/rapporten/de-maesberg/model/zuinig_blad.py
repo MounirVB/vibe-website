@@ -88,9 +88,10 @@ def sectie(inhoud, n):
             f'<div class="voet"><span><b>De Maesberg × Vibe Energy</b> · Rekenblad zuinig gebruik · synthetisch profiel · {DATUM}</span><span>{n} / 2</span></div></section>')
 
 
-blad2 += '<p class="merkregel" style="font-size:13pt;margin-top:7mm">Vibe Energy – Eén systeem. Eén partij.</p>'
-html = (f'<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>De Maesberg × Vibe Energy — rekenblad zuinig gebruik</title>'
-        f'<style>{fonts()}{CSS}</style></head><body>{sectie(blad1, 1)}{sectie(blad2, 2)}</body></html>')
-uit = os.path.join(MAP, 'rapport', 'De-Maesberg_rekenblad_zuinig-gebruik.html')
-open(uit, 'w', encoding='utf-8').write(html)
-print('geschreven', uit)
+if __name__ == '__main__':
+  blad2 += '<p class="merkregel" style="font-size:13pt;margin-top:7mm">Vibe Energy – Eén systeem. Eén partij.</p>'
+  html = (f'<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>De Maesberg × Vibe Energy — rekenblad zuinig gebruik</title>'
+          f'<style>{fonts()}{CSS}</style></head><body>{sectie(blad1, 1)}{sectie(blad2, 2)}</body></html>')
+  uit = os.path.join(MAP, 'rapport', 'De-Maesberg_rekenblad_zuinig-gebruik.html')
+  open(uit, 'w', encoding='utf-8').write(html)
+  print('geschreven', uit)
