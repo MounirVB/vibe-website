@@ -33,6 +33,8 @@ python3 -I model/zuinig.py && python3 -I model/zuinig_blad.py
 node model/pdf.mjs --naam De-Maesberg_rekenblad_zuinig-gebruik
 ```
 
+- Opmaak volgt `scripts/rapport/render.mjs` (marges 17/16/22 mm, voet op 10 mm, geen kopregel, Space Grotesk 10,5 pt). Keur de PDF's met de bladkeuring van de generator:
+  `node scripts/rapport/keur-bladen.mjs uitvoer/rapporten/de-maesberg/rapport` (moet PASS geven).
 - Alle uitgangspunten staan in `model/parameters.json`. Elk uitgangspunt heeft een herkomstlabel: VAST, AANN, VAL of INV.
 - De random seed staat vast, dus de uitkomsten zijn reproduceerbaar.
 - `simulatie.py` controleert zichzelf. De resultaten staan in `resultaten.json` → `validatie`.

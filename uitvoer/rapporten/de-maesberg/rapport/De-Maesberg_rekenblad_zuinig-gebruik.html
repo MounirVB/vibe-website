@@ -5,28 +5,28 @@
 @page{size:A4;margin:0}
 :root{--blauw:#0052ff;--blauw-700:#003ec7;--blauw-200:#b7c4ff;--blauw-050:#dfe3ff;--ink:#0b1c30;--ink-900:#070b12;
 --slate:#434656;--slate-400:#737688;--paper:#fff;--canvas:#f8f9ff;--canvas-low:#eff4ff;--canvas-mid:#e5eeff;
---hairline:#e2e8f0;--live:#10b981;--warn:#f59e0b;--rood:#d92d20}
+--hairline:#e2e8f0;--live:#10b981;--warn:#f59e0b;--rood:#d92d20;
+--r-8:8px;--r-12:12px;--r-16:16px;--r-24:24px}
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:'Space Grotesk',-apple-system,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:#fff;
-font-size:9.6pt;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+font-size:10.5pt;line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 @media screen{body{background:#d8dde8}}
-.blad{position:relative;width:210mm;height:296mm;padding:16mm 16mm 20mm;margin:0 auto 8mm;background:#fff;overflow:hidden;
+.blad{position:relative;width:210mm;min-height:296mm;height:296mm;padding:17mm 16mm 22mm;margin:0 auto 8mm;background:#fff;overflow:hidden;
 break-after:page;page-break-after:always}
 .blad:last-child{break-after:auto;page-break-after:auto;margin-bottom:0}
 .blad--donker{background:var(--ink-900);color:#eaf1ff}
-.loop{position:absolute;left:16mm;right:16mm;top:8mm;display:flex;justify-content:space-between;font-size:7pt;color:var(--slate-400);letter-spacing:.04em;text-transform:uppercase}
-.voet{position:absolute;left:16mm;right:16mm;bottom:9mm;display:flex;justify-content:space-between;gap:8mm;padding-top:2.5mm;
-border-top:1px solid var(--hairline);font-size:7pt;color:var(--slate-400);line-height:1.4}
+.voet{position:absolute;left:16mm;right:16mm;bottom:10mm;display:flex;justify-content:space-between;gap:8mm;padding-top:3mm;
+border-top:1px solid var(--hairline);font-size:7.5pt;color:var(--slate-400);line-height:1.4}
 .voet b{color:var(--ink);font-weight:700}
 .blad--donker .voet{border-top-color:rgba(255,255,255,.14);color:rgba(234,241,255,.6)}
 .blad--donker .voet b{color:#fff}
 .eyebrow{font-size:7.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blauw);margin:0 0 1.5mm}
-h1{font-size:31pt;line-height:1.05;letter-spacing:-.03em;font-weight:700;margin:0 0 4mm;max-width:160mm}
-h2{font-size:17pt;line-height:1.15;letter-spacing:-.02em;font-weight:700;margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:2px solid var(--blauw)}
-h3{font-size:10.5pt;font-weight:700;letter-spacing:-.01em;margin:5mm 0 1.8mm}
-p{margin:0 0 2.4mm}
-.lead{font-size:10.6pt;color:var(--slate);margin:0 0 5mm;line-height:1.5}
+h1{font-size:30pt;line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:5mm 0 3mm;max-width:150mm}
+h2{font-size:15pt;line-height:1.2;letter-spacing:-.02em;font-weight:700;margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:2px solid var(--blauw)}
+h3{font-size:10.5pt;font-weight:700;letter-spacing:-.01em;margin:6mm 0 2mm}
+p{margin:0 0 2.5mm}
+.lead{font-size:11pt;color:var(--slate);margin:0 0 5mm}
 .klein{font-size:8pt;color:var(--slate)}
 .mini{font-size:7pt;color:var(--slate-400)}
 strong{font-weight:700}
@@ -67,14 +67,16 @@ tr.totaal td{border-top:1px solid var(--ink);font-weight:700}
 .vraag .v b{color:var(--ink);font-weight:700}
 .vraag .v b.q{display:block;font-size:9pt;margin-bottom:.4mm}
 .vraag .a{font-size:9.6pt;font-weight:700;text-align:right;line-height:1.25}
-.reken{border:1px solid var(--hairline);border-radius:12px;overflow:hidden;margin:0 0 4mm}
-.reken li{display:grid;grid-template-columns:6mm 1fr 34mm;gap:3mm;align-items:baseline;padding:2.2mm 4.5mm;border-bottom:1px solid var(--hairline);counter-increment:s}
+.reken{border:1px solid var(--hairline);border-radius:var(--r-12);overflow:hidden;margin:0 0 4mm;break-inside:avoid}
+.reken li{display:grid;grid-template-columns:7mm 1fr 42mm;gap:3mm;align-items:baseline;padding:3mm 5mm;border-bottom:1px solid var(--hairline);counter-increment:s}
 .reken ol{margin:0;padding:0;list-style:none;counter-reset:s}
-.reken li::before{content:counter(s);color:var(--slate-400);font-size:7.5pt;font-weight:700}
+.reken li::before{content:counter(s);color:var(--slate-400);font-size:8pt;font-weight:600}
 .reken li:last-child{border-bottom:0}
-.reken .w{font-size:8.8pt} .reken .w span{display:block;font-size:7pt;color:var(--slate-400)}
-.reken .g{text-align:right;font-weight:700}
-.reken li.nadruk{background:var(--canvas-mid)} .reken li.nadruk .g{color:var(--blauw-700);font-size:11pt}
+.reken .w{font-size:9.5pt} .reken .w span{display:block;font-size:7pt;color:var(--slate-400);margin-top:.4mm}
+.reken .g{text-align:right;font-weight:600;font-size:10pt;overflow-wrap:break-word}
+.reken .w span.chip{display:inline-block;margin:.6mm 0 0}
+.reken--smal li{grid-template-columns:6mm 1fr 25mm;padding:2.4mm 4mm}
+.reken li.nadruk{background:var(--canvas-mid)} .reken li.nadruk .g{color:var(--blauw-700);font-size:12pt}
 .stappen{margin:0;padding:0;list-style:none}
 .stappen li{display:grid;grid-template-columns:26mm 1fr;gap:4mm;padding:3mm 0;border-bottom:1px solid var(--hairline);break-inside:avoid}
 .stappen li:last-child{border-bottom:0}
@@ -97,7 +99,7 @@ ul.punten b{color:var(--ink)}
 .toc span{color:var(--slate-400)}
 .legenda{display:flex;flex-wrap:wrap;gap:1.5mm 4mm;font-size:7.2pt;color:var(--slate);margin:0 0 3mm}
 .legenda i{display:inline-block;width:3mm;height:3mm;border-radius:1mm;margin-right:1.2mm;vertical-align:-.4mm}
-</style></head><body><section class="blad"><div class="loop"><span>Rekenblad zuinig gebruik</span><span>Vibe Energy</span></div>
+</style></head><body><section class="blad">
 <p class="eyebrow">Rekenblad · Zuinig gebruik <span class="chip" style="background:#eef1f6;color:#434656">Berekend</span> <span class="chip" style="background:#fdf6e8;color:#92400e">Synthetisch profiel</span></p>
 <h2>Lukt het zonder generator als iedereen zuinig blijft?</h2>
 <p class="lead" style="margin-bottom:3mm"><b>Ja.</b> Bij het huidige, bewuste verbruik (scenario A, circa 86.000 kWh per jaar) kunnen de 45 huisjes het hele jaar zonder generator: met de bestaande 3 × 35 A en de batterij van 232 kWh blijft er <b>geen</b> vraag ongedekt, ook niet in 14 koude dagen met een verouderde batterij.</p>
@@ -120,7 +122,7 @@ ul.punten b{color:var(--ink)}
 <div class="voorbehoud voorbehoud--warn" style="margin-top:6mm"><h3>De marge is klein: 10 kWh op de drukste dag</h3>
 <p>‘Zuinig’ moet zuinig blijven. Een paar procent meer verbruik op koude dagen is al genoeg voor een tekort. In de hoge variant van scenario A (107.000 kWh) komen er 6 dagen boven 448 kWh en blijft er in de stresstest 468 kWh ongedekt.</p></div>
 </div></div>
-<div class="voet"><span><b>De Maesberg × Vibe Energy</b> · Rekenblad zuinig gebruik · synthetisch profiel · 15 december 2026</span><span>1 / 2</span></div></section><section class="blad"><div class="loop"><span>Rekenblad zuinig gebruik</span><span>Vibe Energy</span></div>
+<div class="voet"><span><b>De Maesberg × Vibe Energy</b> · Rekenblad zuinig gebruik · synthetisch profiel · 15 december 2026</span><span>1 / 2</span></div></section><section class="blad">
 <p class="eyebrow">Rekenblad · Zuinig gebruik — financieel <span class="chip" style="background:#eef1f6;color:#434656">Berekend</span> <span class="chip" style="background:#fde2e2;color:#b42318">Nog te valideren</span></p>
 <h2>Wat levert het op, en onder welke voorwaarden?</h2>
 <h3>Kosten per jaar en businesscase</h3>

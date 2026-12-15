@@ -84,7 +84,7 @@ blad2 = f'''
 '''
 
 def sectie(inhoud, n):
-    return (f'<section class="blad"><div class="loop"><span>Rekenblad zuinig gebruik</span><span>Vibe Energy</span></div>{inhoud}'
+    return (f'<section class="blad">{inhoud}'
             f'<div class="voet"><span><b>De Maesberg × Vibe Energy</b> · Rekenblad zuinig gebruik · synthetisch profiel · {DATUM}</span><span>{n} / 2</span></div></section>')
 
 

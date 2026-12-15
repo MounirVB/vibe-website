@@ -88,7 +88,7 @@ toc = ['Managementsamenvatting', 'Huidige situatie en probleemstelling', 'Bewone
 blad('Inhoud', f'''
 <p class="eyebrow">Inhoud</p><h2>Opbouw van deze rapportage</h2>
 <ol class="toc">{''.join(f'<li>{esc(t)}<span>@@TOC{i}@@</span></li>' for i, t in enumerate(toc))}</ol>
-<h3 style="margin-top:9mm">Leeswijzer — herkomst van gegevens</h3>
+<h3 style="margin-top:6mm">Leeswijzer — herkomst van gegevens</h3>
 <p class="klein">Elk getal in dit rapport heeft één van onderstaande herkomsten. Waar het onderscheid ertoe doet, staat het label bij de tabel of grafiek.</p>
 <table><tbody>
 <tr><td style="width:44mm">{chip('VAST')}</td><td>Door de opdrachtgever vastgestelde uitgangspunten: 45 huisjes, 3 × 35 A, 100 kW / 232 kWh, prijzen, 146 × 450 Wp.</td></tr>
@@ -239,7 +239,7 @@ De raming van 150.625 kWh valt binnen scenario C. Beide liggen binnen de onderzo
 blad('Netaansluiting', f'''
 <p class="eyebrow">05 · Beperkingen van de netaansluiting</p><h2>Wat 3 × 35 A werkelijk kan leveren</h2>
 <div class="twee"><div>
-<div class="reken"><ol>
+<div class="reken reken--smal"><ol>
 <li><span class="w">Schijnbaar vermogen<span>√3 × 400 V × 35 A</span></span><span class="g">{nl(NET['s_kva'], 2)} kVA</span></li>
 <li><span class="w">Theoretisch actief vermogen<span>cos φ = 1</span></span><span class="g">{nl(NET['p_theor_kw'], 1)} kW</span></li>
 <li><span class="w">Arbeidsfactor {chip('AANN')}<span>gemengde huishoudelijke last</span></span><span class="g">× {nl(P['net']['cos_phi'], 2)}</span></li>
@@ -663,7 +663,7 @@ bladen = [(a, re.sub(r'@@TOC(\d+)@@', lambda m: f'{_eerste[int(m.group(1))]:02d}
 html = [f'<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>De Maesberg × Vibe Energy — van dieselgenerator naar centrale energieopslag</title><style>{fonts()}{CSS}</style></head><body>']
 for i, (sectie, inhoud, donker) in enumerate(bladen):
     voet = (f'<div class="voet"><span><b>De Maesberg × Vibe Energy</b> · Energieanalyse en businesscase · voorlopig advies · {DATUM}</span><span>{i + 1} / {N_BL}</span></div>')
-    loop = f'<div class="loop"><span>{esc(sectie)}</span><span>Vibe Energy</span></div>' if sectie else ''
+    loop = ''  # render.mjs kent geen kopregel: de bovenmarge van 17 mm blijft leeg
     html.append(f'<section class="blad{" blad--donker" if donker else ""}">{loop}{inhoud}{voet}</section>')
 html.append('</body></html>')
 uit = os.path.join(MAP, 'rapport', 'De-Maesberg_Vibe-Energy_rapportage.html')
