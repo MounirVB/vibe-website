@@ -648,6 +648,10 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
         ogBeschrijving: j.og_beschrijving || j.beschrijving,
         ogBeeld: j.og_beeld || null,
         dataPagina: j.data_pagina || route.split('/')[0],
+        /* Leessjabloon: zie metNavigatie() en de LEESSJABLONEN in vibe.css.
+           Alleen kennisartikelen en de kennisbank; de commerciele nationale
+           pagina's (oplossingen, sectoren, toepassingen) blijven ongemoeid. */
+        sjabloon: j.type === 'kennis' ? 'artikel' : route === 'kennis' ? 'kennisbank' : null,
         kruimels,
         kruimelLabel: j.kruimel_label || j.og_titel || j.h1,
         gewijzigd: j.gewijzigd || reg._gegenereerd,

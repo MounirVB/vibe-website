@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-zwijndrecht-uitbreiden-zonder">Kan een bedrijf in Zwijndrecht uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Zwijndrecht?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-zwijndrecht">De zakelijke energiecontext van Zwijndrecht</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Zwijndrecht?</a></li>
+        <li><a href="#de-panden-in-zwijndrecht-per-bouwjaarklasse">De panden in Zwijndrecht per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-zwijndrecht">Is er transportcapaciteit in Zwijndrecht?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-zwijndrecht-uitbreiden-zonder">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Zwijndrecht uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +175,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>960</td><td>17,3%</td><td>0,83&times;</td></tr>
-            <tr><th scope="row">handel</th><td>830</td><td>15%</td><td>1,16&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>755</td><td>13,6%</td><td>1,3&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>580</td><td>10,5%</td><td>0,99&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>460</td><td>8,3%</td><td>2,95&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>325</td><td>5,9%</td><td>1,09&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>295</td><td>5,3%</td><td>0,91&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>290</td><td>5,2%</td><td>0,98&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>230</td><td>4,2%</td><td>1,18&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>215</td><td>3,9%</td><td>0,74&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>175</td><td>3,2%</td><td>0,57&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>155</td><td>2,8%</td><td>1&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>110</td><td>2%</td><td>0,58&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>105</td><td>1,9%</td><td>1,12&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>35</td><td>0,6%</td><td></td></tr>
-            <tr><th scope="row">delfstoffenwinning</th><td>5</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>960</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">17,3%</td><td>0,83&times;</td></tr>
+            <tr><th scope="row">handel</th><td>830</td><td class="ve-cijfers__aandeel" style="--aandeel:86.7%">15%</td><td>1,16&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>755</td><td class="ve-cijfers__aandeel" style="--aandeel:78.6%">13,6%</td><td>1,3&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>580</td><td class="ve-cijfers__aandeel" style="--aandeel:60.7%">10,5%</td><td>0,99&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>460</td><td class="ve-cijfers__aandeel" style="--aandeel:48%">8,3%</td><td>2,95&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>325</td><td class="ve-cijfers__aandeel" style="--aandeel:34.1%">5,9%</td><td>1,09&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>295</td><td class="ve-cijfers__aandeel" style="--aandeel:30.6%">5,3%</td><td>0,91&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>290</td><td class="ve-cijfers__aandeel" style="--aandeel:30.1%">5,2%</td><td>0,98&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>230</td><td class="ve-cijfers__aandeel" style="--aandeel:24.3%">4,2%</td><td>1,18&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>215</td><td class="ve-cijfers__aandeel" style="--aandeel:22.5%">3,9%</td><td>0,74&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>175</td><td class="ve-cijfers__aandeel" style="--aandeel:18.5%">3,2%</td><td>0,57&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>155</td><td class="ve-cijfers__aandeel" style="--aandeel:16.2%">2,8%</td><td>1&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>110</td><td class="ve-cijfers__aandeel" style="--aandeel:11.6%">2%</td><td>0,58&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>105</td><td class="ve-cijfers__aandeel" style="--aandeel:11%">1,9%</td><td>1,12&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>35</td><td class="ve-cijfers__aandeel" style="--aandeel:3.5%">0,6%</td><td></td></tr>
+            <tr><th scope="row">delfstoffenwinning</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.6%">0,1%</td><td></td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.6%">0,1%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.6%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (5.535); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 5.530. Bij 4 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,18 +200,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Zwijndrecht zitten <strong>460 vestigingen</strong> in vervoer en opslag, 2,95 keer het landelijke aandeel. Vervoer en opslag elektrificeert het snelst aan de laadkant: bestelwagens en trucks die &rsquo;s nachts op eigen terrein laden, op een aansluiting die op de hal was gedimensioneerd en niet op een wagenpark.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/transport-en-wagenparken">Transport en wagenparken</a> en <a class="ve-link" href="/sectoren/opslag-en-distributie">Opslag en distributie</a> en op <a class="ve-link" href="/toepassingen/elektrificatie-bedrijfswagens">Bedrijfswagens elektrificeren</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-zwijndrecht">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -221,52 +240,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Zwijndrecht?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Zwijndrecht staan <strong>27.100 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Zwijndrecht dateren <strong>2.155</strong> uit de klasse tot 1945 en <strong>3.696</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Zwijndrecht staat <strong>109.541 kWp</strong> aan zonvermogen in 6.758 installaties. In dit cijfer zit ook vermogen dat op een VELD staat en niet op een dak; de bron levert die splitsing voor Zwijndrecht niet. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-zwijndrecht-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Zwijndrecht per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">2.155 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">11.305 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">7.421 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">1.838 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">626 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">3.696 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:19.1%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">2.155 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">11.305 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:65.6%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">7.421 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:16.3%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">1.838 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:5.5%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">626 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:32.7%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">3.696 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Bij 59 panden staat in de bron geen bouwjaar. De verdeling loopt over 27.041 van de 27.100 panden (99,8 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-zwijndrecht">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Zwijndrecht?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Zwijndrecht daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="kennis">
+<body data-pagina="kennis" data-sjabloon="kennisbank">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -79,6 +79,332 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
     </div>
   </section>
+
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-staat-er-in-de-kennisbank-van-vibe-energy">Wat staat er in de kennisbank van Vibe Energy?</a></li>
+        <li><a href="#leesorde">Waar u begint, hangt af van de vraag die u heeft</a></li>
+        <li><a href="#grootheden">Grootheden en begrippen</a></li>
+        <li><a href="#het-net">Het net</a></li>
+        <li><a href="#batterijopslag">Batterijopslag</a></li>
+        <li><a href="#sturing">Sturing</a></li>
+        <li><a href="#opwek-en-laden">Opwek en laden</a></li>
+        <li><a href="#kennisbank-de-techniek-achter-uw-aansluiting">Kennisbank: de techniek achter uw aansluiting</a></li>
+        <li><a href="#warmte-en-klimaat">Warmte en klimaat</a></li>
+        <li><a href="#regels-en-geld">Regels en geld</a></li>
+        <li><a href="#waar-de-getallen-in-deze-artikelen-vandaan-komen">Waar de getallen in deze artikelen vandaan komen</a></li>
+        <li><a href="#wat-deze-kennisbank-niet-is">Wat deze kennisbank niet is</a></li>
+        <li><a href="#vragen">Vragen over de kennisbank</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-staat-er-in-de-kennisbank-van-vibe-energy">
+    <div class="ve-wrap">
+      <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
+        <h2 class="ve-h4">Wat staat er in de kennisbank van Vibe Energy?</h2>
+        <p class="ve-body" style="margin-top:var(--ve-s-md)">De kennisbank van Vibe Energy bundelt vaktechnische uitleg over energie-infrastructuur achter de meter, verdeeld over zes thema's: grootheden en begrippen (kW, kWh, aansluitwaarde, gecontracteerd transportvermogen), het net (wat netcongestie is en hoe een aansluiting wordt aangevraagd of verzwaard), batterijopslag (dimensioneren, degradatie, veiligheid, peak shaving, businesscase), sturing (EMS, load balancing, prestatie meten, flexibiliteit), opwek en laden (terugleverbeperking, laadinfrastructuur dimensioneren) en de regels en het geld eromheen (keuringen en subsidiemechanismen). Elk artikel beantwoordt één vraag en benoemt waar de methode ophoudt te werken.</p>
+        <p class="ve-small" style="margin-top:var(--ve-s-md)">De kennisbank beschrijft methoden en begrippen, geen uitkomsten voor een specifieke locatie. Waar een artikel met een rendement, een terugverdientijd of een capaciteit rekent, staat dat er als gemarkeerd rekenvoorbeeld bij de rekenstap: de werkelijke uitkomst volgt uit het kwartiersprofiel van één aansluiting en is niet algemeen geldig.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="leesorde">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Waar u begint, hangt af van de vraag die u heeft</h2>
+        <p class="ve-lead">Drie vragen komen het vaakst terug. Voor elk ervan is er een leesorde, en die orde is geen smaak.</p>
+      </div>
+      <div class="ve-prose">
+        <ul><li><strong>Ik begrijp mijn eigen cijfers niet.</strong> Begin bij kW versus kWh, lees daarna transportvermogen en aansluitwaarde. Daarna weet u welk getal uw probleem beschrijft, en dus welke ingreep er überhaupt bij past.</li><li><strong>Ik overweeg een batterij.</strong> Lees eerst peak shaving, dan een batterij dimensioneren, dan de businesscase. In die orde, want de dimensionering volgt uit de grens die u kiest, en de businesscase volgt uit de dimensionering.</li><li><strong>Ik wil uitbreiden of meer laden.</strong> Begin bij netcongestie uitgelegd, dan load balancing, dan laadinfrastructuur dimensioneren. Pas daarna is de vraag hoeveel opslag u erbij nodig heeft.</li></ul>
+        <p>Wie met de businesscase begint, rekent met een vermogen dat nog niet vaststaat. Wie met de batterij begint, kiest een grens die nog niet is onderbouwd. En wie met het aantal laadpunten begint, komt bij de netbeheerder uit met een aanvraag die niet nodig was.</p>
+        <p>De artikelen staan hieronder gegroepeerd per thema. Elke kaart noemt de vraag die dat artikel beantwoordt, zodat u niet hoeft te klikken om te weten of het over uw probleem gaat.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="grootheden">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Grootheden en begrippen</h2>
+        <p class="ve-lead">Twee eenheden en drie grenzen die op uw papieren door elkaar lopen. Hier gaan ze uit elkaar.</p>
+      </div>
+      <div class="ve-kaarten">
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/kw-versus-kwh">
+          <h3 class="ve-h4">kW of kWh</h3>
+          <p class="ve-body" style="margin-top:.4rem">Heb ik een probleem met mijn aansluiting of met mijn energierekening? Het verschil tussen hoe hard en hoeveel, en waarom twee locaties met hetzelfde jaarverbruik een volstrekt ander probleem kunnen hebben.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">kW versus kWh</span>
+        </a>
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/transportvermogen-versus-aansluitwaarde">
+          <h3 class="ve-h4">Transportvermogen en aansluitwaarde</h3>
+          <p class="ve-body" style="margin-top:.4rem">Waarom staat er op mijn aansluitovereenkomst een ander getal dan op mijn transportovereenkomst? Welke van de twee netcongestie blokkeert, welke u betaalt en welke u soms kunt verlagen.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Transportvermogen en aansluitwaarde</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="het-net">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Het net</h2>
+        <p class="ve-lead">Wat er buiten uw meterkast gebeurt, en welk deel daarvan u kunt beïnvloeden.</p>
+      </div>
+      <div class="ve-kaarten">
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/netcongestie-uitgelegd">
+          <h3 class="ve-h4">Netcongestie uitgelegd</h3>
+          <p class="ve-body" style="margin-top:.4rem">Waarom krijg ik geen extra vermogen terwijl er landelijk stroom over is? Congestie als transportprobleem per voedingsgebied, en waarom een postcode bepalend is en een gemeentegrens niets zegt.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Netcongestie uitgelegd</span>
+        </a>
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/netaansluiting-aanvragen">
+          <h3 class="ve-h4">Netaansluiting aanvragen of verzwaren</h3>
+          <p class="ve-body" style="margin-top:.4rem">Hoe loopt een aanvraag, en wat gebeurt er als het gebied vol zit? De stappen, de wachtrij, het verschil tussen een aansluit- en een transportvraag, en wie waarvoor verantwoordelijk is.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Netaansluiting aanvragen</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="batterijopslag">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Batterijopslag</h2>
+        <p class="ve-lead">Van de grens die u kiest tot het systeem dat die grens haalt — en wat er in de jaren daarna met dat systeem gebeurt.</p>
+      </div>
+      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
+        <div class="ve-sp-7" style="min-width:0">
+          <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/batterij-dimensioneren" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h3">Een batterij dimensioneren</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel kW en hoeveel kWh heb ik nodig? Hoe het kwartiersprofiel de hoogte en de duur van de piek oplevert, en waarom een jaarverbruik in kWh die informatie juist wegmiddelt.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Een batterij dimensioneren<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
+            <img src="/assets/capaciteit-hero-1600.webp" srcset="/assets/capaciteit-hero-960.webp 960w, /assets/capaciteit-hero-1600.webp 1600w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="1600" height="1201" alt="Twee batterijkasten in een houten omkasting naast een bedrijfspand" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/batterijdegradatie" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Batterijdegradatie</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel bruikbare capaciteit blijft er over? Wat degradatie veroorzaakt, hoe cycli, laadsnelheid en temperatuur meewegen, en waarom dit in het ontwerp hoort en niet in de verrassing achteraf.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Batterijdegradatie<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/batterijveiligheid" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Batterijveiligheid</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Wat gebeurt er als het misgaat, en hoe wordt dat voorkomen? Opstelling en afstanden, detectie, compartimentering en de afspraken die u met de brandweer en de verzekeraar maakt.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Batterijveiligheid<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/peak-shaving" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Peak shaving</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Welke grens kies ik, en wat kost het om eronder te blijven? Hoe piekafvlakking werkt, hoe u de grens bepaalt en waarom een lagere grens niet automatisch beter is.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Peak shaving<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/businesscase-batterij" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">De businesscase van een batterij</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Welke posten staan er werkelijk in de rekening? De waardestromen die meetellen, de kosten die mensen vergeten en de aannames waarop een businesscase omvalt.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Businesscase batterij<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="sturing">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Sturing</h2>
+        <p class="ve-lead">Hardware vangt pieken op, maar alleen als iets besluit wanneer. Dit is dat iets.</p>
+      </div>
+      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
+        <div class="ve-sp-7" style="min-width:0">
+          <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/ems-energiemanagementsysteem" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h3">Wat een EMS doet</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Wat beslist een energiemanagementsysteem precies, en op welk moment? Welke signalen erin gaan, welke grenzen het bewaakt en welke beslissingen het juist niet mag overnemen.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">EMS uitgelegd<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
+            <img src="/img/ems-tech-1200.webp" srcset="/img/ems-tech-640.webp 640w, /img/ems-tech-1200.webp 1200w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="1200" height="901" alt="Monteur van Vibe Energy bij een geopende schakelkast" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/load-balancing" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Load balancing</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoe verdeel ik één aansluiting over meerdere verbruikers? Het verschil tussen statisch een vast budget verdelen en dynamisch meten wat er op dit moment over is.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Load balancing<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/energieprestatie-meten" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Energieprestatie meten</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoe weet ik of het werkt? Welke meetpunten u nodig heeft, welke basislijn, en waarom een vergelijking zonder weerjaar en bedrijfstijd geen bewijs is.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Energieprestatie meten<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/energiehandel-en-flexibiliteit" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Energiehandel en flexibiliteit</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Kan mijn batterij geld verdienen op de markt? Welke markten er zijn, wat een aggregator doet, en waarom handel en piekafvlakking om dezelfde capaciteit vechten.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Energiehandel en flexibiliteit<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="opwek-en-laden">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Opwek en laden</h2>
+        <p class="ve-lead">De twee kanten van de aansluiting die het snelst tegen een grens aanlopen: invoeden en laden.</p>
+      </div>
+      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
+        <div class="ve-sp-7" style="min-width:0">
+          <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/terugleverbeperking" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h3">Terugleverbeperking</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Waarom mag mijn zonnedak niet alles terugleveren? Wat een invoedingsbeperking is, hoe de omvormer wordt begrensd, wat u aan opbrengst verliest en wat opslag daaraan verandert.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Terugleverbeperking<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
+            <img src="/assets/zonnepanelen-hero-2400.webp" srcset="/assets/zonnepanelen-hero-960.webp 960w, /assets/zonnepanelen-hero-1600.webp 1600w, /assets/zonnepanelen-hero-2400.webp 2400w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="2400" height="1800" alt="Rijen zonnepanelen op een plat dak tegen een bewolkte lucht" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/laadinfrastructuur-dimensioneren" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Laadinfrastructuur dimensioneren</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel laadpunten passen er achter mijn aansluiting? Waarom het aantal punten maal het vermogen zelden de werkelijke vraag is, en hoe u gelijktijdigheid bepaalt in plaats van hem te schatten.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Laadinfrastructuur dimensioneren<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/dakvlak-op-bedrijventerreinen" style="display:block;height:100%;text-decoration:none">
+          <h3 class="ve-h4">Dakvlak op bedrijventerreinen</h3>
+          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel dak ligt er op de Nederlandse bedrijventerreinen? Onze eigen telling uit het IBIS-register en de BAG, met de methode, de verdeling over de terreinen en de voorbehouden erbij.</p>
+          <span class="ve-link" style="margin-top:var(--ve-s-md)">Dakvlak op bedrijventerreinen<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
+        </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--dark" id="kennisbank-de-techniek-achter-uw-aansluiting">
+    <div class="ve-wrap ve-wrap--wide">
+      <div class="ve-canvas">
+        <div class="ve-canvas__binnen">
+          <div class="ve-media ve-media--21x9" style="border-radius:0;box-shadow:none">
+          <img src="/assets/residentieel-hero-2400.webp" srcset="/assets/residentieel-hero-960.webp 960w, /assets/residentieel-hero-1600.webp 1600w, /assets/residentieel-hero-2400.webp 2400w" sizes="(min-width:1200px) 1216px, 100vw" width="2400" height="1350" alt="Luchtfoto van een wooncomplex waarvan de daken met zonnepanelen zijn belegd" loading="lazy" decoding="async">
+          <div class="ve-overlay">
+            <h2 class="ve-overlay__t">Kennisbank: de techniek achter uw aansluiting</h2>
+            <p class="ve-overlay__d">Vaktechnische uitleg over kW en kWh, netcongestie, batterijopslag, sturing, laden, normen en subsidie. Zeventien artikelen, gegroepeerd per thema.</p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="warmte-en-klimaat">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Warmte en klimaat</h2>
+        <p class="ve-lead">De twee lasten die het profiel van een pand per seizoen omgooien: elektrische warmte en koeling.</p>
+      </div>
+      <div class="ve-kaarten">
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/warmtepomp-en-piekvermogen">
+          <h3 class="ve-h4">Warmtepomp en piekvermogen</h3>
+          <p class="ve-body" style="margin-top:.4rem">Wat doet een warmtepomp met mijn aansluiting? Waarom de winterpiek uren duurt in plaats van minuten, wat dat met de basislast doet en waarom het maatgevende kwartier van seizoen kan wisselen.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Warmtepomp en piekvermogen</span>
+        </a>
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/klimaatinstallatie-en-koellast">
+          <h3 class="ve-h4">Koellast en klimaatinstallatie</h3>
+          <p class="ve-body" style="margin-top:.4rem">Waarom levert piekafvlakking bij een koelhuis zo weinig op? Het verschil tussen een hoge bodem en een scherpe piek, waar thermische massa wel een buffer is en waar klimaat geen regelknop is.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Koellast en klimaat</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="regels-en-geld">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Regels en geld</h2>
+        <p class="ve-lead">Twee onderwerpen waar een plan op kan stranden nadat de techniek al klopte.</p>
+      </div>
+      <div class="ve-kaarten">
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/normen-en-keuringen">
+          <h3 class="ve-h4">Normen en keuringen</h3>
+          <p class="ve-body" style="margin-top:.4rem">Welke keuringen en inspecties horen bij een installatie, en wanneer? Wie waarvoor verantwoordelijk is, wat er aan dossier hoort en wat een inspectie wel en niet aantoont.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Normen en keuringen</span>
+        </a>
+        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/subsidiemechanismen">
+          <h3 class="ve-h4">Hoe subsidiemechanismen werken</h3>
+          <p class="ve-body" style="margin-top:.4rem">Waarom valt een aanvraag af? Het verschil tussen een exploitatiesubsidie, een investeringsaftrek en een tender, en waarom het moment van aanvragen vaak zwaarder weegt dan het bedrag.</p>
+          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Subsidiemechanismen</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="waar-de-getallen-in-deze-artikelen-vandaan-komen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Waar de getallen in deze artikelen vandaan komen</h2>
+        <p class="ve-lead">Deze kennisbank is bruikbaar als u niets bij ons koopt. Dat is een ontwerpkeuze, geen bijkomstigheid.</p>
+      </div>
+      <div class="ve-prose">
+        <p>Elk getal in deze artikelen is van één van drie soorten, en u ziet in de tekst welke. Een rekenvoorbeeld staat er als voorbeeld bij — met de woorden "in dit voorbeeld" — en laat de rekenstap zien, niet uw uitkomst. Een getal uit een externe bron staat er met die bron en de datum waarop hij is gelezen. Een getal uit een gerealiseerde installatie staat op de projectpagina van dat project, met naam en plaats.</p>
+        <p>Wat u niet aantreft is een gemiddelde besparing die voor elke lezer zou gelden. Een percentage krijgt pas betekenis naast een basislijn, een meetperiode en een afgebakende locatie; ontbreekt één van die drie, dan is het decoratie en geen bewijs. Een kennisbank die bij elke alinea een eigen resultaat noemt, is dan ook geen kennisbank maar een brochure.</p>
+        <p>Wat er wel staat, is de methode. Welke grootheid u moet meten, welke rekenstap daarop volgt, welke aanname de uitkomst omgooit, en bij welke uitkomst u beter stopt. Die methode werkt ook als u met een andere partij bouwt. Ze werkt zelfs als u na het lezen besluit dat u niets bouwt — dat is dan ook een uitkomst, en wel de goedkoopste.</p>
+        <p>Waar bewijs hoort, verwijzen we naar een echt project met naam en plaats: Ratio 16 in Duiven, Hedin Amsterdam, de Hazenweg 61 in Hengelo. U ziet dan wat er is opgeleverd en bij wie, en u kunt het navragen. Wat u niet aantreft is een anonieme praktijkcase met ronde getallen zonder klant, locatie of datum.</p>
+        <p>Voor netgegevens geldt de bronregel sterker dan elders: de beschikbare capaciteit per voedingsgebied verandert, en die leest u niet bij ons maar op de Capaciteitskaart van Netbeheer Nederland, op uw eigen postcode.</p>
+        <p><a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet — zoek op uw postcode</a></p>
+        <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet, Netbeheer Nederland</a> (2026-10-10)</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="wat-deze-kennisbank-niet-is">
+    <div class="ve-wrap">
+      <div class="ve-split ve-split--7-5 ve-split--top">
+        <div>
+          <h2 class="ve-h2">Wat deze kennisbank niet is</h2>
+          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><p>Deze artikelen vervangen geen ontwerp. Ze leggen uit welke grootheden tellen en hoe ze samenhangen, maar een installatie wordt gedimensioneerd op meetdata van één aansluiting: het kwartiersprofiel, de aansluitwaarde, het gecontracteerde transportvermogen en de gelijktijdigheid van wat er al staat. Zonder die vier blijft elke uitkomst een orde van grootte, hoe goed u de theorie ook kent.</p>
+        <p>Ze vervangen ook geen netbeheerder. Of er in uw voedingsgebied ruimte is voor afname of voor invoeding, is geen kennisvraag: het is een stand van zaken die per postcode wordt gepubliceerd en die verandert. Hetzelfde geldt voor een subsidieregeling. Een artikel legt het mechanisme uit — hoe een tender werkt, waarom een aanvraagmoment telt — maar niet de voorwaarden van de openstelling van dit jaar. Lees die altijd bij de uitvoerende instantie zelf.</p>
+        <p>En uitleg lost geen fysieke grens op. Loopt uw gemiddelde vraag over de dag boven wat de aansluiting kan leveren, dan is verzwaren de enige route. Opslag en sturing verschuiven energie in de tijd en verlagen daarmee het vermogen dat u op het piekmoment van het net vraagt; ze maken geen energie bij, ze verhogen uw aansluitwaarde niet en ze leveren geen extra gecontracteerd transportvermogen op. Welke artikelen u ook leest, dat blijft zo.</p>
+        <p>Tot slot: dit is techniek, geen juridisch, fiscaal of verzekeringsadvies. Waar een artikel een regel of een keuring noemt, is dat om uit te leggen waarom die stap in het traject zit — niet om de toepassing ervan op uw situatie te beoordelen.</p></div>
+        </div>
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/assets/ems-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1333" alt="Een rij kilowattuurmeters met digitale displays" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg" id="vragen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Vragen over de kennisbank</h2>
+      </div>
+      <div class="ve-faq">
+        <details>
+          <summary>Moet ik klant zijn om hier iets aan te hebben?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Nee. De artikelen beschrijven methoden en begrippen die onafhankelijk zijn van wie de installatie bouwt. U kunt ze gebruiken om een voorstel van een andere partij te toetsen, of om te concluderen dat u voorlopig niets hoeft te doen.</p>
+        </details>
+        <details>
+          <summary>Waarom staan er geen besparingspercentages in de artikelen?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Omdat een percentage zonder basislijn, meetperiode en locatie niets zegt. Twee panden met hetzelfde jaarverbruik kunnen een volstrekt verschillende piek hebben, en dus een verschillende uitkomst bij dezelfde ingreep. Waar een artikel wél met getallen rekent, is dat een gemarkeerd rekenvoorbeeld dat de rekenstap laat zien; komt een getal uit een externe bron, dan staat die bron erbij met de leesdatum.</p>
+        </details>
+        <details>
+          <summary>In welke orde lees ik dit het beste?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Begin bij het thema dat uw vraag beschrijft, niet bij het eerste artikel. Weet u niet welk getal uw probleem beschrijft, dan is kW versus kWh de eerste stap. Overweegt u opslag, dan is dat peak shaving. Wilt u uitbreiden of laden, dan netcongestie uitgelegd.</p>
+        </details>
+        <details>
+          <summary>Kan ik uit deze artikelen opmaken of mijn locatie netcongestie heeft?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Nee, dat is geen kennisvraag. Beperkingen worden per voedingsgebied gepubliceerd — een verzameling postcodes rond één onderstation, die geen gemeentegrens volgt. Zoek uw postcode op de Capaciteitskaart van Netbeheer Nederland; de artikelen leggen uit wat u daar ziet.</p>
+        </details>
+        <details>
+          <summary>Hoe weet ik of een artikel nog actueel is?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Elk artikel vermeldt de datum van de laatste inhoudelijke wijziging. Externe gegevens staan er met bron en leesdatum bij, zodat u kunt nagaan of er sindsdien iets is veranderd. Regelingen en netstanden wijzigen het snelst; controleer die altijd bij de bron.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- probleemkiezer:begin -->
   <section class="ve-sec ve-sec--lg kz" id="plan-een-gesprek" data-kiezer aria-labelledby="kz-vraag">
     <div class="ve-wrap">
@@ -134,310 +460,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
   <!-- probleemkiezer:eind -->
-
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
-        <h2 class="ve-h4">Wat staat er in de kennisbank van Vibe Energy?</h2>
-        <p class="ve-body" style="margin-top:var(--ve-s-md)">De kennisbank van Vibe Energy bundelt vaktechnische uitleg over energie-infrastructuur achter de meter, verdeeld over zes thema's: grootheden en begrippen (kW, kWh, aansluitwaarde, gecontracteerd transportvermogen), het net (wat netcongestie is en hoe een aansluiting wordt aangevraagd of verzwaard), batterijopslag (dimensioneren, degradatie, veiligheid, peak shaving, businesscase), sturing (EMS, load balancing, prestatie meten, flexibiliteit), opwek en laden (terugleverbeperking, laadinfrastructuur dimensioneren) en de regels en het geld eromheen (keuringen en subsidiemechanismen). Elk artikel beantwoordt één vraag en benoemt waar de methode ophoudt te werken.</p>
-        <p class="ve-small" style="margin-top:var(--ve-s-md)">De kennisbank beschrijft methoden en begrippen, geen uitkomsten voor een specifieke locatie. Waar een artikel met een rendement, een terugverdientijd of een capaciteit rekent, staat dat er als gemarkeerd rekenvoorbeeld bij de rekenstap: de werkelijke uitkomst volgt uit het kwartiersprofiel van één aansluiting en is niet algemeen geldig.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg " id="leesorde">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Waar u begint, hangt af van de vraag die u heeft</h2>
-        <p class="ve-lead">Drie vragen komen het vaakst terug. Voor elk ervan is er een leesorde, en die orde is geen smaak.</p>
-      </div>
-      <div class="ve-prose">
-        <ul><li><strong>Ik begrijp mijn eigen cijfers niet.</strong> Begin bij kW versus kWh, lees daarna transportvermogen en aansluitwaarde. Daarna weet u welk getal uw probleem beschrijft, en dus welke ingreep er überhaupt bij past.</li><li><strong>Ik overweeg een batterij.</strong> Lees eerst peak shaving, dan een batterij dimensioneren, dan de businesscase. In die orde, want de dimensionering volgt uit de grens die u kiest, en de businesscase volgt uit de dimensionering.</li><li><strong>Ik wil uitbreiden of meer laden.</strong> Begin bij netcongestie uitgelegd, dan load balancing, dan laadinfrastructuur dimensioneren. Pas daarna is de vraag hoeveel opslag u erbij nodig heeft.</li></ul>
-        <p>Wie met de businesscase begint, rekent met een vermogen dat nog niet vaststaat. Wie met de batterij begint, kiest een grens die nog niet is onderbouwd. En wie met het aantal laadpunten begint, komt bij de netbeheerder uit met een aanvraag die niet nodig was.</p>
-        <p>De artikelen staan hieronder gegroepeerd per thema. Elke kaart noemt de vraag die dat artikel beantwoordt, zodat u niet hoeft te klikken om te weten of het over uw probleem gaat.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="grootheden">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Grootheden en begrippen</h2>
-        <p class="ve-lead">Twee eenheden en drie grenzen die op uw papieren door elkaar lopen. Hier gaan ze uit elkaar.</p>
-      </div>
-      <div class="ve-kaarten">
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/kw-versus-kwh">
-          <h3 class="ve-h4">kW of kWh</h3>
-          <p class="ve-body" style="margin-top:.4rem">Heb ik een probleem met mijn aansluiting of met mijn energierekening? Het verschil tussen hoe hard en hoeveel, en waarom twee locaties met hetzelfde jaarverbruik een volstrekt ander probleem kunnen hebben.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">kW versus kWh</span>
-        </a>
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/transportvermogen-versus-aansluitwaarde">
-          <h3 class="ve-h4">Transportvermogen en aansluitwaarde</h3>
-          <p class="ve-body" style="margin-top:.4rem">Waarom staat er op mijn aansluitovereenkomst een ander getal dan op mijn transportovereenkomst? Welke van de twee netcongestie blokkeert, welke u betaalt en welke u soms kunt verlagen.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Transportvermogen en aansluitwaarde</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Het net</h2>
-        <p class="ve-lead">Wat er buiten uw meterkast gebeurt, en welk deel daarvan u kunt beïnvloeden.</p>
-      </div>
-      <div class="ve-kaarten">
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/netcongestie-uitgelegd">
-          <h3 class="ve-h4">Netcongestie uitgelegd</h3>
-          <p class="ve-body" style="margin-top:.4rem">Waarom krijg ik geen extra vermogen terwijl er landelijk stroom over is? Congestie als transportprobleem per voedingsgebied, en waarom een postcode bepalend is en een gemeentegrens niets zegt.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Netcongestie uitgelegd</span>
-        </a>
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/netaansluiting-aanvragen">
-          <h3 class="ve-h4">Netaansluiting aanvragen of verzwaren</h3>
-          <p class="ve-body" style="margin-top:.4rem">Hoe loopt een aanvraag, en wat gebeurt er als het gebied vol zit? De stappen, de wachtrij, het verschil tussen een aansluit- en een transportvraag, en wie waarvoor verantwoordelijk is.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Netaansluiting aanvragen</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Batterijopslag</h2>
-        <p class="ve-lead">Van de grens die u kiest tot het systeem dat die grens haalt — en wat er in de jaren daarna met dat systeem gebeurt.</p>
-      </div>
-      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
-        <div class="ve-sp-7" style="min-width:0">
-          <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/batterij-dimensioneren" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h3">Een batterij dimensioneren</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel kW en hoeveel kWh heb ik nodig? Hoe het kwartiersprofiel de hoogte en de duur van de piek oplevert, en waarom een jaarverbruik in kWh die informatie juist wegmiddelt.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Een batterij dimensioneren<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
-            <img src="/assets/capaciteit-hero-1600.webp" srcset="/assets/capaciteit-hero-960.webp 960w, /assets/capaciteit-hero-1600.webp 1600w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="1600" height="1201" alt="Twee batterijkasten in een houten omkasting naast een bedrijfspand" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/batterijdegradatie" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Batterijdegradatie</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel bruikbare capaciteit blijft er over? Wat degradatie veroorzaakt, hoe cycli, laadsnelheid en temperatuur meewegen, en waarom dit in het ontwerp hoort en niet in de verrassing achteraf.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Batterijdegradatie<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/batterijveiligheid" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Batterijveiligheid</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Wat gebeurt er als het misgaat, en hoe wordt dat voorkomen? Opstelling en afstanden, detectie, compartimentering en de afspraken die u met de brandweer en de verzekeraar maakt.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Batterijveiligheid<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/peak-shaving" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Peak shaving</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Welke grens kies ik, en wat kost het om eronder te blijven? Hoe piekafvlakking werkt, hoe u de grens bepaalt en waarom een lagere grens niet automatisch beter is.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Peak shaving<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/businesscase-batterij" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">De businesscase van een batterij</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Welke posten staan er werkelijk in de rekening? De waardestromen die meetellen, de kosten die mensen vergeten en de aannames waarop een businesscase omvalt.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Businesscase batterij<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Sturing</h2>
-        <p class="ve-lead">Hardware vangt pieken op, maar alleen als iets besluit wanneer. Dit is dat iets.</p>
-      </div>
-      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
-        <div class="ve-sp-7" style="min-width:0">
-          <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/ems-energiemanagementsysteem" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h3">Wat een EMS doet</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Wat beslist een energiemanagementsysteem precies, en op welk moment? Welke signalen erin gaan, welke grenzen het bewaakt en welke beslissingen het juist niet mag overnemen.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">EMS uitgelegd<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
-            <img src="/img/ems-tech-1200.webp" srcset="/img/ems-tech-640.webp 640w, /img/ems-tech-1200.webp 1200w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="1200" height="901" alt="Monteur van Vibe Energy bij een geopende schakelkast" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/load-balancing" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Load balancing</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoe verdeel ik één aansluiting over meerdere verbruikers? Het verschil tussen statisch een vast budget verdelen en dynamisch meten wat er op dit moment over is.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Load balancing<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/energieprestatie-meten" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Energieprestatie meten</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoe weet ik of het werkt? Welke meetpunten u nodig heeft, welke basislijn, en waarom een vergelijking zonder weerjaar en bedrijfstijd geen bewijs is.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Energieprestatie meten<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/energiehandel-en-flexibiliteit" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Energiehandel en flexibiliteit</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Kan mijn batterij geld verdienen op de markt? Welke markten er zijn, wat een aggregator doet, en waarom handel en piekafvlakking om dezelfde capaciteit vechten.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Energiehandel en flexibiliteit<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Opwek en laden</h2>
-        <p class="ve-lead">De twee kanten van de aansluiting die het snelst tegen een grens aanlopen: invoeden en laden.</p>
-      </div>
-      <div class="ve-grid12" style="margin-top:var(--ve-s-xl);align-items:start">
-        <div class="ve-sp-7" style="min-width:0">
-          <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/terugleverbeperking" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h3">Terugleverbeperking</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Waarom mag mijn zonnedak niet alles terugleveren? Wat een invoedingsbeperking is, hoe de omvormer wordt begrensd, wat u aan opbrengst verliest en wat opslag daaraan verandert.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Terugleverbeperking<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <div class="ve-media ve-media--16x9 ve-media--lijn" style="margin-top:var(--ve-s-lg)">
-            <img src="/assets/zonnepanelen-hero-2400.webp" srcset="/assets/zonnepanelen-hero-960.webp 960w, /assets/zonnepanelen-hero-1600.webp 1600w, /assets/zonnepanelen-hero-2400.webp 2400w" sizes="(min-width:1100px) 680px, (min-width:900px) 58vw, 100vw" width="2400" height="1800" alt="Rijen zonnepanelen op een plat dak tegen een bewolkte lucht" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <div class="ve-sp-5 ve-stack ve-stack--lg" style="min-width:0">
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/laadinfrastructuur-dimensioneren" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Laadinfrastructuur dimensioneren</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel laadpunten passen er achter mijn aansluiting? Waarom het aantal punten maal het vermogen zelden de werkelijke vraag is, en hoe u gelijktijdigheid bepaalt in plaats van hem te schatten.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Laadinfrastructuur dimensioneren<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-          <a class="ve-kaart ve-kaart--sunken ve-kaart--hover" href="/kennis/dakvlak-op-bedrijventerreinen" style="display:block;height:100%;text-decoration:none">
-          <h3 class="ve-h4">Dakvlak op bedrijventerreinen</h3>
-          <p class="ve-body" style="margin-top:.5rem;max-width:52ch">Hoeveel dak ligt er op de Nederlandse bedrijventerreinen? Onze eigen telling uit het IBIS-register en de BAG, met de methode, de verdeling over de terreinen en de voorbehouden erbij.</p>
-          <span class="ve-link" style="margin-top:var(--ve-s-md)">Dakvlak op bedrijventerreinen<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></span>
-        </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--dark">
-    <div class="ve-wrap ve-wrap--wide">
-      <div class="ve-canvas">
-        <div class="ve-canvas__binnen">
-          <div class="ve-media ve-media--21x9" style="border-radius:0;box-shadow:none">
-          <img src="/assets/residentieel-hero-2400.webp" srcset="/assets/residentieel-hero-960.webp 960w, /assets/residentieel-hero-1600.webp 1600w, /assets/residentieel-hero-2400.webp 2400w" sizes="(min-width:1200px) 1216px, 100vw" width="2400" height="1350" alt="Luchtfoto van een wooncomplex waarvan de daken met zonnepanelen zijn belegd" loading="lazy" decoding="async">
-          <div class="ve-overlay">
-            <h2 class="ve-overlay__t">Kennisbank: de techniek achter uw aansluiting</h2>
-            <p class="ve-overlay__d">Vaktechnische uitleg over kW en kWh, netcongestie, batterijopslag, sturing, laden, normen en subsidie. Zeventien artikelen, gegroepeerd per thema.</p>
-          </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Warmte en klimaat</h2>
-        <p class="ve-lead">De twee lasten die het profiel van een pand per seizoen omgooien: elektrische warmte en koeling.</p>
-      </div>
-      <div class="ve-kaarten">
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/warmtepomp-en-piekvermogen">
-          <h3 class="ve-h4">Warmtepomp en piekvermogen</h3>
-          <p class="ve-body" style="margin-top:.4rem">Wat doet een warmtepomp met mijn aansluiting? Waarom de winterpiek uren duurt in plaats van minuten, wat dat met de basislast doet en waarom het maatgevende kwartier van seizoen kan wisselen.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Warmtepomp en piekvermogen</span>
-        </a>
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/klimaatinstallatie-en-koellast">
-          <h3 class="ve-h4">Koellast en klimaatinstallatie</h3>
-          <p class="ve-body" style="margin-top:.4rem">Waarom levert piekafvlakking bij een koelhuis zo weinig op? Het verschil tussen een hoge bodem en een scherpe piek, waar thermische massa wel een buffer is en waar klimaat geen regelknop is.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Koellast en klimaat</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Regels en geld</h2>
-        <p class="ve-lead">Twee onderwerpen waar een plan op kan stranden nadat de techniek al klopte.</p>
-      </div>
-      <div class="ve-kaarten">
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/normen-en-keuringen">
-          <h3 class="ve-h4">Normen en keuringen</h3>
-          <p class="ve-body" style="margin-top:.4rem">Welke keuringen en inspecties horen bij een installatie, en wanneer? Wie waarvoor verantwoordelijk is, wat er aan dossier hoort en wat een inspectie wel en niet aantoont.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Normen en keuringen</span>
-        </a>
-        <a class="ve-kaart ve-kaart--ruim ve-kaart--hover" href="/kennis/subsidiemechanismen">
-          <h3 class="ve-h4">Hoe subsidiemechanismen werken</h3>
-          <p class="ve-body" style="margin-top:.4rem">Waarom valt een aanvraag af? Het verschil tussen een exploitatiesubsidie, een investeringsaftrek en een tender, en waarom het moment van aanvragen vaak zwaarder weegt dan het bedrag.</p>
-          <span class="ve-link" style="display:inline-block;margin-top:var(--ve-s-md)">Subsidiemechanismen</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Waar de getallen in deze artikelen vandaan komen</h2>
-        <p class="ve-lead">Deze kennisbank is bruikbaar als u niets bij ons koopt. Dat is een ontwerpkeuze, geen bijkomstigheid.</p>
-      </div>
-      <div class="ve-prose">
-        <p>Elk getal in deze artikelen is van één van drie soorten, en u ziet in de tekst welke. Een rekenvoorbeeld staat er als voorbeeld bij — met de woorden "in dit voorbeeld" — en laat de rekenstap zien, niet uw uitkomst. Een getal uit een externe bron staat er met die bron en de datum waarop hij is gelezen. Een getal uit een gerealiseerde installatie staat op de projectpagina van dat project, met naam en plaats.</p>
-        <p>Wat u niet aantreft is een gemiddelde besparing die voor elke lezer zou gelden. Een percentage krijgt pas betekenis naast een basislijn, een meetperiode en een afgebakende locatie; ontbreekt één van die drie, dan is het decoratie en geen bewijs. Een kennisbank die bij elke alinea een eigen resultaat noemt, is dan ook geen kennisbank maar een brochure.</p>
-        <p>Wat er wel staat, is de methode. Welke grootheid u moet meten, welke rekenstap daarop volgt, welke aanname de uitkomst omgooit, en bij welke uitkomst u beter stopt. Die methode werkt ook als u met een andere partij bouwt. Ze werkt zelfs als u na het lezen besluit dat u niets bouwt — dat is dan ook een uitkomst, en wel de goedkoopste.</p>
-        <p>Waar bewijs hoort, verwijzen we naar een echt project met naam en plaats: Ratio 16 in Duiven, Hedin Amsterdam, de Hazenweg 61 in Hengelo. U ziet dan wat er is opgeleverd en bij wie, en u kunt het navragen. Wat u niet aantreft is een anonieme praktijkcase met ronde getallen zonder klant, locatie of datum.</p>
-        <p>Voor netgegevens geldt de bronregel sterker dan elders: de beschikbare capaciteit per voedingsgebied verandert, en die leest u niet bij ons maar op de Capaciteitskaart van Netbeheer Nederland, op uw eigen postcode.</p>
-        <p><a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet — zoek op uw postcode</a></p>
-        <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart elektriciteitsnet, Netbeheer Nederland</a> (2026-10-10)</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-split ve-split--7-5 ve-split--top">
-        <div>
-          <h2 class="ve-h2">Wat deze kennisbank niet is</h2>
-          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><p>Deze artikelen vervangen geen ontwerp. Ze leggen uit welke grootheden tellen en hoe ze samenhangen, maar een installatie wordt gedimensioneerd op meetdata van één aansluiting: het kwartiersprofiel, de aansluitwaarde, het gecontracteerde transportvermogen en de gelijktijdigheid van wat er al staat. Zonder die vier blijft elke uitkomst een orde van grootte, hoe goed u de theorie ook kent.</p>
-        <p>Ze vervangen ook geen netbeheerder. Of er in uw voedingsgebied ruimte is voor afname of voor invoeding, is geen kennisvraag: het is een stand van zaken die per postcode wordt gepubliceerd en die verandert. Hetzelfde geldt voor een subsidieregeling. Een artikel legt het mechanisme uit — hoe een tender werkt, waarom een aanvraagmoment telt — maar niet de voorwaarden van de openstelling van dit jaar. Lees die altijd bij de uitvoerende instantie zelf.</p>
-        <p>En uitleg lost geen fysieke grens op. Loopt uw gemiddelde vraag over de dag boven wat de aansluiting kan leveren, dan is verzwaren de enige route. Opslag en sturing verschuiven energie in de tijd en verlagen daarmee het vermogen dat u op het piekmoment van het net vraagt; ze maken geen energie bij, ze verhogen uw aansluitwaarde niet en ze leveren geen extra gecontracteerd transportvermogen op. Welke artikelen u ook leest, dat blijft zo.</p>
-        <p>Tot slot: dit is techniek, geen juridisch, fiscaal of verzekeringsadvies. Waar een artikel een regel of een keuring noemt, is dat om uit te leggen waarom die stap in het traject zit — niet om de toepassing ervan op uw situatie te beoordelen.</p></div>
-        </div>
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/assets/ems-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1333" alt="Een rij kilowattuurmeters met digitale displays" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg" id="vragen">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Vragen over de kennisbank</h2>
-      </div>
-      <div class="ve-faq">
-        <details>
-          <summary>Moet ik klant zijn om hier iets aan te hebben?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Nee. De artikelen beschrijven methoden en begrippen die onafhankelijk zijn van wie de installatie bouwt. U kunt ze gebruiken om een voorstel van een andere partij te toetsen, of om te concluderen dat u voorlopig niets hoeft te doen.</p>
-        </details>
-        <details>
-          <summary>Waarom staan er geen besparingspercentages in de artikelen?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Omdat een percentage zonder basislijn, meetperiode en locatie niets zegt. Twee panden met hetzelfde jaarverbruik kunnen een volstrekt verschillende piek hebben, en dus een verschillende uitkomst bij dezelfde ingreep. Waar een artikel wél met getallen rekent, is dat een gemarkeerd rekenvoorbeeld dat de rekenstap laat zien; komt een getal uit een externe bron, dan staat die bron erbij met de leesdatum.</p>
-        </details>
-        <details>
-          <summary>In welke orde lees ik dit het beste?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Begin bij het thema dat uw vraag beschrijft, niet bij het eerste artikel. Weet u niet welk getal uw probleem beschrijft, dan is kW versus kWh de eerste stap. Overweegt u opslag, dan is dat peak shaving. Wilt u uitbreiden of laden, dan netcongestie uitgelegd.</p>
-        </details>
-        <details>
-          <summary>Kan ik uit deze artikelen opmaken of mijn locatie netcongestie heeft?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Nee, dat is geen kennisvraag. Beperkingen worden per voedingsgebied gepubliceerd — een verzameling postcodes rond één onderstation, die geen gemeentegrens volgt. Zoek uw postcode op de Capaciteitskaart van Netbeheer Nederland; de artikelen leggen uit wat u daar ziet.</p>
-        </details>
-        <details>
-          <summary>Hoe weet ik of een artikel nog actueel is?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Elk artikel vermeldt de datum van de laatste inhoudelijke wijziging. Externe gegevens staan er met bron en leesdatum bij, zodat u kunt nagaan of er sindsdien iets is veranderd. Regelingen en netstanden wijzigen het snelst; controleer die altijd bij de bron.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
   <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-t" id="verwant">
     <div class="ve-wrap">
       <div class="ve-head">

@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-deventer-uitbreiden-zonder-ee">Kan een bedrijf in Deventer uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Deventer?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-deventer">De zakelijke energiecontext van Deventer</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Deventer?</a></li>
+        <li><a href="#de-panden-in-deventer-per-bouwjaarklasse">De panden in Deventer per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-deventer">Is er transportcapaciteit in Deventer?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-deventer-uitbreiden-zonder-ee">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Deventer uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +175,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>3.000</td><td>22,3%</td><td>1,07&times;</td></tr>
-            <tr><th scope="row">handel</th><td>1.900</td><td>14,1%</td><td>1,09&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>1.740</td><td>13%</td><td>1,22&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>965</td><td>7,2%</td><td>0,68&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>890</td><td>6,6%</td><td>1,13&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>820</td><td>6,1%</td><td>1,16&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>820</td><td>6,1%</td><td>1,1&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>715</td><td>5,3%</td><td>0,99&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>690</td><td>5,1%</td><td>0,96&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>465</td><td>3,5%</td><td>1&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>405</td><td>3%</td><td>0,86&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>330</td><td>2,5%</td><td>0,88&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>290</td><td>2,2%</td><td>0,7&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>195</td><td>1,5%</td><td>0,86&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>185</td><td>1,4%</td><td>0,49&times;</td></tr>
-            <tr><th scope="row">energievoorziening</th><td>10</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>3.000</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">22,3%</td><td>1,07&times;</td></tr>
+            <tr><th scope="row">handel</th><td>1.900</td><td class="ve-cijfers__aandeel" style="--aandeel:63.2%">14,1%</td><td>1,09&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>1.740</td><td class="ve-cijfers__aandeel" style="--aandeel:58.3%">13%</td><td>1,22&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>965</td><td class="ve-cijfers__aandeel" style="--aandeel:32.3%">7,2%</td><td>0,68&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>890</td><td class="ve-cijfers__aandeel" style="--aandeel:29.6%">6,6%</td><td>1,13&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>820</td><td class="ve-cijfers__aandeel" style="--aandeel:27.4%">6,1%</td><td>1,16&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>820</td><td class="ve-cijfers__aandeel" style="--aandeel:27.4%">6,1%</td><td>1,1&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>715</td><td class="ve-cijfers__aandeel" style="--aandeel:23.8%">5,3%</td><td>0,99&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>690</td><td class="ve-cijfers__aandeel" style="--aandeel:22.9%">5,1%</td><td>0,96&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>465</td><td class="ve-cijfers__aandeel" style="--aandeel:15.7%">3,5%</td><td>1&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>405</td><td class="ve-cijfers__aandeel" style="--aandeel:13.5%">3%</td><td>0,86&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>330</td><td class="ve-cijfers__aandeel" style="--aandeel:11.2%">2,5%</td><td>0,88&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>290</td><td class="ve-cijfers__aandeel" style="--aandeel:9.9%">2,2%</td><td>0,7&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>195</td><td class="ve-cijfers__aandeel" style="--aandeel:6.7%">1,5%</td><td>0,86&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>185</td><td class="ve-cijfers__aandeel" style="--aandeel:6.3%">1,4%</td><td>0,49&times;</td></tr>
+            <tr><th scope="row">energievoorziening</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0.4%">0,1%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0.4%">0,1%</td><td></td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0%">0%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (13.435); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 13.445. Bij 3 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,18 +200,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Deventer zitten <strong>1.740 vestigingen</strong> in gezondheids- en welzijnszorg &mdash; van de bedrijfstakken die wij bedienen is dat hier de sterkste, zonder dat hij boven het landelijke gemiddelde uitkomt (1,22x). Zorgvastgoed kan niet uit. Continuïteit is hier de eis, en dat maakt sturing over opslag en opwek belangrijker dan het laatste procent rendement.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/zorgvastgoed">Zorgvastgoed</a> en op <a class="ve-link" href="/toepassingen/processen-sturen-met-ems">Processen sturen met een EMS</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-deventer">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -221,52 +240,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Deventer?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Deventer staan <strong>67.707 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Deventer dateren <strong>14.308</strong> uit de klasse tot 1945 en <strong>8.871</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Deventer staat <strong>112.289 kWp</strong> aan zonvermogen op daken in 18.688 installaties. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-01) &middot; CBS, CC BY 4.0 (2026-12-01)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-deventer-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Deventer per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">14.308 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">16.398 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">12.018 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">12.063 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">4.049 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">8.871 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:87.3%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">14.308 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">16.398 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:73.3%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">12.018 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:73.6%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">12.063 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:24.7%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">4.049 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:54.1%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">8.871 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 67.707 van de 67.707 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-01)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-deventer">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Deventer?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Deventer daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

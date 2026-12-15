@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -80,7 +80,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-heeft-vibe-energy-in-amsterdam-gedaan">Wat heeft Vibe Energy in Amsterdam gedaan?</a></li>
+        <li><a href="#bewijs">Opgeleverd in Amsterdam</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Amsterdam?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-amsterdam">De zakelijke energiecontext van Amsterdam</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Amsterdam?</a></li>
+        <li><a href="#de-panden-in-amsterdam-per-bouwjaarklasse">De panden in Amsterdam per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-amsterdam">Is er transportcapaciteit in Amsterdam?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-heeft-vibe-energy-in-amsterdam-gedaan">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Wat heeft Vibe Energy in Amsterdam gedaan?</h2>
@@ -145,17 +163,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
   <!-- probleemkiezer:eind -->
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="bewijs">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="bewijs">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Opgeleverd in Amsterdam</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Dit is wat hier daadwerkelijk is gerealiseerd. De technische en financiële gegevens staan op de projectpagina zelf.</p>
         <ul class="ve-footer__lijst" style="margin-top:var(--ve-s-md)">
           <li><a class="ve-link" href="/project-hedin-amsterdam">Hedin Amsterdam</a><span class="ve-small" style="display:block">Amsterdam &middot; Automotive &middot; Maart 2026</span></li>
         </ul>
       </div>
+      </details>
     </div>
   </section>
 
@@ -170,27 +190,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>54.560</td><td>25,2%</td><td>1,21&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>23.585</td><td>10,9%</td><td>1,96&times;</td></tr>
-            <tr><th scope="row">handel</th><td>20.175</td><td>9,3%</td><td>0,72&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>19.200</td><td>8,9%</td><td>0,84&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>18.555</td><td>8,6%</td><td>1,63&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>13.195</td><td>6,1%</td><td>1,04&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>12.230</td><td>5,7%</td><td>1,05&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>11.805</td><td>5,5%</td><td>1,58&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>10.715</td><td>5%</td><td>0,47&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>9.445</td><td>4,4%</td><td>1,55&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>8.380</td><td>3,9%</td><td>0,72&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>5.645</td><td>2,6%</td><td>0,93&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>4.170</td><td>1,9%</td><td>0,55&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>3.915</td><td>1,8%</td><td>1,07&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>245</td><td>0,1%</td><td>0,04&times;</td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>190</td><td>0,1%</td><td>0,6&times;</td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>170</td><td>0,1%</td><td>0,65&times;</td></tr>
-            <tr><th scope="row">energievoorziening</th><td>160</td><td>0,1%</td><td>0,78&times;</td></tr>
-            <tr><th scope="row">delfstoffenwinning</th><td>20</td><td>0%</td><td></td></tr>
-            <tr><th scope="row">extraterritoriale organisaties</th><td>10</td><td>0%</td><td></td></tr>
-            <tr><th scope="row">huishoudens</th><td>5</td><td>0%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>54.560</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">25,2%</td><td>1,21&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>23.585</td><td class="ve-cijfers__aandeel" style="--aandeel:43.3%">10,9%</td><td>1,96&times;</td></tr>
+            <tr><th scope="row">handel</th><td>20.175</td><td class="ve-cijfers__aandeel" style="--aandeel:36.9%">9,3%</td><td>0,72&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>19.200</td><td class="ve-cijfers__aandeel" style="--aandeel:35.3%">8,9%</td><td>0,84&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>18.555</td><td class="ve-cijfers__aandeel" style="--aandeel:34.1%">8,6%</td><td>1,63&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>13.195</td><td class="ve-cijfers__aandeel" style="--aandeel:24.2%">6,1%</td><td>1,04&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>12.230</td><td class="ve-cijfers__aandeel" style="--aandeel:22.6%">5,7%</td><td>1,05&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>11.805</td><td class="ve-cijfers__aandeel" style="--aandeel:21.8%">5,5%</td><td>1,58&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>10.715</td><td class="ve-cijfers__aandeel" style="--aandeel:19.8%">5%</td><td>0,47&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>9.445</td><td class="ve-cijfers__aandeel" style="--aandeel:17.5%">4,4%</td><td>1,55&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>8.380</td><td class="ve-cijfers__aandeel" style="--aandeel:15.5%">3,9%</td><td>0,72&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>5.645</td><td class="ve-cijfers__aandeel" style="--aandeel:10.3%">2,6%</td><td>0,93&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>4.170</td><td class="ve-cijfers__aandeel" style="--aandeel:7.5%">1,9%</td><td>0,55&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>3.915</td><td class="ve-cijfers__aandeel" style="--aandeel:7.1%">1,8%</td><td>1,07&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>245</td><td class="ve-cijfers__aandeel" style="--aandeel:0.4%">0,1%</td><td>0,04&times;</td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>190</td><td class="ve-cijfers__aandeel" style="--aandeel:0.4%">0,1%</td><td>0,6&times;</td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>170</td><td class="ve-cijfers__aandeel" style="--aandeel:0.4%">0,1%</td><td>0,65&times;</td></tr>
+            <tr><th scope="row">energievoorziening</th><td>160</td><td class="ve-cijfers__aandeel" style="--aandeel:0.4%">0,1%</td><td>0,78&times;</td></tr>
+            <tr><th scope="row">delfstoffenwinning</th><td>20</td><td class="ve-cijfers__aandeel" style="--aandeel:0%">0%</td><td></td></tr>
+            <tr><th scope="row">extraterritoriale organisaties</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0%">0%</td><td></td></tr>
+            <tr><th scope="row">huishoudens</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0%">0%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (216.375); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 216.360. Bij 3 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -198,18 +218,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Amsterdam zitten <strong>11.805 vestigingen</strong> in horeca, 1,58 keer het landelijke aandeel. Horeca heeft koeling, keuken en klimaat op dezelfde kleine aansluiting, met een piek die samenvalt met het drukste moment van de dag.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/horeca">Horeca</a> en op <a class="ve-link" href="/toepassingen/pieken-in-verbruik">Pieken in het verbruik</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-amsterdam">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -236,52 +258,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Amsterdam?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Amsterdam staan <strong>199.236 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Amsterdam dateren <strong>81.550</strong> uit de klasse tot 1945 en <strong>17.933</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Amsterdam staat <strong>332.921 kWp</strong> aan zonvermogen op daken in 51.790 installaties. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-amsterdam-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Amsterdam per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">81.550 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">33.431 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">29.509 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">23.832 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">12.981 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">17.933 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">81.550 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:41%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">33.431 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:36.2%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">29.509 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:29.2%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">23.832 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:15.9%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">12.981 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:22%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">17.933 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 199.236 van de 199.236 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-amsterdam">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Amsterdam?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Amsterdam daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

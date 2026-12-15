@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="kennis">
+<body data-pagina="kennis" data-sjabloon="artikel">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -80,6 +80,142 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
     </div>
   </section>
+
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-is-het-verschil-tussen-kw-en-kwh">Wat is het verschil tussen kW en kWh?</a></li>
+        <li><a href="#de-twee-eenheden-naast-elkaar">De twee eenheden naast elkaar</a></li>
+        <li><a href="#rekenen">Waarom dit in de praktijk misgaat</a></li>
+        <li><a href="#een-batterij-kiezen-twee-getallen-twee-vragen">Een batterij kiezen: twee getallen, twee vragen</a></li>
+        <li><a href="#kw-of-kwh-hoe-hard-versus-hoeveel">kW of kWh: hoe hard versus hoeveel</a></li>
+        <li><a href="#waar-u-welk-getal-tegenkomt">Waar u welk getal tegenkomt</a></li>
+        <li><a href="#vragen">Veelgestelde vragen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-is-het-verschil-tussen-kw-en-kwh">
+    <div class="ve-wrap">
+      <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
+        <h2 class="ve-h4">Wat is het verschil tussen kW en kWh?</h2>
+        <p class="ve-body" style="margin-top:var(--ve-s-md)">kW (kilowatt) is een eenheid van vermogen: hoeveel elektriciteit er op één moment wordt gevraagd of geleverd. kWh (kilowattuur) is een eenheid van energie: hoeveel elektriciteit er over een periode is verbruikt of geleverd. Eén kW gedurende één uur is één kWh. Vermogen bepaalt of een aansluiting, kabel of omvormer het aankan; energie bepaalt de hoeveelheid op de factuur. Bij een batterij staan daarom twee getallen: het vermogen in kW, dat zegt hoe hard hij kan laden en ontladen, en de capaciteit in kWh, die zegt hoe lang hij dat kan volhouden.</p>
+        <p class="ve-small" style="margin-top:var(--ve-s-md)">Deze uitleg gaat over actief vermogen. Op een zakelijke aansluiting wordt ook met kVA gerekend (schijnbaar vermogen) en kan blindvermogen meespelen; die begrippen zijn hier buiten beschouwing gelaten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-twee-eenheden-naast-elkaar">
+    <div class="ve-wrap">
+      <div class="ve-grid12" style="align-items:start">
+      <div class="ve-sp-7" style="min-width:0">
+        <div class="ve-spec">
+          <div class="ve-spec__kop"><h2 class="ve-h4">De twee eenheden naast elkaar</h2></div>
+          <dl>
+            <div class="ve-spec__rij"><dt>kW — vermogen</dt><dd>Hoe hard. Een momentopname. Bepaalt of de aansluiting, de kabel, de omvormer en de zekering het houden. Dit is het getal waar netcongestie over gaat.</dd></div>
+            <div class="ve-spec__rij"><dt>kWh — energie</dt><dd>Hoeveel. Een hoeveelheid over tijd. Bepaalt uw verbruik en daarmee het leveringsdeel van uw energierekening.</dd></div>
+            <div class="ve-spec__rij"><dt>De relatie</dt><dd>vermogen × tijd = energie. 1 kW gedurende 1 uur = 1 kWh. 50 kW gedurende een kwartier = 12,5 kWh.</dd></div>
+            <div class="ve-spec__rij"><dt>Bij een batterij</dt><dd>Het vermogen (kW) begrenst hoe hoog een piek is die hij kan wegnemen. De capaciteit (kWh) begrenst hoe lang hij dat kan.</dd></div>
+            <div class="ve-spec__rij"><dt>Bij zonnepanelen</dt><dd>Het piekvermogen (kWp) is wat het dak onder ideale omstandigheden levert. De jaaropbrengst (kWh) is wat er werkelijk uit komt.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="ve-sp-5" style="min-width:0">
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/assets/netcongestie-hero-2400.webp" srcset="/assets/netcongestie-hero-960.webp 960w, /assets/netcongestie-hero-1600.webp 1600w, /assets/netcongestie-hero-2400.webp 2400w" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2400" height="1801" alt="Drie witte batterijkasten van Vibe Energy op betonnen voeten naast een bedrijfspand" loading="lazy" decoding="async">
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="rekenen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Waarom dit in de praktijk misgaat</h2>
+        <p class="ve-lead">Twee locaties met hetzelfde jaarverbruik kunnen een volstrekt ander probleem hebben.</p>
+      </div>
+      <div class="ve-prose">
+        <p>Neem twee bedrijven die elk 200.000 kWh per jaar afnemen. Het eerste is een kantoor: het verbruik is vlak, verdeeld over werkdagen, met een piek van misschien 60 kW. Het tweede is een werkplaats met twee snelladers en een compressor die samen aanslaan: hetzelfde jaarverbruik, maar een piek van 250 kW gedurende enkele minuten.</p>
+        <p>Op de energierekening lijken die twee op elkaar. Voor de netbeheerder niet. Het tweede bedrijf heeft een vier keer zo zwaar gecontracteerd transportvermogen nodig voor een paar minuten per dag, en loopt daarmee als eerste tegen netcongestie aan. De oplossing voor dat bedrijf gaat niet over minder verbruiken, maar over die minuten.</p>
+        <p>Daarom begint elke serieuze analyse bij het <strong>kwartiersprofiel</strong>: de meetwaarden per kwartier die uw netbeheerder vastlegt. Een jaartotaal in kWh kan die pieken niet laten zien, want ze zijn erin weggemiddeld.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg " id="een-batterij-kiezen-twee-getallen-twee-vragen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Een batterij kiezen: twee getallen, twee vragen</h2>
+      </div>
+      <div class="ve-prose">
+        <p>Een batterijsysteem heeft altijd een vermogen en een capaciteit, en die verhouding is een ontwerpkeuze. Een systeem van 100 kW / 200 kWh kan twee uur op vol vermogen leveren. Een systeem van 50 kW / 200 kWh kan vier uur, maar vangt een piek van 80 kW niet op.</p>
+        <p>Welke verhouding u nodig heeft volgt uit de vorm van uw pieken, niet uit uw jaarverbruik. Een paar korte, hoge pieken vragen veel kW en weinig kWh. Een lange, gelijkmatige overschrijding in de ochtend vraagt het omgekeerde. Wie alleen op kWh dimensioneert, koopt een systeem dat de piek niet haalt; wie alleen op kW dimensioneert, koopt een systeem dat na tien minuten leeg is.</p>
+        <h3>De twee vragen die het ontwerp bepalen</h3>
+        <ul><li><strong>Hoe hoog komt de piek boven de grens die u wilt aanhouden?</strong> Dat is het vermogen in kW.</li><li><strong>Hoe lang blijft hij daarboven?</strong> Dat maal het vermogen is de bruikbare capaciteit in kWh.</li></ul>
+        <p>Bij die tweede vraag hoort nog een correctie: niet de hele nominale capaciteit van een batterij is bruikbaar, en de bruikbare capaciteit neemt over de levensduur af. Dat hoort in het ontwerp te zitten, niet in de verrassing achteraf.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--dark" id="kw-of-kwh-hoe-hard-versus-hoeveel">
+    <div class="ve-wrap ve-wrap--wide">
+      <div class="ve-canvas">
+        <div class="ve-canvas__binnen">
+          <div class="ve-media ve-media--21x9" style="border-radius:0;box-shadow:none">
+          <img src="/img/batterij-binnenwerk-1800.webp" srcset="/img/batterij-binnenwerk-880.webp 880w, /img/batterij-binnenwerk-1400.webp 1400w, /img/batterij-binnenwerk-1800.webp 1800w" sizes="(min-width:1200px) 1216px, 100vw" width="1800" height="1351" alt="Het open binnenwerk van een batterijsysteem, met de modules en de oranje verbindingskabels" loading="lazy" decoding="async">
+          <div class="ve-overlay">
+            <h2 class="ve-overlay__t">kW of kWh: hoe hard versus hoeveel</h2>
+            <p class="ve-overlay__d">kW is hoe hard, kWh is hoeveel. Dat ene verschil bepaalt of u een probleem met uw aansluiting heeft of met uw energierekening — en dus welke ingreep helpt.</p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="waar-u-welk-getal-tegenkomt">
+    <div class="ve-wrap">
+      <div class="ve-split ve-split--7-5 ve-split--top">
+        <div>
+          <h2 class="ve-h2">Waar u welk getal tegenkomt</h2>
+          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><ul><li><strong>Aansluitovereenkomst</strong> — kVA of ampère per fase. Dit is de fysieke grens.</li><li><strong>Transportovereenkomst</strong> — gecontracteerd transportvermogen in kW. Dit is de grens waarvoor u betaalt en die netcongestie blokkeert.</li><li><strong>Energierekening</strong> — kWh voor de levering, plus een vermogensafhankelijk deel voor het transport.</li><li><strong>Omvormerspecificatie</strong> — kW of kVA. Begrenst wat een zonnedak of batterij werkelijk kan afgeven, ongeacht het paneelvermogen.</li><li><strong>Paneelspecificatie</strong> — Wp per paneel, samen kWp voor het dak. Een piekwaarde onder testomstandigheden, geen opbrengst.</li><li><strong>Laadpunt</strong> — kW per punt. Het aantal punten maal het vermogen is zelden de werkelijke gelijktijdige vraag; daar zit de ruimte die load balancing benut.</li></ul></div>
+        </div>
+        <div class="ve-media ve-media--4x3 ve-media--lijn">
+          <img src="/assets/ems-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1333" alt="Een rij kilowattuurmeters met digitale displays" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ve-sec ve-sec--lg" id="vragen">
+    <div class="ve-wrap">
+      <div class="ve-head">
+        <h2 class="ve-h2">Veelgestelde vragen</h2>
+      </div>
+      <div class="ve-faq">
+        <details>
+          <summary>Is een batterij van 200 kWh groter dan een van 100 kW?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Die zijn niet vergelijkbaar: het zijn twee verschillende eigenschappen. 200 kWh is capaciteit, 100 kW is vermogen. Een volledige specificatie noemt er altijd twee, bijvoorbeeld 100 kW / 200 kWh.</p>
+        </details>
+        <details>
+          <summary>Verlaagt een batterij mijn kWh-verbruik?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Nauwelijks, en dat is ook niet het doel. Een batterij verschuift energie in de tijd en verliest daarbij een deel aan rendement. Hij verlaagt uw piek in kW en kan eigen opwek bewaren die anders tegen een lage vergoeding het net op zou gaan.</p>
+        </details>
+        <details>
+          <summary>Waarom vraagt u om een kwartiersprofiel?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>Omdat alleen daaruit blijkt hoe hoog en hoe lang uw pieken zijn. Een jaarverbruik in kWh middelt precies de informatie weg die het ontwerp bepaalt.</p>
+        </details>
+        <details>
+          <summary>Wat is kVA en waarom staat dat op mijn aansluiting?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
+          <p>kVA is schijnbaar vermogen: de combinatie van actief vermogen (kW) en blindvermogen. Aansluitingen en omvormers worden in kVA gespecificeerd omdat de kabel het totaal moet dragen. Bij een vermogensfactor van 1 zijn kW en kVA gelijk; in de praktijk ligt kW iets lager.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- probleemkiezer:begin -->
   <section class="ve-sec ve-sec--lg kz" id="plan-een-gesprek" data-kiezer aria-labelledby="kz-vraag">
     <div class="ve-wrap">
@@ -135,126 +271,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
   <!-- probleemkiezer:eind -->
-
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
-        <h2 class="ve-h4">Wat is het verschil tussen kW en kWh?</h2>
-        <p class="ve-body" style="margin-top:var(--ve-s-md)">kW (kilowatt) is een eenheid van vermogen: hoeveel elektriciteit er op één moment wordt gevraagd of geleverd. kWh (kilowattuur) is een eenheid van energie: hoeveel elektriciteit er over een periode is verbruikt of geleverd. Eén kW gedurende één uur is één kWh. Vermogen bepaalt of een aansluiting, kabel of omvormer het aankan; energie bepaalt de hoeveelheid op de factuur. Bij een batterij staan daarom twee getallen: het vermogen in kW, dat zegt hoe hard hij kan laden en ontladen, en de capaciteit in kWh, die zegt hoe lang hij dat kan volhouden.</p>
-        <p class="ve-small" style="margin-top:var(--ve-s-md)">Deze uitleg gaat over actief vermogen. Op een zakelijke aansluiting wordt ook met kVA gerekend (schijnbaar vermogen) en kan blindvermogen meespelen; die begrippen zijn hier buiten beschouwing gelaten.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-grid12" style="align-items:start">
-      <div class="ve-sp-7" style="min-width:0">
-        <div class="ve-spec">
-          <div class="ve-spec__kop"><h2 class="ve-h4">De twee eenheden naast elkaar</h2></div>
-          <dl>
-            <dt>kW — vermogen</dt><dd>Hoe hard. Een momentopname. Bepaalt of de aansluiting, de kabel, de omvormer en de zekering het houden. Dit is het getal waar netcongestie over gaat.</dd>
-            <dt>kWh — energie</dt><dd>Hoeveel. Een hoeveelheid over tijd. Bepaalt uw verbruik en daarmee het leveringsdeel van uw energierekening.</dd>
-            <dt>De relatie</dt><dd>vermogen × tijd = energie. 1 kW gedurende 1 uur = 1 kWh. 50 kW gedurende een kwartier = 12,5 kWh.</dd>
-            <dt>Bij een batterij</dt><dd>Het vermogen (kW) begrenst hoe hoog een piek is die hij kan wegnemen. De capaciteit (kWh) begrenst hoe lang hij dat kan.</dd>
-            <dt>Bij zonnepanelen</dt><dd>Het piekvermogen (kWp) is wat het dak onder ideale omstandigheden levert. De jaaropbrengst (kWh) is wat er werkelijk uit komt.</dd>
-          </dl>
-        </div>
-      </div>
-      <div class="ve-sp-5" style="min-width:0">
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/assets/netcongestie-hero-2400.webp" srcset="/assets/netcongestie-hero-960.webp 960w, /assets/netcongestie-hero-1600.webp 1600w, /assets/netcongestie-hero-2400.webp 2400w" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2400" height="1801" alt="Drie witte batterijkasten van Vibe Energy op betonnen voeten naast een bedrijfspand" loading="lazy" decoding="async">
-        </div>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="rekenen">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Waarom dit in de praktijk misgaat</h2>
-        <p class="ve-lead">Twee locaties met hetzelfde jaarverbruik kunnen een volstrekt ander probleem hebben.</p>
-      </div>
-      <div class="ve-prose">
-        <p>Neem twee bedrijven die elk 200.000 kWh per jaar afnemen. Het eerste is een kantoor: het verbruik is vlak, verdeeld over werkdagen, met een piek van misschien 60 kW. Het tweede is een werkplaats met twee snelladers en een compressor die samen aanslaan: hetzelfde jaarverbruik, maar een piek van 250 kW gedurende enkele minuten.</p>
-        <p>Op de energierekening lijken die twee op elkaar. Voor de netbeheerder niet. Het tweede bedrijf heeft een vier keer zo zwaar gecontracteerd transportvermogen nodig voor een paar minuten per dag, en loopt daarmee als eerste tegen netcongestie aan. De oplossing voor dat bedrijf gaat niet over minder verbruiken, maar over die minuten.</p>
-        <p>Daarom begint elke serieuze analyse bij het <strong>kwartiersprofiel</strong>: de meetwaarden per kwartier die uw netbeheerder vastlegt. Een jaartotaal in kWh kan die pieken niet laten zien, want ze zijn erin weggemiddeld.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Een batterij kiezen: twee getallen, twee vragen</h2>
-      </div>
-      <div class="ve-prose">
-        <p>Een batterijsysteem heeft altijd een vermogen en een capaciteit, en die verhouding is een ontwerpkeuze. Een systeem van 100 kW / 200 kWh kan twee uur op vol vermogen leveren. Een systeem van 50 kW / 200 kWh kan vier uur, maar vangt een piek van 80 kW niet op.</p>
-        <p>Welke verhouding u nodig heeft volgt uit de vorm van uw pieken, niet uit uw jaarverbruik. Een paar korte, hoge pieken vragen veel kW en weinig kWh. Een lange, gelijkmatige overschrijding in de ochtend vraagt het omgekeerde. Wie alleen op kWh dimensioneert, koopt een systeem dat de piek niet haalt; wie alleen op kW dimensioneert, koopt een systeem dat na tien minuten leeg is.</p>
-        <h3>De twee vragen die het ontwerp bepalen</h3>
-        <ul><li><strong>Hoe hoog komt de piek boven de grens die u wilt aanhouden?</strong> Dat is het vermogen in kW.</li><li><strong>Hoe lang blijft hij daarboven?</strong> Dat maal het vermogen is de bruikbare capaciteit in kWh.</li></ul>
-        <p>Bij die tweede vraag hoort nog een correctie: niet de hele nominale capaciteit van een batterij is bruikbaar, en de bruikbare capaciteit neemt over de levensduur af. Dat hoort in het ontwerp te zitten, niet in de verrassing achteraf.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--dark">
-    <div class="ve-wrap ve-wrap--wide">
-      <div class="ve-canvas">
-        <div class="ve-canvas__binnen">
-          <div class="ve-media ve-media--21x9" style="border-radius:0;box-shadow:none">
-          <img src="/img/batterij-binnenwerk-1800.webp" srcset="/img/batterij-binnenwerk-880.webp 880w, /img/batterij-binnenwerk-1400.webp 1400w, /img/batterij-binnenwerk-1800.webp 1800w" sizes="(min-width:1200px) 1216px, 100vw" width="1800" height="1351" alt="Het open binnenwerk van een batterijsysteem, met de modules en de oranje verbindingskabels" loading="lazy" decoding="async">
-          <div class="ve-overlay">
-            <h2 class="ve-overlay__t">kW of kWh: hoe hard versus hoeveel</h2>
-            <p class="ve-overlay__d">kW is hoe hard, kWh is hoeveel. Dat ene verschil bepaalt of u een probleem met uw aansluiting heeft of met uw energierekening — en dus welke ingreep helpt.</p>
-          </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
-    <div class="ve-wrap">
-      <div class="ve-split ve-split--7-5 ve-split--top">
-        <div>
-          <h2 class="ve-h2">Waar u welk getal tegenkomt</h2>
-          <div class="ve-prose" style="margin-top:var(--ve-s-md)"><ul><li><strong>Aansluitovereenkomst</strong> — kVA of ampère per fase. Dit is de fysieke grens.</li><li><strong>Transportovereenkomst</strong> — gecontracteerd transportvermogen in kW. Dit is de grens waarvoor u betaalt en die netcongestie blokkeert.</li><li><strong>Energierekening</strong> — kWh voor de levering, plus een vermogensafhankelijk deel voor het transport.</li><li><strong>Omvormerspecificatie</strong> — kW of kVA. Begrenst wat een zonnedak of batterij werkelijk kan afgeven, ongeacht het paneelvermogen.</li><li><strong>Paneelspecificatie</strong> — Wp per paneel, samen kWp voor het dak. Een piekwaarde onder testomstandigheden, geen opbrengst.</li><li><strong>Laadpunt</strong> — kW per punt. Het aantal punten maal het vermogen is zelden de werkelijke gelijktijdige vraag; daar zit de ruimte die load balancing benut.</li></ul></div>
-        </div>
-        <div class="ve-media ve-media--4x3 ve-media--lijn">
-          <img src="/assets/ems-hero.jpg" sizes="(min-width:1100px) 440px, (min-width:900px) 40vw, 100vw" width="2000" height="1333" alt="Een rij kilowattuurmeters met digitale displays" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ve-sec ve-sec--lg" id="vragen">
-    <div class="ve-wrap">
-      <div class="ve-head">
-        <h2 class="ve-h2">Veelgestelde vragen</h2>
-      </div>
-      <div class="ve-faq">
-        <details>
-          <summary>Is een batterij van 200 kWh groter dan een van 100 kW?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Die zijn niet vergelijkbaar: het zijn twee verschillende eigenschappen. 200 kWh is capaciteit, 100 kW is vermogen. Een volledige specificatie noemt er altijd twee, bijvoorbeeld 100 kW / 200 kWh.</p>
-        </details>
-        <details>
-          <summary>Verlaagt een batterij mijn kWh-verbruik?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Nauwelijks, en dat is ook niet het doel. Een batterij verschuift energie in de tijd en verliest daarbij een deel aan rendement. Hij verlaagt uw piek in kW en kan eigen opwek bewaren die anders tegen een lage vergoeding het net op zou gaan.</p>
-        </details>
-        <details>
-          <summary>Waarom vraagt u om een kwartiersprofiel?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>Omdat alleen daaruit blijkt hoe hoog en hoe lang uw pieken zijn. Een jaarverbruik in kWh middelt precies de informatie weg die het ontwerp bepaalt.</p>
-        </details>
-        <details>
-          <summary>Wat is kVA en waarom staat dat op mijn aansluiting?<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-caret"/></svg></summary>
-          <p>kVA is schijnbaar vermogen: de combinatie van actief vermogen (kW) en blindvermogen. Aansluitingen en omvormers worden in kVA gespecificeerd omdat de kabel het totaal moet dragen. Bij een vermogensfactor van 1 zijn kW en kVA gelijk; in de praktijk ligt kW iets lager.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
   <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-t" id="verwant">
     <div class="ve-wrap">
       <div class="ve-head">
