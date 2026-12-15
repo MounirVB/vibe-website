@@ -883,61 +883,38 @@
      door scripts/seo/lib/sjabloon.mjs): provincie, gemeente, bedrijventerrein,
      netbeheer, kennisartikel, kennisbank en nieuws. De commerciele pagina's
      dragen het attribuut niet en zien hier niets van. Alles hieronder is
-     verbetering bovenop werkende HTML: zonder dit script verstuurt het
-     adresblok gewoon `van` en `adres` naar /aanvraag. */
+     verbetering bovenop werkende HTML: zonder dit script werkt alles nog. */
   var sjabloon = document.body && document.body.getAttribute('data-sjabloon');
   if (sjabloon) {
     var hoofd = document.querySelector('main');
-    /* De primaire knop van de pagina, zoals scripts/seo/integreer-conversie.mjs
-       hem heeft aangesloten: die draagt rapportagetype, type en herkomst. */
-    var primair = hoofd && (hoofd.querySelector('a.ve-btn--primair[data-conversie][href^="/aanvraag"]')
-      || hoofd.querySelector('a.ve-btn--primair[href^="/aanvraag"]'));
 
-    /* 1. Adresblok: dezelfde parameters als de knop, plus het adres. */
-    document.addEventListener('submit', function (e) {
-      var f = e.target;
-      if (!f || !f.matches || !f.matches('form.ve-adres')) return;
-      if (primair) {
-        try {
-          var q = new URL(primair.getAttribute('href'), location.href).searchParams;
-          q.forEach(function (v, k) {
-            if (k === 'adres' || f.querySelector('input[name="' + k + '"]')) return;
-            var h = document.createElement('input');
-            h.type = 'hidden'; h.name = k; h.value = v;
-            f.appendChild(h);
-          });
-        } catch (er) { /* dan alleen van + adres */ }
-      }
-      duw('vibe_adresblok', { formulier: f.getAttribute('data-adresblok') || 'onbenoemd', sjabloon: sjabloon });
-    }, true);
-
-    /* 2. Compacte vaste knop op mobiel. Verschijnt pas als de knop in de
-       paginakop uit beeld is, en verdwijnt zodra er een ander
-       conversieblok (kiezer, slotband, adresblok) of de footer in beeld
-       komt — hij dekt dus nooit een eigen knop af. De body krijgt
-       onderaan ruimte zodat ook de laatste regel tekst vrij blijft. */
-    if (primair && 'IntersectionObserver' in window && window.matchMedia) {
+    /* 2. Compacte vaste knop op mobiel, NAAR DE PROBLEEMKIEZER: de kiezer is
+       het conversiepunt van deze pagina's. De knop draagt de kop van de
+       kiezer zelf als label (geen nieuwe tekst), verschijnt pas als de
+       paginakop uit beeld is en verdwijnt zodra de kiezer, de slotband of de
+       footer in beeld komt — hij dekt dus nooit een eigen knop af. */
+    var kiezer = document.querySelector('[data-kiezer]');
+    var kiezerKop = kiezer && kiezer.querySelector('h2');
+    var kop = hoofd && hoofd.querySelector(':scope > section');
+    if (kiezer && kiezer.id && kiezerKop && kop && 'IntersectionObserver' in window && window.matchMedia) {
       var mq = window.matchMedia('(max-width: 759px)');
       var balk = document.createElement('div');
       balk.className = 've-plakcta';
-      balk.setAttribute('role', 'region');
-      balk.setAttribute('aria-label', 'Aanvraag');
       balk.hidden = true;
-      var kopie = primair.cloneNode(true);
-      kopie.classList.remove('ve-btn--lg');
-      kopie.removeAttribute('id');
-      kopie.setAttribute('data-plakcta', '');
-      balk.appendChild(kopie);
+      var knop = document.createElement('a');
+      knop.className = 've-btn ve-btn--primair';
+      knop.href = '#' + kiezer.id;
+      knop.setAttribute('data-plakcta', '');
+      knop.textContent = (kiezerKop.textContent || '').replace(/\s+/g, ' ').trim();
+      balk.appendChild(knop);
       document.body.appendChild(balk);
       var zichtbaar = {};
-      var bekeken = [primair].concat(Array.prototype.slice.call(
-        document.querySelectorAll('[data-kiezer], .ve-slot--dark, form.ve-adres, footer, .ve-footer, [data-formulier], form[action="/aanvraag"]:not(.ve-adres)')));
+      var bekeken = [kop].concat(Array.prototype.slice.call(
+        document.querySelectorAll('[data-kiezer], .ve-slot--dark, footer, .ve-footer')));
       var io = new IntersectionObserver(function (items) {
         items.forEach(function (it) { zichtbaar[bekeken.indexOf(it.target)] = it.isIntersecting; });
         var ietsInBeeld = Object.keys(zichtbaar).some(function (k) { return zichtbaar[k]; });
-        /* Pas tonen nadat de bezoeker voorbij de paginakop is gescrold. */
-        var voorbij = primair.getBoundingClientRect().bottom < 0;
-        var toon = mq.matches && voorbij && !ietsInBeeld;
+        var toon = mq.matches && !ietsInBeeld;
         if (balk.hidden === toon) {
           balk.hidden = !toon;
           document.body.classList.toggle('ve-heeft-plakcta', toon);
@@ -945,6 +922,20 @@
       });
       bekeken.forEach(function (n) { io.observe(n); });
     }
+
+    /* Een link naar een ingeklapte uitlegsectie (inhoudsopgave, anker in de
+       URL) klapt die sectie eerst open. */
+    var openDoel = function (id) {
+      var doel = id && document.getElementById(id);
+      var d = doel && doel.querySelector('details.ve-uitleg');
+      if (d && !d.open) d.open = true;
+    };
+    openDoel(decodeURIComponent(location.hash.slice(1)));
+    window.addEventListener('hashchange', function () { openDoel(decodeURIComponent(location.hash.slice(1))); });
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (a) openDoel(a.getAttribute('href').slice(1));
+    }, true);
 
     /* 3. Inhoudsopgave: de sectie die nu in beeld is, krijgt aria-current. */
     var inhoud = document.querySelector('nav.ve-inhoud');

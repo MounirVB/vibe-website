@@ -74,16 +74,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Foostzaan%2Fskoon&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Oostzaan&amp;bedrijventerrein=SKOON&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Oostzaan&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Foostzaan%2Fskoon&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="bedrijventerreinen/oostzaan/skoon">
-        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op Skoon.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
@@ -274,98 +264,114 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="de-economie-om-skoon-heen">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="de-economie-om-skoon-heen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">De economie om Skoon heen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Skoon ligt in Oostzaan, een gemeente met 1.420 vestigingen volgens het CBS-vestigingenregister. Dat getal zegt niets over dit terrein in het bijzonder, maar wel over de markt eromheen: wie hier een energieplan maakt, doet dat in een gemeente van die omvang.</p><p>De grootste bedrijfstakken in Oostzaan zijn specialistische zakelijke diensten met 22,5 procent van de vestigingen; bouwnijverheid met 14,4 procent van de vestigingen — en dat is 1,37 keer het landelijke aandeel; handel met 12,3 procent van de vestigingen. Welke takken ergens overheersen, bepaalt het elektriciteitsprofiel sterker dan het aantal bedrijven: een gemeente met veel handel en logistiek draagt laadvraag en koeling, een gemeente met veel industrie draagt procesvermogen, en een gemeente met veel zakelijke diensten draagt vooral gebouwgebonden verbruik met een dak erboven.</p><p>Het hele gemeentegebied valt onder één netbeheerder: Liander N.V. Welke netbeheerder het gebied bedient, bepaalt bij wie een aanvraag voor een nieuwe of zwaardere aansluiting thuishoort, en welke flexibiliteitsregelingen daar gelden. Wat die netbeheerder op dit moment aankan, staat niet op deze pagina: dat is zijn eigen informatie en herpublicatie ervan op een openbare pagina is niet toegestaan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,Value&amp;$top=1000&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-10) &middot; <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&amp;$top=1000&amp;$skip=0&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-12) &middot; <a class="ve-link" href="https://public.geodata.mijnaansluiting.nl/geoserver/mijnaansluiting_open/wfs?service=wfs&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mijnaansluiting_open:netbeheergebieden_elektriciteit&amp;outputFormat=application/json&amp;srsName=EPSG:4326" rel="nofollow noopener" target="_blank">Stichting Mijnaansluiting.nl — WFS mijnaansluiting_open:netbeheergebieden_elektriciteit</a> (2026-10-10)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="dit-terrein-is-vol">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="dit-terrein-is-vol">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Dit terrein is vol</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>IBIS merkt Skoon aan als vol: er is geen uitgeefbare grond meer. Voor een zittend bedrijf is dat geen slecht nieuws maar een randvoorwaarde. Groeien betekent hier intensiveren in plaats van uitbreiden, en dat verschuift de vraag van vierkante meters naar kilowatts.</p><p>Een vol terrein is ook de plek waar een collectieve oplossing het meest oplevert: de bedrijven staan dicht op elkaar, de aansluitingen liggen er al, en de pieken van buren vallen zelden op hetzelfde kwartier. Wat daarvan bij u haalbaar is, hangt af van uw profiel en van wat uw aansluiting aankan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-gemeten-stand-van-skoon-betekent">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-gemeten-stand-van-skoon-betekent">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de gemeten stand van Skoon betekent</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>De voorraad is jong (mediaan bouwjaar 2016): dakconstructie en isolatie zijn hier zelden de beperking, en de vraag verschuift naar wat de aansluiting nog overlaat.</p><p>Het register merkt dit terrein aan als vol: groei kan hier niet in oppervlak, dus zij moet uit de bestaande aansluiting komen.</p><p>Bijna het hele gemeten dak is plat (98,9 procent) bij een mediane hoogte van 7,5 m: vlak dak op werkhoogte, waar opbouw en onderhoudspaden de beperking vormen en niet de vorm.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-3-toelaat">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-milieucategorie-3-toelaat">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 3 toelaat</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het hoogste toegelaten milieuregime op Skoon is categorie 3, en er geldt een milieuzonering. Die categorie zegt wat voor bedrijvigheid hier mag staan, en dat is voor een energieplan een betere voorspeller dan het aantal vierkante meters.</p><p>Een categorie 3 of 4 is het werkterrein van productie, groothandel en logistiek. Daar zit het vermogen in machines, koeling en steeds vaker in laden — drie profielen die op verschillende momenten piekken en zich daarom goed laten combineren.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="er-is-al-parkmanagement">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="er-is-al-parkmanagement">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Er is al parkmanagement</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Skoon bestaat volgens IBIS een vorm van parkmanagement; het terreinbeheer staat op naam van Oostzaan. Dat is zeldzamer dan het lijkt: 840 van de 3.646 terreinen in het register dragen deze aanmerking.</p><p>Voor een collectief energieproject is dat de ontbrekende schakel die op de meeste terreinen juist ontbreekt. Een gedeelde batterij, een gezamenlijk laadplein of een energiehub vraagt een partij die kan contracteren, factureren en aanspreekbaar is. Waar die er al is, begint het gesprek niet bij de oprichting van een vereniging maar bij de techniek.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Ontsluiting, en waarom die de laadvraag bepaalt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Volgens IBIS geldt voor Skoon: het terrein ligt direct aan een autosnelweg, en wat het water betreft: water zonder voorziening.</p><p>Die ligging bepaalt wat er aan voertuigen staat, en daarmee wat er geladen moet worden. Een terrein aan een snelweg trekt distributie en dus zware voertuigen met een korte standtijd; een terrein aan het onderliggende wegennet draagt vaker bestelwagens die een nacht staan. Dat verschil is het verschil tussen snelladen op vermogen en langzaam laden op spreiding — en dus tussen een zware aansluiting en een slimme laadregeling.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-skoon-aanwijzen">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-registergegevens-over-skoon-aanwijzen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Skoon aanwijzen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <ul><li><strong>Er is al een organisatievorm op dit terrein om een collectief project aan te hangen.</strong> Dit volgt uit het veld parkmanagement in het register. Verder lezen: <a href="/energy-hubs">Energy hubs en collectieve oplossingen</a>, <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>, <a href="/kennis/energiehandel-en-flexibiliteit">Flexibiliteit en energiehandel</a>.</li><li><strong>Het terrein is vol: groei kan niet in oppervlak en moet dus in gebruik en vermogen.</strong> Dit volgt uit het veld vol in het register. Verder lezen: <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>, <a href="/kennis/peak-shaving">Peak shaving</a>, <a href="/systeem-energieopslag">Batterij en energieopslag</a>.</li></ul>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-het-register-niet-zegt">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-het-register-niet-zegt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat het register niet zegt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Voor Skoon draagt IBIS geen waarde voor het startjaar van de uitgifte. Dat staat hier omdat een ontbrekend gegeven iets anders is dan een nul: wij vullen het niet in.</p>
       </div>
+      </details>
     </div>
   </section>
 

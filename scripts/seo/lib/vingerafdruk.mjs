@@ -100,7 +100,7 @@ export const PLAATSHOUDER = '@@GEWIJZIGD@@';
      - de zichtbare tekst van <main>, in volgorde
      - elke link (href) en elk beeld (src + alt) in <main>, in volgorde
    NIET: klassen, stijlen, wrappers, data-attributen, en de sitebrede
-   conversie-UI tussen vaste markers (de probleemkiezer en het adresblok). Die
+   conversie-UI tussen vaste markers (de probleemkiezer, de inhoudsopgave). Die
    UI staat op elke pagina met dezelfde woorden, wordt na de generator
    geplaatst en is geen inhoud van de pagina; poort 11 telt haar om dezelfde
    reden niet mee.

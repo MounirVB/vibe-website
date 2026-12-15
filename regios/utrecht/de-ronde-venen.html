@@ -78,16 +78,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=regios%2Futrecht%2Fde-ronde-venen&amp;p=gebiedsadvies&amp;type=gebied&amp;gebied=De%20Ronde%20Venen&amp;intentie=zakelijke%20energie-infrastructuur%20in%20De%20Ronde%20Venen&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=gebiedsrapportage" data-conversie="gebiedsrapportage" data-cta-origineel="/energieadvies?van=regios%2Futrecht%2Fde-ronde-venen&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de gebiedsrapportage aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
         <a class="ve-btn ve-btn--ghost ve-btn--lg" href="#profiel">Bekijk de cijfers</a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="regios/utrecht/de-ronde-venen">
-        <label class="ve-adres__l" for="adres-opening">Wat kan er op uw bedrijfslocatie in De Ronde Venen? Analyseer uw adres.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
@@ -210,14 +200,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="waar-knelt-het-hier-het-eerst">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In De Ronde Venen zitten <strong>195 vestigingen</strong> in verhuur en handel van onroerend goed, 1,39 keer het landelijke aandeel. Bij verhuurd vastgoed zit de aansluiting bij de eigenaar en de energierekening bij de huurder. Wie investeert en wie de opbrengst krijgt, is hier de eerste vraag en niet de techniek.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/gebiedsontwikkeling">Gebiedsontwikkeling</a> en <a class="ve-link" href="/sectoren/bedrijventerreinen">Bedrijventerreinen</a> en op <a class="ve-link" href="/toepassingen/meerdere-locaties">Meerdere locaties</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
@@ -248,18 +240,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in De Ronde Venen?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In De Ronde Venen staan <strong>35.129 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in De Ronde Venen dateren <strong>2.181</strong> uit de klasse tot 1945 en <strong>5.316</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In De Ronde Venen staat <strong>51.654 kWp</strong> aan zonvermogen in 10.547 installaties. In dit cijfer zit ook vermogen dat op een VELD staat en niet op een dak; de bron levert die splitsing voor De Ronde Venen niet. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
@@ -286,14 +280,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-de-ronde-venen">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-de-ronde-venen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in De Ronde Venen?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen De Ronde Venen daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

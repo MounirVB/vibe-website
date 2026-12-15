@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { url, href } from './lib/paden.mjs';
 import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, aanvraagformulier, esc, bronregel, ic,
          mediaBlok, projectband, statement, beeldband, canvasband,
-         railsectie, kaartrij12, specblok, feitenstrook, artikelrij, uitspraakband, noot, artikelkop, adresblok } from './lib/sjabloon.mjs';
+         railsectie, kaartrij12, specblok, feitenstrook, artikelrij, uitspraakband, noot, artikelkop } from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor, projectFiltersVoor } from './lib/beeld.mjs';
 import { artikel, dienst, faq as faqLd } from './lib/schema.mjs';
 import { naamVan } from './lib/links.mjs';
@@ -490,10 +490,6 @@ export function bouwNationaal({ register, motor, schrijf, reg }) {
             }),
             bijschrift: beeld.alt,
             breedte: '56rem',
-            adres: adresblok({
-              route,
-              label: 'Ontdek wat dit betekent voor uw bedrijfslocatie.',
-            }),
           })
         : opening({
         kruimels,

@@ -47,7 +47,7 @@
    ========================================================================== */
 import {
   pagina, opening, directAntwoord, tekstsectie, faqSectie, verwant, conversie,
-  esc, bronregel, ic, adresblok,
+  esc, bronregel, ic,
 } from './lib/sjabloon.mjs';
 import { href, url } from './lib/paden.mjs';
 import { dienst, faq as faqLd } from './lib/schema.mjs';
@@ -327,9 +327,6 @@ export function bouwKandidaten({ motor, schrijf, reg }) {
           acties: cv
             ? [`<a class="ve-btn ve-btn--primair ve-btn--lg" href="${cv.ctaUrl}">${esc(cv.ctaTekst)}${ic('pijl')}</a>`]
             : [],
-          adres: /^(netbeheerders|transportvormen)\//.test(route)
-            ? adresblok({ route, label: 'Wat betekent dit voor uw aansluiting? Analyseer uw bedrijfslocatie.' })
-            : null,
         }),
         samenvatting && (samenvatting.alineas || []).length
           ? directAntwoord({

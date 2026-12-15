@@ -74,16 +74,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Fbreda%2Fkrogten-zuid&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Breda&amp;bedrijventerrein=KROGTEN%20ZUID&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Breda&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Fbreda%2Fkrogten-zuid&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="bedrijventerreinen/breda/krogten-zuid">
-        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op Krogten Zuid.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
@@ -257,123 +247,143 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="de-economie-om-krogten-zuid-heen">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="de-economie-om-krogten-zuid-heen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">De economie om Krogten Zuid heen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Krogten Zuid ligt in Breda, een gemeente met 30.280 vestigingen volgens het CBS-vestigingenregister. Dat getal zegt niets over dit terrein in het bijzonder, maar wel over de markt eromheen: wie hier een energieplan maakt, doet dat in een gemeente van die omvang.</p><p>De grootste bedrijfstakken in Breda zijn specialistische zakelijke diensten met 25,5 procent van de vestigingen — en dat is 1,22 keer het landelijke aandeel; handel met 13,3 procent van de vestigingen; gezondheids- en welzijnszorg met 11,6 procent van de vestigingen. Welke takken ergens overheersen, bepaalt het elektriciteitsprofiel sterker dan het aantal bedrijven: een gemeente met veel handel en logistiek draagt laadvraag en koeling, een gemeente met veel industrie draagt procesvermogen, en een gemeente met veel zakelijke diensten draagt vooral gebouwgebonden verbruik met een dak erboven.</p><p>Het hele gemeentegebied valt onder één netbeheerder: Enexis Netbeheer B.V.. Welke netbeheerder het gebied bedient, bepaalt bij wie een aanvraag voor een nieuwe of zwaardere aansluiting thuishoort, en welke flexibiliteitsregelingen daar gelden. Wat die netbeheerder op dit moment aankan, staat niet op deze pagina: dat is zijn eigen informatie en herpublicatie ervan op een openbare pagina is niet toegestaan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,Value&amp;$top=1000&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-10) &middot; <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&amp;$top=1000&amp;$skip=0&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-12) &middot; <a class="ve-link" href="https://public.geodata.mijnaansluiting.nl/geoserver/mijnaansluiting_open/wfs?service=wfs&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mijnaansluiting_open:netbeheergebieden_elektriciteit&amp;outputFormat=application/json&amp;srsName=EPSG:4326" rel="nofollow noopener" target="_blank">Stichting Mijnaansluiting.nl — WFS mijnaansluiting_open:netbeheergebieden_elektriciteit</a> (2026-10-10)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-vorm-betekent-voor-een-gezamenlijke-voorz">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-vorm-betekent-voor-een-gezamenlijke-voorz">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de vorm betekent voor een gezamenlijke voorziening</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Krogten Zuid is langgerekt: de omtrek is groot ten opzichte van het oppervlak (compactheid 0,1622; het middelste kwart van de Nederlandse terreinen zit tussen 0,3785 en 0,64). Voor een gezamenlijke energievoorziening telt dat: de afstand tussen de verste twee aansluitingen bepaalt de kabellengte van een onderling net, en bij een lint loopt die snel op. Een opstelling per cluster is dan vaak goedkoper dan één centrale.</p><p>Dit volgt uit de ingetekende terreingrens. Wat het voor úw aansluiting betekent, hangt af van de plek van uw pand op het terrein; dat staat in de gebiedsrapportage.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de bebouwing betekent voor een energieplan</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Krogten Zuid ligt samen 35,7 ha dakvlak. Dat is de belangrijkste onbenutte vierkante meter van een bedrijventerrein: hij draagt geen huur, kost geen grond en is in bezit van de bedrijven die er al zitten. Wat er aan zonvermogen op past en wat de dakconstructie toelaat, is per pand een eigen vraag.</p><p>114 van de 195 panden zijn gebouwd vóór 1992, het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit. Bij een hal uit die tijd zijn twee dingen vaker een vraag dan bij nieuwbouw: of het dak het gewicht van panelen draagt, en of de warmtevraag niet eerst met isolatie omlaag moet voordat een warmtepomp iets oplevert.</p><p>Dit volgt uit de BAG-panden binnen de terreingrens. Wat het voor úw pand betekent, hangt af van uw dak, uw aansluiting en uw verbruik; dat staat in de rapportage.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="dit-terrein-is-vol">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="dit-terrein-is-vol">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Dit terrein is vol</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>IBIS merkt Krogten Zuid aan als vol: er is geen uitgeefbare grond meer. Voor een zittend bedrijf is dat geen slecht nieuws maar een randvoorwaarde. Groeien betekent hier intensiveren in plaats van uitbreiden, en dat verschuift de vraag van vierkante meters naar kilowatts.</p><p>Een vol terrein is ook de plek waar een collectieve oplossing het meest oplevert: de bedrijven staan dicht op elkaar, de aansluitingen liggen er al, en de pieken van buren vallen zelden op hetzelfde kwartier. Wat daarvan bij u haalbaar is, hangt af van uw profiel en van wat uw aansluiting aankan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-gemeten-stand-van-krogten-zuid-betekent">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-gemeten-stand-van-krogten-zuid-betekent">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de gemeten stand van Krogten Zuid betekent</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Eén pand van 42.769 m² draagt 12,0 procent van het bebouwde oppervlak: het energieprofiel van dit terrein hangt grotendeels aan die ene partij, wat een collectief plan eenvoudiger maakt en tegelijk kwetsbaarder.</p><p>De grens is langgerekt (compactheid 0,16 over 8.671 m omtrek): de afstand tussen de uiteinden is hier de kostenpost van een gedeelde oplossing, niet het vermogen.</p><p>Het register merkt dit terrein aan als vol: groei kan hier niet in oppervlak, dus zij moet uit de bestaande aansluiting komen.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="er-ligt-een-herstructureringsopgave">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="er-ligt-een-herstructureringsopgave">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Er ligt een herstructureringsopgave</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>IBIS merkt Krogten Zuid aan als verouderd, met oorzaakcode C. Wat die aanmerking betekent, bepaalt de provincie die het register bijhoudt; het is een planologisch oordeel over het terrein en geen oordeel over de bedrijven erop.</p><p>Er staan hectares in een herstructureringsvorm: revitalisering 9,0 ha, op 19,0 ha bruto verouderd terrein. Dat is voor een energieplan het belangrijkste gegeven op deze pagina, en de reden is prozaïsch: bij een herstructurering gaat de grond open. Kabels, laadinfrastructuur en een collectieve aansluiting zijn op dat moment een fractie van de kosten die zij later vragen. Een moment dat zich per terrein eens in de decennia voordoet.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-5-toelaat">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-milieucategorie-5-toelaat">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 5 toelaat</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het hoogste toegelaten milieuregime op Krogten Zuid is categorie 5, en er geldt een milieuzonering. Die categorie zegt wat voor bedrijvigheid hier mag staan, en dat is voor een energieplan een betere voorspeller dan het aantal vierkante meters.</p><p>Een categorie vanaf 5 laat zware industrie toe. Dat betekent processen met een hoog en vaak constant vermogen, en daar is de aansluiting zelden het probleem maar de piek wel. Procesverschuiving en opslag leveren op zo'n terrein meer op dan extra opwek.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="er-is-al-parkmanagement">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="er-is-al-parkmanagement">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Er is al parkmanagement</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Krogten Zuid bestaat volgens IBIS een vorm van parkmanagement; het terreinbeheer staat op naam van Breda. Dat is zeldzamer dan het lijkt: 840 van de 3.646 terreinen in het register dragen deze aanmerking.</p><p>Voor een collectief energieproject is dat de ontbrekende schakel die op de meeste terreinen juist ontbreekt. Een gedeelde batterij, een gezamenlijk laadplein of een energiehub vraagt een partij die kan contracteren, factureren en aanspreekbaar is. Waar die er al is, begint het gesprek niet bij de oprichting van een vereniging maar bij de techniek.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Ontsluiting, en waarom die de laadvraag bepaalt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Volgens IBIS geldt voor Krogten Zuid: het terrein ligt aan een provinciale weg, en wat het water betreft: een eigen kade of laad- en losvoorziening aan het water. Het register noemt parkeervoorzieningen op het terrein zelf.</p><p>Die ligging bepaalt wat er aan voertuigen staat, en daarmee wat er geladen moet worden. Een terrein aan een snelweg trekt distributie en dus zware voertuigen met een korte standtijd; een terrein aan het onderliggende wegennet draagt vaker bestelwagens die een nacht staan. Dat verschil is het verschil tussen snelladen op vermogen en langzaam laden op spreiding — en dus tussen een zware aansluiting en een slimme laadregeling.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-krogten-zuid-aanwij">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-registergegevens-over-krogten-zuid-aanwij">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Krogten Zuid aanwijzen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <ul><li><strong>Er is al een organisatievorm op dit terrein om een collectief project aan te hangen.</strong> Dit volgt uit het veld parkmanagement in het register. Verder lezen: <a href="/energy-hubs">Energy hubs en collectieve oplossingen</a>, <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>, <a href="/kennis/energiehandel-en-flexibiliteit">Flexibiliteit en energiehandel</a>.</li><li><strong>Er liggen hectares in een herstructureringsvorm: een moment waarop infrastructuur toch opengaat.</strong> Dit volgt uit het veld ha_revitalisering in het register. Verder lezen: <a href="/energy-hubs">Energy hubs en collectieve oplossingen</a>, <a href="/kennis/transportvermogen-versus-aansluitwaarde">De grenzen van uw aansluiting</a>, <a href="/laadplein">Laadplein op eigen terrein</a>.</li><li><strong>Het terrein is in IBIS als verouderd aangemerkt, met een oorzaakcode erbij.</strong> Dit volgt uit het veld verouderd, oorzaak_veroudering in het register. Verder lezen: <a href="/energy-hubs">Energy hubs en collectieve oplossingen</a>, <a href="/systeem-zonnepanelen">Zonnepanelen</a>, <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>.</li><li><strong>Het terrein is vol: groei kan niet in oppervlak en moet dus in gebruik en vermogen.</strong> Dit volgt uit het veld vol in het register. Verder lezen: <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>, <a href="/kennis/peak-shaving">Peak shaving</a>, <a href="/systeem-energieopslag">Batterij en energieopslag</a>.</li></ul>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 

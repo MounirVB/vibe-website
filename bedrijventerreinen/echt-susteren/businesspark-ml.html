@@ -74,16 +74,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Fecht-susteren%2Fbusinesspark-ml&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Echt-Susteren&amp;bedrijventerrein=Businesspark%20ML&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Echt-Susteren&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Fecht-susteren%2Fbusinesspark-ml&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="bedrijventerreinen/echt-susteren/businesspark-ml">
-        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op Businesspark ML.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
@@ -275,110 +265,128 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="de-economie-om-businesspark-ml-heen">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="de-economie-om-businesspark-ml-heen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">De economie om Businesspark ML heen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Businesspark ML ligt in Echt-Susteren, een gemeente met 3.990 vestigingen volgens het CBS-vestigingenregister. Dat getal zegt niets over dit terrein in het bijzonder, maar wel over de markt eromheen: wie hier een energieplan maakt, doet dat in een gemeente van die omvang.</p><p>De grootste bedrijfstakken in Echt-Susteren zijn handel met 17,2 procent van de vestigingen — en dat is 1,33 keer het landelijke aandeel; specialistische zakelijke diensten met 15,7 procent van de vestigingen; gezondheids- en welzijnszorg met 12 procent van de vestigingen. Welke takken ergens overheersen, bepaalt het elektriciteitsprofiel sterker dan het aantal bedrijven: een gemeente met veel handel en logistiek draagt laadvraag en koeling, een gemeente met veel industrie draagt procesvermogen, en een gemeente met veel zakelijke diensten draagt vooral gebouwgebonden verbruik met een dak erboven.</p><p>Het hele gemeentegebied valt onder één netbeheerder: Enexis Netbeheer B.V.. Welke netbeheerder het gebied bedient, bepaalt bij wie een aanvraag voor een nieuwe of zwaardere aansluiting thuishoort, en welke flexibiliteitsregelingen daar gelden. Wat die netbeheerder op dit moment aankan, staat niet op deze pagina: dat is zijn eigen informatie en herpublicatie ervan op een openbare pagina is niet toegestaan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,Value&amp;$top=1000&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-10) &middot; <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&amp;$top=1000&amp;$skip=0&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-12) &middot; <a class="ve-link" href="https://public.geodata.mijnaansluiting.nl/geoserver/mijnaansluiting_open/wfs?service=wfs&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mijnaansluiting_open:netbeheergebieden_elektriciteit&amp;outputFormat=application/json&amp;srsName=EPSG:4326" rel="nofollow noopener" target="_blank">Stichting Mijnaansluiting.nl — WFS mijnaansluiting_open:netbeheergebieden_elektriciteit</a> (2026-10-10)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de bebouwing betekent voor een energieplan</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Businesspark ML ligt samen 20,5 ha dakvlak. Dat is de belangrijkste onbenutte vierkante meter van een bedrijventerrein: hij draagt geen huur, kost geen grond en is in bezit van de bedrijven die er al zitten. Wat er aan zonvermogen op past en wat de dakconstructie toelaat, is per pand een eigen vraag.</p><p>Dit volgt uit de BAG-panden binnen de terreingrens. Wat het voor úw pand betekent, hangt af van uw dak, uw aansluiting en uw verbruik; dat staat in de rapportage.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="er-is-nog-uitgeefbare-grond">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="er-is-nog-uitgeefbare-grond">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Er is nog uitgeefbare grond</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Businesspark ML is volgens IBIS nog 1,5 ha uitgeefbaar, 4 procent van het netto terrein. Dat maakt dit terrein een plek waar een nieuwbouw of een uitbreiding nog fysiek past — en dan is de vraag niet of er grond is, maar of er vermogen is.</p><p>Een nieuwe vestiging vraagt een nieuwe aansluiting of een verzwaring van een bestaande, en dat is precies het punt waarop een plan in Nederland stilvalt. Wat er in Echt-Susteren aan transportcapaciteit beschikbaar is, staat niet op deze pagina: dat is informatie van de netbeheerder en die mag hier niet herpubliceerd worden. Wat wij wel kunnen doen, is uw eigen situatie doorrekenen — wat uw proces vraagt, wat een batterij aan piek wegneemt en welke opstelling binnen een beschikbare aansluitwaarde past.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-gemeten-stand-van-businesspark-ml-beteken">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-gemeten-stand-van-businesspark-ml-beteken">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de gemeten stand van Businesspark ML betekent</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het mediane pand meet hier 2.631 m² grondvlak: grootschalig vastgoed met zware aansluitingen per pand, waar niet het dakoppervlak maar de dakconstructie de bepalende vraag is.</p><p>33,3 procent van de gemeten gebruiksdoelen is kantoor: een dagprofiel met een koellast in de zomer, en dat valt samen met wat een eigen dak op dat moment opwekt.</p><p>De voorraad is jong (mediaan bouwjaar 2022): dakconstructie en isolatie zijn hier zelden de beperking, en de vraag verschuift naar wat de aansluiting nog overlaat.</p><p>Er is nog 1,5 ha uitgeefbaar: elke vestiging die daar bij komt vraagt een eigen aansluiting, en dat is het moment waarop de capaciteitsvraag ontstaat.</p><p>Bijna het hele gemeten dak is plat (100,0 procent) bij een mediane hoogte van 10,7 m: vlak dak op werkhoogte, waar opbouw en onderhoudspaden de beperking vormen en niet de vorm.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-4-toelaat">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-milieucategorie-4-toelaat">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 4 toelaat</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het hoogste toegelaten milieuregime op Businesspark ML is categorie 4. Die categorie zegt wat voor bedrijvigheid hier mag staan, en dat is voor een energieplan een betere voorspeller dan het aantal vierkante meters.</p><p>Een categorie 3 of 4 is het werkterrein van productie, groothandel en logistiek. Daar zit het vermogen in machines, koeling en steeds vaker in laden — drie profielen die op verschillende momenten piekken en zich daarom goed laten combineren.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="geen-parkmanagement-wat-dat-betekent-voor-een-co">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="geen-parkmanagement-wat-dat-betekent-voor-een-co">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Geen parkmanagement — wat dat betekent voor een collectief plan</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het register noemt voor Businesspark ML geen parkmanagement. Dat sluit een collectieve oplossing niet uit, maar het verandert de volgorde: er is dan geen partij die namens het terrein kan contracteren, en dat is bij een gedeelde aansluiting of een gezamenlijke batterij de eerste vraag die een netbeheerder stelt.</p><p>De praktische route is dan per bedrijf beginnen en de techniek zo kiezen dat zij later te koppelen is. Een batterij achter uw eigen aansluiting levert ook alleen al rendement; dat zij over een paar jaar in een collectief past, is winst en geen voorwaarde.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Ontsluiting, en waarom die de laadvraag bepaalt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Volgens IBIS geldt voor Businesspark ML: het terrein ligt direct aan een autosnelweg, er is spoor in de omgeving zonder eigen aansluiting, en wat het water betreft: water zonder voorziening. Het register noemt parkeervoorzieningen op het terrein zelf.</p><p>Die ligging bepaalt wat er aan voertuigen staat, en daarmee wat er geladen moet worden. Een terrein aan een snelweg trekt distributie en dus zware voertuigen met een korte standtijd; een terrein aan het onderliggende wegennet draagt vaker bestelwagens die een nacht staan. Dat verschil is het verschil tussen snelladen op vermogen en langzaam laden op spreiding — en dus tussen een zware aansluiting en een slimme laadregeling.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-businesspark-ml-aan">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-registergegevens-over-businesspark-ml-aan">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Businesspark ML aanwijzen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <ul><li><strong>Er is terstond uitgeefbaar oppervlak: nieuwbouw waarbij een energieconcept vooraf kan worden meegenomen.</strong> Dit volgt uit het veld ha_uitgeefbaar in het register. Verder lezen: <a href="/systeem-zonnepanelen">Zonnepanelen</a>, <a href="/systeem-energieopslag">Batterij en energieopslag</a>, <a href="/laadplein">Laadplein op eigen terrein</a>, <a href="/kennis/transportvermogen-versus-aansluitwaarde">De grenzen van uw aansluiting</a>.</li></ul>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-het-register-niet-zegt">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-het-register-niet-zegt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat het register niet zegt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Voor Businesspark ML draagt IBIS geen waarde voor of het terrein vol is. Dat staat hier omdat een ontbrekend gegeven iets anders is dan een nul: wij vullen het niet in.</p>
       </div>
+      </details>
     </div>
   </section>
 

@@ -146,8 +146,8 @@ export function telInterneLinks(html, toegestaan) {
 
 export function tekstVanMain(html) {
   const m = (String(html).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || ['', ''])[1]
-    /* Dezelfde UI-blokken die poort 11 overslaat (audit.mjs): de kiezer, het
-       adresblok en de inhoudsopgave. Meegeteld zou de inhoudsopgave — die
+    /* Dezelfde UI-blokken die poort 11 overslaat (audit.mjs): de kiezer, de
+       conversie-UI en de inhoudsopgave. Meegeteld zou de inhoudsopgave — die
        alleen de h2's herhaalt — de overlap kunstmatig verdunnen en zo
        terreinen vrijgeven die de tekst zelf niet rechtvaardigt. */
     .replace(/<!-- (probleemkiezer|conversie-ui|paginanavigatie):begin -->[\s\S]*?<!-- \1:eind -->/g, ' ');

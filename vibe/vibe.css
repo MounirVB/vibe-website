@@ -1565,13 +1565,12 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
 [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-display{max-width:46rem !important;text-wrap:balance}
 [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-lead{max-width:44rem}
 [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-lead + [data-bron]{margin-top:.6rem !important}
-/* De kop als kolom: het heldbeeld schuift visueel ACHTER de knoppen en het
-   adresblok (de HTML-volgorde blijft gelijk), en het beeld wordt een smalle
+/* De kop als kolom: het heldbeeld schuift visueel ACHTER de knoppen
+   (de HTML-volgorde blijft gelijk), en het beeld wordt een smalle
    band in plaats van een halve schermhoogte. */
 [data-sjabloon] main > .ve-sec--flush-t:first-child > .ve-wrap{display:flex;flex-direction:column;align-items:stretch}
 [data-sjabloon] main > .ve-sec--flush-t:first-child > .ve-wrap > .ve-media{order:10;aspect-ratio:21/6;margin-top:1.75rem !important}
 [data-sjabloon] main > .ve-sec--flush-t:first-child > .ve-wrap > .ve-media img{width:100%;height:100%;object-fit:cover}
-[data-sjabloon] main > .ve-sec--flush-t:first-child > .ve-wrap > .ve-adres{align-self:flex-start;width:100%}
 @media (max-width:759px){
   [data-sjabloon] main > .ve-sec--flush-t:first-child > .ve-wrap > .ve-media{aspect-ratio:16/7;margin-top:1.25rem !important}
   [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-row{gap:.5rem}
@@ -1583,16 +1582,6 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
 [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-feiten{grid-template-columns:repeat(3,auto);justify-content:start;margin-top:1.25rem !important}
 [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-feit__w{font-size:15px;margin-top:.15rem}
 [data-sjabloon] main > .ve-sec--flush-t:first-child .ve-feit__l{font-size:13px}
-
-/* ---- adresblok: de directe ingang naar de bestaande aanvraag ---- */
-.ve-adres{margin-top:1.25rem;max-width:40rem;padding:1rem;border:1px solid var(--ve-line);border-radius:var(--ve-r-card);background:var(--ve-surface-sunken)}
-.ve-adres__l{display:block;font-size:14px;line-height:20px;font-weight:var(--ve-w-med);color:var(--ve-text)}
-.ve-adres__rij{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
-.ve-adres__in{flex:1 1 14rem;min-width:0;min-height:48px;padding:0 .9rem;font:inherit;font-size:16px;color:var(--ve-text);background:var(--ve-surface);border:1px solid var(--ve-slate-300);border-radius:var(--ve-r-chip)}
-.ve-adres__in::placeholder{color:var(--ve-text-muted)}
-.ve-adres__in:focus-visible{outline:2px solid var(--ve-action-ink);outline-offset:1px;border-color:var(--ve-action-ink)}
-.ve-adres__knop{min-height:48px;flex:0 0 auto}
-@media (max-width:479px){.ve-adres__knop{flex:1 1 100%;justify-content:center}}
 
 /* ---- inhoudsopgave: een strook die onder de header meeplakt ---- */
 .ve-inhoud{position:sticky;top:var(--ve-header-h,64px);z-index:5;background:color-mix(in srgb,var(--ve-surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-block:1px solid var(--ve-line)}
@@ -1643,6 +1632,28 @@ html.ve-menu-open,html.ve-menu-open body{overflow:hidden}
   [data-sjabloon] main .ve-wrap:has(> .ve-head + :is(.ve-prose,.ve-faq,.ve-spec)) > :not(.ve-head){grid-column:2}
   [data-sjabloon] main .ve-wrap:has(> .ve-head + :is(.ve-prose,.ve-faq,.ve-spec)) > .ve-head .ve-lead{font-size:var(--ve-body-size);line-height:var(--ve-body-lh);color:var(--ve-text-muted)}
 }
+
+/* ---- uitlegsecties als accordeon (metAccordeon in lib/sjabloon.mjs) ----
+   De h2 staat in de summary; de tekst blijft in de HTML. Opeenvolgende
+   uitlegsecties lezen als één lijst met haarlijnen. */
+[data-sjabloon] main .ve-sec--uitleg{padding-block:0 !important;border-top:0 !important}
+[data-sjabloon] main .ve-sec--uitleg + .ve-sec:not(.ve-sec--uitleg){border-top:1px solid var(--ve-line)}
+[data-sjabloon] main :not(.ve-sec--uitleg) + .ve-sec--uitleg{padding-top:2rem !important}
+[data-sjabloon] main .ve-sec--uitleg:has(+ :not(.ve-sec--uitleg)){padding-bottom:2rem !important}
+.ve-uitleg{border-bottom:1px solid var(--ve-line)}
+:not(.ve-sec--uitleg) + .ve-sec--uitleg .ve-uitleg{border-top:1px solid var(--ve-line)}
+.ve-uitleg__kop{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px;padding:1rem 0}
+.ve-uitleg__kop::-webkit-details-marker{display:none}
+.ve-uitleg__kop .ve-head{margin:0 !important;max-width:46rem}
+.ve-uitleg__kop .ve-h2{margin:0;font-size:var(--ve-h4-size) !important;line-height:var(--ve-h4-lh) !important;letter-spacing:-.01em}
+.ve-uitleg:not([open]) .ve-uitleg__kop .ve-lead{display:none}
+.ve-uitleg__kop .ve-lead{font-size:var(--ve-body-size);line-height:var(--ve-body-lh);color:var(--ve-text-muted)}
+.ve-uitleg__kop::after{content:"";flex:none;width:28px;height:28px;border-radius:999px;background:var(--ve-surface-sunken) no-repeat center/12px 12px;background-image:linear-gradient(var(--ve-action-ink),var(--ve-action-ink)),linear-gradient(var(--ve-action-ink),var(--ve-action-ink));background-size:12px 2px,2px 12px}
+.ve-uitleg[open] .ve-uitleg__kop::after{background-size:12px 2px,0 0}
+.ve-uitleg__kop:hover .ve-h2{color:var(--ve-action-ink)}
+.ve-uitleg__kop:focus-visible{outline:2px solid var(--ve-action-ink);outline-offset:2px;border-radius:4px}
+.ve-uitleg > .ve-prose{padding:0 0 1.75rem}
+@media (min-width:1024px){.ve-uitleg > .ve-prose{margin-left:calc(33.333% + 1.33rem)}}
 
 /* ---- bronregels: verantwoording, geen verhaal ---- */
 [data-sjabloon] main [data-bron]{font-size:13px;line-height:20px;color:var(--ve-text-muted)}

@@ -78,16 +78,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=regios%2Fflevoland&amp;p=gebiedsadvies&amp;type=gebied&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Flevoland&amp;paginatype=regio&amp;product=zon&amp;rapportagetype=gebiedsrapportage" data-conversie="gebiedsrapportage" data-cta-origineel="/energieadvies?van=regios%2Fflevoland&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de gebiedsrapportage aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
         <a class="ve-btn ve-btn--ghost ve-btn--lg" href="#gemeenten">Kies uw gemeente</a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="regios/flevoland">
-        <label class="ve-adres__l" for="adres-opening">Ontdek de energiemogelijkheden van uw locatie in Flevoland.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
@@ -209,17 +199,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Flevoland?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Flevoland staan <strong>294.169 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>In Flevoland staat <strong>885.881 kWp</strong> aan zonvermogen op daken in 89.241 installaties. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-01) &middot; CBS, CC BY 4.0 (2026-12-01)</p>
       </div>
+      </details>
     </div>
   </section>
 

@@ -299,7 +299,10 @@ describe('de eerlijkheid per getal', () => {
     /* `specs()` wikkelt zijn noot zelf in `<p class="ve-small">`. Een
        `bronregel()` daarin levert een `<p>` BINNEN een `<p>`: ongeldige HTML
        die een browser stil repareert. Op 337 pagina's. */
-    const t = html('regios', 'gelderland', 'arnhem.html');
+    /* Zonder de inhoudsopgave: die herhaalt de kop "… per bouwjaarklasse" als
+       link, vóór de sectie zelf (paginanavigatie in lib/sjabloon.mjs). */
+    const t = html('regios', 'gelderland', 'arnhem.html')
+      .replace(/<!-- paginanavigatie:begin -->[\s\S]*?<!-- paginanavigatie:eind -->/, '');
     const i = t.indexOf('per bouwjaarklasse');
     const sectie = t.slice(i, t.indexOf('</section>', i));
     assert.match(sectie, /<span data-bron>/, 'de bronregel van de specsectie is niet inline');

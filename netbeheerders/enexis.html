@@ -74,28 +74,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=netbeheerders%2Fenexis&amp;p=oplossingadvies&amp;intentie=Enexis%3A%207%20transportvormen%20in%20Drenthe%2C%20Groningen%2C%20Limburg%2C%20No&amp;paginatype=kennis&amp;product=ems&amp;rapportagetype=ems-verkenning" data-conversie="ems-verkenning" data-cta-origineel="/aanvraag?van=netbeheerders%2Fenexis&p=oplossingadvies&intentie=transportvormen%20bij%20Enexis&paginatype=kennis&product=aansluiting&rapportagetype=ems-verkenning" data-cta-tekst-origineel="Vraag de EMS-verkenning aan">Vraag de EMS-verkenning aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="netbeheerders/enexis">
-        <label class="ve-adres__l" for="adres-opening">Wat betekent dit voor uw aansluiting? Analyseer uw bedrijfslocatie.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Analyseer mijn locatie</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">De gemeten feiten</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <ul><li>Enexis Netbeheer B.V. is in 123 van de 342 gemeenten de enige gemeten netbeheerder voor elektriciteit</li><li>het eenduidige werkgebied van Enexis ligt in 5 provincies: Drenthe, Groningen, Limburg, Noord-Brabant, Overijssel</li><li>in 8 gemeenten is Enexis wel gemeten maar niet eenduidig; daar mag geen enkele netbeheerder als DE netbeheerder worden genoemd</li><li>voor Enexis zijn 7 transportvormen gemeten met de status BESCHIKBAAR of VOORWAARDELIJK: Aansluit- en transportovereenkomst (ATO) met vast transportvermogen; Blokstroom voor afname (tijdsblokgebonden transportrecht) — Enexis; Capaciteitssturingscontract (CSC) — Enexis; Capaciteitsbeperkingscontract (CBC) — Enexis; Redispatch (vrije biedingen of biedplichtcontract) — Enexis; Congestieneutrale batterij (meer dan 1 MW) — Enexis; Congestieverzachter (maatschappelijk prioriteren)</li><li>de 11 gemeten vormen van Enexis verdelen zich over de statussen VOORWAARDELIJK (7), NIET_BESCHIKBAAR (2), AANGEKONDIGD (1), PILOT (1)</li><li>hun gebiedsbeperking is van de soort VERZORGINGSGEBIED (2), PER_STATION (1), GEEN (1), ALLEEN_CONGESTIEGEBIED (5), PILOTDEELNEMERS (1), ONBEKEND (1)</li></ul>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.enexis.nl/zakelijk/netcapaciteit/flexibiliteitsoplossingen" rel="nofollow noopener" target="_blank">Enexis — Flexibiliteitsoplossingen (overzicht)</a> (2026-11-30) &middot; <a class="ve-link" href="https://www.enexis.nl/zakelijk/netcapaciteit/transportcapaciteit/alternatieve-transportrechten" rel="nofollow noopener" target="_blank">Enexis — Alternatieve transportrechten (Blokstroom, Reststroom)</a> (2026-11-30) &middot; <a class="ve-link" href="https://public.geodata.mijnaansluiting.nl/geoserver/mijnaansluiting_open/wfs?service=wfs&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mijnaansluiting_open:netbeheergebieden_elektriciteit&amp;outputFormat=application/json&amp;srsName=EPSG:4326" rel="nofollow noopener" target="_blank">Stichting Mijnaansluiting.nl — WFS mijnaansluiting_open:netbeheergebieden_elektriciteit</a> (2026-10-10)</p>
       </div>
+      </details>
     </div>
   </section>
   <!-- probleemkiezer:begin -->

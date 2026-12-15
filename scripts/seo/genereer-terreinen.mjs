@@ -75,7 +75,6 @@ import { fileURLToPath } from 'node:url';
 import {
   pagina, opening, directAntwoord, tekstsectie, specs, faqSectie, verwant, conversie,
   esc, bronregel, ic,
-  adresblok,
 } from './lib/sjabloon.mjs';
 import { href, url } from './lib/paden.mjs';
 import { dienst, faq as faqLd } from './lib/schema.mjs';
@@ -1216,7 +1215,6 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
             : `Batterijopslag en laadpalen op bedrijventerrein ${naam} in ${g.naam}`,
           lead: esc(lead),
           naLead: bronregel(bronnen),
-          adres: adresblok({ route: t.route, label: `Ontvang een persoonlijk energierapport voor uw locatie op ${naam}.`, knop: 'Vraag rapport aan' }),
           acties: [
             `<a class="ve-btn ve-btn--primair ve-btn--lg" href="${ctaUrl}">${esc(PROPOSITIES.gebied.label)}${ic('pijl')}</a>`,
           ],

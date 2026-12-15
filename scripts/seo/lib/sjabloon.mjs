@@ -203,7 +203,7 @@ ${og}
 ${noscriptNav()}
 
 <main id="hoofdinhoud">
-${metNavigatie(Array.isArray(o.inhoud) ? o.inhoud.filter(Boolean).join('\n\n') : o.inhoud, o)}
+${metNavigatie(metAccordeon(Array.isArray(o.inhoud) ? o.inhoud.filter(Boolean).join('\n\n') : o.inhoud, o), o)}
 </main>
 
 <div data-chrome-footer></div>
@@ -243,6 +243,36 @@ function ankerVan(tekst) {
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sectie';
 }
+/* ============================================================================
+   UITLEGSECTIES ALS ACCORDEON — alleen op de geografische leessjablonen
+   ----------------------------------------------------------------------------
+   Een terreinpagina telt tot tien korte uitlegsecties ("Wat de bebouwing
+   betekent voor een energieplan") van elk een scherm hoog. Hier krijgen
+   uitsluitend PURE tekstsecties — de vorm van tekstsectie(), zonder tabel,
+   lijst met gegevens, beeld, FAQ of direct antwoord — een <details>:
+
+     - de h2 blijft een h2 en staat in de <summary>, dus de koppenstructuur
+       verandert niet;
+     - er verandert geen woord: de tekst staat volledig in de HTML (Google en
+       antwoordmachines lezen ingeklapte tekst; de inhoudsvingerafdruk, poort
+       11 en kies-terreinen zien exact dezelfde tekst);
+     - datablokken, cijfers, tabellen en de FAQ blijven open.
+   ============================================================================ */
+const ACCORDEON_SJABLONEN = new Set(['terrein', 'gemeente', 'provincie', 'netbeheer']);
+const UITLEGSECTIE = /(<section class="ve-sec ve-sec--lg)([^"]*"[^>]*>\n    <div class="ve-wrap">\n)      (<div class="ve-head">\n[\s\S]*?\n      <\/div>)\n      (<div class="ve-prose">\n[\s\S]*?\n      <\/div>)\n    <\/div>\n  <\/section>/g;
+export function metAccordeon(html, o = {}) {
+  if (!ACCORDEON_SJABLONEN.has(o.sjabloon) || typeof html !== 'string') return html;
+  return html.replace(UITLEGSECTIE, (geheel, begin, rest, kop, prose) => {
+    if (/<section\b|<table|<dl\b|<img|<details|data-direct-antwoord|ve-faq/.test(kop + prose)) return geheel;
+    return `${begin} ve-sec--uitleg${rest}      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop">${kop}</summary>
+      ${prose}
+      </details>
+    </div>
+  </section>`;
+  });
+}
+
 export function metNavigatie(html, o = {}) {
   if (!o.sjabloon || o.navigatie === false || typeof html !== 'string') return html;
   const bezet = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
@@ -284,33 +314,6 @@ ${items.map((i) => `        <li><a href="#${i.id}">${i.tekst}</a></li>`).join('\
   return uit.slice(0, na) + '\n\n' + nav + uit.slice(na);
 }
 
-/* ============================================================================
-   ADRESBLOK — de directe ingang naar de bestaande rapportage
-   ----------------------------------------------------------------------------
-   Geen nieuw conversiesysteem: een GET-formulier naar /aanvraag, dezelfde
-   pagina waar de primaire knop al naartoe gaat. `van` draagt de herkomst
-   (aanvraag.js maakt er herkomst_url van, dus de attributie loopt zoals bij
-   de knop) en `adres` wordt daar in het adresveld voorgevuld. Werkt zonder
-   JavaScript.
-
-   Het blok is sitebrede conversie-UI tussen de markers conversie-ui:begin en
-   :eind: poort 11 en de inhoudsvingerafdruk tellen het niet mee, om dezelfde
-   reden als de probleemkiezer.
-   ============================================================================ */
-export function adresblok({ route, label, knop = 'Analyseer mijn locatie', plek = 'opening' }) {
-  const id = `adres-${plek}`;
-  return `<!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="${esc(plek)}">
-        <input type="hidden" name="van" value="${esc(route)}">
-        <label class="ve-adres__l" for="${id}">${esc(label)}</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="${id}" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">${esc(knop)}</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->`;
-}
-
 /* ------------------------------------------------------------------ blokken
    Kleine bouwstenen in de taal van vibe.css, zodat een gegenereerde pagina
    niet als vreemd element in het ontwerp staat. */
@@ -330,7 +333,7 @@ export function adresblok({ route, label, knop = 'Analyseer mijn locatie', plek 
    intelligence/src/site/nieuwsregister.ts zet daar met opzet
    <strong>, <em> en <a> in terug, en escapet de rest. Die functie is de
    poort voor de lead; esc() hier zou zijn uitvoer zichtbaar stuk maken. */
-export function opening({ kruimels, kruimelLabel, h1, lead, acties, naLead, adres }) {
+export function opening({ kruimels, kruimelLabel, h1, lead, acties, naLead }) {
   return `  <section class="ve-sec ve-sec--flush-t" style="padding-top:var(--ve-s-xl)">
     <div class="ve-wrap">
     ${kruimelsHtml(kruimels || [], kruimelLabel)}
@@ -344,7 +347,7 @@ export function opening({ kruimels, kruimelLabel, h1, lead, acties, naLead, adre
 ${acties.map((a) => `        ${a}`).join('\n')}
       </div>`
       : ''
-  }${adres ? `\n      ${adres}` : ''}
+  }
     </div>
   </section>`;
 }
@@ -644,7 +647,7 @@ ${projecten
    mee. */
 export function artikelkop({
   kruimels, kruimelLabel, h1, lead, meta, feiten, img, bijschrift, bronnen = null,
-  breedte = '52rem', adres = null,
+  breedte = '52rem',
 }) {
   const feitenHtml =
     feiten && feiten.length
@@ -676,7 +679,7 @@ ${feiten
       <h1 class="ve-display" style="max-width:${breedte};margin-top:var(--ve-s-lg)">${esc(h1)}</h1>
       <p class="ve-lead ve-measure-wide" style="margin-top:var(--ve-s-lg)">${lead}</p>${
     bronnen && bronnen.length ? `\n      ${bronregel(bronnen)}` : ''
-  }${meta ? `\n      ${meta}` : ''}${feitenHtml}${adres ? `\n      ${adres}` : ''}${beeld}
+  }${meta ? `\n      ${meta}` : ''}${feitenHtml}${beeld}
     </div>
   </section>`;
 }

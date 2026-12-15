@@ -74,16 +74,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="ve-row" style="margin-top:var(--ve-s-xl)">
         <a class="ve-btn ve-btn--primair ve-btn--lg" href="/aanvraag?van=bedrijventerreinen%2Fmaashorst%2Floopkant-liessent&amp;p=gebiedsadvies&amp;type=bedrijventerrein&amp;gebied=Maashorst&amp;bedrijventerrein=LOOPKANT-LIESSENT&amp;intentie=zakelijke%20energie-infrastructuur%20in%20Maashorst&amp;paginatype=gemeente&amp;product=zon&amp;rapportagetype=bedrijventerreinrapportage" data-conversie="bedrijventerreinrapportage" data-cta-origineel="/energieadvies?van=bedrijventerreinen%2Fmaashorst%2Floopkant-liessent&amp;p=gebiedsadvies#aanvraag" data-cta-tekst-origineel="Vraag een energieadvies voor dit gebied aan">Vraag de rapportage over dit bedrijventerrein aan<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-pijl"/></svg></a>
       </div>
-      <!-- conversie-ui:begin -->
-      <form class="ve-adres" action="/aanvraag" method="get" data-adresblok="opening">
-        <input type="hidden" name="van" value="bedrijventerreinen/maashorst/loopkant-liessent">
-        <label class="ve-adres__l" for="adres-opening">Ontvang een persoonlijk energierapport voor uw locatie op Loopkant-Liessent.</label>
-        <div class="ve-adres__rij">
-          <input class="ve-adres__in" id="adres-opening" name="adres" type="text" autocomplete="street-address" enterkeyhint="go" placeholder="Straat en huisnummer, plaats" required>
-          <button class="ve-btn ve-btn--secundair ve-adres__knop" type="submit">Vraag rapport aan</button>
-        </div>
-      </form>
-<!-- conversie-ui:eind -->
     </div>
   </section>
 
@@ -250,63 +240,73 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="de-economie-om-loopkant-liessent-heen">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="de-economie-om-loopkant-liessent-heen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">De economie om Loopkant-Liessent heen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Loopkant-Liessent ligt in Maashorst, een gemeente met 8.740 vestigingen volgens het CBS-vestigingenregister. Dat getal zegt niets over dit terrein in het bijzonder, maar wel over de markt eromheen: wie hier een energieplan maakt, doet dat in een gemeente van die omvang.</p><p>De grootste bedrijfstakken in Maashorst zijn specialistische zakelijke diensten met 19,3 procent van de vestigingen; handel met 16 procent van de vestigingen — en dat is 1,24 keer het landelijke aandeel; bouwnijverheid met 12,3 procent van de vestigingen. Welke takken ergens overheersen, bepaalt het elektriciteitsprofiel sterker dan het aantal bedrijven: een gemeente met veel handel en logistiek draagt laadvraag en koeling, een gemeente met veel industrie draagt procesvermogen, en een gemeente met veel zakelijke diensten draagt vooral gebouwgebonden verbruik met een dak erboven.</p><p>Het hele gemeentegebied valt onder één netbeheerder: Enexis Netbeheer B.V.. Welke netbeheerder het gebied bedient, bepaalt bij wie een aanvraag voor een nieuwe of zwaardere aansluiting thuishoort, en welke flexibiliteitsregelingen daar gelden. Wat die netbeheerder op dit moment aankan, staat niet op deze pagina: dat is zijn eigen informatie en herpublicatie ervan op een openbare pagina is niet toegestaan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,Value&amp;$top=1000&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-10) &middot; <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&amp;$top=1000&amp;$skip=0&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-12) &middot; <a class="ve-link" href="https://public.geodata.mijnaansluiting.nl/geoserver/mijnaansluiting_open/wfs?service=wfs&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mijnaansluiting_open:netbeheergebieden_elektriciteit&amp;outputFormat=application/json&amp;srsName=EPSG:4326" rel="nofollow noopener" target="_blank">Stichting Mijnaansluiting.nl — WFS mijnaansluiting_open:netbeheergebieden_elektriciteit</a> (2026-10-10)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de bebouwing betekent voor een energieplan</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Loopkant-Liessent ligt samen 61,4 ha dakvlak. Dat is de belangrijkste onbenutte vierkante meter van een bedrijventerrein: hij draagt geen huur, kost geen grond en is in bezit van de bedrijven die er al zitten. Wat er aan zonvermogen op past en wat de dakconstructie toelaat, is per pand een eigen vraag.</p><p>237 van de 426 panden zijn gebouwd vóór 1992, het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit. Bij een hal uit die tijd zijn twee dingen vaker een vraag dan bij nieuwbouw: of het dak het gewicht van panelen draagt, en of de warmtevraag niet eerst met isolatie omlaag moet voordat een warmtepomp iets oplevert.</p><p>Dit volgt uit de BAG-panden binnen de terreingrens. Wat het voor úw pand betekent, hangt af van uw dak, uw aansluiting en uw verbruik; dat staat in de rapportage.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-milieucategorie-4-toelaat">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-milieucategorie-4-toelaat">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 4 toelaat</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het hoogste toegelaten milieuregime op Loopkant-Liessent is categorie 4. Die categorie zegt wat voor bedrijvigheid hier mag staan, en dat is voor een energieplan een betere voorspeller dan het aantal vierkante meters.</p><p>Een categorie 3 of 4 is het werkterrein van productie, groothandel en logistiek. Daar zit het vermogen in machines, koeling en steeds vaker in laden — drie profielen die op verschillende momenten piekken en zich daarom goed laten combineren.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="er-is-al-parkmanagement">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="er-is-al-parkmanagement">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Er is al parkmanagement</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Op Loopkant-Liessent bestaat volgens IBIS een vorm van parkmanagement; het terreinbeheer staat op naam van Maashorst. Dat is zeldzamer dan het lijkt: 840 van de 3.646 terreinen in het register dragen deze aanmerking.</p><p>Voor een collectief energieproject is dat de ontbrekende schakel die op de meeste terreinen juist ontbreekt. Een gedeelde batterij, een gezamenlijk laadplein of een energiehub vraagt een partij die kan contracteren, factureren en aanspreekbaar is. Waar die er al is, begint het gesprek niet bij de oprichting van een vereniging maar bij de techniek.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg " id="wat-de-registergegevens-over-loopkant-liessent-a">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-registergegevens-over-loopkant-liessent-a">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Loopkant-Liessent aanwijzen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <ul><li><strong>Er is al een organisatievorm op dit terrein om een collectief project aan te hangen.</strong> Dit volgt uit het veld parkmanagement in het register. Verder lezen: <a href="/energy-hubs">Energy hubs en collectieve oplossingen</a>, <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>, <a href="/kennis/energiehandel-en-flexibiliteit">Flexibiliteit en energiehandel</a>.</li></ul>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 

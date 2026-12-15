@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { HOST, href, url, bestand, routeGemeente, routeGemeenteFamilie, routeProvincie, routeProvincieFamilie, REGIO_WORTEL } from './lib/paden.mjs';
 import { conversieVoor, PROPOSITIES } from './lib/conversiepropositie.mjs';
 import { omschrijvingGemeente, omschrijvingProvincie } from './lib/zoekfragment.mjs';
-import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot, adresblok } from './lib/sjabloon.mjs';
+import { pagina, opening, directAntwoord, tekstsectie, kaarten, specs, faqSectie, verwant, conversie, esc, bronregel, ic, zetNavToets, mediaBlok, canvasband, beeldband, methodologie, noot } from './lib/sjabloon.mjs';
 import { beeldTag, beeldVoor, beeldenVoor } from './lib/beeld.mjs';
 /* ============================================================================
    SEO-03 — DE GENERATOR LEEST DE GEBIEDSPROFIELEN
@@ -819,7 +819,6 @@ function bouwProvincie(p) {
     opening({
       kruimels: [{ naam: "Regio's", route: REGIO_WORTEL }],
       kruimelLabel: p.naam,
-      adres: adresblok({ route, label: `Ontdek de energiemogelijkheden van uw locatie in ${p.naam}.` }),
       h1: `Batterijopslag, zonnepanelen en laadpalen voor bedrijven in ${esc(p.naam)}`,
       lead: heeftWerk
         ? `Wat Vibe Energy in ${esc(p.naam)} heeft gebouwd, bij welke netbeheerders u hier terechtkomt, en hoe groot ` +
@@ -1277,7 +1276,6 @@ function bouwGemeente(g) {
         { naam: p.naam, route: routeProvincie(p.slug) },
       ],
       kruimelLabel: g.naam,
-      adres: adresblok({ route, label: `Wat kan er op uw bedrijfslocatie in ${g.naam}? Analyseer uw adres.` }),
       h1: esc(kopH1.h1),
       lead: heeftWerk
         ? `Wat Vibe Energy in ${esc(g.naam)} heeft opgeleverd, wie hier de netbeheerder is en hoe de zakelijke ` +
