@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-urk-uitbreiden-zonder-een-zwa">Kan een bedrijf in Urk uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Urk?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-urk">De zakelijke energiecontext van Urk</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Urk?</a></li>
+        <li><a href="#de-panden-in-urk-per-bouwjaarklasse">De panden in Urk per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-urk">Is er transportcapaciteit in Urk?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-urk-uitbreiden-zonder-een-zwa">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Urk uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,23 +175,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">handel</th><td>460</td><td>17,4%</td><td>1,35&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>440</td><td>16,7%</td><td>1,59&times;</td></tr>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>435</td><td>16,5%</td><td>0,79&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>205</td><td>7,8%</td><td>2,21&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>190</td><td>7,2%</td><td>0,68&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>180</td><td>6,8%</td><td>2,42&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>145</td><td>5,5%</td><td>1,02&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>115</td><td>4,4%</td><td>1,42&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>115</td><td>4,4%</td><td>0,81&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>70</td><td>2,7%</td><td>0,5&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>65</td><td>2,5%</td><td>0,42&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>60</td><td>2,3%</td><td>0,81&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>60</td><td>2,3%</td><td>0,41&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>45</td><td>1,7%</td><td></td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>45</td><td>1,7%</td><td></td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0,2%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td>0,2%</td><td></td></tr>
+            <tr><th scope="row">handel</th><td>460</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">17,4%</td><td>1,35&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>440</td><td class="ve-cijfers__aandeel" style="--aandeel:96%">16,7%</td><td>1,59&times;</td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>435</td><td class="ve-cijfers__aandeel" style="--aandeel:94.8%">16,5%</td><td>0,79&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>205</td><td class="ve-cijfers__aandeel" style="--aandeel:44.8%">7,8%</td><td>2,21&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>190</td><td class="ve-cijfers__aandeel" style="--aandeel:41.4%">7,2%</td><td>0,68&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>180</td><td class="ve-cijfers__aandeel" style="--aandeel:39.1%">6,8%</td><td>2,42&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>145</td><td class="ve-cijfers__aandeel" style="--aandeel:31.6%">5,5%</td><td>1,02&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>115</td><td class="ve-cijfers__aandeel" style="--aandeel:25.3%">4,4%</td><td>1,42&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>115</td><td class="ve-cijfers__aandeel" style="--aandeel:25.3%">4,4%</td><td>0,81&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>70</td><td class="ve-cijfers__aandeel" style="--aandeel:15.5%">2,7%</td><td>0,5&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>65</td><td class="ve-cijfers__aandeel" style="--aandeel:14.4%">2,5%</td><td>0,42&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>60</td><td class="ve-cijfers__aandeel" style="--aandeel:13.2%">2,3%</td><td>0,81&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>60</td><td class="ve-cijfers__aandeel" style="--aandeel:13.2%">2,3%</td><td>0,41&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>45</td><td class="ve-cijfers__aandeel" style="--aandeel:9.8%">1,7%</td><td></td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>45</td><td class="ve-cijfers__aandeel" style="--aandeel:9.8%">1,7%</td><td></td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:1.1%">0,2%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:1.1%">0,2%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (2.640); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 2.645. Bij 4 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -182,18 +199,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Urk zitten <strong>180 vestigingen</strong> in vervoer en opslag, 2,42 keer het landelijke aandeel. Vervoer en opslag elektrificeert het snelst aan de laadkant: bestelwagens en trucks die &rsquo;s nachts op eigen terrein laden, op een aansluiting die op de hal was gedimensioneerd en niet op een wagenpark.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/transport-en-wagenparken">Transport en wagenparken</a> en <a class="ve-link" href="/sectoren/opslag-en-distributie">Opslag en distributie</a> en op <a class="ve-link" href="/toepassingen/elektrificatie-bedrijfswagens">Bedrijfswagens elektrificeren</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-urk">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -220,52 +239,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Urk?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Urk staan <strong>12.663 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Urk dateren <strong>548</strong> uit de klasse tot 1945 en <strong>4.041</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Urk staat <strong>28.192 kWp</strong> aan zonvermogen in 4.000 installaties. In dit cijfer zit ook vermogen dat op een VELD staat en niet op een dak; de bron levert die splitsing voor Urk niet. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-01) &middot; CBS, CC BY 4.0 (2026-12-01)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-urk-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Urk per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">548 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">2.387 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">2.372 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">2.048 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">1.267 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">4.041 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:13.6%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">548 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:59.1%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">2.387 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:58.7%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">2.372 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:50.7%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">2.048 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:31.4%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">1.267 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">4.041 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 12.663 van de 12.663 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-01)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-urk">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Urk?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Urk daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

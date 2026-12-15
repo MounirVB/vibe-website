@@ -198,12 +198,12 @@ ${og}
 <script src="/vibe/chrome.js" defer></script>${o.paginaCss ? '\n<style>\n' + o.paginaCss + '\n</style>' : ''}
 </head>
 
-<body data-pagina="${esc(o.dataPagina || '')}">
+<body data-pagina="${esc(o.dataPagina || '')}"${o.sjabloon ? ` data-sjabloon="${esc(o.sjabloon)}"` : ''}>
 
 ${noscriptNav()}
 
 <main id="hoofdinhoud">
-${Array.isArray(o.inhoud) ? o.inhoud.filter(Boolean).join('\n\n') : o.inhoud}
+${metNavigatie(metAccordeon(Array.isArray(o.inhoud) ? o.inhoud.filter(Boolean).join('\n\n') : o.inhoud, o), o)}
 </main>
 
 <div data-chrome-footer></div>
@@ -211,6 +211,107 @@ ${Array.isArray(o.inhoud) ? o.inhoud.filter(Boolean).join('\n\n') : o.inhoud}
 </body>
 </html>
 `;
+}
+
+/* ============================================================================
+   PAGINANAVIGATIE — ontwerpronde 15 december 2026
+   ----------------------------------------------------------------------------
+   Een terreinpagina heeft negentien h2's, een kennisartikel twaalf. Zonder
+   navigatie is dat één lange kolom. Deze functie zet onder de opening een
+   lijst met ankers naar de bestaande h2's van de pagina.
+
+   GEEN NIEUWE TEKST. Elk item is de letterlijke tekst van een h2 die al op
+   de pagina staat. De lijst staat tussen de markers paginanavigatie:begin en
+   :eind, en zowel poort 11 (overlap) als de inhoudsvingerafdruk laten dat
+   blok buiten beschouwing: het herhaalt de eigen koppen van de pagina en zou
+   anders bij zusterpagina's met dezelfde kopsjablonen kunstmatig overlap en
+   een valse lastmod geven.
+
+   ANKERS. Een sectie zonder id krijgt er een, afgeleid van haar kop en uniek
+   binnen de pagina. Bestaande ids blijven ongemoeid (#aanvraag, #vragen,
+   #profiel en de rest worden elders aangeroepen).
+
+   ALLEEN VOOR DE LEESSJABLONEN (o.sjabloon gezet) en pas vanaf vier koppen;
+   een korte pagina heeft geen navigatie nodig. De slotsectie (ve-slot) en
+   "Verder lezen" (#verwant) staan er niet in: dat is geen inhoud om naartoe
+   te springen.
+   ============================================================================ */
+const NAV_MIN = 4;
+function ankerVan(tekst) {
+  return tekst.toLowerCase()
+    .replace(/&[a-z]+;|&#\d+;/g, ' ')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sectie';
+}
+/* ============================================================================
+   UITLEGSECTIES ALS ACCORDEON — alleen op de geografische leessjablonen
+   ----------------------------------------------------------------------------
+   Een terreinpagina telt tot tien korte uitlegsecties ("Wat de bebouwing
+   betekent voor een energieplan") van elk een scherm hoog. Hier krijgen
+   uitsluitend PURE tekstsecties — de vorm van tekstsectie(), zonder tabel,
+   lijst met gegevens, beeld, FAQ of direct antwoord — een <details>:
+
+     - de h2 blijft een h2 en staat in de <summary>, dus de koppenstructuur
+       verandert niet;
+     - er verandert geen woord: de tekst staat volledig in de HTML (Google en
+       antwoordmachines lezen ingeklapte tekst; de inhoudsvingerafdruk, poort
+       11 en kies-terreinen zien exact dezelfde tekst);
+     - datablokken, cijfers, tabellen en de FAQ blijven open.
+   ============================================================================ */
+const ACCORDEON_SJABLONEN = new Set(['terrein', 'gemeente', 'provincie', 'netbeheer']);
+const UITLEGSECTIE = /(<section class="ve-sec ve-sec--lg)([^"]*"[^>]*>\n    <div class="ve-wrap">\n)      (<div class="ve-head">\n[\s\S]*?\n      <\/div>)\n      (<div class="ve-prose">\n[\s\S]*?\n      <\/div>)\n    <\/div>\n  <\/section>/g;
+export function metAccordeon(html, o = {}) {
+  if (!ACCORDEON_SJABLONEN.has(o.sjabloon) || typeof html !== 'string') return html;
+  return html.replace(UITLEGSECTIE, (geheel, begin, rest, kop, prose) => {
+    if (/<section\b|<table|<dl\b|<img|<details|data-direct-antwoord|ve-faq/.test(kop + prose)) return geheel;
+    return `${begin} ve-sec--uitleg${rest}      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop">${kop}</summary>
+      ${prose}
+      </details>
+    </div>
+  </section>`;
+  });
+}
+
+export function metNavigatie(html, o = {}) {
+  if (!o.sjabloon || o.navigatie === false || typeof html !== 'string') return html;
+  const bezet = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const items = [];
+  let telSecties = 0;
+  const uit = html.replace(/<section\b([^>]*)>([\s\S]*?)(?=<section\b|$)/g, (geheel, attrs, rest) => {
+    telSecties += 1;
+    if (telSecties === 1) return geheel;
+    const kop = rest.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/);
+    if (!kop || /ve-slot/.test(rest.slice(0, rest.indexOf(kop[0])))) return geheel;
+    const bestaand = attrs.match(/\sid="([^"]+)"/);
+    if (bestaand && bestaand[1] === 'verwant') return geheel;
+    const tekst = kop[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (!tekst) return geheel;
+    let id = bestaand ? bestaand[1] : null;
+    if (!id) {
+      const basis = ankerVan(tekst);
+      id = basis;
+      for (let n = 2; bezet.has(id); n += 1) id = `${basis}-${n}`;
+      bezet.add(id);
+    }
+    items.push({ id, tekst });
+    return bestaand ? geheel : `<section${attrs} id="${id}">${rest}`;
+  });
+  if (items.length < NAV_MIN) return html;
+  const nav = `<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+${items.map((i) => `        <li><a href="#${i.id}">${i.tekst}</a></li>`).join('\n')}
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->`;
+  /* Direct na de opening: de eerste sectie op het hoogste niveau. */
+  const eerste = uit.indexOf('</section>');
+  if (eerste === -1) return html;
+  const na = eerste + '</section>'.length;
+  return uit.slice(0, na) + '\n\n' + nav + uit.slice(na);
 }
 
 /* ------------------------------------------------------------------ blokken
@@ -652,7 +753,7 @@ export function specblok({ id, kop, icoon, lead, rijen, img, kant = 'rechts', no
     lead ? `\n          <p class="ve-body">${lead}</p>` : ''
   }
           <dl>
-${rijen.map(([t, w]) => `            <dt>${t}</dt><dd>${w}</dd>`).join('\n')}
+${rijen.map(([t, w]) => `            <div class="ve-spec__rij"><dt>${t}</dt><dd>${w}</dd></div>`).join('\n')}
           </dl>${noot ? `\n          <p class="ve-small" style="margin-top:var(--ve-s-md)">${noot}</p>` : ''}
         </div>
       </div>`;
@@ -950,13 +1051,19 @@ ${cellen}
    draagt. `noot` rendert gewone tekst en telt daar niet mee. Gemeten op
    7 december 2026: zonder deze parameter leverde elke terreinpagina met een
    cijfertabel één blokkerende bevinding op — 863 in één ketenrun. */
-export function specs({ kop, rijen, noot, bronnen = null }) {
+export function specs({ kop, rijen, noot, bronnen = null, variant = '' }) {
+  /* Elk paar staat in een eigen <div> (geldig binnen <dl>): dat maakt een
+     specificatieblad, tegels of een staafje per regel mogelijk zonder dat er
+     één woord verandert. Een rij mag een derde element dragen,
+     { aandeel: 0..1 }, voor een staafje dat de regels onderling vergelijkt;
+     de waarde zelf blijft de tekst ernaast. */
+  const balken = rijen.some((r) => r[2] && typeof r[2].aandeel === 'number');
   return `  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
     <div class="ve-wrap">
-      <div class="ve-spec ve-measure-wide">
+      <div class="ve-spec ve-measure-wide${variant ? ` ve-spec--${variant}` : ''}">
         <div class="ve-spec__kop">${ic('meter')}<h2 class="ve-h4">${kop}</h2></div>
-        <dl>
-${rijen.map(([t, w]) => `          <dt class="ve-small">${t}</dt>\n          <dd class="ve-body">${w}</dd>`).join('\n')}
+        <dl${balken ? ' class="ve-spec__balken"' : ''}>
+${rijen.map(([t, w, x]) => `          <div class="ve-spec__rij"${x && typeof x.aandeel === 'number' ? ` style="--aandeel:${Math.round(Math.max(0, Math.min(1, x.aandeel)) * 1000) / 10}%"` : ''}><dt class="ve-small">${t}</dt>\n          <dd class="ve-body">${w}</dd></div>`).join('\n')}
         </dl>${noot ? `\n        <p class="ve-small" style="margin-top:var(--ve-s-md)">${noot}</p>` : ''}${
     bronnen && bronnen.length
       ? `\n        <div style="margin-top:var(--ve-s-md)">${bronregel(bronnen)}</div>`

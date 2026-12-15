@@ -85,6 +85,61 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 export const PLAATSHOUDER = '@@GEWIJZIGD@@';
 
+/* ============================================================================
+   INHOUD, NIET MARKUP — sinds de ontwerpronde van 15 december 2026
+   ----------------------------------------------------------------------------
+   De hash liep over de VOLLEDIGE HTML. Daarmee was elke klasse, elke wrapper
+   en elke verschoven <div> een "inhoudswijziging": een sjabloonronde die geen
+   woord veranderde, gaf alle 2.280 gegenereerde pagina's een nieuwe lastmod
+   en dateModified. Dat is hetzelfde onware signaal dat deze module tegen de
+   klok moest voorkomen, maar dan vanuit de vormgeving.
+
+   DE DATUM VOLGT NU WAT EEN LEZER EN EEN ZOEKMACHINE KRIJGEN:
+     - title, description, robots, canonical, og:title, og:description
+     - elk JSON-LD-blok, letterlijk (de datum staat er als plaatshouder in)
+     - de zichtbare tekst van <main>, in volgorde
+     - elke link (href) en elk beeld (src + alt) in <main>, in volgorde
+   NIET: klassen, stijlen, wrappers, data-attributen, en de sitebrede
+   conversie-UI tussen vaste markers (de probleemkiezer, de inhoudsopgave). Die
+   UI staat op elke pagina met dezelfde woorden, wordt na de generator
+   geplaatst en is geen inhoud van de pagina; poort 11 telt haar om dezelfde
+   reden niet mee.
+
+   MIGRATIE ZONDER DATUMVERLIES. Een rij uit het oude grootboek draagt alleen
+   `hash` (volledige HTML). Is die gelijk aan de volledige hash van nu, dan is
+   er niets veranderd: de datum blijft en de rij krijgt haar `inhoud` erbij.
+   Vanaf dan beslist `inhoud`. Wie de migratie draait op dezelfde HTML als het
+   oude grootboek, verliest dus geen enkele datum.
+   ============================================================================ */
+const CONVERSIE_UI = /<!-- (probleemkiezer|conversie-ui|paginanavigatie):begin -->[\s\S]*?<!-- \1:eind -->/g;
+
+/** De delen van een pagina die over haar wijzigingsdatum beslissen. */
+export function inhoudVan(html) {
+  const zonderUi = html.replace(CONVERSIE_UI, ' ');
+  const kop = (zonderUi.match(/<head\b[\s\S]*?<\/head>/i) || [''])[0];
+  const metaInhoud = (naam) => {
+    const tag = (kop.match(new RegExp(`<meta[^>]+(?:name|property)=["']${naam}["'][^>]*>`, 'i')) || [''])[0];
+    return (tag.match(/content=["']([^"']*)["']/i) || [])[1] || '';
+  };
+  const delen = [
+    (kop.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '',
+    metaInhoud('description'), metaInhoud('robots'), metaInhoud('og:title'), metaInhoud('og:description'),
+    ((kop.match(/<link[^>]+rel=["']canonical["'][^>]*>/i) || [''])[0].match(/href=["']([^"']*)["']/) || [])[1] || '',
+    ...[...zonderUi.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1].trim()),
+  ];
+  const main = (zonderUi.match(/<main\b[\s\S]*<\/main>/i) || [''])[0]
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ');
+  const verwijzingen = [...main.matchAll(/<(a|img)\b[^>]*>/gi)].map((m) => {
+    const attr = (n) => (m[0].match(new RegExp(`\\s${n}=["']([^"']*)["']`, 'i')) || [])[1] || '';
+    return m[1].toLowerCase() === 'a' ? `a ${attr('href')}` : `img ${attr('src')} ${attr('alt')}`;
+  });
+  const tekst = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return [...delen, tekst, ...verwijzingen].join('\n');
+}
+
+const hash16 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+
 export class Vingerafdrukken {
   /**
    * @param {string} pad      pad naar data/seo/vingerafdrukken.json
@@ -107,22 +162,7 @@ export class Vingerafdrukken {
    * @returns {string} de definitieve HTML
    */
   verwerk(route, htmlMetPlaatshouder) {
-    const hash = createHash('sha256').update(htmlMetPlaatshouder).digest('hex').slice(0, 16);
-    const oud = this.vorige[route];
-
-    let datum;
-    if (!oud) {
-      datum = this.bouwdatum;
-      this.telling.nieuw += 1;
-    } else if (oud.hash === hash) {
-      datum = oud.gewijzigd;
-      this.telling.ongewijzigd += 1;
-    } else {
-      datum = this.bouwdatum;
-      this.telling.gewijzigd += 1;
-    }
-
-    this.nieuw[route] = { hash, gewijzigd: datum };
+    const datum = this.#kies(route, htmlMetPlaatshouder);
     /* split/join in plaats van replace met een reguliere expressie: de
        plaatshouder komt meer dan één keer voor (JSON-LD en de <time>), en
        een string-replace vervangt er maar één. */
@@ -145,22 +185,29 @@ export class Vingerafdrukken {
    * @returns {string} de wijzigingsdatum voor deze route
    */
   datumVoorInhoud(route, inhoud) {
-    const hash = createHash('sha256').update(inhoud).digest('hex').slice(0, 16);
-    const oud = this.vorige[route];
+    return this.#kies(route, inhoud);
+  }
 
+  /**
+   * De ene beslisregel voor beide schrijvers. `hash` blijft de volledige
+   * HTML; `inhoud` beslist over de datum. Zie de toelichting bij inhoudVan().
+   */
+  #kies(route, html) {
+    const hash = hash16(html);
+    const inhoud = hash16(inhoudVan(html));
+    const oud = this.vorige[route];
     let datum;
     if (!oud) {
       datum = this.bouwdatum;
       this.telling.nieuw += 1;
-    } else if (oud.hash === hash) {
+    } else if (oud.inhoud ? oud.inhoud === inhoud : oud.hash === hash) {
       datum = oud.gewijzigd;
       this.telling.ongewijzigd += 1;
     } else {
       datum = this.bouwdatum;
       this.telling.gewijzigd += 1;
     }
-
-    this.nieuw[route] = { hash, gewijzigd: datum };
+    this.nieuw[route] = { hash, inhoud, gewijzigd: datum };
     return datum;
   }
 
@@ -185,7 +232,10 @@ export class Vingerafdrukken {
       JSON.stringify(
         {
           _toelichting:
-            'Inhoudsvingerafdruk per INDEX-route. Voor een GEGENEREERDE route is de hash sha256 over de ' +
+            'Inhoudsvingerafdruk per INDEX-route. `inhoud` (sha256 over inhoudVan(): meta, JSON-LD, zichtbare ' +
+            'tekst, links en beelden van <main>, zonder markup en conversie-UI) beslist over de datum; `hash` ' +
+            'is de volledige HTML en beslist alleen voor een rij zonder `inhoud` (migratie). ' +
+            'Voor een GEGENEREERDE route is de hash sha256 over de ' +
             'gerenderde pagina MET een plaatshouder op de datumplek; voor een HANDGESCHREVEN wortelpagina is ' +
             'het sha256 over het bestand zelf, want daar staat geen datum in en is hashen dus niet ' +
             'circulair. gewijzigd is de datum waarop die hash voor het laatst veranderde. Dit bestand hoort ' +

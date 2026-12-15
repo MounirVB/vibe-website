@@ -877,4 +877,86 @@
     kz.defer = true;
     document.head.appendChild(kz);
   }
+
+  /* ------------------------------------------------------- leessjablonen */
+  /* Alleen op pagina's met een leessjabloon (data-sjabloon op <body>, gezet
+     door scripts/seo/lib/sjabloon.mjs): provincie, gemeente, bedrijventerrein,
+     netbeheer, kennisartikel, kennisbank en nieuws. De commerciele pagina's
+     dragen het attribuut niet en zien hier niets van. Alles hieronder is
+     verbetering bovenop werkende HTML: zonder dit script werkt alles nog. */
+  var sjabloon = document.body && document.body.getAttribute('data-sjabloon');
+  if (sjabloon) {
+    var hoofd = document.querySelector('main');
+
+    /* 2. Compacte vaste knop op mobiel, NAAR DE PROBLEEMKIEZER: de kiezer is
+       het conversiepunt van deze pagina's. De knop draagt de kop van de
+       kiezer zelf als label (geen nieuwe tekst), verschijnt pas als de
+       paginakop uit beeld is en verdwijnt zodra de kiezer, de slotband of de
+       footer in beeld komt — hij dekt dus nooit een eigen knop af. */
+    var kiezer = document.querySelector('[data-kiezer]');
+    var kiezerKop = kiezer && kiezer.querySelector('h2');
+    var kop = hoofd && hoofd.querySelector(':scope > section');
+    if (kiezer && kiezer.id && kiezerKop && kop && 'IntersectionObserver' in window && window.matchMedia) {
+      var mq = window.matchMedia('(max-width: 759px)');
+      var balk = document.createElement('div');
+      balk.className = 've-plakcta';
+      balk.hidden = true;
+      var knop = document.createElement('a');
+      knop.className = 've-btn ve-btn--primair';
+      knop.href = '#' + kiezer.id;
+      knop.setAttribute('data-plakcta', '');
+      knop.textContent = (kiezerKop.textContent || '').replace(/\s+/g, ' ').trim();
+      balk.appendChild(knop);
+      document.body.appendChild(balk);
+      var zichtbaar = {};
+      var bekeken = [kop].concat(Array.prototype.slice.call(
+        document.querySelectorAll('[data-kiezer], .ve-slot--dark, footer, .ve-footer')));
+      var io = new IntersectionObserver(function (items) {
+        items.forEach(function (it) { zichtbaar[bekeken.indexOf(it.target)] = it.isIntersecting; });
+        var ietsInBeeld = Object.keys(zichtbaar).some(function (k) { return zichtbaar[k]; });
+        var toon = mq.matches && !ietsInBeeld;
+        if (balk.hidden === toon) {
+          balk.hidden = !toon;
+          document.body.classList.toggle('ve-heeft-plakcta', toon);
+        }
+      });
+      bekeken.forEach(function (n) { io.observe(n); });
+    }
+
+    /* Een link naar een ingeklapte uitlegsectie (inhoudsopgave, anker in de
+       URL) klapt die sectie eerst open. */
+    var openDoel = function (id) {
+      var doel = id && document.getElementById(id);
+      var d = doel && doel.querySelector('details.ve-uitleg');
+      if (d && !d.open) d.open = true;
+    };
+    openDoel(decodeURIComponent(location.hash.slice(1)));
+    window.addEventListener('hashchange', function () { openDoel(decodeURIComponent(location.hash.slice(1))); });
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (a) openDoel(a.getAttribute('href').slice(1));
+    }, true);
+
+    /* 3. Inhoudsopgave: de sectie die nu in beeld is, krijgt aria-current. */
+    var inhoud = document.querySelector('nav.ve-inhoud');
+    if (inhoud && 'IntersectionObserver' in window) {
+      var links = Array.prototype.slice.call(inhoud.querySelectorAll('a[href^="#"]'));
+      var doelen = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+      var io2 = new IntersectionObserver(function (items) {
+        items.forEach(function (it) {
+          if (!it.isIntersecting) return;
+          var i = doelen.indexOf(it.target);
+          links.forEach(function (a, j) {
+            if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          });
+          var actief = links[i];
+          var lijst = actief && actief.closest('ol');
+          if (lijst && lijst.scrollWidth > lijst.clientWidth) {
+            lijst.scrollTo({ left: actief.offsetLeft - 16, behavior: 'smooth' });
+          }
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      doelen.forEach(function (d) { if (d) io2.observe(d); });
+    }
+  }
 })();

@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-etten-leur-uitbreiden-zonder-">Kan een bedrijf in Etten-Leur uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Etten-Leur?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-etten-leur">De zakelijke energiecontext van Etten-Leur</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Etten-Leur?</a></li>
+        <li><a href="#de-panden-in-etten-leur-per-bouwjaarklasse">De panden in Etten-Leur per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-etten-leur">Is er transportcapaciteit in Etten-Leur?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-etten-leur-uitbreiden-zonder-">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Etten-Leur uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +175,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>1.160</td><td>20,6%</td><td>0,99&times;</td></tr>
-            <tr><th scope="row">handel</th><td>910</td><td>16,1%</td><td>1,25&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>580</td><td>10,3%</td><td>0,97&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>555</td><td>9,8%</td><td>0,94&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>380</td><td>6,7%</td><td>1,25&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>330</td><td>5,9%</td><td>1&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>305</td><td>5,4%</td><td>1,01&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>255</td><td>4,5%</td><td>0,86&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>245</td><td>4,3%</td><td>1,24&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>205</td><td>3,6%</td><td>0,65&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>180</td><td>3,2%</td><td>1,14&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>165</td><td>2,9%</td><td>0,95&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>155</td><td>2,8%</td><td>0,98&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>120</td><td>2,1%</td><td>0,62&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>65</td><td>1,2%</td><td>0,68&times;</td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>10</td><td>0,2%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td>0,2%</td><td></td></tr>
-            <tr><th scope="row">energievoorziening</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>1.160</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">20,6%</td><td>0,99&times;</td></tr>
+            <tr><th scope="row">handel</th><td>910</td><td class="ve-cijfers__aandeel" style="--aandeel:78.2%">16,1%</td><td>1,25&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>580</td><td class="ve-cijfers__aandeel" style="--aandeel:50%">10,3%</td><td>0,97&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>555</td><td class="ve-cijfers__aandeel" style="--aandeel:47.6%">9,8%</td><td>0,94&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>380</td><td class="ve-cijfers__aandeel" style="--aandeel:32.5%">6,7%</td><td>1,25&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>330</td><td class="ve-cijfers__aandeel" style="--aandeel:28.6%">5,9%</td><td>1&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>305</td><td class="ve-cijfers__aandeel" style="--aandeel:26.2%">5,4%</td><td>1,01&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>255</td><td class="ve-cijfers__aandeel" style="--aandeel:21.8%">4,5%</td><td>0,86&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>245</td><td class="ve-cijfers__aandeel" style="--aandeel:20.9%">4,3%</td><td>1,24&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>205</td><td class="ve-cijfers__aandeel" style="--aandeel:17.5%">3,6%</td><td>0,65&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>180</td><td class="ve-cijfers__aandeel" style="--aandeel:15.5%">3,2%</td><td>1,14&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>165</td><td class="ve-cijfers__aandeel" style="--aandeel:14.1%">2,9%</td><td>0,95&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>155</td><td class="ve-cijfers__aandeel" style="--aandeel:13.6%">2,8%</td><td>0,98&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>120</td><td class="ve-cijfers__aandeel" style="--aandeel:10.2%">2,1%</td><td>0,62&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>65</td><td class="ve-cijfers__aandeel" style="--aandeel:5.8%">1,2%</td><td>0,68&times;</td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:1%">0,2%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:1%">0,2%</td><td></td></tr>
+            <tr><th scope="row">energievoorziening</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (5.635); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 5.630. Bij 3 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,18 +200,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Etten-Leur zitten <strong>910 vestigingen</strong> in handel, 1,25 keer het landelijke aandeel. Handel heeft meestal veel dakoppervlak en een bezoekersstroom die wil laden. Beide concurreren om dezelfde aansluiting, en teruglevering en laadvraag vallen zelden op hetzelfde moment.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/retail">Retail</a> en <a class="ve-link" href="/sectoren/automotive">Automotive en dealerbedrijven</a> en op <a class="ve-link" href="/toepassingen/laden-met-beperkte-aansluiting">Laden met een beperkte aansluiting</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-etten-leur">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -221,52 +240,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Etten-Leur?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Etten-Leur staan <strong>33.051 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Etten-Leur dateren <strong>677</strong> uit de klasse tot 1945 en <strong>3.837</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Etten-Leur staat <strong>65.386 kWp</strong> aan zonvermogen op daken in 9.048 installaties. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-etten-leur-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Etten-Leur per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">677 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">11.291 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">8.463 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">5.975 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">2.808 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">3.837 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:6%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">677 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">11.291 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:75%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">8.463 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:52.9%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">5.975 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:24.9%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">2.808 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:34%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">3.837 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 33.051 van de 33.051 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-etten-leur">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Etten-Leur?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Etten-Leur daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

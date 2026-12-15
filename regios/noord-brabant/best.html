@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-best-uitbreiden-zonder-een-zw">Kan een bedrijf in Best uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Best?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-best">De zakelijke energiecontext van Best</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Best?</a></li>
+        <li><a href="#de-panden-in-best-per-bouwjaarklasse">De panden in Best per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-best">Is er transportcapaciteit in Best?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-best-uitbreiden-zonder-een-zw">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Best uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +175,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>885</td><td>21,3%</td><td>1,02&times;</td></tr>
-            <tr><th scope="row">handel</th><td>650</td><td>15,6%</td><td>1,21&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>450</td><td>10,8%</td><td>1,03&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>420</td><td>10,1%</td><td>0,96&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>265</td><td>6,4%</td><td>1,19&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>240</td><td>5,8%</td><td>1,1&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>240</td><td>5,8%</td><td>0,99&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>180</td><td>4,3%</td><td>0,81&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>175</td><td>4,2%</td><td>1,2&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>165</td><td>4%</td><td>1,42&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>145</td><td>3,5%</td><td>0,63&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>95</td><td>2,3%</td><td>0,66&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>85</td><td>2%</td><td>0,73&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>80</td><td>1,9%</td><td>0,63&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>60</td><td>1,4%</td><td>0,85&times;</td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td>0,2%</td><td></td></tr>
-            <tr><th scope="row">energievoorziening</th><td>5</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>885</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">21,3%</td><td>1,02&times;</td></tr>
+            <tr><th scope="row">handel</th><td>650</td><td class="ve-cijfers__aandeel" style="--aandeel:73.2%">15,6%</td><td>1,21&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>450</td><td class="ve-cijfers__aandeel" style="--aandeel:50.7%">10,8%</td><td>1,03&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>420</td><td class="ve-cijfers__aandeel" style="--aandeel:47.4%">10,1%</td><td>0,96&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>265</td><td class="ve-cijfers__aandeel" style="--aandeel:30%">6,4%</td><td>1,19&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>240</td><td class="ve-cijfers__aandeel" style="--aandeel:27.2%">5,8%</td><td>1,1&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>240</td><td class="ve-cijfers__aandeel" style="--aandeel:27.2%">5,8%</td><td>0,99&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>180</td><td class="ve-cijfers__aandeel" style="--aandeel:20.2%">4,3%</td><td>0,81&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>175</td><td class="ve-cijfers__aandeel" style="--aandeel:19.7%">4,2%</td><td>1,2&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>165</td><td class="ve-cijfers__aandeel" style="--aandeel:18.8%">4%</td><td>1,42&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>145</td><td class="ve-cijfers__aandeel" style="--aandeel:16.4%">3,5%</td><td>0,63&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>95</td><td class="ve-cijfers__aandeel" style="--aandeel:10.8%">2,3%</td><td>0,66&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>85</td><td class="ve-cijfers__aandeel" style="--aandeel:9.4%">2%</td><td>0,73&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>80</td><td class="ve-cijfers__aandeel" style="--aandeel:8.9%">1,9%</td><td>0,63&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>60</td><td class="ve-cijfers__aandeel" style="--aandeel:6.6%">1,4%</td><td>0,85&times;</td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0.9%">0,2%</td><td></td></tr>
+            <tr><th scope="row">energievoorziening</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (4.155); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 4.165. Bij 3 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,18 +200,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Best zitten <strong>650 vestigingen</strong> in handel &mdash; van de bedrijfstakken die wij bedienen is dat hier de sterkste, zonder dat hij boven het landelijke gemiddelde uitkomt (1,21x). Handel heeft meestal veel dakoppervlak en een bezoekersstroom die wil laden. Beide concurreren om dezelfde aansluiting, en teruglevering en laadvraag vallen zelden op hetzelfde moment.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/retail">Retail</a> en <a class="ve-link" href="/sectoren/automotive">Automotive en dealerbedrijven</a> en op <a class="ve-link" href="/toepassingen/laden-met-beperkte-aansluiting">Laden met een beperkte aansluiting</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-best">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -221,52 +240,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Best?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Best staan <strong>22.360 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Best dateren <strong>500</strong> uit de klasse tot 1945 en <strong>3.996</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Best staat <strong>59.144 kWp</strong> aan zonvermogen in 7.891 installaties. In dit cijfer zit ook vermogen dat op een VELD staat en niet op een dak; de bron levert die splitsing voor Best niet. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-best-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Best per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">500 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">6.627 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">5.504 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">4.319 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">1.414 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">3.996 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:7.5%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">500 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">6.627 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:83.1%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">5.504 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:65.2%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">4.319 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:21.3%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">1.414 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:60.3%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">3.996 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 22.360 van de 22.360 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-best">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Best?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Best daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 

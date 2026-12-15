@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="">
+<body data-pagina="" data-sjabloon="terrein">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -77,7 +77,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#wat-voor-bedrijventerrein-is-nioz-haven">Wat voor bedrijventerrein is Nioz Haven?</a></li>
+        <li><a href="#nioz-haven-in-cijfers">Nioz Haven in cijfers</a></li>
+        <li><a href="#de-vorm-van-nioz-haven-op-de-kaart">De vorm van Nioz Haven op de kaart</a></li>
+        <li><a href="#de-bebouwing-op-nioz-haven">De bebouwing op Nioz Haven</a></li>
+        <li><a href="#de-economie-om-nioz-haven-heen">De economie om Nioz Haven heen</a></li>
+        <li><a href="#wat-de-vorm-betekent-voor-een-gezamenlijke-voorz">Wat de vorm betekent voor een gezamenlijke voorziening</a></li>
+        <li><a href="#wat-de-bebouwing-betekent-voor-een-energieplan">Wat de bebouwing betekent voor een energieplan</a></li>
+        <li><a href="#dit-terrein-is-vol">Dit terrein is vol</a></li>
+        <li><a href="#wat-de-gemeten-stand-van-nioz-haven-betekent">Wat de gemeten stand van Nioz Haven betekent</a></li>
+        <li><a href="#wat-milieucategorie-4-toelaat">Wat milieucategorie 4 toelaat</a></li>
+        <li><a href="#ontsluiting-en-waarom-die-de-laadvraag-bepaalt">Ontsluiting, en waarom die de laadvraag bepaalt</a></li>
+        <li><a href="#wat-de-registergegevens-over-nioz-haven-aanwijze">Wat de registergegevens over Nioz Haven aanwijzen</a></li>
+        <li><a href="#wat-het-register-niet-zegt">Wat het register niet zegt</a></li>
+        <li><a href="#vragen">Vragen over Nioz Haven</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="wat-voor-bedrijventerrein-is-nioz-haven">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Wat voor bedrijventerrein is Nioz Haven?</h2>
@@ -143,27 +166,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
   <!-- probleemkiezer:eind -->
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="nioz-haven-in-cijfers">
     <div class="ve-wrap">
-      <div class="ve-spec ve-measure-wide">
+      <div class="ve-spec ve-measure-wide ve-spec--cijfers">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">Nioz Haven in cijfers</h2></div>
         <dl>
-          <dt class="ve-small">Bruto oppervlak</dt>
-          <dd class="ve-body">18,4 ha</dd>
-          <dt class="ve-small">Netto uitgeefbaar terrein</dt>
-          <dd class="ve-body">10,0 ha</dd>
-          <dt class="ve-small">Reeds uitgegeven</dt>
-          <dd class="ve-body">10,0 ha</dd>
-          <dt class="ve-small">Nog uitgeefbaar</dt>
-          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd>
-          <dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
-          <dd class="ve-body">4</dd>
-          <dt class="ve-small">Planfase</dt>
-          <dd class="ve-body">1</dd>
-          <dt class="ve-small">Kern</dt>
-          <dd class="ve-body">Het Horntje</dd>
-          <dt class="ve-small">Vol volgens IBIS</dt>
-          <dd class="ve-body">ja</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Bruto oppervlak</dt>
+          <dd class="ve-body">18,4 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Netto uitgeefbaar terrein</dt>
+          <dd class="ve-body">10,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Reeds uitgegeven</dt>
+          <dd class="ve-body">10,0 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Nog uitgeefbaar</dt>
+          <dd class="ve-body">0,0 ha — geen uitgeefbare grond meer</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Hoogste toegelaten milieucategorie</dt>
+          <dd class="ve-body">4</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Planfase</dt>
+          <dd class="ve-body">1</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Kern</dt>
+          <dd class="ve-body">Het Horntje</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vol volgens IBIS</dt>
+          <dd class="ve-body">ja</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Een regel die hier niet staat, draagt het register voor dit terrein niet.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p></div>
@@ -171,17 +194,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-vorm-van-nioz-haven-op-de-kaart">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De vorm van Nioz Haven op de kaart</h2></div>
         <dl>
-          <dt class="ve-small">Oppervlak volgens de ingetekende grens</dt>
-          <dd class="ve-body">18,4 ha</dd>
-          <dt class="ve-small">Omtrek van de grens</dt>
-          <dd class="ve-body">2.815 m</dd>
-          <dt class="ve-small">Vorm</dt>
-          <dd class="ve-body">langgerekt (compactheid 0,2923 op een schaal waarop 1,0 een cirkel is)</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Oppervlak volgens de ingetekende grens</dt>
+          <dd class="ve-body">18,4 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Omtrek van de grens</dt>
+          <dd class="ve-body">2.815 m</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Vorm</dt>
+          <dd class="ve-body">langgerekt (compactheid 0,2923 op een schaal waarop 1,0 een cirkel is)</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De oppervlakte, de omtrek en de vorm zijn gerekend op de ingetekende terreingrens uit dezelfde IBIS-laag; de veelhoek zelf staat niet op deze pagina. Het bruto-oppervlak uit het register meet de administratieve omvang en de grens meet het ingetekende vlak — waar die twee verschillen, staat dat verschil erbij.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p></div>
@@ -189,27 +212,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-bebouwing-op-nioz-haven">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De bebouwing op Nioz Haven</h2></div>
         <dl>
-          <dt class="ve-small">Panden binnen de terreingrens</dt>
-          <dd class="ve-body">13</dd>
-          <dt class="ve-small">Gezamenlijk dakvlak (plat gerekend)</dt>
-          <dd class="ve-body">11.830 m² — 1,2 ha</dd>
-          <dt class="ve-small">Bebouwingsgraad</dt>
-          <dd class="ve-body">6,4 % van het oppervlak binnen de grens is bebouwd</dd>
-          <dt class="ve-small">Grootste pand</dt>
-          <dd class="ve-body">8.620 m² grondvlak</dd>
-          <dt class="ve-small">Bouwjaren</dt>
-          <dd class="ve-body">1969 tot 2010, mediaan 1977</dd>
-          <dt class="ve-small">Panden van vóór 1992</dt>
-          <dd class="ve-body">10 — gebouwd vóór de eerste landelijke isolatie-eis in het Bouwbesluit</dd>
-          <dt class="ve-small">Verblijfsobjecten (bedrijfseenheden)</dt>
-          <dd class="ve-body">4</dd>
-          <dt class="ve-small">Gebruiksfuncties van de panden</dt>
-          <dd class="ve-body">kantoorfunctie 4× · bijeenkomstfunctie 2× · industriefunctie 2×</dd>
+          <div class="ve-spec__rij"><dt class="ve-small">Panden binnen de terreingrens</dt>
+          <dd class="ve-body">13</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Gezamenlijk dakvlak (plat gerekend)</dt>
+          <dd class="ve-body">11.830 m² — 1,2 ha</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Bebouwingsgraad</dt>
+          <dd class="ve-body">6,4 % van het oppervlak binnen de grens is bebouwd</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Grootste pand</dt>
+          <dd class="ve-body">8.620 m² grondvlak</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Bouwjaren</dt>
+          <dd class="ve-body">1969 tot 2010, mediaan 1977</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Panden van vóór 1992</dt>
+          <dd class="ve-body">10 — gebouwd vóór de eerste landelijke isolatie-eis in het Bouwbesluit</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Verblijfsobjecten (bedrijfseenheden)</dt>
+          <dd class="ve-body">4</dd></div>
+          <div class="ve-spec__rij"><dt class="ve-small">Gebruiksfuncties van de panden</dt>
+          <dd class="ve-body">kantoorfunctie 4× · bijeenkomstfunctie 2× · industriefunctie 2×</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">Geteld uit de BAG: elk pand hoort bij het terrein waarin zijn zwaartepunt ligt. Het dakvlak is de som van de pandvoetafdrukken en geldt dus voor een plat dak; de werkelijke dakvorm per pand staat in 3DBAG en is in deze laag niet meegenomen. Wat dit dakvlak aan zonvermogen kan dragen, hangt af van de paneelmaat en de dakconstructie, en dat staat in de gebiedsrapportage en niet op deze pagina.</p>
         <div style="margin-top:var(--ve-s-md)"><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03) &middot; <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p></div>
@@ -217,110 +240,128 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="de-economie-om-nioz-haven-heen">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">De economie om Nioz Haven heen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Nioz Haven ligt in Texel, een gemeente met 2.805 vestigingen volgens het CBS-vestigingenregister. Dat getal zegt niets over dit terrein in het bijzonder, maar wel over de markt eromheen: wie hier een energieplan maakt, doet dat in een gemeente van die omvang.</p><p>De grootste bedrijfstakken in Texel zijn specialistische zakelijke diensten met 15,2 procent van de vestigingen; horeca met 12,7 procent van de vestigingen — en dat is 3,67 keer het landelijke aandeel; handel met 12,3 procent van de vestigingen. Welke takken ergens overheersen, bepaalt het elektriciteitsprofiel sterker dan het aantal bedrijven: een gemeente met veel handel en logistiek draagt laadvraag en koeling, een gemeente met veel industrie draagt procesvermogen, en een gemeente met veel zakelijke diensten draagt vooral gebouwgebonden verbruik met een dak erboven.</p><p>Het hele gemeentegebied valt onder één netbeheerder: Liander N.V. Welke netbeheerder het gebied bedient, bepaalt bij wie een aanvraag voor een nieuwe of zwaardere aansluiting thuishoort, en welke flexibiliteitsregelingen daar gelden. Wat die netbeheerder op dit moment aankan, staat niet op deze pagina: dat is zijn eigen informatie en herpublicatie ervan op een openbare pagina is niet toegestaan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=BedrijfstakkenBranchesSBI2008 eq 'T001081' and Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,Value&amp;$top=1000&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-10) &middot; <a class="ve-link" href="https://datasets.cbs.nl/odata/v1/CBS/81575NED/Observations?$filter=Perioden eq '2026JJ00' and startswith(RegioS,'GM')&amp;$select=RegioS,BedrijfstakkenBranchesSBI2008,Value&amp;$top=1000&amp;$skip=0&amp;$count=true" rel="nofollow noopener" target="_blank">CBS OData, tabel 81575NED &quot;Vestigingen van bedrijven; bedrijfstak, gemeente&quot;</a> (2026-10-12) &middot; <a class="ve-link" href="https://public.geodata.mijnaansluiting.nl/geoserver/mijnaansluiting_open/wfs?service=wfs&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=mijnaansluiting_open:netbeheergebieden_elektriciteit&amp;outputFormat=application/json&amp;srsName=EPSG:4326" rel="nofollow noopener" target="_blank">Stichting Mijnaansluiting.nl — WFS mijnaansluiting_open:netbeheergebieden_elektriciteit</a> (2026-10-10)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-vorm-betekent-voor-een-gezamenlijke-voorz">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de vorm betekent voor een gezamenlijke voorziening</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Nioz Haven is langgerekt: de omtrek is groot ten opzichte van het oppervlak (compactheid 0,2923; het middelste kwart van de Nederlandse terreinen zit tussen 0,3785 en 0,64). Voor een gezamenlijke energievoorziening telt dat: de afstand tussen de verste twee aansluitingen bepaalt de kabellengte van een onderling net, en bij een lint loopt die snel op. Een opstelling per cluster is dan vaak goedkoper dan één centrale.</p><p>Dit volgt uit de ingetekende terreingrens. Wat het voor úw aansluiting betekent, hangt af van de plek van uw pand op het terrein; dat staat in de gebiedsrapportage.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-bebouwing-betekent-voor-een-energieplan">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de bebouwing betekent voor een energieplan</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>10 van de 13 panden zijn gebouwd vóór 1992, het jaar van de eerste landelijke isolatie-eis in het Bouwbesluit. Bij een hal uit die tijd zijn twee dingen vaker een vraag dan bij nieuwbouw: of het dak het gewicht van panelen draagt, en of de warmtevraag niet eerst met isolatie omlaag moet voordat een warmtepomp iets oplevert.</p><p>De bebouwingsgraad is 6,4 procent: het grootste deel van het terrein is niet bebouwd. Dat verandert waar de ruimte zit — carports, veldopstellingen en een batterij op een eigen plek zijn hier eerder mogelijk dan op een vol gebouwd terrein, en dat is een vergunningsvraag bij de gemeente.</p><p>Dit volgt uit de BAG-panden binnen de terreingrens. Wat het voor úw pand betekent, hangt af van uw dak, uw aansluiting en uw verbruik; dat staat in de rapportage.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://service.pdok.nl/lv/bag/wfs/v2_0" rel="nofollow noopener" target="_blank">Basisregistratie Adressen en Gebouwen (BAG) via PDOK</a></p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="dit-terrein-is-vol">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Dit terrein is vol</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>IBIS merkt Nioz Haven aan als vol: er is geen uitgeefbare grond meer. Voor een zittend bedrijf is dat geen slecht nieuws maar een randvoorwaarde. Groeien betekent hier intensiveren in plaats van uitbreiden, en dat verschuift de vraag van vierkante meters naar kilowatts.</p><p>Een vol terrein is ook de plek waar een collectieve oplossing het meest oplevert: de bedrijven staan dicht op elkaar, de aansluitingen liggen er al, en de pieken van buren vallen zelden op hetzelfde kwartier. Wat daarvan bij u haalbaar is, hangt af van uw profiel en van wat uw aansluiting aankan.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-gemeten-stand-van-nioz-haven-betekent">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de gemeten stand van Nioz Haven betekent</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Met 13 panden en een mediaan grondvlak van 101 m² is Nioz Haven kleinkorrelig: veel eigen aansluitingen en veel eigenaren, dus de winst zit hier eerder in het bundelen dan in één installatie.</p><p>Eén pand van 8.620 m² draagt 72,9 procent van het bebouwde oppervlak: het energieprofiel van dit terrein hangt grotendeels aan die ene partij, wat een collectief plan eenvoudiger maakt en tegelijk kwetsbaarder.</p><p>De grens is langgerekt (compactheid 0,29 over 2.815 m omtrek): de afstand tussen de uiteinden is hier de kostenpost van een gedeelde oplossing, niet het vermogen.</p><p>Van de 18,4 ha is 6,4 procent bebouwd: er is hier meer onbebouwde ruimte dan dak, dus een batterij of een veldopstelling hoeft niet op een constructie te wachten.</p><p>50,0 procent van de gemeten gebruiksdoelen is kantoor: een dagprofiel met een koellast in de zomer, en dat valt samen met wat een eigen dak op dat moment opwekt.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-milieucategorie-4-toelaat">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat milieucategorie 4 toelaat</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Het hoogste toegelaten milieuregime op Nioz Haven is categorie 4. Die categorie zegt wat voor bedrijvigheid hier mag staan, en dat is voor een energieplan een betere voorspeller dan het aantal vierkante meters.</p><p>Een categorie 3 of 4 is het werkterrein van productie, groothandel en logistiek. Daar zit het vermogen in machines, koeling en steeds vaker in laden — drie profielen die op verschillende momenten piekken en zich daarom goed laten combineren.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="ontsluiting-en-waarom-die-de-laadvraag-bepaalt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Ontsluiting, en waarom die de laadvraag bepaalt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Volgens IBIS geldt voor Nioz Haven: het terrein ligt binnen enkele kilometers van een autosnelweg, en wat het water betreft: een eigen kade of laad- en losvoorziening aan het water. Het register noemt parkeervoorzieningen op het terrein zelf.</p><p>Die ligging bepaalt wat er aan voertuigen staat, en daarmee wat er geladen moet worden. Een terrein aan een snelweg trekt distributie en dus zware voertuigen met een korte standtijd; een terrein aan het onderliggende wegennet draagt vaker bestelwagens die een nacht staan. Dat verschil is het verschil tussen snelladen op vermogen en langzaam laden op spreiding — en dus tussen een zware aansluiting en een slimme laadregeling.</p>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-de-registergegevens-over-nioz-haven-aanwijze">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat de registergegevens over Nioz Haven aanwijzen</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <ul><li><strong>Het terrein is vol: groei kan niet in oppervlak en moet dus in gebruik en vermogen.</strong> Dit volgt uit het veld vol in het register. Verder lezen: <a href="/kennis/ems-energiemanagementsysteem">Energiemanagementsysteem</a>, <a href="/kennis/peak-shaving">Peak shaving</a>, <a href="/systeem-energieopslag">Batterij en energieopslag</a>.</li></ul>
         <p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://www.warmteatlas.nl/geoserver/WarmteAtlas/wfs?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=WarmteAtlas:IBISbedrijventerreinen&amp;outputFormat=application/json&amp;propertyName=RIN_NUMMER,JAAR,PLAN_NAAM,KERN_NAAM,GEM_CODES,GEM_NAMEN,PROV_CODES,PROV_NAMEN,COROPCODES,COROPNAMEN,HA_BRUTO,HA_NETTO,HA_UITGEG,HA_TOTTUIT,VOL,STATUS,PLAN_FASE,WLOC_TYPE,MILIEUZONE,MAX_MILIEU,START_JAAR,TER_BEHEER,GEG_BEHEER,PARK_MGT,VEROUDERD,OORZ_OUD,HA_BRTOUD,HA_FACELFT,HA_REVITAL,HA_ZREVIT,HA_HERPROF,HA_TRANSF,EXT_BEREIK,SPOOR_ONTS,WATER_ONTS,PARKEER,OPMER_JAAR" rel="nofollow noopener" target="_blank">IBIS Bedrijventerreinen, Interprovinciaal Overleg, peiljaar 2024</a> (2026-12-03)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="wat-het-register-niet-zegt">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat het register niet zegt</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Voor Nioz Haven draagt IBIS geen waarde voor het startjaar van de uitgifte, of er parkmanagement is, het terreintype. Dat staat hier omdat een ontbrekend gegeven iets anders is dan een nul: wij vullen het niet in.</p>
       </div>
+      </details>
     </div>
   </section>
 

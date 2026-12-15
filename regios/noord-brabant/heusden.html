@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/vibe/chrome.js" defer></script>
 </head>
 
-<body data-pagina="regios">
+<body data-pagina="regios" data-sjabloon="gemeente">
 
 <noscript data-chrome-fallback>
   <nav aria-label="Hoofdnavigatie">
@@ -81,7 +81,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y">
+<!-- paginanavigatie:begin -->
+  <nav class="ve-inhoud" aria-label="Op deze pagina">
+    <div class="ve-wrap">
+      <ol class="ve-inhoud__lijst">
+        <li><a href="#kan-een-bedrijf-in-heusden-uitbreiden-zonder-een">Kan een bedrijf in Heusden uitbreiden zonder een zwaardere aansluiting?</a></li>
+        <li><a href="#profiel">Welke bedrijvigheid zit er in Heusden?</a></li>
+        <li><a href="#waar-knelt-het-hier-het-eerst">Waar knelt het hier het eerst?</a></li>
+        <li><a href="#de-zakelijke-energiecontext-van-heusden">De zakelijke energiecontext van Heusden</a></li>
+        <li><a href="#pandvoorraad">Wat staat er in Heusden?</a></li>
+        <li><a href="#de-panden-in-heusden-per-bouwjaarklasse">De panden in Heusden per bouwjaarklasse</a></li>
+        <li><a href="#is-er-transportcapaciteit-in-heusden">Is er transportcapaciteit in Heusden?</a></li>
+        <li><a href="#methodologie">Hoe deze cijfers tot stand komen</a></li>
+      </ol>
+    </div>
+  </nav>
+<!-- paginanavigatie:eind -->
+
+  <section class="ve-sec ve-sec--tight ve-sec--paper ve-sec--line-y" id="kan-een-bedrijf-in-heusden-uitbreiden-zonder-een">
     <div class="ve-wrap">
       <div class="ve-kaart ve-kaart--ruim ve-measure-wide" data-direct-antwoord>
         <h2 class="ve-h4">Kan een bedrijf in Heusden uitbreiden zonder een zwaardere aansluiting?</h2>
@@ -158,24 +175,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <table class="ve-cijfers">
           <thead><tr><th scope="col">Bedrijfstak</th><th scope="col">Vestigingen</th><th scope="col">Aandeel</th><th scope="col">Index t.o.v. landelijk</th></tr></thead>
           <tbody>
-            <tr><th scope="row">specialistische zakelijke diensten</th><td>1.365</td><td>19,6%</td><td>0,94&times;</td></tr>
-            <tr><th scope="row">bouwnijverheid</th><td>1.020</td><td>14,6%</td><td>1,39&times;</td></tr>
-            <tr><th scope="row">handel</th><td>970</td><td>13,9%</td><td>1,08&times;</td></tr>
-            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>760</td><td>10,9%</td><td>1,03&times;</td></tr>
-            <tr><th scope="row">overige dienstverlening</th><td>430</td><td>6,2%</td><td>1,15&times;</td></tr>
-            <tr><th scope="row">industrie</th><td>355</td><td>5,1%</td><td>1,45&times;</td></tr>
-            <tr><th scope="row">onderwijs</th><td>340</td><td>4,9%</td><td>0,83&times;</td></tr>
-            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>330</td><td>4,7%</td><td>0,88&times;</td></tr>
-            <tr><th scope="row">informatie en communicatie</th><td>270</td><td>3,9%</td><td>0,74&times;</td></tr>
-            <tr><th scope="row">cultuur, sport en recreatie</th><td>270</td><td>3,9%</td><td>0,7&times;</td></tr>
-            <tr><th scope="row">financiële dienstverlening</th><td>245</td><td>3,5%</td><td>1,25&times;</td></tr>
-            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>200</td><td>2,9%</td><td>0,94&times;</td></tr>
-            <tr><th scope="row">horeca</th><td>165</td><td>2,4%</td><td>0,69&times;</td></tr>
-            <tr><th scope="row">vervoer en opslag</th><td>115</td><td>1,6%</td><td>0,59&times;</td></tr>
-            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>110</td><td>1,6%</td><td>0,93&times;</td></tr>
-            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>10</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td>0,1%</td><td></td></tr>
-            <tr><th scope="row">energievoorziening</th><td>5</td><td>0,1%</td><td></td></tr>
+            <tr><th scope="row">specialistische zakelijke diensten</th><td>1.365</td><td class="ve-cijfers__aandeel" style="--aandeel:100%">19,6%</td><td>0,94&times;</td></tr>
+            <tr><th scope="row">bouwnijverheid</th><td>1.020</td><td class="ve-cijfers__aandeel" style="--aandeel:74.5%">14,6%</td><td>1,39&times;</td></tr>
+            <tr><th scope="row">handel</th><td>970</td><td class="ve-cijfers__aandeel" style="--aandeel:70.9%">13,9%</td><td>1,08&times;</td></tr>
+            <tr><th scope="row">gezondheids- en welzijnszorg</th><td>760</td><td class="ve-cijfers__aandeel" style="--aandeel:55.6%">10,9%</td><td>1,03&times;</td></tr>
+            <tr><th scope="row">overige dienstverlening</th><td>430</td><td class="ve-cijfers__aandeel" style="--aandeel:31.6%">6,2%</td><td>1,15&times;</td></tr>
+            <tr><th scope="row">industrie</th><td>355</td><td class="ve-cijfers__aandeel" style="--aandeel:26%">5,1%</td><td>1,45&times;</td></tr>
+            <tr><th scope="row">onderwijs</th><td>340</td><td class="ve-cijfers__aandeel" style="--aandeel:25%">4,9%</td><td>0,83&times;</td></tr>
+            <tr><th scope="row">verhuur en overige zakelijke diensten</th><td>330</td><td class="ve-cijfers__aandeel" style="--aandeel:24%">4,7%</td><td>0,88&times;</td></tr>
+            <tr><th scope="row">informatie en communicatie</th><td>270</td><td class="ve-cijfers__aandeel" style="--aandeel:19.9%">3,9%</td><td>0,74&times;</td></tr>
+            <tr><th scope="row">cultuur, sport en recreatie</th><td>270</td><td class="ve-cijfers__aandeel" style="--aandeel:19.9%">3,9%</td><td>0,7&times;</td></tr>
+            <tr><th scope="row">financiële dienstverlening</th><td>245</td><td class="ve-cijfers__aandeel" style="--aandeel:17.9%">3,5%</td><td>1,25&times;</td></tr>
+            <tr><th scope="row">landbouw, bosbouw en visserij</th><td>200</td><td class="ve-cijfers__aandeel" style="--aandeel:14.8%">2,9%</td><td>0,94&times;</td></tr>
+            <tr><th scope="row">horeca</th><td>165</td><td class="ve-cijfers__aandeel" style="--aandeel:12.2%">2,4%</td><td>0,69&times;</td></tr>
+            <tr><th scope="row">vervoer en opslag</th><td>115</td><td class="ve-cijfers__aandeel" style="--aandeel:8.2%">1,6%</td><td>0,59&times;</td></tr>
+            <tr><th scope="row">verhuur en handel van onroerend goed</th><td>110</td><td class="ve-cijfers__aandeel" style="--aandeel:8.2%">1,6%</td><td>0,93&times;</td></tr>
+            <tr><th scope="row">waterbedrijven en afvalbeheer</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
+            <tr><th scope="row">openbaar bestuur en overheidsdiensten</th><td>10</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
+            <tr><th scope="row">energievoorziening</th><td>5</td><td class="ve-cijfers__aandeel" style="--aandeel:0.5%">0,1%</td><td></td></tr>
           </tbody>
         </table>
       </div><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente, bedrijfstakken SBI 2008 secties A–U, peiljaar 2026 — de verhouding tot het landelijke aandeel is onze eigen berekening op deze cijfers</a> (2026-10-12)</p><p class="ve-small">CBS rondt deze aantallen af op vijfvouden. De percentages zijn berekend over de som van de bedrijfstakken (6.970); die som kan door het afronden een paar vestigingen verschillen van het gepubliceerde totaal van 6.975. Bij 3 bedrijfstakken hierboven staat daarom geen verhouding tot het landelijke aandeel: onder 50 vestigingen is dezelfde afronding te grof om die verhouding te berekenen.</p>
@@ -183,18 +200,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg " id="waar-knelt-het-hier-het-eerst">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Waar knelt het hier het eerst?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Heusden zitten <strong>355 vestigingen</strong> in industrie, 1,45 keer het landelijke aandeel. Productieprocessen zetten kort veel vermogen gelijktijdig in. Die piek bepaalt het gecontracteerde vermogen voor het hele jaar, ook als hij maar een paar minuten per dag duurt.</p><p>Wat dat concreet betekent en wat er aan te doen is, staat op <a class="ve-link" href="/sectoren/productie-en-industrie">Productie en industrie</a> en op <a class="ve-link" href="/toepassingen/pieken-in-verbruik">Pieken in het verbruik</a>.</p><p class="ve-small" data-bron>Bron: <a class="ve-link" href="https://opendata.cbs.nl/statline/#/CBS/nl/dataset/81575NED/table" rel="nofollow noopener" target="_blank">CBS, tabel 81575NED — vestigingen van bedrijven per bedrijfstak en gemeente</a> (2026-10-12)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ">
+  <section class="ve-sec ve-sec--lg " id="de-zakelijke-energiecontext-van-heusden">
     <div class="ve-wrap">
       <div class="ve-split ve-split--7-5 ve-split--top">
         <div>
@@ -221,52 +240,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="pandvoorraad">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Wat staat er in Heusden?</h2>
         <p class="ve-lead">Uit de Basisregistratie Adressen en Gebouwen en de zonnestroomstatistiek van het CBS, geteld binnen de officiële grens van dit gebied.</p>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>In Heusden staan <strong>35.872 panden</strong> in de Basisregistratie Adressen en Gebouwen. Dat is de voorraad waarop elk dak, elke aansluiting en elke verzwaring in dit gebied betrekking heeft.</p>
       <p>Van de panden in Heusden dateren <strong>2.015</strong> uit de klasse tot 1945 en <strong>6.360</strong> uit 2015 en later. Hoe ouder de voorraad, hoe vaker een dak en een aansluiting op een ander verbruik zijn gedimensioneerd dan het verbruik van vandaag.</p>
       <p>In Heusden staat <strong>80.194 kWp</strong> aan zonvermogen in 9.851 installaties. In dit cijfer zit ook vermogen dat op een VELD staat en niet op een dak; de bron levert die splitsing voor Heusden niet. Dat vermogen is al gebouwd; wat er nog bij kan, hangt af van het dak en van de aansluiting.</p>
       <p class="ve-small" data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02) &middot; CBS, CC BY 4.0 (2026-12-02)</p>
       </div>
+      </details>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--sunken ve-sec--line-y" id="de-panden-in-heusden-per-bouwjaarklasse">
     <div class="ve-wrap">
       <div class="ve-spec ve-measure-wide">
         <div class="ve-spec__kop"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ve-i-meter"/></svg><h2 class="ve-h4">De panden in Heusden per bouwjaarklasse</h2></div>
-        <dl>
-          <dt class="ve-small">tot 1945</dt>
-          <dd class="ve-body">2.015 panden</dd>
-          <dt class="ve-small">1945–1974</dt>
-          <dd class="ve-body">12.114 panden</dd>
-          <dt class="ve-small">1975–1991</dt>
-          <dd class="ve-body">8.426 panden</dd>
-          <dt class="ve-small">1992–2005</dt>
-          <dd class="ve-body">4.571 panden</dd>
-          <dt class="ve-small">2006–2014</dt>
-          <dd class="ve-body">2.386 panden</dd>
-          <dt class="ve-small">2015 en later</dt>
-          <dd class="ve-body">6.360 panden</dd>
+        <dl class="ve-spec__balken">
+          <div class="ve-spec__rij" style="--aandeel:16.6%"><dt class="ve-small">tot 1945</dt>
+          <dd class="ve-body">2.015 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:100%"><dt class="ve-small">1945–1974</dt>
+          <dd class="ve-body">12.114 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:69.6%"><dt class="ve-small">1975–1991</dt>
+          <dd class="ve-body">8.426 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:37.7%"><dt class="ve-small">1992–2005</dt>
+          <dd class="ve-body">4.571 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:19.7%"><dt class="ve-small">2006–2014</dt>
+          <dd class="ve-body">2.386 panden</dd></div>
+          <div class="ve-spec__rij" style="--aandeel:52.5%"><dt class="ve-small">2015 en later</dt>
+          <dd class="ve-body">6.360 panden</dd></div>
         </dl>
         <p class="ve-small" style="margin-top:var(--ve-s-md)">De verdeling loopt over 35.872 van de 35.872 panden (100 %). <span data-bron>Bron: Basisregistratie Adressen en Gebouwen (BAG), Kadaster (2026-12-02)</span></p>
       </div>
     </div>
   </section>
 
-  <section class="ve-sec ve-sec--lg ve-sec--paper ve-sec--line-y">
+  <section class="ve-sec ve-sec--lg ve-sec--uitleg ve-sec--paper ve-sec--line-y" id="is-er-transportcapaciteit-in-heusden">
     <div class="ve-wrap">
-      <div class="ve-head">
+      <details class="ve-uitleg">
+      <summary class="ve-uitleg__kop"><div class="ve-head">
         <h2 class="ve-h2">Is er transportcapaciteit in Heusden?</h2>
-      </div>
+      </div></summary>
       <div class="ve-prose">
 <p>Transportcapaciteit is <strong>geen eigenschap van een gemeente</strong>. Netbeheerders publiceren beperkingen per voedingsgebied, en zo'n gebied loopt dwars door gemeentegrenzen. Wij kennen Heusden daarom geen congestiestatus toe.</p><p><a class="ve-link" href="/kennis/transportvermogen-versus-aansluitwaarde">Transportvermogen en aansluitwaarde</a> &middot; <a class="ve-link" href="/kennis/netaansluiting-aanvragen">Een netaansluiting aanvragen of verzwaren</a> &middot; <a class="ve-link" href="/kennis/netcongestie-uitgelegd">Hoe netcongestie werkt</a> &middot; <a class="ve-link" href="https://capaciteitskaart.netbeheernederland.nl/" rel="nofollow noopener" target="_blank">Capaciteitskaart &mdash; zoek op uw postcode</a></p>
       </div>
+      </details>
     </div>
   </section>
 
