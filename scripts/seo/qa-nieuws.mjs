@@ -128,6 +128,12 @@ function draaiConversiepas() {
   if (!k1.ok) return k1;
   const i = draai('integreer-conversie.mjs', true, ['--schrijf']);
   if (!i.ok) return i;
+  /* De probleemkiezer staat in bouw.mjs tussen de integratie en de tweede
+     classificatie. `genereer.mjs` kent hem niet, dus zonder deze stap haalde
+     de opruimketen hem van 2.270 pagina's weg (15 december 2026, gemeten:
+     2.270 bestanden, alleen het kiezerblok verdwenen). */
+  const k = draai('plaats-kiezer.mjs', true);
+  if (!k.ok) return k;
   return draai('classificeer.mjs', true, ['--stil']);
 }
 

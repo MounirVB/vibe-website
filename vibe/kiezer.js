@@ -511,7 +511,17 @@
       if (terugKnop) terugKnop.hidden = true;
       Array.prototype.forEach.call(balken, function (b) { b.classList.add('kz-balk--aan'); });
       melding('', '');
-      if (window.dataLayer) window.dataLayer.push({ event: 'probleemkiezer_geboekt', probleem: keuze.probleem, locatie: keuze.locatie });
+      /* HETZELFDE EVENT ALS DE PLANNER (vibe/boeking.js): `vibe_afspraak` is
+         wat het meetplan (docs/seo-meetplan-en-analytics.md) als conversie
+         telt. Een eigen eventnaam zou elke boeking via de kiezer onzichtbaar
+         maken. `formulier` onderscheidt de bron zonder een tweede conversie
+         te tellen. Geen persoonsgegevens. */
+      if (window.dataLayer) {
+        window.dataLayer.push({
+          event: 'vibe_afspraak', lead_type: 'online_gesprek', formulier: 'probleemkiezer',
+          probleem: keuze.probleem, locatie: keuze.locatie,
+        });
+      }
     }
 
     function melding(tekst, soort) {
@@ -572,4 +582,16 @@
   }
 
   Array.prototype.forEach.call(houders, maak);
+
+  /* DE HERKOMST MOET MEE. chrome.js laadt vibe/attributie.js alleen bij het
+     openen van de pop-up-planner; zonder die bag gaat een boeking via de
+     kiezer zonder utm, gclid en landingspagina naar het platform, en is zij
+     aan geen campagne of pagina toe te wijzen. attributie.js respecteert de
+     cookiekeuze zelf. */
+  if (houders.length && !window.VIBE_ATTRIBUTIE) {
+    var at = document.createElement('script');
+    at.src = '/vibe/attributie.js';
+    at.async = true;
+    document.head.appendChild(at);
+  }
 })();
