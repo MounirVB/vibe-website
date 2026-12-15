@@ -509,7 +509,7 @@ describe('de afkapgrens is dezelfde als die van de eigen aanvraagreis', () => {
    komt staat onderaan dit blok: de kliklaag mag de navigatie naar de planner
    NIET tegenhouden, want de href van de knop IS nu de hele reis.
    ========================================================================== */
-function draaiChrome({ pad = '/energy-hubs', zoek = '' } = {}) {
+function draaiChrome({ pad = '/energy-hubs', zoek = '', metDialoog = false } = {}) {
   const bron = readFileSync(join(WORTEL, 'vibe', 'chrome.js'), 'utf8');
   const stukken = [];
   const listeners = {};
@@ -547,6 +547,9 @@ function draaiChrome({ pad = '/energy-hubs', zoek = '' } = {}) {
     dataLayer: [],
     location: null,
   };
+  /* Een browser met <dialog>. Zonder deze functie valt de pop-up terug op
+     gewone navigatie, en dat is precies wat een toets hieronder meet. */
+  if (metDialoog) window.HTMLDialogElement = function HTMLDialogElement() {};
   const location = {
     pathname: pad,
     href: `https://www.${UTM_SOURCE}${pad}${zoek}`,
@@ -570,11 +573,20 @@ function draaiChrome({ pad = '/energy-hubs', zoek = '' } = {}) {
     .map((m) => m[1].replace(/&amp;/g, '&'))
     .filter((h) => isBoekingsUrl(h));
 
-  /* Eén klik op een knop met deze href door alle klikafhandelingen heen. */
-  const klik = (href) => {
+  /* Eén klik op een knop met deze href door alle klikafhandelingen heen.
+     `attributen` zijn de data-attributen die de knop draagt; `closest()`
+     geeft de knop alleen terug voor een selector die op een van die
+     attributen (of op een kale a/button) mikt — zoals de echte DOM. */
+  const klik = (href, attributen = {}) => {
     const knop = {
-      getAttribute: (n) => (n === 'href' ? href : null),
-      closest: (sel) => (/ve-nav__item|a,button|^a$/.test(sel) ? knop : null),
+      href,
+      target: '',
+      getAttribute: (n) => (n === 'href' ? href : (n in attributen ? attributen[n] : null)),
+      closest: (sel) => {
+        if (/ve-nav__item|a,button|^a$/.test(sel)) return knop;
+        const gevraagd = [...sel.matchAll(/\[([\w-]+)\]/g)].map((m) => m[1]);
+        return gevraagd.some((a) => a in attributen) ? knop : null;
+      },
       classList: { contains: (c) => c === 've-btn' },
       textContent: 'Plan een gesprek',
     };
@@ -655,6 +667,44 @@ describe('de afspraakknop die vibe/chrome.js zelf rendert', () => {
       assert.equal(plannerPadVan(h).split('?')[0].split('#')[0], PLANNER_PAD,
         `de gerenderde knop wijst niet naar de planner; de bezoeker landt elders:\n  ${h}`);
     }
+  });
+
+  /* ══ DE POP-UP VAN 14 DECEMBER 2026 ════════════════════════════════════════
+     Sinds deze datum opent een afspraakknop de eigen planner in een pop-up in
+     plaats van naar /contact te navigeren. De toetsen hieronder herijken de
+     eigenschap "de kliklaag houdt de navigatie niet tegen" naar wat nu waar
+     moet zijn:
+
+       · ALLEEN een knop met een expliciet attribuut wordt afgevangen
+         (data-boekingsherkomst of data-boeking-popup). Een link naar /contact
+         zonder attribuut navigeert gewoon — L-12: nooit op tekst of prefix.
+       · Kan de browser geen <dialog>, dan navigeert ook de afspraakknop
+         gewoon; er is geen pad waarop de klik in het niets verdwijnt.
+       · De href van de knop — met zijn herkomst — blijft onveranderd; de
+         pop-up geeft hem als paginaUrl aan de planner (gemeten in de
+         browser-QA: scripts/seo/qa-boeking.mjs, geval ⑧). */
+  test('een afspraakknop MET attribuut opent de pop-up in plaats van te navigeren', () => {
+    const statisch = boekingsUrl(BASIS, boekingsherkomst({ route: 'over-ons', paginatype: 'overig' }));
+    const { klik } = draaiChrome({ pad: '/over-ons', metDialoog: true });
+    const uit = klik(statisch, { 'data-boekingsherkomst': 'over-ons' });
+    assert.deepEqual(uit.tegengehouden, [statisch],
+      'een afspraakknop met data-boekingsherkomst opent de pop-up niet');
+  });
+
+  test('een link naar de planner ZONDER attribuut wordt niet afgevangen', () => {
+    const { klik } = draaiChrome({ pad: '/over-ons', metDialoog: true });
+    const uit = klik('/contact');
+    assert.deepEqual(uit.tegengehouden, [],
+      'een gewone link naar /contact wordt afgevangen; de pop-up herkent een knop dan weer aan '
+      + 'zijn bestemming of tekst in plaats van aan een expliciet attribuut (L-12)');
+  });
+
+  test('zonder <dialog> navigeert ook de afspraakknop gewoon', () => {
+    const statisch = boekingsUrl(BASIS, boekingsherkomst({ route: 'over-ons', paginatype: 'overig' }));
+    const { klik } = draaiChrome({ pad: '/over-ons', metDialoog: false });
+    const uit = klik(statisch, { 'data-boekingsherkomst': 'over-ons' });
+    assert.deepEqual(uit.tegengehouden, [],
+      'een browser zonder <dialog> krijgt geen pop-up en mag dan niet blijven staan');
   });
 
   /* ══ DE KLIKLAAG HOUDT DE NAVIGATIE NIET TEGEN ══════════════════════════════
