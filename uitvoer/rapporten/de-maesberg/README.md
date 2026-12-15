@@ -10,6 +10,7 @@ Het rapport is een **voorlopig advies**; het is geen definitief technisch ontwer
 |---|---|
 | `rapport/De-Maesberg_Vibe-Energy_rapportage.pdf` | Klantrapportage, 25 bladen, in de huisstijl van de rapportgenerator (`scripts/rapport`) |
 | `rapport/De-Maesberg_Vibe-Energy_rapportage.html` | Dezelfde rapportage als HTML (fonts en logo ingebed) |
+| `rapport/De-Maesberg_rekenblad_zuinig-gebruik.pdf` | Rekenblad (2 bladen): lukt het zonder generator als iedereen zuinig blijft? |
 | `De-Maesberg_rekenmodel_Vibe-Energy.xlsx` | Excel-rekenmodel met 22 tabbladen en een live kwartiersimulatie van configuratie 1 |
 | `resultaten/` | Simulatie-uitvoer (JSON en CSV); het kwartierprofiel is **synthetisch** |
 
@@ -23,6 +24,13 @@ python3 -I model/marge.py       # marge bij 3 × 63 A / 3 × 80 A → resultaten
 python3 -I model/excel.py       # Excel-rekenmodel
 python3 -I model/rapport.py     # HTML-rapportage
 node model/pdf.mjs              # PDF + overloopcontrole per blad (--beelden <map> voor screenshots)
+```
+
+Rekenblad *zuinig gebruik* (scenario A, 232 kWh binnen 3 × 35 A, zonder generator):
+
+```bash
+python3 -I model/zuinig.py && python3 -I model/zuinig_blad.py
+node model/pdf.mjs --naam De-Maesberg_rekenblad_zuinig-gebruik
 ```
 
 - Alle uitgangspunten staan in `model/parameters.json`. Elk uitgangspunt heeft een herkomstlabel: VAST, AANN, VAL of INV.

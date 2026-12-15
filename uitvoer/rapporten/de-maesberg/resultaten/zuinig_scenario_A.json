@@ -1,0 +1,261 @@
+{
+ "varianten": {
+  "laag": {
+   "jaar_kWh": 74323,
+   "piek_kW": 34.4,
+   "max_dag_kWh": 325,
+   "dagen_boven_448": 0,
+   "energie_boven_limiet_kWh": 602,
+   "toets": {
+    "basisjaar|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 86.2,
+     "max_ontlaad_kW": 16.1,
+     "geleverd_pct": 100.0
+    },
+    "basisjaar|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 92.3,
+     "max_ontlaad_kW": 11.1,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 86.2,
+     "max_ontlaad_kW": 16.1,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 92.3,
+     "max_ontlaad_kW": 11.1,
+     "geleverd_pct": 100.0
+    },
+    "degradatie jaar 15|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 83.4,
+     "max_ontlaad_kW": 16.1,
+     "geleverd_pct": 100.0
+    },
+    "degradatie jaar 15|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 91.5,
+     "max_ontlaad_kW": 11.1,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen + degradatie|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 83.4,
+     "max_ontlaad_kW": 16.1,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen + degradatie|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 91.5,
+     "max_ontlaad_kW": 11.1,
+     "geleverd_pct": 100.0
+    }
+   }
+  },
+  "realistisch": {
+   "jaar_kWh": 85707,
+   "piek_kW": 39.8,
+   "max_dag_kWh": 438,
+   "dagen_boven_448": 0,
+   "energie_boven_limiet_kWh": 1675,
+   "toets": {
+    "basisjaar|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 73.3,
+     "max_ontlaad_kW": 21.5,
+     "geleverd_pct": 100.0
+    },
+    "basisjaar|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 84.5,
+     "max_ontlaad_kW": 13.6,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 73.3,
+     "max_ontlaad_kW": 21.5,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 84.5,
+     "max_ontlaad_kW": 13.6,
+     "geleverd_pct": 100.0
+    },
+    "degradatie jaar 15|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 66.3,
+     "max_ontlaad_kW": 21.5,
+     "geleverd_pct": 100.0
+    },
+    "degradatie jaar 15|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 81.1,
+     "max_ontlaad_kW": 13.6,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen + degradatie|zonder": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 66.3,
+     "max_ontlaad_kW": 21.5,
+     "geleverd_pct": 100.0
+    },
+    "14 koude dagen + degradatie|boilersturing": {
+     "ongedekt_kWh": 0.0,
+     "uren_tekort": 0.0,
+     "min_soc_pct": 81.1,
+     "max_ontlaad_kW": 13.6,
+     "geleverd_pct": 100.0
+    }
+   }
+  },
+  "hoog": {
+   "jaar_kWh": 106963,
+   "piek_kW": 40.2,
+   "max_dag_kWh": 542,
+   "dagen_boven_448": 6,
+   "energie_boven_limiet_kWh": 5045,
+   "toets": {
+    "basisjaar|zonder": {
+     "ongedekt_kWh": 51.8,
+     "uren_tekort": 7.25,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 20.5,
+     "geleverd_pct": 99.952
+    },
+    "basisjaar|boilersturing": {
+     "ongedekt_kWh": 23.0,
+     "uren_tekort": 8.25,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 18.2,
+     "geleverd_pct": 99.978
+    },
+    "14 koude dagen|zonder": {
+     "ongedekt_kWh": 371.1,
+     "uren_tekort": 50.0,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 20.5,
+     "geleverd_pct": 99.659
+    },
+    "14 koude dagen|boilersturing": {
+     "ongedekt_kWh": 283.3,
+     "uren_tekort": 61.5,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 18.2,
+     "geleverd_pct": 99.74
+    },
+    "degradatie jaar 15|zonder": {
+     "ongedekt_kWh": 100.3,
+     "uren_tekort": 13.75,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 20.3,
+     "geleverd_pct": 99.906
+    },
+    "degradatie jaar 15|boilersturing": {
+     "ongedekt_kWh": 71.5,
+     "uren_tekort": 12.0,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 16.9,
+     "geleverd_pct": 99.933
+    },
+    "14 koude dagen + degradatie|zonder": {
+     "ongedekt_kWh": 468.2,
+     "uren_tekort": 65.5,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 20.3,
+     "geleverd_pct": 99.57
+    },
+    "14 koude dagen + degradatie|boilersturing": {
+     "ongedekt_kWh": 380.4,
+     "uren_tekort": 70.0,
+     "min_soc_pct": 5.0,
+     "max_ontlaad_kW": 16.9,
+     "geleverd_pct": 99.65
+    }
+   }
+  }
+ },
+ "generator_ref": {
+  "fuel": 3097.8280868405786,
+  "gen": 1674.5239302460984,
+  "runq": 2748,
+  "starts": 449,
+  "uren": 687.0
+ },
+ "kosten_ref_j1": {
+  "Elektriciteit (net)": 21008.036491968847,
+  "Diesel": 4956.524938944926,
+  "Generatoronderhoud (uren en starts)": 2959.0,
+  "Generatorservice en keuring": 1500.0,
+  "Generatorhuur": 0.0,
+  "Overige generatorkosten": 500.0,
+  "totaal": 30923.561430913775
+ },
+ "kosten_nieuw_j1": {
+  "Elektriciteit (net, incl. verliezen en hulpenergie)": 22355.19989851475,
+  "Terugleververgoeding": -0.0,
+  "Batterijonderhoud": 580.0,
+  "Vibe EMS-licentie": 1200.0,
+  "Onderhoud zonnepanelen": 0.0,
+  "Extra netkosten verzwaring": 0.0,
+  "totaal": 24135.19989851475
+ },
+ "businesscase": {
+  "capex": 98000.0,
+  "besparing_j1": 6788.361532399023,
+  "tvt": 7.990244191775387,
+  "dtvt": null,
+  "ncw": -3933.598572459853,
+  "irr": 0.05401620199248536,
+  "tco_ref": 574978.0387264394,
+  "tco_nieuw": 526570.4429765518,
+  "cum": [
+   -98000.0,
+   -91211.63846760098,
+   -84287.50970455397,
+   -77224.89836624602,
+   -70021.03480117192,
+   -62673.09396479633,
+   -55178.19431169324,
+   -47533.396665528075,
+   468.2953012851867,
+   8421.94277235541,
+   16534.66319284704,
+   24809.638021748517,
+   22059.743571676132,
+   30669.027383665216,
+   39450.49687189408,
+   48407.59574988752
+  ],
+  "capex_detail": {
+   "Batterijsysteem incl. omvormer (indicatief)": 58000,
+   "Vibe EMS": 7500,
+   "Installatie, schakeltechniek en beveiliging": 14000,
+   "Bekabeling en civiele werkzaamheden": 9000,
+   "Engineering": 6000,
+   "Inbedrijfstelling": 3500,
+   "totaal": 98000.0
+  }
+ }
+}

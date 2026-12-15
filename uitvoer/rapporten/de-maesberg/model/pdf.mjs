@@ -1,13 +1,15 @@
 // HTML → PDF met Playwright/Chromium, plus overloopcontrole per blad.
-// node uitvoer/rapporten/de-maesberg/model/pdf.mjs [--beelden map]
+// node uitvoer/rapporten/de-maesberg/model/pdf.mjs [--naam bestandsnaam-zonder-extensie] [--beelden map]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { mkdirSync } from 'node:fs';
 const MAP = join(dirname(fileURLToPath(import.meta.url)), '..', 'rapport');
-const html = join(MAP, 'De-Maesberg_Vibe-Energy_rapportage.html');
-const pdf = join(MAP, 'De-Maesberg_Vibe-Energy_rapportage.pdf');
+const k = process.argv.indexOf('--naam');
+const naam = k > 0 ? process.argv[k + 1] : 'De-Maesberg_Vibe-Energy_rapportage';
+const html = join(MAP, naam + '.html');
+const pdf = join(MAP, naam + '.pdf');
 const i = process.argv.indexOf('--beelden');
 const beelden = i > 0 ? process.argv[i + 1] : null;
 const browser = await chromium.launch();
