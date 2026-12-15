@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { plaatsKiezer, verwijderKiezer, eindVanSectie, isPlekpagina, isRedactioneel } from '../plaats-kiezer.mjs';
+import { plaatsKiezer, verwijderKiezer, eindVanSectie, isPlekpagina, isRedactioneel, isDerdeSectie } from '../plaats-kiezer.mjs';
 import { probleemkiezer, PROBLEMEN, KIEZER_MARKER_BEGIN } from '../lib/kiezer.mjs';
 
 const WORTEL = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -28,19 +28,46 @@ const kiezerNa = (html) => {
 };
 
 test('gewone pagina: de kiezer staat direct na de hero', () => {
-  const uit = plaatsKiezer(pagina(['hero', 'een', 'twee']), 'netcongestie.html');
-  assert.deepEqual(kiezerNa(uit), ['hero']);
+  for (const rel of ['over-ons.html', 'index.html', 'oplossing-netcongestie.html']) {
+    const uit = plaatsKiezer(pagina(['hero', 'een', 'twee']), rel);
+    assert.deepEqual(kiezerNa(uit), ['hero'], rel);
+  }
+});
+
+test('oplossingen, doelgroepen, de kennisbank en kennisartikelen: de kiezer is de derde sectie', () => {
+  for (const rel of ['netcongestie.html', 'systeem-energieopslag.html', 'energy-hubs.html', 'industrie-logistiek.html',
+    'industrie-residentieel.html', 'sectoren.html', 'kennis.html', 'kennis/peak-shaving.html']) {
+    assert.ok(isDerdeSectie(rel), rel);
+    const uit = plaatsKiezer(pagina(['hero', 'een', 'twee', 'verwant', 'slot']), rel);
+    assert.deepEqual(kiezerNa(uit), ['hero', 'een'], rel);
+    assert.equal(plaatsKiezer(uit, rel), uit, `${rel}: idempotent`);
+  }
+});
+
+test('projecten: onder het overzicht; projectpagina: onder voor en na', () => {
+  const lijst = `<!doctype html><html><head><script src="/vibe/chrome.js" defer></script></head><body>
+<main id="hoofdinhoud">
+  <section id="hero"><h2>hero</h2></section>
+  <section id="intro"><h2>intro</h2></section>
+  <section id="alle"><h2>Alle</h2><div><section id="x"></section></div><article><h2 class="ve-proj__t">A</h2></article></section>
+  <section id="slot"><h2>slot</h2></section>
+</main></body></html>`;
+  assert.deepEqual(kiezerNa(plaatsKiezer(lijst, 'projecten.html')), ['hero', 'intro', 'alle', 'x']);
+  const project = lijst.replace('class="ve-proj__t"', 'class="ve-vn"');
+  assert.deepEqual(kiezerNa(plaatsKiezer(project, 'project-hedin-alkmaar.html')), ['hero', 'intro', 'alle', 'x']);
+  // zonder het kenmerk valt hij terug op direct na de hero
+  assert.deepEqual(kiezerNa(plaatsKiezer(pagina(['hero', 'een']), 'project-x.html')), ['hero']);
 });
 
 test('redactionele pagina: de kiezer staat na het artikel, vóór "verwant"', () => {
-  for (const rel of ['kennis/peak-shaving.html', 'kennis.html', 'nieuws.html', 'nieuws/x.html']) {
+  for (const rel of ['nieuws.html', 'nieuws/x.html']) {
     assert.ok(isRedactioneel(rel), rel);
     const uit = plaatsKiezer(pagina(['hero', 'een', 'twee', 'verwant', 'slot']), rel);
     assert.deepEqual(kiezerNa(uit), ['hero', 'een', 'twee'], rel);
     assert.equal(plaatsKiezer(uit, rel), uit, `${rel}: idempotent`);
     assert.equal(verwijderKiezer(uit), pagina(['hero', 'een', 'twee', 'verwant', 'slot']), rel);
   }
-  const zonder = plaatsKiezer(pagina(['hero', 'een', 'slot']), 'kennis/x.html');
+  const zonder = plaatsKiezer(pagina(['hero', 'een', 'slot']), 'nieuws/x.html');
   assert.deepEqual(kiezerNa(zonder), ['hero', 'een']);
 });
 
