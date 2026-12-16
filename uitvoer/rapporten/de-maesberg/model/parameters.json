@@ -140,7 +140,8 @@
    "omvormer_vervanging_eur": "AANN",
    "boilersturing_eur_per_woning": "VAL"
   },
-  "boilersturing_eur_per_woning": 250
+  "boilersturing_eur_per_woning": 250,
+  "turnkey_opgave_eur": 45000
  },
  "bewoning": {
   "aandeel_permanent": 0.6,

@@ -49,7 +49,10 @@ for v in ('laag', 'realistisch', 'hoog'):
 pr = S.bouw_profiel(park, S.SCENARIOS['A'], 'realistisch')
 R0 = S.sim_ref(pr['load'])
 Rn = {j: S.sim_bat(pr['load'], E=E, Pb=Pb, soh=1 - S.P['batterij']['soh_jaarlijks_verlies'] * (j - 1)) for j in (1, 8, 15)}
-B = S.businesscase(R0, Rn, E=E, Pb=Pb)
+TK = S.P['investering'].get('turnkey_opgave_eur')  # opgave opdrachtgever: batterij, EMS en installatie samen
+B = S.businesscase(R0, Rn, E=E, Pb=Pb, capex_override=TK)
+if TK:
+    B['capex_detail'] = {'Turnkey: batterij 100 kW / 232 kWh, Vibe EMS en installatie': TK, 'totaal': float(TK)}
 kr = S.jaarkosten_ref(R0, 1); kn = S.jaarkosten_nieuw(Rn[1], 1, E=E, kwp=0, net='3x35')
 uit['generator_ref'] = {k: R0[k] for k in ('fuel', 'gen', 'runq', 'starts')}
 uit['generator_ref']['uren'] = R0['runq'] / 4

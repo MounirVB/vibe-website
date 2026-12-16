@@ -100,8 +100,8 @@ vragen = [
     ('Hoe betrouwbaar is de nieuwe voorziening?', f'{nl(basis["geleverd_pct"])} % van de vraag geleverd, ook bij 14 koude dagen achter elkaar met een batterij aan het einde van haar levensduur.', f'{nl(zwaar["geleverd_pct"])} %'),
     ('Hoeveel diesel wordt jaarlijks geëlimineerd?', f'Circa {nl(G["fuel"], -2)} liter: {nl(G["uren"], -1)} draaiuren en {nl(G["starts"])} starts vervallen.', f'≈ {nl(G["fuel"], -2)} l'),
     ('Hoeveel jaarlijkse kosten worden bespaard?', f'Netto {eur(ZBC["besparing_j1"], -2)} in jaar 1: {eur(gen_k, -2)} generatorkosten vervallen; net, batterij en EMS kosten {eur(KN["totaal"] - KR["Elektriciteit (net)"], -2)} extra.', f'{eur(ZBC["besparing_j1"], -2)} / jaar'),
-    ('Wat is de totale investering?', 'Turnkey inclusief batterij, EMS, installatie, bekabeling, engineering en inbedrijfstelling; zonder subsidies.', eur(ZBC['capex'], -3)),
-    ('Wat is de terugverdientijd?', f'{nl(ZBC["tvt"], 1)} jaar eenvoudig, inclusief de vermeden generatorvervanging. Over 15 jaar is de investering bij 6 % rente kostenneutraal.', f'{nl(ZBC["tvt"], 1)} jaar'),
+    ('Wat is de totale investering?', 'Eén batterij van 100 kW / 232 kWh met Vibe EMS en installatie, turnkey en zonder subsidies.', eur(ZBC['capex'], -3)),
+    ('Wat is de terugverdientijd?', f'{nl(ZBC["tvt"], 1)} jaar eenvoudig, {nl(ZBC["dtvt"], 1)} jaar gedisconteerd. Over 15 jaar levert de investering netto {eur(ZBC["ncw"], -3)} op (6 % rente).', f'{nl(ZBC["tvt"], 1)} jaar'),
     ('Welke aanvullende maatregelen zijn nodig?', 'Vermogensbegrenzing per huisje en ’s nachts laden van boilers via het Vibe EMS, meting per fase, en een inspectie van het interne net.', 'EMS + inspectie'),
 ]
 blad('Samenvatting', f"""
@@ -168,7 +168,7 @@ cfl = lijn([dict(naam='cum', waarden=[x / 1000 for x in ZBC['cum']], kleur=KLEUR
 blad('Businesscase', f"""
 <p class="eyebrow">03 · Kosten en businesscase</p><h2>Generatorkosten vervallen volledig</h2>
 {kpis([(eur(ZBC['capex'], -3), 'investering turnkey, zonder subsidies'), (eur(ZBC['besparing_j1'], -2), 'netto besparing jaar 1', 'groen'),
-       (f'{nl(ZBC["tvt"], 1)}<small> jaar</small>', 'eenvoudige terugverdientijd', 'blauw'), (pct(ZBC['irr'], 1), f'rendement (IRR) · NCW {eur(ZBC["ncw"], -2)}')])}
+       (f'{nl(ZBC["tvt"], 1)}<small> jaar</small>', 'eenvoudige terugverdientijd', 'blauw'), (pct(ZBC['irr'], 1), f'rendement (IRR) · NCW {eur(ZBC["ncw"], -3)}')])}
 <div class="twee"><div>
 {tabel(['Kosten jaar 1', 'Met generator', 'Nieuw'], [
  ['Elektriciteit uit het net', eur(KR['Elektriciteit (net)'], -2), eur(KN['Elektriciteit (net, incl. verliezen en hulpenergie)'], -2)],
@@ -177,7 +177,10 @@ blad('Businesscase', f"""
  ['Batterijonderhoud en Vibe EMS', '–', eur(KN['Batterijonderhoud'] + KN['Vibe EMS-licentie'], -2)],
  ['<b>Totaal</b>', f'<b>{eur(KR["totaal"], -2)}</b>', f'<b>{eur(KN["totaal"], -2)}</b>']], rechts=(1, 2))}
 </div><div>
-{tabel(['Investering', 'Bedrag'], [[k.replace(' (indicatief)', ''), eur(v)] for k, v in cx.items() if k != 'totaal'] + [['<b>Totaal turnkey</b>', f'<b>{eur(cx["totaal"])}</b>']], rechts=(1,))}
+{tabel(['Investering en rendement', 'Waarde'], [['Batterij, Vibe EMS en installatie', f'<b>{eur(ZBC["capex"])}</b>'],
+ ['Netto besparing jaar 1', eur(ZBC['besparing_j1'], -2)], ['Terugverdientijd eenvoudig', f'{nl(ZBC["tvt"], 1)} jaar'],
+ ['Terugverdientijd gedisconteerd (6 %)', f'{nl(ZBC["dtvt"], 1)} jaar'], ['Netto contante waarde 15 jaar', eur(ZBC['ncw'], -3)],
+ ['Kosten 15 jaar met generator', eur(ZBC['tco_ref'], -3)], ['Kosten 15 jaar nieuw, incl. investering', eur(ZBC['tco_nieuw'], -3)]], rechts=(1,))}
 </div></div>
 <div class="grafiek" style="margin-top:3mm">{cfl}<p class="bijschrift">Cumulatieve kasstroom over 15 jaar, 2 % indexatie. Sprong in jaar {P['generator']['vervanging_jaar']}: vermeden vervanging van de generator ({eur(P['generator']['vervanging_eur'], -3)}); dip in jaar {P['investering']['omvormer_vervanging_jaar']}: vervanging omvormer.</p></div>
 <p class="klein"><b>Gevoeligheid.</b> De besparing hangt vooral af van het werkelijke dieselverbruik. Het model rekent met een brandstofcurve: de generator draait veel op lage last ({nl(G['fuel'] / G['gen'], 2)} l per geleverde kWh). Met de indicatieve 0,35 l/kWh zou het {nl(l_vast, -1)} liter zijn en de besparing circa {eur(bes_vast, -2)} per jaar. Tankbonnen en urenteller van het afgelopen jaar maken dit definitief.</p>
