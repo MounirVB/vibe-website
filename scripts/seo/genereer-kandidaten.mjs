@@ -47,7 +47,7 @@
    ========================================================================== */
 import {
   pagina, opening, directAntwoord, tekstsectie, faqSectie, verwant, conversie,
-  esc, bronregel, ic,
+  esc, bronregel, ic, titelOpMaat, beschrijvingOpMaat,
 } from './lib/sjabloon.mjs';
 import { href, url } from './lib/paden.mjs';
 import { dienst, faq as faqLd } from './lib/schema.mjs';
@@ -297,9 +297,11 @@ export function bouwKandidaten({ motor, schrijf, reg }) {
 
     const html = pagina({
       route,
-      titel: String(k.titel || kort).slice(0, 70),
+      /* Op maat en op een woordgrens; `.slice(0, 70)` sneed hier zestien
+         titels midden in een woord af. Zie titelOpMaat() in sjabloon.mjs. */
+      titel: titelOpMaat(k.titel || kort),
       ogTitel: kort,
-      beschrijving: String(k.beschrijving || '').slice(0, 158),
+      beschrijving: beschrijvingOpMaat(k.beschrijving),
       kruimels,
       kruimelLabel: kort,
       /* Leessjabloon voor de geografische productpagina's (netbeheerders,

@@ -24,6 +24,70 @@ import { graaf, kruimelpad, organisatie, website, webpagina } from './schema.mjs
 
 export const GTM_ID = 'GTM-KM2V7VQ3';
 
+/* ============================================================================
+   DEELAFBEELDING (og:image) — SEO-controle 16 december 2026
+   ----------------------------------------------------------------------------
+   Gemeten: 2.283 van de 2.314 sitemappagina's droegen GEEN og:image, terwijl
+   elke pagina wel `twitter:card=summary_large_image` zette. Een gedeelde link
+   op LinkedIn, WhatsApp of Teams kreeg daardoor geen beeld, en een
+   large-image-kaart zonder beeld is een tegenstrijdige uitspraak.
+
+   Een pagina die zelf een beeld opgeeft (o.ogBeeld) houdt dat. De rest krijgt
+   een vast beeld per paginafamilie uit assets/og/, op 1200x630 — de maat die
+   Open Graph en X zonder bijsnijden tonen. Vaste bestanden, geen afleiding uit
+   de inhoud: de uitvoer blijft reproduceerbaar.
+   ============================================================================ */
+const OG_FAMILIE = [
+  [/^(bedrijventerreinen|regios|sectoren|toepassingen|netbeheerders|transportvormen|verplichtingen)(\/|$)/, 'bedrijventerrein'],
+  [/^kennis(\/|$)/, 'kennis'],
+  [/^subsidies(\/|$)/, 'subsidies'],
+];
+export function standaardOgBeeld(route = '') {
+  const r = String(route).replace(/^\/+/, '');
+  const hit = OG_FAMILIE.find(([re]) => re.test(r));
+  return `${HOST}/assets/og/${hit ? hit[1] : 'algemeen'}.jpg`;
+}
+
+/* ============================================================================
+   TITEL EN DESCRIPTION OP MAAT — SEO-controle 16 december 2026
+   ----------------------------------------------------------------------------
+   Gemeten: zestien pSEO-titels werden met `.slice(0, 70)` midden in een woord
+   afgekapt ("…3 criteria uit de regeling z", "…Noord-Braban", "status V").
+   Google toont rond 60 tot 65 tekens; daarboven kapt het zelf af.
+
+   De volgorde is dezelfde als bij terreinTitel(): eerst valt de merkstaart
+   weg, want die onderscheidt niets. Past het dan nog niet, dan blijft het deel
+   vóór de eerste dubbele punt staan als dat zelfstandig genoeg is (minstens
+   25 tekens), met de merkstaart erachter als die past. Pas als laatste wordt
+   op een woordgrens gekort, met een ellips — nooit midden in een woord.
+   ============================================================================ */
+export const TITEL_MAX = 65;
+export const BESCHRIJVING_MAX = 158;
+const MERK = ' | Vibe Energy';
+
+function kortOpWoord(tekst, max) {
+  if (tekst.length <= max) return tekst;
+  const gesneden = tekst.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[\s,;:·—–-]+$/, '');
+  return `${gesneden || tekst.slice(0, max - 1)}…`;
+}
+
+export function titelOpMaat(titel, max = TITEL_MAX) {
+  const t = String(titel || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const kaal = t.endsWith(MERK) ? t.slice(0, -MERK.length) : t;
+  if (kaal.length <= max) return kaal;
+  const kop = kaal.split(': ')[0];
+  if (kop !== kaal && kop.length >= 25) {
+    if (kop.length + MERK.length <= max) return kop + MERK;
+    if (kop.length <= max) return kop;
+  }
+  return kortOpWoord(kaal, max);
+}
+
+export function beschrijvingOpMaat(tekst, max = BESCHRIJVING_MAX) {
+  return kortOpWoord(String(tekst || '').replace(/\s+/g, ' ').trim(), max);
+}
+
 export function esc(s) {
   return String(s)
     .replace(/&/g, '&amp;')
@@ -123,7 +187,7 @@ export function kruimelsHtml(kruimels, huidig) {
  * @param {string} o.beschrijving meta description
  * @param {string} o.ogTitel      korter dan <title>, zonder merkstaart
  * @param {string} o.ogBeschrijving
- * @param {string} o.ogBeeld      absolute URL of null
+ * @param {string} o.ogBeeld      absolute URL of null (null = standaardOgBeeld(route))
  * @param {string} o.dataPagina   waarde voor body[data-pagina]
  * @param {boolean} o.index       true = index,follow
  * @param {Array}  o.kruimels     [{naam, route}] exclusief de huidige pagina
@@ -135,6 +199,7 @@ export function kruimelsHtml(kruimels, huidig) {
  */
 export function pagina(o) {
   const paginaUrl = url(o.route);
+  const ogBeeld = o.ogBeeld || standaardOgBeeld(o.route);
   const kruimels = o.kruimels || [];
   const volledigPad = [{ naam: 'Home', route: '' }, ...kruimels];
 
@@ -161,11 +226,11 @@ export function pagina(o) {
     `<meta property="og:title" content="${esc(o.ogTitel || o.titel)}">`,
     `<meta property="og:description" content="${esc(o.ogBeschrijving || o.beschrijving)}">`,
     `<meta property="og:url" content="${paginaUrl}">`,
-    o.ogBeeld ? `<meta property="og:image" content="${o.ogBeeld}">` : null,
+    `<meta property="og:image" content="${ogBeeld}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(o.ogTitel || o.titel)}">`,
     `<meta name="twitter:description" content="${esc(o.ogBeschrijving || o.beschrijving)}">`,
-    o.ogBeeld ? `<meta name="twitter:image" content="${o.ogBeeld}">` : null,
+    `<meta name="twitter:image" content="${ogBeeld}">`,
   ]
     .filter(Boolean)
     .join('\n');
