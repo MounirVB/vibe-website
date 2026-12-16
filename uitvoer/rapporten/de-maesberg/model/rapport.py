@@ -14,7 +14,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ontwerp import (CSS, KLEUR, STROOM, chip, esc, eur, fonts, kpis, legenda, lijn, logo, nl, pct, schema, staven,
+from ontwerp import (CSS, KLEUR, STROOM, esc, eur, fonts, kpis, legenda, lijn, logo, nl, pct, schema, staven,
                      tabel)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -119,15 +119,15 @@ eblijn = lijn([dict(naam='vraag', waarden=ZR['dag_kWh'], kleur=STROOM['vraag'], 
               hlijnen=[(e_dag, STROOM['net'], f'netenergie per dag {nl(e_dag)} kWh')])
 blad('Situatie', f"""
 <p class="eyebrow">01 · Van dieselgenerator naar centrale opslag</p><h2>Het net levert elke dag genoeg energie</h2>
-<h3 style="margin-top:0">Nu {chip('VAST')}</h3>
+<h3 style="margin-top:0">Nu</h3>
 <div class="grafiek">{schema([dict(naam='Netaansluiting 3 × 35 A', sub=f'{nl(plim, 1)} kW realistisch', kleur=STROOM['net']), dict(naam='Dieselgenerator', sub='springt bij boven de limiet', kleur=STROOM['generator'])], h=35, titel='Hoofdverdeler', status='geen sturing')}</div>
 <h3>Nieuw</h3>
 <div class="grafiek">{schema([dict(naam='Netaansluiting 3 × 35 A', sub='ongewijzigd', kleur=STROOM['net']), dict(naam='Batterij 100 kW / 232 kWh', sub='vangt pieken op', kleur=STROOM['batterij']), dict(naam='Dieselgenerator', sub='verwijderd', kleur=STROOM['generator'], weg=True)], h=39, titel='Vibe EMS', status='per fase gestuurd')}</div>
 <div class="twee"><div>
 <div class="reken reken--smal"><ol>
-<li><span class="w">Netvermogen realistisch<span>3 × 35 A × 400 V, cos φ {nl(P['net']['cos_phi'], 2)}, fasebenutting en marge {chip('AANN')}</span></span><span class="g">{nl(plim, 1)} kW</span></li>
+<li><span class="w">Netvermogen realistisch<span>3 × 35 A × 400 V, cos φ {nl(P['net']['cos_phi'], 2)}, fasebenutting en marge</span></span><span class="g">{nl(plim, 1)} kW</span></li>
 <li><span class="w">Netenergie per dag<span>{nl(plim, 1)} kW × 24 uur</span></span><span class="g">{nl(e_dag)} kWh</span></li>
-<li><span class="w">Drukste dag verwacht verbruik {chip('SYN')}</span><span class="g">{nl(A['max_dag_kWh'])} kWh</span></li>
+<li><span class="w">Drukste dag verwacht verbruik</span><span class="g">{nl(A['max_dag_kWh'])} kWh</span></li>
 <li class="nadruk"><span class="w"><b>Over op de drukste dag</b></span><span class="g">+{nl(marge)} kWh</span></li>
 <li><span class="w">Pieken boven {nl(plim, 1)} kW<span>per jaar, uit de batterij</span></span><span class="g">{nl(A['energie_boven_limiet_kWh'])} kWh</span></li>
 </ol></div>
@@ -148,7 +148,7 @@ soclijn = lijn([dict(naam='basis', waarden=[x * 100 for x in ZR['soc_min_dag|bas
                b=86, h=50, ytitel='laagste SoC per dag %', ymin=0, ymax=100, xticks=[t for i, t in enumerate(mndticks()) if i % 2 == 0])
 st = [('Basisjaar', 'basisjaar'), ('14 koude dagen achter elkaar', '14 koude dagen'), ('Batterij jaar 15 (SoH 75 %)', 'degradatie jaar 15'), ('14 koude dagen + batterij jaar 15', '14 koude dagen + degradatie')]
 blad('Leveringszekerheid', f"""
-<p class="eyebrow">02 · Leveringszekerheid zonder generator {chip('BER')} {chip('SYN')}</p><h2>Alle 35.040 kwartieren gedekt</h2>
+<p class="eyebrow">02 · Leveringszekerheid zonder generator</p><h2>Alle 35.040 kwartieren gedekt</h2>
 {kpis([('0', 'kwartieren met tekort', 'groen'), (f'{nl(basis["geleverd_pct"])} %', 'van de vraag betrouwbaar geleverd', 'groen'),
        (f'{nl(zwaar["min_soc_pct"])}<small> %</small>', 'laagste batterijlading, zwaarste geval'), (f'{nl(basis["max_ontlaad_kW"], 1)}<small> kW</small>', 'hoogste ontlaadvermogen (van 100 kW)')])}
 <div class="twee"><div class="grafiek">{ddlijn}<p class="bijschrift">Drukste dag ({d(DD['datum'])}): vraag (zwart), net (blauw) en batterij (groen). Het net blijft onder de limiet; de batterij levert alleen de pieken.</p></div>
@@ -166,7 +166,7 @@ cx = ZBC['capex_detail']
 cfl = lijn([dict(naam='cum', waarden=[x / 1000 for x in ZBC['cum']], kleur=KLEUR['blauw'], dikte=0.6)], h=42, ytitel='× € 1.000 cumulatief',
            xticks=[(i, str(i)) for i in range(0, 16)], hlijnen=[(0, KLEUR['ink'], '')], xtitel='jaar')
 blad('Businesscase', f"""
-<p class="eyebrow">03 · Kosten en businesscase {chip('BER')} {chip('VAL')}</p><h2>Generatorkosten vervallen volledig</h2>
+<p class="eyebrow">03 · Kosten en businesscase</p><h2>Generatorkosten vervallen volledig</h2>
 {kpis([(eur(ZBC['capex'], -3), 'investering turnkey, zonder subsidies'), (eur(ZBC['besparing_j1'], -2), 'netto besparing jaar 1', 'groen'),
        (f'{nl(ZBC["tvt"], 1)}<small> jaar</small>', 'eenvoudige terugverdientijd', 'blauw'), (pct(ZBC['irr'], 1), f'rendement (IRR) · NCW {eur(ZBC["ncw"], -2)}')])}
 <div class="twee"><div>
@@ -212,7 +212,7 @@ Bij het verwachte verbruik dekt deze installatie de volledige vraag, het hele ja
  ['<b>3 · Realisatie</b>', 'Batterij, Vibe EMS, meting per fase en boilersturing in de hoofdverdeler'],
  ['<b>4 · In bedrijf</b>', 'Levering zonder generator; het EMS bewaakt de eerste winter'],
  ['<b>5 · Afronding</b>', 'Generator, tank en leidingen verwijderen; optioneel later zonnepanelen']])}
-<p class="mini" style="margin-top:3mm"><b>Uitgangspunten en bronnen.</b> {chip('VAST')} 3 × 35 A / 400 V ({nl(NET['s_kva'], 2)} kVA), batterij 100 kW / 232 kWh, DoD 90 %, rendement 90 %, {eur(P['prijzen']['elektriciteit_eur_kWh'], 2)}/kWh, {eur(P['prijzen']['diesel_eur_l'], 2)}/l diesel. {chip('AANN')} cos φ, fasebenutting en marge; generator {P['generator']['nominaal_kVA']} kVA met HOMER-brandstofcurve {chip('VAL')}; 15 jaar, 6 % disconto, 2 % indexatie, geen subsidies. {chip('SYN')} 45 huisjes per huishouden gemodelleerd tot 35.040 kwartieren (KNMI De Bilt 1991–2020, Milieu Centraal, EU-energielabels); geen gemeten verbruik. {chip('INV')} De bewonersinventarisatie was niet beschikbaar; bewonersgegevens alleen geaggregeerd. Alle berekeningen staan in het Excel-rekenmodel en de scripts.</p>
+<p class="mini" style="margin-top:3mm"><b>Uitgangspunten en bronnen.</b> 3 × 35 A / 400 V ({nl(NET['s_kva'], 2)} kVA), batterij 100 kW / 232 kWh, DoD 90 %, rendement 90 %, {eur(P['prijzen']['elektriciteit_eur_kWh'], 2)}/kWh, {eur(P['prijzen']['diesel_eur_l'], 2)}/l diesel. Netlimiet met cos φ {nl(P['net']['cos_phi'], 2)}, fasebenutting en veiligheidsmarge; generator {P['generator']['nominaal_kVA']} kVA met HOMER-brandstofcurve; 15 jaar, 6 % disconto, 2 % indexatie, geen subsidies. De 45 huisjes zijn per huishouden gemodelleerd tot 35.040 kwartieren (KNMI De Bilt 1991–2020, Milieu Centraal, EU-energielabels); geen gemeten verbruik. De bewonersinventarisatie was niet beschikbaar; bewonersgegevens alleen geaggregeerd. Alle berekeningen staan in het Excel-rekenmodel en de scripts.</p>
 <p class="merkregel" style="font-size:13pt;margin-top:6mm">Vibe Energy – Eén systeem. Eén partij.</p>
 """)
 
