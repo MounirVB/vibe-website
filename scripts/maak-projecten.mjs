@@ -97,8 +97,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="_clarity.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.titel)} — ${esc(p.titelkop || p.kop)} | Vibe Energy</title>
-<meta name="description" content="${esc(p.lead)}">
+<title>${esc(p.seoTitel || `${p.titel} — ${p.titelkop || p.kop} | Vibe Energy`)}</title>
+<meta name="description" content="${esc(p.seoBeschrijving || p.lead)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/svg+xml" href="assets/vibe-mark.svg">

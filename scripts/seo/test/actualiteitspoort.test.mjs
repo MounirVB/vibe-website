@@ -43,9 +43,30 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 const WORTEL = resolve(HIER, '..', '..', '..');
 const AUDIT = join(WORTEL, 'scripts', 'seo', 'audit.mjs');
 
+/* DE PROEFPAGINA — sinds 16 december 2026.
+   Deze toetsen maten de poort op de tijdgebonden zinnen die TOEVALLIG op de
+   site stonden. De laatste (SPRILA, "open tot 18 december 2026") is die dag
+   tijdloos geformuleerd, en daarmee hadden alle toetsen hieronder niets meer om
+   op te meten — precies wat "er is minstens één uitspraak" bewaakt. Een
+   poorttoets die alleen werkt zolang de site een datum draagt, dwingt de
+   redactie juist om verloopbare zinnen te laten staan.
+
+   Daarom leest de poort in deze toetsen NAAST de echte site één vaste
+   proefpagina (SEO_VERVAL_PROEF, zie poort 20 in audit.mjs) met twee
+   formuleringen die de site gebruikte. Echte uitspraken op de site tellen
+   gewoon mee; de proefpagina garandeert alleen dat er altijd iets te meten is. */
+const PROEF_MAP = mkdtempSync(join(tmpdir(), 'vibe-verval-proef-'));
+const PROEF = join(PROEF_MAP, 'proef.json');
+writeFileSync(PROEF, JSON.stringify([{
+  route: 'proef/vervaldata',
+  html: '<main><p>Het loket is open tot 18 december 2026 om 12:00 uur.</p>'
+    + '<p>De regeling sluit op 1 maart 2027.</p></main>',
+}]));
+process.on('exit', () => rmSync(PROEF_MAP, { recursive: true, force: true }));
+
 /** Draait de poort en levert de regel van poort 20 plus zijn adviesregels. */
 function draaiPoort({ register = null, peildatum = null } = {}) {
-  const env = { ...process.env };
+  const env = { ...process.env, SEO_VERVAL_PROEF: PROEF };
   if (register) env.SEO_VERVALREGISTER = register;
   if (peildatum) env.SEO_VERVAL_PEILDATUM = peildatum;
   const uit = spawnSync(process.execPath, [AUDIT], {

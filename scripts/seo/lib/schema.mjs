@@ -226,8 +226,8 @@ export function dienst(paginaUrl, { naam, beschrijving, gebied }) {
 }
 
 /** Kennisartikel. `gewijzigd` moet een echte wijzigingsdatum zijn. */
-export function artikel(paginaUrl, { titel, beschrijving, gepubliceerd, gewijzigd }) {
-  return {
+export function artikel(paginaUrl, { titel, beschrijving, gepubliceerd, gewijzigd, beeld }) {
+  const a = {
     '@type': 'TechArticle',
     '@id': `${paginaUrl}#artikel`,
     headline: titel,
@@ -239,6 +239,10 @@ export function artikel(paginaUrl, { titel, beschrijving, gepubliceerd, gewijzig
     inLanguage: 'nl-NL',
     isPartOf: { '@id': SITE_ID },
   };
+  /* Google vraagt `image` voor een artikel-rich-result; zonder beeld valt
+     het artikel daarvoor af (SEO-controle 16 december 2026). */
+  if (beeld) a.image = beeld;
+  return a;
 }
 
 /**

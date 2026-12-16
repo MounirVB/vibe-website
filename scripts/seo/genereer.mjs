@@ -739,8 +739,8 @@ function bouwRegioWortel() {
       route,
       titel: "Regio's — waar Vibe Energy heeft gebouwd | Vibe Energy",
       beschrijving:
-        'Gerealiseerde energie-infrastructuur van Vibe Energy per provincie en gemeente, met de officiële cijfers ' +
-        'over bedrijvigheid, bedrijventerreinen en netbeheerder per gebied.',
+        'Gerealiseerde energie-infrastructuur van Vibe Energy per provincie en gemeente, met officiële cijfers ' +
+        'over bedrijvigheid, bedrijventerreinen en netbeheerder.',
       ogTitel: "Regio's — waar Vibe Energy heeft gebouwd",
       dataPagina: 'regios',
       sjabloon: 'regio-overzicht',

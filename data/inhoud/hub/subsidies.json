@@ -61,7 +61,7 @@
         ],
         [
           "SPRILA — private laadinfrastructuur bij bedrijven",
-          "Loket open tot 18 december 2026 om 12:00. Voorwaarde: dit is een laadinfrastructuursubsidie. Een batterij komt alleen in aanmerking in combinatie met laadinfrastructuur op de laadlocatie, maximaal 1.000 kWh per laadlocatie. Gecontroleerd op 10 oktober 2026."
+          "Aanvraagperiode ronde 2026: 20 januari tot en met 18 december 2026 12:00. Voorwaarde: dit is een laadinfrastructuursubsidie. Een batterij komt alleen in aanmerking in combinatie met laadinfrastructuur op de laadlocatie, maximaal 1.000 kWh per laadlocatie. Gecontroleerd op 10 oktober 2026."
         ],
         [
           "SDE++",
@@ -124,7 +124,7 @@
       "kop": "SPRILA: de batterij mag mee als onderdeel van de laadlocatie",
       "variant": "ve-sec--sunken ve-sec--line-y",
       "alineas": [
-        "De Subsidieregeling Private Laadinfrastructuur bij bedrijven is paragraaf 2.3 van de Tijdelijke subsidieregeling zero-emissie mobiliteit van het ministerie van Infrastructuur en Waterstaat. Het loket is open tot 18 december 2026 om 12:00. Gecontroleerd op 10 oktober 2026.",
+        "De Subsidieregeling Private Laadinfrastructuur bij bedrijven is paragraaf 2.3 van de Tijdelijke subsidieregeling zero-emissie mobiliteit van het ministerie van Infrastructuur en Waterstaat. De aanvraagperiode van de ronde 2026 is 20 januari tot en met 18 december 2026 12:00. Gecontroleerd op 10 oktober 2026.",
         "De voorwaarde zit in de naam: dit is een laadinfrastructuursubsidie. Een batterij komt alleen in aanmerking in combinatie met laadinfrastructuur op de laadlocatie, met een maximum van 1.000 kWh per laadlocatie. Gecontroleerd op 10 oktober 2026. Een batterij bij een productiehal die niets met laden te maken heeft, valt erbuiten — ook als hij technisch identiek is aan een batterij die wél meekomt.",
         "Voor wie toch al laadpunten plaatst, verandert dat de ordening van het project: de laadinfrastructuur is dan het hoofdonderdeel en de batterij vangt de gelijktijdigheid op. Welk vermogen in kW en welke capaciteit in kWh daarvoor nodig is, volgt uit het laadprofiel en uit wat de aansluiting kan dragen — niet uit het maximum dat de regeling noemt. Een maximum is een bovengrens, geen ontwerpuitgangspunt.",
         "<p><a class=\"ve-link\" href=\"https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf\" rel=\"nofollow noopener\" target=\"_blank\">RVO — SPRILA, aanschaf private laadinfrastructuur</a></p>"
@@ -455,7 +455,7 @@
       "bron_datum": "2026-10-10"
     },
     {
-      "tekst": "SPRILA is paragraaf 2.3 van de Tijdelijke subsidieregeling zero-emissie mobiliteit van het ministerie van Infrastructuur en Waterstaat; het loket is open tot 18 december 2026 om 12:00.",
+      "tekst": "SPRILA is paragraaf 2.3 van de Tijdelijke subsidieregeling zero-emissie mobiliteit van het ministerie van Infrastructuur en Waterstaat; de aanvraagperiode van de ronde 2026 is 20 januari tot en met 18 december 2026 12:00.",
       "bron": "RVO — SPRILA, aanschaf private laadinfrastructuur bij bedrijven",
       "bron_url": "https://www.rvo.nl/subsidies-financiering/laadinfrastructuur/sprila-aanschaf",
       "bron_datum": "2026-10-10"

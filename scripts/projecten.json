@@ -77,7 +77,9 @@
         "project-hedin-amsterdam",
         "project-hedin-alkmaar"
       ],
-      "statement": "De aansluiting bleef 51 kW. Alles wat erbij kwam, paste eronder."
+      "statement": "De aansluiting bleef 51 kW. Alles wat erbij kwam, paste eronder.",
+      "seoTitel": "Ratio 16, Duiven — zon, opslag en laden op 51 kW | Vibe Energy",
+      "seoBeschrijving": "Een bedrijfspand met 51 kW transportvermogen dat wilde verduurzamen én laadplekken voor de huurder wilde toevoegen, zonder de aansluiting te verzwaren."
     },
     {
       "slug": "project-hedin-amsterdam",
@@ -304,7 +306,8 @@
         "project-nieuw-schoonoord"
       ],
       "statement": "Een park dat zijn eigen avondpiek draagt, op één bouwaansluiting.",
-      "status": "In uitvoering"
+      "status": "In uitvoering",
+      "seoTitel": "Dormio Medemblik — minder afhankelijk van het net | Vibe Energy"
     },
     {
       "slug": "project-purmerend",
@@ -365,7 +368,8 @@
         "project-ratio-16",
         "project-dormio-medemblik"
       ],
-      "statement": "Tweehonderdzestien panelen op een dak dat leeg lag."
+      "statement": "Tweehonderdzestien panelen op een dak dat leeg lag.",
+      "seoTitel": "Edisonweg 15, Purmerend — 216 zonnepanelen | Vibe Energy"
     },
     {
       "slug": "project-van-beethovenstraat",
@@ -417,7 +421,8 @@
         "project-burchtstraat",
         "project-nieuw-schoonoord"
       ],
-      "statement": "Eén dak, één installatie, voor het hele complex."
+      "statement": "Eén dak, één installatie, voor het hele complex.",
+      "seoTitel": "Van Beethovenstraat, Nijmegen — wooncomplex verduurzaamd"
     },
     {
       "slug": "project-burchtstraat",
@@ -540,7 +545,8 @@
         "project-nieuw-schoonoord",
         "project-van-beethovenstraat"
       ],
-      "statement": "Een portefeuille is geen gebouw: hier telt de straat, niet het totaal."
+      "statement": "Een portefeuille is geen gebouw: hier telt de straat, niet het totaal.",
+      "seoTitel": "Woningportefeuille Arnhem — zonnepanelen per woning | Vibe Energy"
     },
     {
       "slug": "project-ketsheuvel",
@@ -592,7 +598,8 @@
         "project-burchtstraat",
         "project-van-beethovenstraat"
       ],
-      "statement": "Honderdzestig panelen boven één complex aan de Ketsheuvel."
+      "statement": "Honderdzestig panelen boven één complex aan de Ketsheuvel.",
+      "seoTitel": "Ketsheuvel, Renkum — wooncomplex verduurzaamd | Vibe Energy"
     },
     {
       "slug": "project-nieuw-schoonoord",
@@ -653,7 +660,8 @@
         "project-arnhem-60",
         "project-schouwburgring"
       ],
-      "statement": "Eén complex, één traject, driehonderd panelen."
+      "statement": "Eén complex, één traject, driehonderd panelen.",
+      "seoTitel": "Nieuw-Schoonoord, Velp — 300 zonnepanelen | Vibe Energy"
     },
     {
       "slug": "project-schouwburgring",
@@ -714,7 +722,8 @@
         "project-nieuw-schoonoord",
         "project-burchtstraat"
       ],
-      "statement": "Vijfhonderdvierendertig panelen boven de Schouwburgring."
+      "statement": "Vijfhonderdvierendertig panelen boven de Schouwburgring.",
+      "seoTitel": "Schouwburgring, Tilburg — 534 zonnepanelen | Vibe Energy"
     },
     {
       "slug": "project-formupgrade",
@@ -789,7 +798,8 @@
         "project-piersonstraat",
         "project-ratio-16"
       ],
-      "statement": "Een plat dak dat leeg lag, nu goed voor circa 30 kWp."
+      "statement": "Een plat dak dat leeg lag, nu goed voor circa 30 kWp.",
+      "seoTitel": "Formupgrade, Arnhem — 67 panelen op het bedrijfsdak | Vibe Energy"
     },
     {
       "slug": "project-kwakkenbergflat",
@@ -864,7 +874,8 @@
         "project-bart-crumstraat",
         "project-piersonstraat"
       ],
-      "statement": "Een plat dak boven de woningen, nu goed voor 25,2 kWp."
+      "statement": "Een plat dak boven de woningen, nu goed voor 25,2 kWp.",
+      "seoTitel": "Kwakkenbergflat, Nijmegen — 56 zonnepanelen | Vibe Energy"
     },
     {
       "slug": "project-bart-crumstraat",
@@ -939,7 +950,8 @@
         "project-kwakkenbergflat",
         "project-formupgrade"
       ],
-      "statement": "Klein dakvlak, volledig benut en volledig doorgemeten."
+      "statement": "Klein dakvlak, volledig benut en volledig doorgemeten.",
+      "seoTitel": "Bart Crumstraat 20, Heelsum — 15 zonnepanelen | Vibe Energy"
     },
     {
       "slug": "project-piersonstraat",
@@ -1014,7 +1026,8 @@
         "project-kwakkenbergflat",
         "project-burchtstraat"
       ],
-      "statement": "Oost-west, zodat het hele dakvlak meedoet."
+      "statement": "Oost-west, zodat het hele dakvlak meedoet.",
+      "seoTitel": "Piersonstraat, Nijmegen — 70 panelen oost-west | Vibe Energy"
     },
     {
       "slug": "project-hazenweg-61",
@@ -1099,7 +1112,8 @@
         "project-hedin-alkmaar",
         "project-ratio-16"
       ],
-      "statement": "Vier installaties, één sturing, één pand."
+      "statement": "Vier installaties, één sturing, één pand.",
+      "seoTitel": "Hazenweg 61, Hengelo — opslag, opwek, laden en noodstroom"
     }
   ]
 }
