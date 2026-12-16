@@ -332,34 +332,39 @@ jobs:
 
       - name: 6 — Wachten tot de nieuwe build werkelijk live staat
         id: landing
-        # DE GEBOUWDE SITEMAP IS DE MAATSTAF, niet een vast getal. De live
-        # sitemap moet exact evenveel url's dragen als de boom die net is
-        # gepusht; daarmee kalibreert deze stap zichzelf en veroudert hij niet.
+        # DE NIEUWE BYTES ZIJN DE MAATSTAF, niet een telling. Tot 16 december
+        # 2026 telde deze stap de <url>-regels van de live sitemaps; die
+        # telling is bij oud en nieuw gelijk zodra er geen routes bij of af
+        # komen, en na de merge van #126 meldde zij "gelandd na 0s" terwijl de
+        # site nog de build van 15 december serveerde. Stap 7 valideerde
+        # daardoor de OUDE build. scripts/release/gelandd.mjs neemt nu een
+        # vaste steekproef uit de bestanden die tussen de vorige tip en de
+        # nieuwe releasecommit verschillen, en wacht tot de live site voor elk
+        # daarvan exact de nieuwe bytes serveert (sha256). Zie de kop van dat
+        # script en scripts/release/test/gelandd.test.mjs.
+        #
+        # HET SCRIPT KOMT UIT ${GITHUB_SHA} EN NIET UIT DE WERKBOOM. Bij een
+        # rollback staat de werkboom op een oudere bron (stap 3), die dit
+        # script misschien nog niet kent.
+        env:
+          TIP: ${{ steps.bron.outputs.tip }}
+          NIEUW: ${{ steps.bouw.outputs.commit }}
         run: |
           set -euo pipefail
           verwacht="$(grep -c '<url>' sitemap-regios.xml || echo 0)"
           verwacht_nat="$(grep -c '<url>' sitemap-nationaal.xml || echo 0)"
-          echo "verwacht: ${verwacht_nat} nationaal + ${verwacht} regios"
           echo "verwacht_totaal=$(( verwacht + verwacht_nat ))" >> "${GITHUB_OUTPUT}"
 
-          i=0
-          while [ "${i}" -lt "${DEPLOY_WACHT_POGINGEN}" ]; do
-            n="$(curl -sS -m 30 "${PUBLIEKE_BASIS}/sitemap-regios.xml" 2>/dev/null | grep -c '<url>' || echo 0)"
-            m="$(curl -sS -m 30 "${PUBLIEKE_BASIS}/sitemap-nationaal.xml" 2>/dev/null | grep -c '<url>' || echo 0)"
-            if [ "${n}" = "${verwacht}" ] && [ "${m}" = "${verwacht_nat}" ]; then
-              echo "gelandd na $(( i * DEPLOY_WACHT_INTERVAL ))s: ${m} + ${n}"
-              echo "gelandd=ja" >> "${GITHUB_OUTPUT}"
-              exit 0
-            fi
-            i=$(( i + 1 ))
-            sleep "${DEPLOY_WACHT_INTERVAL}"
-          done
-
-          echo "gelandd=nee" >> "${GITHUB_OUTPUT}"
-          echo "::error::de nieuwe build staat na $(( DEPLOY_WACHT_POGINGEN * DEPLOY_WACHT_INTERVAL ))s niet live."
+          git show "${GITHUB_SHA}:scripts/release/gelandd.mjs" > "${RUNNER_TEMP}/gelandd.mjs"
+          if node "${RUNNER_TEMP}/gelandd.mjs" --oud "${TIP}" --nieuw "${NIEUW}" \
+               --basis "${PUBLIEKE_BASIS}" \
+               --pogingen "${DEPLOY_WACHT_POGINGEN}" --interval "${DEPLOY_WACHT_INTERVAL}"; then
+            exit 0
+          fi
           # GEEN ROLLBACK HIER. Is de deploy niet gelandd, dan serveert
           # Railway nog de vorige build en is er publiek niets veranderd.
           # Terugrollen zou een probleem verzinnen en er een tweede bij maken.
+          # (gelandd.mjs heeft gelandd=nee al naar GITHUB_OUTPUT geschreven.)
           exit 1
 
       - name: 7 — Productievalidatie op de live site
