@@ -3,8 +3,8 @@
  "modus": "aansluiten",
  "telling": {
   "UITGEZONDERD": 25,
-  "AANGESLOTEN": 2266,
-  "ONGEWIJZIGD": 12,
+  "AANGESLOTEN": 2287,
+  "ONGEWIJZIGD": 16,
   "BEWUSTE_UITZONDERING": 24,
   "NEVENROUTE_ONGEWIJZIGD": 4
  },
@@ -91,6 +91,28 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Faalsmeer%2Fgreen-park-aalsmeer&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Faalsmeer%2Fgreen-park-aalsmeer&p=gebiedsadvies&type=bedrijventerrein&gebied=Aalsmeer&bedrijventerrein=GREEN%20PARK%20AALSMEER&intentie=zakelijke%20energie-infrastructuur%20in%20Aalsmeer&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/aalten/aa-strang",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Faalten%2Faa-strang&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Faalten%2Faa-strang&p=gebiedsadvies&type=bedrijventerrein&gebied=Aalten&bedrijventerrein=AA-Strang&intentie=zakelijke%20energie-infrastructuur%20in%20Aalten&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/aalten/bedrijventerrein-westrand",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Faalten%2Fbedrijventerrein-westrand&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Faalten%2Fbedrijventerrein-westrand&p=gebiedsadvies&type=bedrijventerrein&gebied=Aalten&bedrijventerrein=Bedrijventerrein%20Westrand&intentie=zakelijke%20energie-infrastructuur%20in%20Aalten&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -1438,6 +1460,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/apeldoorn/terrein-uddel",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fapeldoorn%2Fterrein-uddel&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fapeldoorn%2Fterrein-uddel&p=gebiedsadvies&type=bedrijventerrein&gebied=Apeldoorn&bedrijventerrein=Terrein%20Uddel&intentie=zakelijke%20energie-infrastructuur%20in%20Apeldoorn&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/apeldoorn/zuid-west-poort",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -1730,6 +1763,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fbarneveld%2Fharselaar-west-west&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fbarneveld%2Fharselaar-west-west&p=gebiedsadvies&type=bedrijventerrein&gebied=Barneveld&bedrijventerrein=Harselaar%20West-West&intentie=zakelijke%20energie-infrastructuur%20in%20Barneveld&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/barneveld/harselaar-zuid",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fbarneveld%2Fharselaar-zuid&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fbarneveld%2Fharselaar-zuid&p=gebiedsadvies&type=bedrijventerrein&gebied=Barneveld&bedrijventerrein=Harselaar-Zuid&intentie=zakelijke%20energie-infrastructuur%20in%20Barneveld&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -3192,6 +3236,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fdalfsen%2Fuitbreiding-t-febriek-gedeelte-stappenbelt&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fdalfsen%2Fuitbreiding-t-febriek-gedeelte-stappenbelt&p=gebiedsadvies&type=bedrijventerrein&gebied=Dalfsen&bedrijventerrein=UITBREIDING%20T'FEBRIEK%2C%20GEDEELTE%20STAPPENBELT&intentie=zakelijke%20energie-infrastructuur%20in%20Dalfsen&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/dalfsen/welsum",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fdalfsen%2Fwelsum&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fdalfsen%2Fwelsum&p=gebiedsadvies&type=bedrijventerrein&gebied=Dalfsen&bedrijventerrein=WELSUM&intentie=zakelijke%20energie-infrastructuur%20in%20Dalfsen&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -4666,6 +4721,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fede%2Ffood-businesspark&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fede%2Ffood-businesspark&p=gebiedsadvies&type=bedrijventerrein&gebied=Ede&bedrijventerrein=Food%20%26%20Businesspark&intentie=zakelijke%20energie-infrastructuur%20in%20Ede&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/ede/horapark",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fede%2Fhorapark&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fede%2Fhorapark&p=gebiedsadvies&type=bedrijventerrein&gebied=Ede&bedrijventerrein=Horapark&intentie=zakelijke%20energie-infrastructuur%20in%20Ede&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -9575,6 +9641,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/leeuwarden/it-string",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fleeuwarden%2Fit-string&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fleeuwarden%2Fit-string&p=gebiedsadvies&type=bedrijventerrein&gebied=Leeuwarden&bedrijventerrein=It%20String&intentie=zakelijke%20energie-infrastructuur%20in%20Leeuwarden&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/leeuwarden/middelsee-ii",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -10064,6 +10141,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/lochem/diekink-fase-1",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Flochem%2Fdiekink-fase-1&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Flochem%2Fdiekink-fase-1&p=gebiedsadvies&type=bedrijventerrein&gebied=Lochem&bedrijventerrein=Diekink%20fase%201&intentie=zakelijke%20energie-infrastructuur%20in%20Lochem&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/lochem/goorseweg-havenstraat",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -10136,6 +10224,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Floon-op-zand%2Fde-hoogt&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Floon-op-zand%2Fde-hoogt&p=gebiedsadvies&type=bedrijventerrein&gebied=Loon%20op%20Zand&bedrijventerrein=DE%20HOOGT&intentie=zakelijke%20energie-infrastructuur%20in%20Loon%20op%20Zand&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/loon-op-zand/de-kets-west-iii",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Floon-op-zand%2Fde-kets-west-iii&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Floon-op-zand%2Fde-kets-west-iii&p=gebiedsadvies&type=bedrijventerrein&gebied=Loon%20op%20Zand&bedrijventerrein=DE%20KETS%20WEST%20III&intentie=zakelijke%20energie-infrastructuur%20in%20Loon%20op%20Zand&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -12010,6 +12109,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/noordoostpolder/de-munt-ii-fase-ii",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fnoordoostpolder%2Fde-munt-ii-fase-ii&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fnoordoostpolder%2Fde-munt-ii-fase-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Noordoostpolder&bedrijventerrein=DE%20MUNT%20II%20FASE%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Noordoostpolder&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/noordoostpolder/dyntes-tech-park-nlr",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -12384,6 +12494,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/oldambt/de-nijkans",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Foldambt%2Fde-nijkans&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Foldambt%2Fde-nijkans&p=gebiedsadvies&type=bedrijventerrein&gebied=Oldambt&bedrijventerrein=DE%20NIJKANS&intentie=zakelijke%20energie-infrastructuur%20in%20Oldambt&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/oldambt/eextahaven-fase-iii-1e-fase-2e-deel",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -12550,25 +12671,13 @@
   },
   {
    "url": "/bedrijventerreinen/oldebroek/bedrijventerrein-stuivezand",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "bedrijventerreinrapportage",
-   "aan": true,
-   "van": "/energieadvies?van=bedrijventerreinen%2Foldebroek%2Fbedrijventerrein-stuivezand&amp;p=gebiedsadvies#aanvraag",
-   "naar": "/aanvraag?van=bedrijventerreinen%2Foldebroek%2Fbedrijventerrein-stuivezand&p=gebiedsadvies&type=bedrijventerrein&gebied=Oldebroek&bedrijventerrein=Bedrijventerrein%20Stuivezand&intentie=zakelijke%20energie-infrastructuur%20in%20Oldebroek&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
-   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "bedrijventerreinrapportage"
   },
   {
    "url": "/bedrijventerreinen/oldebroek/bedrijventerrein-zeuven-heuvels",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "bedrijventerreinrapportage",
-   "aan": true,
-   "van": "/energieadvies?van=bedrijventerreinen%2Foldebroek%2Fbedrijventerrein-zeuven-heuvels&amp;p=gebiedsadvies#aanvraag",
-   "naar": "/aanvraag?van=bedrijventerreinen%2Foldebroek%2Fbedrijventerrein-zeuven-heuvels&p=gebiedsadvies&type=bedrijventerrein&gebied=Oldebroek&bedrijventerrein=Bedrijventerrein%20Zeuven%20Heuvels&intentie=zakelijke%20energie-infrastructuur%20in%20Oldebroek&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
-   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "bedrijventerreinrapportage"
   },
   {
    "url": "/bedrijventerreinen/oldenzaal/hazewinkel-noordwest",
@@ -13209,12 +13318,34 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/overbetuwe/merm-oost",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Foverbetuwe%2Fmerm-oost&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fmerm-oost&p=gebiedsadvies&type=bedrijventerrein&gebied=Overbetuwe&bedrijventerrein=Merm%20Oost&intentie=zakelijke%20energie-infrastructuur%20in%20Overbetuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/overbetuwe/merm",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Foverbetuwe%2Fmerm&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fmerm&p=gebiedsadvies&type=bedrijventerrein&gebied=Overbetuwe&bedrijventerrein=Merm&intentie=zakelijke%20energie-infrastructuur%20in%20Overbetuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/overbetuwe/park15",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Foverbetuwe%2Fpark15&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fpark15&p=gebiedsadvies&type=bedrijventerrein&gebied=Overbetuwe&bedrijventerrein=Park15&intentie=zakelijke%20energie-infrastructuur%20in%20Overbetuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -13550,6 +13681,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/raalte/t-zeegsveld",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fraalte%2Ft-zeegsveld&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fraalte%2Ft-zeegsveld&p=gebiedsadvies&type=bedrijventerrein&gebied=Raalte&bedrijventerrein=T%20ZEEGSVELD&intentie=zakelijke%20energie-infrastructuur%20in%20Raalte&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/raalte/telgen-ii",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -13639,14 +13781,8 @@
   },
   {
    "url": "/bedrijventerreinen/renkum/de-hes-west",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "bedrijventerreinrapportage",
-   "aan": true,
-   "van": "/energieadvies?van=bedrijventerreinen%2Frenkum%2Fde-hes-west&amp;p=gebiedsadvies#aanvraag",
-   "naar": "/aanvraag?van=bedrijventerreinen%2Frenkum%2Fde-hes-west&p=gebiedsadvies&type=bedrijventerrein&gebied=Renkum&bedrijventerrein=De%20Hes%20West&intentie=zakelijke%20energie-infrastructuur%20in%20Renkum&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
-   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "bedrijventerreinrapportage"
   },
   {
    "url": "/bedrijventerreinen/renkum/groene-waarden",
@@ -15222,6 +15358,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fstaphorst%2Fde-esch-0&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fstaphorst%2Fde-esch-0&p=gebiedsadvies&type=bedrijventerrein&gebied=Staphorst&bedrijventerrein=DE%20ESCH%200&intentie=zakelijke%20energie-infrastructuur%20in%20Staphorst&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/staphorst/de-esch-ii",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fstaphorst%2Fde-esch-ii&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fstaphorst%2Fde-esch-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Staphorst&bedrijventerrein=DE%20ESCH%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Staphorst&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -18582,6 +18729,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/west-betuwe/zeiving-zuid",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwest-betuwe%2Fzeiving-zuid&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwest-betuwe%2Fzeiving-zuid&p=gebiedsadvies&type=bedrijventerrein&gebied=West%20Betuwe&bedrijventerrein=Zeiving%20Zuid&intentie=zakelijke%20energie-infrastructuur%20in%20West%20Betuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/west-maas-en-waal/industrieterrein-beneden-leeuwen",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -18692,6 +18850,17 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/westerkwartier/industrie-terrein-aduard",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwesterkwartier%2Findustrie-terrein-aduard&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Findustrie-terrein-aduard&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerkwartier&bedrijventerrein=INDUSTRIE%20TERREIN%20ADUARD&intentie=zakelijke%20energie-infrastructuur%20in%20Westerkwartier&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/westerkwartier/industriepark-leek",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -18753,6 +18922,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fwesterkwartier%2Fnoorderringweg&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Fnoorderringweg&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerkwartier&bedrijventerrein=NOORDERRINGWEG&intentie=zakelijke%20energie-infrastructuur%20in%20Westerkwartier&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/westerkwartier/oldebert",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwesterkwartier%2Foldebert&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Foldebert&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerkwartier&bedrijventerrein=OLDEBERT&intentie=zakelijke%20energie-infrastructuur%20in%20Westerkwartier&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -18830,6 +19010,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fwesterveld%2Fdieverbrug-ii&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fwesterveld%2Fdieverbrug-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerveld&bedrijventerrein=DIEVERBRUG%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Westerveld&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/westerveld/nijeensleek",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwesterveld%2Fnijeensleek&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwesterveld%2Fnijeensleek&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerveld&bedrijventerrein=Nijeensleek&intentie=zakelijke%20energie-infrastructuur%20in%20Westerveld&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -19418,6 +19609,28 @@
    "aangesloten_knoppen": 2
   },
   {
+   "url": "/bedrijventerreinen/woensdrecht/de-kooi",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwoensdrecht%2Fde-kooi&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwoensdrecht%2Fde-kooi&p=gebiedsadvies&type=bedrijventerrein&gebied=Woensdrecht&bedrijventerrein=DE%20KOOI&intentie=zakelijke%20energie-infrastructuur%20in%20Woensdrecht&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/woensdrecht/uitbreiding-de-kooi",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwoensdrecht%2Fuitbreiding-de-kooi&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwoensdrecht%2Fuitbreiding-de-kooi&p=gebiedsadvies&type=bedrijventerrein&gebied=Woensdrecht&bedrijventerrein=UITBREIDING%20DE%20KOOI&intentie=zakelijke%20energie-infrastructuur%20in%20Woensdrecht&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
    "url": "/bedrijventerreinen/woerden/de-putkop",
    "uitkomst": "AANGESLOTEN",
    "rapportagetype": "bedrijventerreinrapportage",
@@ -19479,6 +19692,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fwoerden%2Fvoortuin&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fwoerden%2Fvoortuin&p=gebiedsadvies&type=bedrijventerrein&gebied=Woerden&bedrijventerrein=Voortuin&intentie=zakelijke%20energie-infrastructuur%20in%20Woerden&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/woerden/zegveldse-uitweg",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fwoerden%2Fzegveldse-uitweg&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fwoerden%2Fzegveldse-uitweg&p=gebiedsadvies&type=bedrijventerrein&gebied=Woerden&bedrijventerrein=Zegveldse%20Uitweg&intentie=zakelijke%20energie-infrastructuur%20in%20Woerden&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -19639,14 +19863,8 @@
   },
   {
    "url": "/bedrijventerreinen/zaltbommel/de-waal-buitenstad",
-   "uitkomst": "AANGESLOTEN",
-   "rapportagetype": "bedrijventerreinrapportage",
-   "aan": true,
-   "van": "/energieadvies?van=bedrijventerreinen%2Fzaltbommel%2Fde-waal-buitenstad&amp;p=gebiedsadvies#aanvraag",
-   "naar": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-waal-buitenstad&p=gebiedsadvies&type=bedrijventerrein&gebied=Zaltbommel&bedrijventerrein=De%20Waal%20%2F%20Buitenstad&intentie=zakelijke%20energie-infrastructuur%20in%20Zaltbommel&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
-   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
-   "primaire_knoppen": 2,
-   "aangesloten_knoppen": 2
+   "uitkomst": "ONGEWIJZIGD",
+   "rapportagetype": "bedrijventerreinrapportage"
   },
   {
    "url": "/bedrijventerreinen/zaltbommel/de-wildeman-1-veilingweg",
@@ -19655,6 +19873,28 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-1-veilingweg&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-1-veilingweg&p=gebiedsadvies&type=bedrijventerrein&gebied=Zaltbommel&bedrijventerrein=De%20Wildeman%201%20(Veilingweg)&intentie=zakelijke%20energie-infrastructuur%20in%20Zaltbommel&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/zaltbommel/de-wildeman-i",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-i&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-i&p=gebiedsadvies&type=bedrijventerrein&gebied=Zaltbommel&bedrijventerrein=De%20Wildeman%20I&intentie=zakelijke%20energie-infrastructuur%20in%20Zaltbommel&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/zaltbommel/de-wildeman-ii",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-ii&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Zaltbommel&bedrijventerrein=De%20Wildeman%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Zaltbommel&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -20205,6 +20445,17 @@
    "aan": true,
    "van": "/energieadvies?van=bedrijventerreinen%2Fzwartewaterland%2Friethandel-van-rees&amp;p=gebiedsadvies#aanvraag",
    "naar": "/aanvraag?van=bedrijventerreinen%2Fzwartewaterland%2Friethandel-van-rees&p=gebiedsadvies&type=bedrijventerrein&gebied=Zwartewaterland&bedrijventerrein=RIETHANDEL%20VAN%20REES&intentie=zakelijke%20energie-infrastructuur%20in%20Zwartewaterland&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+   "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
+   "primaire_knoppen": 2,
+   "aangesloten_knoppen": 2
+  },
+  {
+   "url": "/bedrijventerreinen/zwartewaterland/zevenhont-iii",
+   "uitkomst": "AANGESLOTEN",
+   "rapportagetype": "bedrijventerreinrapportage",
+   "aan": true,
+   "van": "/energieadvies?van=bedrijventerreinen%2Fzwartewaterland%2Fzevenhont-iii&amp;p=gebiedsadvies#aanvraag",
+   "naar": "/aanvraag?van=bedrijventerreinen%2Fzwartewaterland%2Fzevenhont-iii&p=gebiedsadvies&type=bedrijventerrein&gebied=Zwartewaterland&bedrijventerrein=ZEVENHONT%20III&intentie=zakelijke%20energie-infrastructuur%20in%20Zwartewaterland&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
    "tekst": "Vraag de rapportage over dit bedrijventerrein aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
