@@ -2661,9 +2661,12 @@ poort('20 Actualiteit van tijdgebonden inhoud', true, () => {
   const proef = proefPad ? JSON.parse(readFileSync(resolve(proefPad), 'utf8')) : [];
   const proefHtml = new Map(proef.map((x) => [x.route, x.html]));
   for (const r of [...teToetsen, ...proef.map((x) => ({ route: x.route }))]) {
-    const s = proefHtml.has(r.route) ? proefHtml.get(r.route) : htmlVan(r.route);
+    const isProef = proefHtml.has(r.route);
+    const s = isProef ? proefHtml.get(r.route) : htmlVan(r.route);
     if (!s) continue;
-    gemeten += 1;
+    /* De proefpagina telt niet mee als gelezen pagina: dat getal moet gelijk
+       blijven aan de bestanden van de site (zie de toets op poort 20). */
+    if (!isProef) gemeten += 1;
     /* DE ZICHTBARE TEKST, inclusief wat buiten <main> staat: een loketdatum in
        een FAQ-blok of in een samenvatting onderaan is voor de bezoeker even
        waar als een in de hoofdtekst. */

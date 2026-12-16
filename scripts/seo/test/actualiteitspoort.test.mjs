@@ -57,11 +57,17 @@ const AUDIT = join(WORTEL, 'scripts', 'seo', 'audit.mjs');
    gewoon mee; de proefpagina garandeert alleen dat er altijd iets te meten is. */
 const PROEF_MAP = mkdtempSync(join(tmpdir(), 'vibe-verval-proef-'));
 const PROEF = join(PROEF_MAP, 'proef.json');
-writeFileSync(PROEF, JSON.stringify([{
-  route: 'proef/vervaldata',
-  html: '<main><p>Het loket is open tot 18 december 2026 om 12:00 uur.</p>'
-    + '<p>De regeling sluit op 1 maart 2027.</p></main>',
-}]));
+/* Twee vooruitkijkende zinnen, en daarnaast de vier vallen die de detector
+   NIET mag meenemen: een leesdatum en drie verleden tijden, in de vorm waarin
+   de site ze draagt. */
+const PROEF_ROUTE = 'proef/vervaldata';
+const PROEF_HTML = '<main><p>Het loket is open tot 18 december 2026 om 12:00 uur.</p>'
+  + '<p>De regeling sluit op 1 maart 2027.</p>'
+  + '<p>Gecontroleerd op 10 oktober 2026.</p>'
+  + '<p>De ronde 2026 is gesloten op 1 oktober 2026.</p>'
+  + '<p>Het loket was open tot en met 15 oktober 2026.</p>'
+  + '<p>Gelezen op 5 december 2026.</p></main>';
+writeFileSync(PROEF, JSON.stringify([{ route: PROEF_ROUTE, html: PROEF_HTML }]));
 process.on('exit', () => rmSync(PROEF_MAP, { recursive: true, force: true }));
 
 /** Draait de poort en levert de regel van poort 20 plus zijn adviesregels. */
@@ -552,7 +558,9 @@ describe('de detector onderscheidt vooruitkijken van terugkijken', () => {
 
     /* HOEVEEL DATUMS ER OP DIE PAGINA STAAN, wordt geteld en niet aangenomen.
        Zou de detector ze allemaal meenemen, dan stond hier hetzelfde getal. */
-    const pagina = readFileSync(join(WORTEL, `${SITE[0].route}.html`), 'utf8');
+    const pagina = SITE[0].route === PROEF_ROUTE
+      ? PROEF_HTML
+      : readFileSync(join(WORTEL, `${SITE[0].route}.html`), 'utf8');
     const alleDatums = [...pagina.matchAll(
       /\d{1,2}\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\s+\d{4}/gi
     )].length;
