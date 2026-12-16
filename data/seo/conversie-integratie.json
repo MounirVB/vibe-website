@@ -20772,7 +20772,7 @@
    "rapportagetype": "ems-verkenning",
    "aan": true,
    "van": "/aanvraag?van=netbeheerders%2Fenexis&amp;p=oplossingadvies&amp;intentie=transportvormen%20bij%20Enexis&amp;paginatype=kennis&amp;product=aansluiting&amp;rapportagetype=ems-verkenning",
-   "naar": "/aanvraag?van=netbeheerders%2Fenexis&p=oplossingadvies&intentie=Enexis%3A%207%20transportvormen%20in%20Drenthe%2C%20Groningen%2C%20Limburg%2C%20No&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+   "naar": "/aanvraag?van=netbeheerders%2Fenexis&p=oplossingadvies&intentie=Enexis%3A%207%20transportvormen%20in%20Drenthe%2C%20Groningen%2C%20Limburg%E2%80%A6&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
    "tekst": "Vraag de EMS-verkenning aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25269,7 +25269,7 @@
    "rapportagetype": "ems-verkenning",
    "aan": true,
    "van": "/aanvraag?van=transportvormen%2Fcongestieverzachter&amp;p=oplossingadvies&amp;intentie=maatschappelijk_prioriteren%20bij%20Liander%20en%20Enexis%20en%20Stedin&amp;paginatype=kennis&amp;product=aansluiting&amp;rapportagetype=ems-verkenning",
-   "naar": "/aanvraag?van=transportvormen%2Fcongestieverzachter&p=oplossingadvies&intentie=Congestieverzachter%20(maatschappelijk%20prioriteren)%3A%20status%20VO&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
+   "naar": "/aanvraag?van=transportvormen%2Fcongestieverzachter&p=oplossingadvies&intentie=Congestieverzachter%20(maatschappelijk%20prioriteren)&paginatype=kennis&product=ems&rapportagetype=ems-verkenning",
    "tekst": "Vraag de EMS-verkenning aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25280,7 +25280,7 @@
    "rapportagetype": "ems-verkenning",
    "aan": true,
    "van": "/aanvraag?van=transportvormen%2Fdeelnameverplichting-congestiemanagement&amp;p=oplossingadvies&amp;intentie=congestiemanagement%20bij%20alle%20netbeheerders&amp;paginatype=kennis&amp;product=aansluiting&amp;rapportagetype=ems-verkenning",
-   "naar": "/aanvraag?van=transportvormen%2Fdeelnameverplichting-congestiemanagement&p=oplossingadvies&intentie=Deelnameverplichting%20congestiemanagement%3A%20status%20VOORWAARDEL&paginatype=kennis&product=zon&rapportagetype=ems-verkenning",
+   "naar": "/aanvraag?van=transportvormen%2Fdeelnameverplichting-congestiemanagement&p=oplossingadvies&intentie=Deelnameverplichting%20congestiemanagement&paginatype=kennis&product=zon&rapportagetype=ems-verkenning",
    "tekst": "Vraag de EMS-verkenning aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25324,7 +25324,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Fco2-grenswaarde-werkgebonden-mobiliteit&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20co2-grenswaarde%20werkgebonden%20personenmobilitei&amp;paginatype=kennis&amp;product=laden&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Fco2-grenswaarde-werkgebonden-mobiliteit&p=pandadvies&intentie=CO2-grenswaarde%20werkgebonden%20personenmobiliteit%20in%202050%3A%202%20c&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Fco2-grenswaarde-werkgebonden-mobiliteit&p=pandadvies&intentie=CO2-grenswaarde%20werkgebonden%20personenmobiliteit%20in%202050&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25335,7 +25335,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Feed-energie-audit&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20eed-auditplicht%20voor%20grote%20ondernemingen&amp;paginatype=kennis&amp;product=ems&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Feed-energie-audit&p=pandadvies&intentie=EED-auditplicht%20voor%20grote%20ondernemingen%3A%203%20criteria%20uit%20de&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Feed-energie-audit&p=pandadvies&intentie=EED-auditplicht%20voor%20grote%20ondernemingen&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25346,7 +25346,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Fenergiebeheersysteem-herziene-eed&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20energiebeheersysteem%20bij%20meer%20dan%2085%20tj%20(herzi&amp;paginatype=kennis&amp;product=ems&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Fenergiebeheersysteem-herziene-eed&p=pandadvies&intentie=Energiebeheersysteem%20bij%20meer%20dan%2085%20TJ%20(herziene%20EED)%3A%201%20cr&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Fenergiebeheersysteem-herziene-eed&p=pandadvies&intentie=Energiebeheersysteem%20bij%20meer%20dan%2085%20TJ%20(herziene%20EED)&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25357,7 +25357,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20energiebesparingsplicht%20voor%20de%20activiteit&amp;paginatype=kennis&amp;product=zon&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&p=pandadvies&intentie=Energiebesparingsplicht%20voor%20de%20activiteit%3A%202%20criteria%20uit%20d&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Fenergiebesparingsplicht-activiteit&p=pandadvies&intentie=Energiebesparingsplicht%20voor%20de%20activiteit&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25368,7 +25368,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Fenergielabel-bij-transactie&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20energielabel%20bij%20verkoop%2C%20verhuur%20en%20opleverin&amp;paginatype=kennis&amp;product=zon&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Fenergielabel-bij-transactie&p=pandadvies&intentie=Energielabel%20bij%20verkoop%2C%20verhuur%20en%20oplevering%3A%203%20criteria&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Fenergielabel-bij-transactie&p=pandadvies&intentie=Energielabel%20bij%20verkoop%2C%20verhuur%20en%20oplevering&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25379,7 +25379,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20informatieplicht%20energiebesparing&amp;paginatype=kennis&amp;product=ems&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&p=pandadvies&intentie=Informatieplicht%20energiebesparing%3A%202%20criteria%20uit%20de%20regelin&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Finformatieplicht-energiebesparing&p=pandadvies&intentie=Informatieplicht%20energiebesparing&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25423,7 +25423,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Flabel-c-kantoor&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20labelverplichting%20kantoorgebouw%20(energielabel&amp;paginatype=kennis&amp;product=zon&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Flabel-c-kantoor&p=pandadvies&intentie=Labelverplichting%20kantoorgebouw%20(energielabel%20C)%3A%204%20criteria&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Flabel-c-kantoor&p=pandadvies&intentie=Labelverplichting%20kantoorgebouw%20(energielabel%20C)&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25434,7 +25434,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Fonderzoeksplicht-energiebesparing&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20onderzoeksplicht%20energiebesparing&amp;paginatype=kennis&amp;product=ems&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Fonderzoeksplicht-energiebesparing&p=pandadvies&intentie=Onderzoeksplicht%20energiebesparing%3A%202%20criteria%20uit%20de%20regelin&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Fonderzoeksplicht-energiebesparing&p=pandadvies&intentie=Onderzoeksplicht%20energiebesparing&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2
@@ -25445,7 +25445,7 @@
    "rapportagetype": "vastgoedenergieanalyse",
    "aan": true,
    "van": "/aanvraag?van=verplichtingen%2Frapportage-werkgebonden-personenmobiliteit&amp;p=pandadvies&amp;intentie=wanneer%20geldt%20rapportage%20werkgebonden%20personenmobiliteit&amp;paginatype=kennis&amp;product=laden&amp;rapportagetype=vastgoedenergieanalyse",
-   "naar": "/aanvraag?van=verplichtingen%2Frapportage-werkgebonden-personenmobiliteit&p=pandadvies&intentie=Rapportage%20werkgebonden%20personenmobiliteit%3A%202%20criteria%20uit%20d&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
+   "naar": "/aanvraag?van=verplichtingen%2Frapportage-werkgebonden-personenmobiliteit&p=pandadvies&intentie=Rapportage%20werkgebonden%20personenmobiliteit&paginatype=kennis&rapportagetype=vastgoedenergieanalyse",
    "tekst": "Vraag de vastgoedenergieanalyse aan",
    "primaire_knoppen": 2,
    "aangesloten_knoppen": 2

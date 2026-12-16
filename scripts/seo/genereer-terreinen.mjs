@@ -212,8 +212,13 @@ const WATER = Object.freeze({
    delen en blijven staan; is de terreinnaam zo lang dat het geheel over de
    grens gaat, dan wordt de NAAM gekort op een woordgrens met een ellips. Zo
    eindigt de titel nooit op een leesteken en blijft hij zeggen waarover de
-   pagina gaat. */
-export function terreinTitel(naam, gemeentenaam, grens = 70, onderscheid = null) {
+   pagina gaat.
+
+   DE GRENS STAAT SINDS 16 DECEMBER 2026 OP 65 EN NIET MEER OP 70. Google toont
+   rond 60 tot 65 tekens; gemeten stonden 215 terreintitels tussen 66 en 70
+   tekens, en die verloren in het zoekresultaat de merkstaart halverwege
+   ("| Vibe En…"). Bij 65 valt de merkstaart in trap 2 netjes weg. */
+export function terreinTitel(naam, gemeentenaam, grens = 65, onderscheid = null) {
   /* HET ONDERSCHEID BIJ EEN NAAMBOTSING. Vier titels bleven dubbel, en dat zijn
      precies de gevallen waar ook de slug botst: twee terreinen met dezelfde
      naam in één gemeente (gemeten: 3 van de 3.646) plus één paar dat op de
@@ -245,9 +250,14 @@ export function terreinTitel(naam, gemeentenaam, grens = 70, onderscheid = null)
   if (naam.length + zonderMerk.length <= grens) return `${naam}${zonderMerk}`;
 
   const kort = `, ${gemeentenaam}`;
+  /* Past de volle naam met alleen de gemeente, dan blijft de naam heel. De
+     snede hieronder haalde anders ook bij een naam die wél paste het laatste
+     woord weg ("Spijksedijk (Tengnagelwaard-Vliegenwaard)" werd
+     "Spijksedijk…"), gemeten 16 december 2026. */
+  if (naam.length + kort.length <= grens) return `${naam}${kort}`;
   const ruimte = grens - kort.length;
   if (ruimte >= 8) {
-    const gesneden = naam.slice(0, ruimte - 1).replace(/\s+\S*$/, '') || naam.slice(0, ruimte - 1);
+    const gesneden = naam.slice(0, ruimte - 1).replace(/\s+\S*$/, '').replace(/[\s,;:·—–/(-]+$/, '') || naam.slice(0, ruimte - 1);
     return `${gesneden}…${kort}`;
   }
   /* Een gemeentenaam die alleen al over de grens gaat bestaat niet in
@@ -1146,7 +1156,7 @@ export function bouwTerreinen({ motor, schrijf, reg, gemeenten }) {
          gemeten: 1.299 unieke titels op 1.302 pagina's — en een dubbele titel
          laat Google twee pagina's voor dezelfde zoekvraag tegen elkaar
          uitspelen. */
-      titel: terreinTitel(naam, g.naam, 70, t.botst
+      titel: terreinTitel(naam, g.naam, 65, t.botst
         ? (echt(r.kern_naam) && naamNet(r.kern_naam) !== naam ? naamNet(r.kern_naam) : `RIN ${t.rin}`)
         : null),
       ogTitel: `${naam} — energie op het bedrijventerrein`,

@@ -2650,10 +2650,23 @@ poort('20 Actualiteit van tijdgebonden inhoud', true, () => {
   const teToetsen = [...indexRoutes, ...noindexRoutes];
   let gemeten = 0;
   let treffers = 0;
-  for (const r of teToetsen) {
-    const s = htmlVan(r.route);
+  /* DE PROEFPAGINA. `SEO_VERVAL_PROEF` wijst naar een JSON-lijst
+     [{route, html}] die NAAST de echte pagina's wordt gelezen. Dat is een seam
+     voor scripts/seo/test/actualiteitspoort.test.mjs en niets anders: die toetsen
+     hingen aan de vraag of er TOEVALLIG een tijdgebonden zin op de site stond,
+     en vielen dus om op de dag dat de inhoud werd bijgewerkt (gemeten 16
+     december 2026: de laatste, SPRILA, ging naar een tijdloze formulering).
+     De seam staat altijd in de meting, dus een gezette waarde is zichtbaar. */
+  const proefPad = process.env.SEO_VERVAL_PROEF || null;
+  const proef = proefPad ? JSON.parse(readFileSync(resolve(proefPad), 'utf8')) : [];
+  const proefHtml = new Map(proef.map((x) => [x.route, x.html]));
+  for (const r of [...teToetsen, ...proef.map((x) => ({ route: x.route }))]) {
+    const isProef = proefHtml.has(r.route);
+    const s = isProef ? proefHtml.get(r.route) : htmlVan(r.route);
     if (!s) continue;
-    gemeten += 1;
+    /* De proefpagina telt niet mee als gelezen pagina: dat getal moet gelijk
+       blijven aan de bestanden van de site (zie de toets op poort 20). */
+    if (!isProef) gemeten += 1;
     /* DE ZICHTBARE TEKST, inclusief wat buiten <main> staat: een loketdatum in
        een FAQ-blok of in een samenvatting onderaan is voor de bezoeker even
        waar als een in de hoofdtekst. */
@@ -2774,7 +2787,8 @@ poort('20 Actualiteit van tijdgebonden inhoud', true, () => {
     ok: fouten.length === 0,
     meting:
       `${gemeten} pagina's gelezen · ${treffers} tijdgebonden uitspraak(en) · ${gezien.size} verschillend · `
-      + `${verlopen} verlopen (${erkendVerlopen} erkend) · ${aangemeld.size} aangemeld · peildatum ${peil}`,
+      + `${verlopen} verlopen (${erkendVerlopen} erkend) · ${aangemeld.size} aangemeld · peildatum ${peil}`
+      + (proefPad ? ` · PROEFPAGINA ${proef.length} (SEO_VERVAL_PROEF)` : ''),
     details: fouten,
     advies,
   };
