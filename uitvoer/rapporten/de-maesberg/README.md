@@ -8,7 +8,7 @@ Het rapport is een **voorlopig advies**; het is geen definitief technisch ontwer
 
 | Bestand | Inhoud |
 |---|---|
-| `rapport/De-Maesberg_Vibe-Energy_rapportage.pdf` | Klantrapportage, 16 bladen, in de huisstijl van de rapportgenerator (`scripts/rapport`) |
+| `rapport/De-Maesberg_Vibe-Energy_rapportage.pdf` | Klantrapportage, 6 bladen, gebaseerd op het verwachte (zuinige) verbruik binnen 3 × 35 A, in de huisstijl van de rapportgenerator (`scripts/rapport`) |
 | `rapport/De-Maesberg_Vibe-Energy_rapportage.html` | Dezelfde rapportage als HTML (fonts en logo ingebed) |
 | `rapport/De-Maesberg_rekenblad_zuinig-gebruik.pdf` | Rekenblad (2 bladen): lukt het zonder generator als iedereen zuinig blijft? |
 | `De-Maesberg_rekenmodel_Vibe-Energy.xlsx` | Excel-rekenmodel met 23 tabbladen en een live kwartiersimulatie van configuratie 1 |
@@ -22,6 +22,7 @@ Draai de stappen vanuit de map `uitvoer/rapporten/de-maesberg`. Elke stap leest 
 python3 -I model/simulatie.py   # profielen, simulaties, businesscase → resultaten/
 python3 -I model/marge.py       # marge bij 3 × 63 A / 3 × 80 A → resultaten/marge_3x63_3x80.json
 python3 -I model/excel.py       # Excel-rekenmodel
+python3 -I model/zuinig.py      # scenario A: stresstest, businesscase en grafiekreeksen (nodig voor het rapport)
 python3 -I model/rapport.py     # HTML-rapportage
 node model/pdf.mjs              # PDF + overloopcontrole per blad (--beelden <map> voor screenshots)
 ```

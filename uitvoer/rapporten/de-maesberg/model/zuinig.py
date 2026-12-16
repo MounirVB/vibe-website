@@ -24,10 +24,22 @@ for v in ('laag', 'realistisch', 'hoog'):
             R = S.sim_bat(prof['load'], E=E, Pb=Pb, soh=soh, reeks=True,
                           flex=prof['cats']['Elektrisch warm water'] if flex else None)
             L = S.leveringszekerheid(R, prof['load'])
+            if v == 'realistisch' and not flex and naam in ('basisjaar', '14 koude dagen + degradatie'):
+                uit.setdefault('reeksen', {})[f'soc_min_dag|{naam}'] = [round(float(x), 3) for x in R['_S']['soc'].reshape(S.DAGEN, S.Q).min(1)]
             toets[f'{naam}|{"boilersturing" if flex else "zonder"}'] = {
                 'ongedekt_kWh': round(L['ongedekt_kWh'], 1), 'uren_tekort': L['uren_tekort'],
                 'min_soc_pct': round(100 * L['min_soc'], 1), 'max_ontlaad_kW': round(L['max_ontlaadvermogen_kW'], 1),
                 'geleverd_pct': round(L['geleverd_pct'], 3)}
+    if v == 'realistisch':
+        uit.setdefault('reeksen', {})['dag_kWh'] = [round(float(x), 1) for x in pr['load'].reshape(S.DAGEN, S.Q).sum(1) * S.DT]
+        uit['reeksen']['maand_kWh'] = [round(x) for x in st['maand_kWh']]
+        dmax = int(np.argmax(pr['load'].reshape(S.DAGEN, S.Q).sum(1)))
+        Rb = S.sim_bat(pr['load'], E=E, Pb=Pb, reeks=True)
+        sl = slice(dmax * S.Q, (dmax + 1) * S.Q)
+        uit['reeksen']['drukste_dag'] = {'index': dmax, 'datum': S.DAGLIJST[dmax].isoformat(), 'vraag_kW': [round(float(x), 2) for x in pr['load'][sl]],
+                                         'net_kW': [round(float(x), 2) for x in Rb['_S']['imp'][sl]],
+                                         'ontlaad_kW': [round(float(x), 2) for x in Rb['_S']['dis'][sl]],
+                                         'soc': [round(float(x), 3) for x in Rb['_S']['soc'][sl]]}
     uit['varianten'][v] = {'jaar_kWh': round(st['jaar_kWh']), 'piek_kW': round(st['piek_kW'], 1),
                            'max_dag_kWh': round(st['max_dag_kWh']), 'dagen_boven_448': st['dagen_boven_netenergie'],
                            'energie_boven_limiet_kWh': round(st['energie_boven_oper_kWh']), 'toets': toets}
