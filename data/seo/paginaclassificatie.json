@@ -383,9 +383,9 @@
     "geografie_plaats": "Niveau \"plaats\" betekent: de pagina gaat over een plaats die geen eigen gemeente is. \"naam\" noemt dan de gemeente waarin die plaats ligt volgens data/geo/plaatsresolutie.json, zodat de naam controleerbaar blijft; \"plaats\" noemt de plaats zoals de pagina hem noemt."
   },
   "samenvatting": {
-    "aantal_paginas": 2331,
+    "aantal_paginas": 2356,
     "per_paginatype": {
-      "gemeente": 2192,
+      "gemeente": 2217,
       "kennis": 42,
       "overig": 18,
       "project": 16,
@@ -401,10 +401,10 @@
       "nieuws": 1
     },
     "per_product": {
-      "aansluiting": 2252,
-      "zon": 2243,
-      "batterij": 2242,
-      "laden": 2242,
+      "aansluiting": 2277,
+      "zon": 2268,
+      "batterij": 2267,
+      "laden": 2267,
       "ems": 401,
       "peakshaving": 17,
       "collectief": 15,
@@ -416,7 +416,7 @@
     },
     "zonder_product": 18,
     "per_rapportagetype": {
-      "bedrijventerreinrapportage": 1856,
+      "bedrijventerreinrapportage": 1881,
       "gebiedsrapportage": 352,
       "netcongestieanalyse": 22,
       "vastgoedenergieanalyse": 18,
@@ -432,7 +432,7 @@
     },
     "zonder_rapportagetype": 25,
     "per_vastgoedcontext": {
-      "bedrijventerrein": 1856,
+      "bedrijventerrein": 1881,
       "gebied": 355,
       "complex": 7,
       "bedrijfspand": 6,
@@ -446,7 +446,7 @@
     },
     "zonder_vastgoedcontext": 95,
     "per_geografieniveau": {
-      "gemeente": 2206,
+      "gemeente": 2231,
       "land": 93,
       "geen": 18,
       "provincie": 12,
@@ -455,7 +455,7 @@
     "per_publicatiestatus": {
       "bestaand-zonder-conversieweg": 1798,
       "bestaand-te-verbeteren": 427,
-      "onbekend": 81,
+      "onbekend": 106,
       "bestaand": 25
     },
     "zonder_conversieweg": 19,
@@ -1336,6 +1336,230 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "0f8291cd88916f48"
+    },
+    {
+      "url": "/bedrijventerreinen/aalten/aa-strang",
+      "bestand": "bedrijventerreinen/aalten/aa-strang.html",
+      "titel": "AA-Strang, Aalten: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein AA-Strang in Aalten",
+      "beschrijving": "Gevestigd op AA-Strang in Aalten? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein AA-Strang in Aalten\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Aalten",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Aalten",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Aalten\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Aalten",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "AA-Strang",
+        "terrein_rin": "140226",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Faalten%2Faa-strang&p=gebiedsadvies&type=bedrijventerrein&gebied=Aalten&bedrijventerrein=AA-Strang&intentie=zakelijke%20energie-infrastructuur%20in%20Aalten&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/aalten",
+          "tekst": "Energie in Aalten"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Faalten%2Faa-strang&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/aalten/aa-strang",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "9aafdea9c123d4ed"
+    },
+    {
+      "url": "/bedrijventerreinen/aalten/bedrijventerrein-westrand",
+      "bestand": "bedrijventerreinen/aalten/bedrijventerrein-westrand.html",
+      "titel": "Bedrijventerrein Westrand, Aalten: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op Bedrijventerrein Westrand in Aalten",
+      "beschrijving": "Gevestigd op Bedrijventerrein Westrand in Aalten? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op Bedrijventerrein Westrand in Aalten\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Aalten",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Aalten",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Aalten\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Aalten",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Bedrijventerrein Westrand",
+        "terrein_rin": "141058",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Faalten%2Fbedrijventerrein-westrand&p=gebiedsadvies&type=bedrijventerrein&gebied=Aalten&bedrijventerrein=Bedrijventerrein%20Westrand&intentie=zakelijke%20energie-infrastructuur%20in%20Aalten&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/aalten",
+          "tekst": "Energie in Aalten"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Faalten%2Fbedrijventerrein-westrand&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/aalten/bedrijventerrein-westrand",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "9951554154820806"
     },
     {
       "url": "/bedrijventerreinen/aalten/de-driehoek",
@@ -15002,6 +15226,118 @@
       "vingerafdruk": "0e86e10ed5673507"
     },
     {
+      "url": "/bedrijventerreinen/apeldoorn/terrein-uddel",
+      "bestand": "bedrijventerreinen/apeldoorn/terrein-uddel.html",
+      "titel": "Terrein Uddel, Apeldoorn: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Terrein Uddel in Apeldoorn",
+      "beschrijving": "Gevestigd op Terrein Uddel in Apeldoorn? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Terrein Uddel in Apeldoorn\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Apeldoorn",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Apeldoorn",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Apeldoorn\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Apeldoorn",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Terrein Uddel",
+        "terrein_rin": "25201601",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fapeldoorn%2Fterrein-uddel&p=gebiedsadvies&type=bedrijventerrein&gebied=Apeldoorn&bedrijventerrein=Terrein%20Uddel&intentie=zakelijke%20energie-infrastructuur%20in%20Apeldoorn&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/apeldoorn",
+          "tekst": "Energie in Apeldoorn"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fapeldoorn%2Fterrein-uddel&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/apeldoorn/terrein-uddel",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "2261e35164744050"
+    },
+    {
       "url": "/bedrijventerreinen/apeldoorn/zuid-west-poort",
       "bestand": "bedrijventerreinen/apeldoorn/zuid-west-poort.html",
       "titel": "Zuid West Poort, Apeldoorn: bedrijventerrein | Vibe Energy",
@@ -18024,6 +18360,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "27b9080558feab90"
+    },
+    {
+      "url": "/bedrijventerreinen/barneveld/harselaar-zuid",
+      "bestand": "bedrijventerreinen/barneveld/harselaar-zuid.html",
+      "titel": "Harselaar-Zuid, Barneveld: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Harselaar-Zuid in Barneveld",
+      "beschrijving": "Gevestigd op Harselaar-Zuid in Barneveld? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Harselaar-Zuid in Barneveld\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Barneveld",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Barneveld",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Barneveld\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Barneveld",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Harselaar-Zuid",
+        "terrein_rin": "25093",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fbarneveld%2Fharselaar-zuid&p=gebiedsadvies&type=bedrijventerrein&gebied=Barneveld&bedrijventerrein=Harselaar-Zuid&intentie=zakelijke%20energie-infrastructuur%20in%20Barneveld&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/barneveld",
+          "tekst": "Energie in Barneveld"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fbarneveld%2Fharselaar-zuid&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/barneveld/harselaar-zuid",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "fc9363afbba43a40"
     },
     {
       "url": "/bedrijventerreinen/barneveld/tolnegenweg-oost",
@@ -33028,6 +33476,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "9ddf6af2b1ae06cb"
+    },
+    {
+      "url": "/bedrijventerreinen/dalfsen/welsum",
+      "bestand": "bedrijventerreinen/dalfsen/welsum.html",
+      "titel": "Welsum, Dalfsen: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Welsum in Dalfsen",
+      "beschrijving": "Gevestigd op Welsum in Dalfsen? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Welsum in Dalfsen\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Dalfsen",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Dalfsen",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Dalfsen\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Dalfsen",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "WELSUM",
+        "terrein_rin": "23202019",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fdalfsen%2Fwelsum&p=gebiedsadvies&type=bedrijventerrein&gebied=Dalfsen&bedrijventerrein=WELSUM&intentie=zakelijke%20energie-infrastructuur%20in%20Dalfsen&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/overijssel/dalfsen",
+          "tekst": "Energie in Dalfsen"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fdalfsen%2Fwelsum&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/dalfsen/welsum",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "4af9b6642581438a"
     },
     {
       "url": "/bedrijventerreinen/dantumadiel/de-mieden",
@@ -48036,6 +48596,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "4b0fb177aa5101cc"
+    },
+    {
+      "url": "/bedrijventerreinen/ede/horapark",
+      "bestand": "bedrijventerreinen/ede/horapark.html",
+      "titel": "Horapark, Ede: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Horapark in Ede",
+      "beschrijving": "Gevestigd op Horapark in Ede? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Horapark in Ede\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Ede",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Ede",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Ede\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Ede",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Horapark",
+        "terrein_rin": "3947",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fede%2Fhorapark&p=gebiedsadvies&type=bedrijventerrein&gebied=Ede&bedrijventerrein=Horapark&intentie=zakelijke%20energie-infrastructuur%20in%20Ede&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/ede",
+          "tekst": "Energie in Ede"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fede%2Fhorapark&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/ede/horapark",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "ff771e4475c8f55d"
     },
     {
       "url": "/bedrijventerreinen/ede/kazerneterrein-wfs",
@@ -98206,6 +98878,118 @@
       "vingerafdruk": "56aedbce563fb650"
     },
     {
+      "url": "/bedrijventerreinen/leeuwarden/it-string",
+      "bestand": "bedrijventerreinen/leeuwarden/it-string.html",
+      "titel": "It String, Leeuwarden: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein It String in Leeuwarden",
+      "beschrijving": "Gevestigd op It String in Leeuwarden? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein It String in Leeuwarden\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Leeuwarden",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Leeuwarden",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Leeuwarden\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Leeuwarden",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "It String",
+        "terrein_rin": "244",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fleeuwarden%2Fit-string&p=gebiedsadvies&type=bedrijventerrein&gebied=Leeuwarden&bedrijventerrein=It%20String&intentie=zakelijke%20energie-infrastructuur%20in%20Leeuwarden&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/fryslan/leeuwarden",
+          "tekst": "Energie in Leeuwarden"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fleeuwarden%2Fit-string&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/leeuwarden/it-string",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "609367572eaa426b"
+    },
+    {
       "url": "/bedrijventerreinen/leeuwarden/middelsee-ii",
       "bestand": "bedrijventerreinen/leeuwarden/middelsee-ii.html",
       "titel": "Middelsee II, Leeuwarden: bedrijventerrein | Vibe Energy",
@@ -103244,6 +104028,118 @@
       "vingerafdruk": "2f797e66d2367353"
     },
     {
+      "url": "/bedrijventerreinen/lochem/diekink-fase-1",
+      "bestand": "bedrijventerreinen/lochem/diekink-fase-1.html",
+      "titel": "Diekink fase 1, Lochem: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Diekink fase 1 in Lochem",
+      "beschrijving": "Gevestigd op Diekink fase 1 in Lochem? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Diekink fase 1 in Lochem\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Lochem",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Lochem",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Lochem\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Lochem",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Diekink fase 1",
+        "terrein_rin": "25145",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Flochem%2Fdiekink-fase-1&p=gebiedsadvies&type=bedrijventerrein&gebied=Lochem&bedrijventerrein=Diekink%20fase%201&intentie=zakelijke%20energie-infrastructuur%20in%20Lochem&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/lochem",
+          "tekst": "Energie in Lochem"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Flochem%2Fdiekink-fase-1&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/lochem/diekink-fase-1",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "82d77c60bffcb288"
+    },
+    {
       "url": "/bedrijventerreinen/lochem/goorseweg-havenstraat",
       "bestand": "bedrijventerreinen/lochem/goorseweg-havenstraat.html",
       "titel": "Goorseweg/Havenstraat, Lochem: bedrijventerrein | Vibe Energy",
@@ -104026,6 +104922,118 @@
       "publicatiestatus": "onbekend",
       "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
       "vingerafdruk": "02edb73ea6d55255"
+    },
+    {
+      "url": "/bedrijventerreinen/loon-op-zand/de-kets-west-iii",
+      "bestand": "bedrijventerreinen/loon-op-zand/de-kets-west-iii.html",
+      "titel": "De Kets West Iii, Loon op Zand: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Kets West Iii in Loon op Zand",
+      "beschrijving": "Gevestigd op De Kets West Iii in Loon op Zand? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Kets West Iii in Loon op Zand\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Loon op Zand",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Loon op Zand",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Loon op Zand\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Loon op Zand",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "DE KETS WEST III",
+        "terrein_rin": "30201550",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Floon-op-zand%2Fde-kets-west-iii&p=gebiedsadvies&type=bedrijventerrein&gebied=Loon%20op%20Zand&bedrijventerrein=DE%20KETS%20WEST%20III&intentie=zakelijke%20energie-infrastructuur%20in%20Loon%20op%20Zand&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/noord-brabant/loon-op-zand",
+          "tekst": "Energie in Loon op Zand"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Floon-op-zand%2Fde-kets-west-iii&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/loon-op-zand/de-kets-west-iii",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "a0fb54c2105b6a5a"
     },
     {
       "url": "/bedrijventerreinen/losser/de-lutte-zuid",
@@ -123176,6 +124184,118 @@
       "vingerafdruk": "30731b3da57b8197"
     },
     {
+      "url": "/bedrijventerreinen/noordoostpolder/de-munt-ii-fase-ii",
+      "bestand": "bedrijventerreinen/noordoostpolder/de-munt-ii-fase-ii.html",
+      "titel": "De Munt Ii Fase Ii, Noordoostpolder: bedrijventerrein",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Munt Ii Fase Ii in Noordoostpolder",
+      "beschrijving": "Gevestigd op De Munt Ii Fase Ii in Noordoostpolder? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Munt Ii Fase Ii in Noordoostpolder\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Noordoostpolder",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Noordoostpolder",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Noordoostpolder\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Noordoostpolder",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "DE MUNT II FASE II",
+        "terrein_rin": "24022",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fnoordoostpolder%2Fde-munt-ii-fase-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Noordoostpolder&bedrijventerrein=DE%20MUNT%20II%20FASE%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Noordoostpolder&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/flevoland/noordoostpolder",
+          "tekst": "Energie in Noordoostpolder"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fnoordoostpolder%2Fde-munt-ii-fase-ii&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/noordoostpolder/de-munt-ii-fase-ii",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "fc1048ef88269de2"
+    },
+    {
       "url": "/bedrijventerreinen/noordoostpolder/dyntes-tech-park-nlr",
       "bestand": "bedrijventerreinen/noordoostpolder/dyntes-tech-park-nlr.html",
       "titel": "Dyntes Tech Park/Nlr, Noordoostpolder: bedrijventerrein",
@@ -126982,6 +128102,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "0391aacb9db687f2"
+    },
+    {
+      "url": "/bedrijventerreinen/oldambt/de-nijkans",
+      "bestand": "bedrijventerreinen/oldambt/de-nijkans.html",
+      "titel": "De Nijkans, Oldambt: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Nijkans in Oldambt",
+      "beschrijving": "Gevestigd op De Nijkans in Oldambt? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2022) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Nijkans in Oldambt\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Oldambt",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Oldambt",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Oldambt\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Oldambt",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "DE NIJKANS",
+        "terrein_rin": "8",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Foldambt%2Fde-nijkans&p=gebiedsadvies&type=bedrijventerrein&gebied=Oldambt&bedrijventerrein=DE%20NIJKANS&intentie=zakelijke%20energie-infrastructuur%20in%20Oldambt&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/groningen/oldambt",
+          "tekst": "Energie in Oldambt"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Foldambt%2Fde-nijkans&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/oldambt/de-nijkans",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "979eeb0aac1504ef"
     },
     {
       "url": "/bedrijventerreinen/oldambt/eextahaven-fase-iii-1e-fase-2e-deel",
@@ -135386,6 +136618,118 @@
       "vingerafdruk": "8105a2ba537ab3e0"
     },
     {
+      "url": "/bedrijventerreinen/overbetuwe/merm-oost",
+      "bestand": "bedrijventerreinen/overbetuwe/merm-oost.html",
+      "titel": "Merm Oost, Overbetuwe: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Merm Oost in Overbetuwe",
+      "beschrijving": "Gevestigd op Merm Oost in Overbetuwe? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Merm Oost in Overbetuwe\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Overbetuwe",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Overbetuwe",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Overbetuwe\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Overbetuwe",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Merm Oost",
+        "terrein_rin": "145027",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fmerm-oost&p=gebiedsadvies&type=bedrijventerrein&gebied=Overbetuwe&bedrijventerrein=Merm%20Oost&intentie=zakelijke%20energie-infrastructuur%20in%20Overbetuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/overbetuwe",
+          "tekst": "Energie in Overbetuwe"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fmerm-oost&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/overbetuwe/merm-oost",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "da41e6bbc8da57ea"
+    },
+    {
       "url": "/bedrijventerreinen/overbetuwe/merm",
       "bestand": "bedrijventerreinen/overbetuwe/merm.html",
       "titel": "Merm, Overbetuwe: bedrijventerrein | Vibe Energy",
@@ -135496,6 +136840,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "a09a9e41fe8c1e8b"
+    },
+    {
+      "url": "/bedrijventerreinen/overbetuwe/park15",
+      "bestand": "bedrijventerreinen/overbetuwe/park15.html",
+      "titel": "Park15, Overbetuwe: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Park15 in Overbetuwe",
+      "beschrijving": "Gevestigd op Park15 in Overbetuwe? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Park15 in Overbetuwe\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Overbetuwe",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Overbetuwe",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Overbetuwe\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Overbetuwe",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Park15",
+        "terrein_rin": "25139",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fpark15&p=gebiedsadvies&type=bedrijventerrein&gebied=Overbetuwe&bedrijventerrein=Park15&intentie=zakelijke%20energie-infrastructuur%20in%20Overbetuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/overbetuwe",
+          "tekst": "Energie in Overbetuwe"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Foverbetuwe%2Fpark15&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/overbetuwe/park15",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "b9612947ef0e933e"
     },
     {
       "url": "/bedrijventerreinen/overbetuwe/poort-van-midden-gelderland-zuid-heterenkum",
@@ -138856,6 +140312,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "a6957719e66808b6"
+    },
+    {
+      "url": "/bedrijventerreinen/raalte/t-zeegsveld",
+      "bestand": "bedrijventerreinen/raalte/t-zeegsveld.html",
+      "titel": "T Zeegsveld, Raalte: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein T Zeegsveld in Raalte",
+      "beschrijving": "Gevestigd op T Zeegsveld in Raalte? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein T Zeegsveld in Raalte\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Raalte",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Raalte",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Raalte\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Raalte",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "T ZEEGSVELD",
+        "terrein_rin": "23202005",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fraalte%2Ft-zeegsveld&p=gebiedsadvies&type=bedrijventerrein&gebied=Raalte&bedrijventerrein=T%20ZEEGSVELD&intentie=zakelijke%20energie-infrastructuur%20in%20Raalte&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/overijssel/raalte",
+          "tekst": "Energie in Raalte"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fraalte%2Ft-zeegsveld&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/raalte/t-zeegsveld",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "edfbcd07ca441b1d"
     },
     {
       "url": "/bedrijventerreinen/raalte/telgen-ii",
@@ -155990,6 +157558,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "9ac039df43bb59a5"
+    },
+    {
+      "url": "/bedrijventerreinen/staphorst/de-esch-ii",
+      "bestand": "bedrijventerreinen/staphorst/de-esch-ii.html",
+      "titel": "De Esch Ii, Staphorst: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Esch Ii in Staphorst",
+      "beschrijving": "Gevestigd op De Esch Ii in Staphorst? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Esch Ii in Staphorst\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Staphorst",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Staphorst",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Staphorst\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Staphorst",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "DE ESCH II",
+        "terrein_rin": "4914",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fstaphorst%2Fde-esch-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Staphorst&bedrijventerrein=DE%20ESCH%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Staphorst&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/overijssel/staphorst",
+          "tekst": "Energie in Staphorst"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fstaphorst%2Fde-esch-ii&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/staphorst/de-esch-ii",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "6f8a1c76b89826dd"
     },
     {
       "url": "/bedrijventerreinen/staphorst/de-esch-iv",
@@ -190152,6 +191832,118 @@
       "vingerafdruk": "d50813e4b6f417f9"
     },
     {
+      "url": "/bedrijventerreinen/west-betuwe/zeiving-zuid",
+      "bestand": "bedrijventerreinen/west-betuwe/zeiving-zuid.html",
+      "titel": "Zeiving Zuid, West Betuwe: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Zeiving Zuid in West Betuwe",
+      "beschrijving": "Gevestigd op Zeiving Zuid in West Betuwe? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Zeiving Zuid in West Betuwe\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in West Betuwe",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in West Betuwe",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in West Betuwe\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "West Betuwe",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Zeiving Zuid",
+        "terrein_rin": "2905",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwest-betuwe%2Fzeiving-zuid&p=gebiedsadvies&type=bedrijventerrein&gebied=West%20Betuwe&bedrijventerrein=Zeiving%20Zuid&intentie=zakelijke%20energie-infrastructuur%20in%20West%20Betuwe&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/west-betuwe",
+          "tekst": "Energie in West Betuwe"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwest-betuwe%2Fzeiving-zuid&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/west-betuwe/zeiving-zuid",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "76e7c5aea23d7121"
+    },
+    {
       "url": "/bedrijventerreinen/west-maas-en-waal/industrieterrein-beneden-leeuwen",
       "bestand": "bedrijventerreinen/west-maas-en-waal/industrieterrein-beneden-leeuwen.html",
       "titel": "Industrieterrein Beneden-Leeuwen, West Maas en Waal",
@@ -191272,6 +193064,118 @@
       "vingerafdruk": "7d27f2320548f597"
     },
     {
+      "url": "/bedrijventerreinen/westerkwartier/industrie-terrein-aduard",
+      "bestand": "bedrijventerreinen/westerkwartier/industrie-terrein-aduard.html",
+      "titel": "Industrie Terrein Aduard, Westerkwartier: bedrijventerrein",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Industrie Terrein Aduard in Westerkwartier",
+      "beschrijving": "Gevestigd op Industrie Terrein Aduard in Westerkwartier? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Industrie Terrein Aduard in Westerkwartier\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Westerkwartier",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Westerkwartier",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Westerkwartier\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Westerkwartier",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "INDUSTRIE TERREIN ADUARD",
+        "terrein_rin": "251",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Findustrie-terrein-aduard&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerkwartier&bedrijventerrein=INDUSTRIE%20TERREIN%20ADUARD&intentie=zakelijke%20energie-infrastructuur%20in%20Westerkwartier&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/groningen/westerkwartier",
+          "tekst": "Energie in Westerkwartier"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Findustrie-terrein-aduard&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/westerkwartier/industrie-terrein-aduard",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "f9a7724cfc2bfc46"
+    },
+    {
       "url": "/bedrijventerreinen/westerkwartier/industriepark-leek",
       "bestand": "bedrijventerreinen/westerkwartier/industriepark-leek.html",
       "titel": "INDUSTRIEPARK Leek, Westerkwartier: bedrijventerrein",
@@ -191942,6 +193846,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "1dd09b6d76f23019"
+    },
+    {
+      "url": "/bedrijventerreinen/westerkwartier/oldebert",
+      "bestand": "bedrijventerreinen/westerkwartier/oldebert.html",
+      "titel": "Oldebert, Westerkwartier: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Oldebert in Westerkwartier",
+      "beschrijving": "Gevestigd op Oldebert in Westerkwartier? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2022) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Oldebert in Westerkwartier\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Westerkwartier",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Westerkwartier",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Westerkwartier\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Westerkwartier",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "OLDEBERT",
+        "terrein_rin": "92",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Foldebert&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerkwartier&bedrijventerrein=OLDEBERT&intentie=zakelijke%20energie-infrastructuur%20in%20Westerkwartier&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/groningen/westerkwartier",
+          "tekst": "Energie in Westerkwartier"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwesterkwartier%2Foldebert&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/westerkwartier/oldebert",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "5b03defef08da454"
     },
     {
       "url": "/bedrijventerreinen/westerkwartier/park-west-i",
@@ -192726,6 +194742,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "72fe33af0381dfcb"
+    },
+    {
+      "url": "/bedrijventerreinen/westerveld/nijeensleek",
+      "bestand": "bedrijventerreinen/westerveld/nijeensleek.html",
+      "titel": "Nijeensleek, Westerveld: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Nijeensleek in Westerveld",
+      "beschrijving": "Gevestigd op Nijeensleek in Westerveld? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2022) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Nijeensleek in Westerveld\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Westerveld",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Westerveld",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Westerveld\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Westerveld",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Nijeensleek",
+        "terrein_rin": "496",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwesterveld%2Fnijeensleek&p=gebiedsadvies&type=bedrijventerrein&gebied=Westerveld&bedrijventerrein=Nijeensleek&intentie=zakelijke%20energie-infrastructuur%20in%20Westerveld&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/drenthe/westerveld",
+          "tekst": "Energie in Westerveld"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwesterveld%2Fnijeensleek&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/westerveld/nijeensleek",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "e99a2ed330adaba9"
     },
     {
       "url": "/bedrijventerreinen/westerveld/oeveraseweg",
@@ -198664,6 +200792,230 @@
       "vingerafdruk": "5c6b9da88c3223e2"
     },
     {
+      "url": "/bedrijventerreinen/woensdrecht/de-kooi",
+      "bestand": "bedrijventerreinen/woensdrecht/de-kooi.html",
+      "titel": "De Kooi, Woensdrecht: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Kooi in Woensdrecht",
+      "beschrijving": "Gevestigd op De Kooi in Woensdrecht? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen, met de IBIS-cijfers (2024) van het terrein.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Kooi in Woensdrecht\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Woensdrecht",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Woensdrecht",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Woensdrecht\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Woensdrecht",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "DE KOOI",
+        "terrein_rin": "3463",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwoensdrecht%2Fde-kooi&p=gebiedsadvies&type=bedrijventerrein&gebied=Woensdrecht&bedrijventerrein=DE%20KOOI&intentie=zakelijke%20energie-infrastructuur%20in%20Woensdrecht&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/noord-brabant/woensdrecht",
+          "tekst": "Energie in Woensdrecht"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwoensdrecht%2Fde-kooi&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/woensdrecht/de-kooi",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "c3c877f61cf37dcf"
+    },
+    {
+      "url": "/bedrijventerreinen/woensdrecht/uitbreiding-de-kooi",
+      "bestand": "bedrijventerreinen/woensdrecht/uitbreiding-de-kooi.html",
+      "titel": "Uitbreiding De Kooi, Woensdrecht: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Uitbreiding De Kooi in Woensdrecht",
+      "beschrijving": "Gevestigd op Uitbreiding De Kooi in Woensdrecht? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Uitbreiding De Kooi in Woensdrecht\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Woensdrecht",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Woensdrecht",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Woensdrecht\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Woensdrecht",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "UITBREIDING DE KOOI",
+        "terrein_rin": "30201568",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwoensdrecht%2Fuitbreiding-de-kooi&p=gebiedsadvies&type=bedrijventerrein&gebied=Woensdrecht&bedrijventerrein=UITBREIDING%20DE%20KOOI&intentie=zakelijke%20energie-infrastructuur%20in%20Woensdrecht&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/noord-brabant/woensdrecht",
+          "tekst": "Energie in Woensdrecht"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwoensdrecht%2Fuitbreiding-de-kooi&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/woensdrecht/uitbreiding-de-kooi",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "f9b4fd8963a4d272"
+    },
+    {
       "url": "/bedrijventerreinen/woerden/de-putkop",
       "bestand": "bedrijventerreinen/woerden/de-putkop.html",
       "titel": "De Putkop, Woerden: bedrijventerrein | Vibe Energy",
@@ -199334,6 +201686,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "161f59fcf2bb84b1"
+    },
+    {
+      "url": "/bedrijventerreinen/woerden/zegveldse-uitweg",
+      "bestand": "bedrijventerreinen/woerden/zegveldse-uitweg.html",
+      "titel": "Zegveldse Uitweg, Woerden: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Zegveldse Uitweg in Woerden",
+      "beschrijving": "Gevestigd op Zegveldse Uitweg in Woerden? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Zegveldse Uitweg in Woerden\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Woerden",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Woerden",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Woerden\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Woerden",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "Zegveldse Uitweg",
+        "terrein_rin": "2497",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fwoerden%2Fzegveldse-uitweg&p=gebiedsadvies&type=bedrijventerrein&gebied=Woerden&bedrijventerrein=Zegveldse%20Uitweg&intentie=zakelijke%20energie-infrastructuur%20in%20Woerden&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/utrecht/woerden",
+          "tekst": "Energie in Woerden"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fwoerden%2Fzegveldse-uitweg&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/woerden/zegveldse-uitweg",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "37e6f2b0ab552527"
     },
     {
       "url": "/bedrijventerreinen/wormerland/bruijnvis",
@@ -201126,6 +203590,230 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "fc22ddba26319e7d"
+    },
+    {
+      "url": "/bedrijventerreinen/zaltbommel/de-wildeman-i",
+      "bestand": "bedrijventerreinen/zaltbommel/de-wildeman-i.html",
+      "titel": "De Wildeman I, Zaltbommel: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Wildeman I in Zaltbommel",
+      "beschrijving": "Gevestigd op De Wildeman I in Zaltbommel? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Wildeman I in Zaltbommel\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Zaltbommel",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Zaltbommel",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Zaltbommel\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Zaltbommel",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "De Wildeman I",
+        "terrein_rin": "140223",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-i&p=gebiedsadvies&type=bedrijventerrein&gebied=Zaltbommel&bedrijventerrein=De%20Wildeman%20I&intentie=zakelijke%20energie-infrastructuur%20in%20Zaltbommel&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/zaltbommel",
+          "tekst": "Energie in Zaltbommel"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-i&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/zaltbommel/de-wildeman-i",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "c993fb370e4dd031"
+    },
+    {
+      "url": "/bedrijventerreinen/zaltbommel/de-wildeman-ii",
+      "bestand": "bedrijventerreinen/zaltbommel/de-wildeman-ii.html",
+      "titel": "De Wildeman II, Zaltbommel: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein De Wildeman II in Zaltbommel",
+      "beschrijving": "Gevestigd op De Wildeman II in Zaltbommel? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein De Wildeman II in Zaltbommel\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Zaltbommel",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Zaltbommel",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Zaltbommel\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Zaltbommel",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "De Wildeman II",
+        "terrein_rin": "25162",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-ii&p=gebiedsadvies&type=bedrijventerrein&gebied=Zaltbommel&bedrijventerrein=De%20Wildeman%20II&intentie=zakelijke%20energie-infrastructuur%20in%20Zaltbommel&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/gelderland/zaltbommel",
+          "tekst": "Energie in Zaltbommel"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fzaltbommel%2Fde-wildeman-ii&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/zaltbommel/de-wildeman-ii",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "19d0f0c30fde9ed4"
     },
     {
       "url": "/bedrijventerreinen/zaltbommel/van-voordenpark-i",
@@ -206726,6 +209414,118 @@
       "publicatiestatus": "bestaand-zonder-conversieweg",
       "publicatiestatus_grond": "bij de nulmeting had deze pagina geen conversieweg: geen <form> en geen knop naar een conversiebestemming of de agenda",
       "vingerafdruk": "443721f1c3521115"
+    },
+    {
+      "url": "/bedrijventerreinen/zwartewaterland/zevenhont-iii",
+      "bestand": "bedrijventerreinen/zwartewaterland/zevenhont-iii.html",
+      "titel": "Zevenhont Iii, Zwartewaterland: bedrijventerrein | Vibe Energy",
+      "h1": "Batterijopslag en laadpalen op bedrijventerrein Zevenhont Iii in Zwartewaterland",
+      "beschrijving": "Gevestigd op Zevenhont Iii in Zwartewaterland? Meer uit uw aansluiting met batterij, zonnepanelen op het dak en laadpalen.",
+      "paginatype": "gemeente",
+      "paginatype_grond": "pad bedrijventerreinen/<gemeente>/<terrein> en h1 \"Batterijopslag en laadpalen op bedrijventerrein Zevenhont Iii in Zwartewaterland\" — één bedrijventerrein, met de gemeente als bovenliggend gebied en de registernaam van het terrein erbij",
+      "intentie_primair": "zakelijke energie-infrastructuur in Zwartewaterland",
+      "intentie_secundair": [
+        "netbeheerder in dit gebied",
+        "bedrijventerreinen en bedrijvigheid in dit gebied"
+      ],
+      "intentie_bron": "titel \"Zakelijke energie in <gebied>\" en de h2-vragen over netbeheerder en bedrijvigheid",
+      "doelgroep": "bedrijven in Zwartewaterland",
+      "doelgroep_grond": "h1 \"Energie-infrastructuur voor bedrijven in Zwartewaterland\"",
+      "product": [
+        "zon",
+        "batterij",
+        "laden",
+        "aansluiting"
+      ],
+      "product_herkomst": {
+        "zon": "beschrijving",
+        "batterij": "h1",
+        "laden": "h1",
+        "aansluiting": "beschrijving"
+      },
+      "product_grond": "per product staat in product_herkomst het paginaveld waarin het signaal gevonden is",
+      "geografie": {
+        "niveau": "gemeente",
+        "naam": "Zwartewaterland",
+        "plaats": null,
+        "bron": "data/geo/gemeenten.json via de gemeenteslug in het pad bedrijventerreinen/<gemeente>/<terrein>",
+        "grond": null,
+        "terrein": "ZEVENHONT III",
+        "terrein_rin": "23202017",
+        "terrein_bron": "data/seo/terreinselectie.json (route → rin) en data/bedrijventerreinen/ibis-kenmerken.json (rin → registernaam)",
+        "terrein_grond": null
+      },
+      "vastgoedcontext": "bedrijventerrein",
+      "vastgoedcontext_label": "Bedrijventerrein",
+      "vastgoedcontext_entiteit": "gebied",
+      "cta_oorspronkelijk": null,
+      "cta_oorspronkelijk_herkomst": "ONBEKEND",
+      "cta_oorspronkelijk_volledig": false,
+      "cta_actueel": [
+        {
+          "href": "/aanvraag?van=bedrijventerreinen%2Fzwartewaterland%2Fzevenhont-iii&p=gebiedsadvies&type=bedrijventerrein&gebied=Zwartewaterland&bedrijventerrein=ZEVENHONT%20III&intentie=zakelijke%20energie-infrastructuur%20in%20Zwartewaterland&paginatype=gemeente&product=zon&rapportagetype=bedrijventerreinrapportage",
+          "tekst": "Vraag de rapportage over dit bedrijventerrein aan"
+        },
+        {
+          "href": "/regios/overijssel/zwartewaterland",
+          "tekst": "Energie in Zwartewaterland"
+        }
+      ],
+      "cta_actueel_formulier": false,
+      "cta_gewenst": {
+        "label": "Vraag een energieadvies voor dit gebied aan",
+        "href": "/aanvraag?van=bedrijventerreinen%2Fzwartewaterland%2Fzevenhont-iii&p=gebiedsadvies",
+        "propositie": "gebiedsadvies",
+        "lead_type": "contact",
+        "automatisch_wordt_bepaald_in": "scripts/seo/conversie.mjs, uit de vlag _automatische_uitgifte",
+        "reden": "Het rapportagetype bedrijventerreinrapportage vraagt gebied-gegevens, en de propositie \"gebiedsadvies\" landt op /aanvraag — de aanvraagreis, die de context meeneemt en het document zelf oplevert."
+      },
+      "cta_gewenst_grond": "propositie \"gebied\" uit scripts/seo/lib/conversiepropositie.mjs",
+      "cta_secundair": {
+        "href": "/projecten",
+        "label": "Bekijk gerealiseerde projecten",
+        "reden": "Deze pagina heeft geen tweede weg naar bewijs; /projecten is de enige bewijspagina op de site."
+      },
+      "conversiestatus_oorspronkelijk": "ONBEKEND",
+      "conversiestatus_oorspronkelijk_grond": "de knoppen van deze stand zijn niet vastgesteld",
+      "conversiestatus_actueel": "MET_RAPPORTAGETYPE",
+      "conversiestatus_actueel_grond": "de knop draagt rapportagetype=bedrijventerreinrapportage naar /aanvraag",
+      "conversiestatus_gewenst": "MET_RAPPORTAGETYPE",
+      "conversiestatus_gewenst_grond": "de propositie \"gebiedsadvies\" hoort met het rapportagetype naar /aanvraag te leiden",
+      "implementatiestatus": "AANGESLOTEN",
+      "implementatiestatus_grond": "de actuele knop draagt het rapportagetype mee naar de aanvraagreis",
+      "productiestatus": "NIET_GEMETEN",
+      "productiestatus_grond": "deze repository weet niet wat er live staat. Publicatie gebeurt door een merge naar main (ADR-001) en deze branch is niet gepusht. Een read-only controle op de productiehost is een aparte handeling met een eigen procedure; tot die is gedraaid, staat hier NIET_GEMETEN en met opzet geen \"nee\".",
+      "conversieweg": true,
+      "rapportagetype": "bedrijventerreinrapportage",
+      "rapportagetype_entiteit": "gebied",
+      "modules": [
+        "samenvatting",
+        "locatieprofiel",
+        "gebied",
+        "terrein",
+        "kansen",
+        "subsidies",
+        "infrastructuur",
+        "wetgeving",
+        "netbeheerder",
+        "praktijkcases",
+        "vervolgstappen"
+      ],
+      "modules_grond": "de modulelijst van bedrijventerreinrapportage, gecontroleerd tegen de entiteitsregels van MODULES in scripts/rapport/modules.mjs",
+      "indexeerbaar": true,
+      "robots": "index, follow",
+      "doorverwijzing_naar": null,
+      "canonical": "https://www.vibeenergy.nl/bedrijventerreinen/zwartewaterland/zevenhont-iii",
+      "canonical_klopt": true,
+      "datavereisten": [
+        "gemeente",
+        "bedrijventerrein"
+      ],
+      "datavereisten_grond": "de velden die het rapportagetype nodig heeft, gemeten tegen AANVRAAGVELDEN in scripts/rapport/contracten.mjs",
+      "publicatiestatus": "onbekend",
+      "publicatiestatus_grond": "de oorspronkelijke stand van deze pagina is niet te reconstrueren; zie data/seo/cta-nulmeting.json",
+      "vingerafdruk": "d55023d5e6c3df7e"
     },
     {
       "url": "/bedrijventerreinen/zwartewaterland/zevenhont-oost-genemuiden",
