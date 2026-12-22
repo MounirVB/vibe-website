@@ -10,13 +10,13 @@
   },
   "_bevroren": false,
   "_bevroren_waarom": "STOND OP TRUE TOT 8 DECEMBER 2026 en is opgeheven. De bevriezing was de noodgreep tegen zelfvergelijking: een gepubliceerde pagina keurde zichzelf af omdat zij in het corpus zat. Sinds eigenPaginas() in scripts/seo/pseo/overlap.mjs de eigen canonieke url uitsluit bij P2, P3 en P6, is die noodgreep niet meer nodig — en §6 van docs/strategisch-dossier/17-opdracht-overkoepelend-besluit.md verbiedt haar met zoveel woorden: \"Gebruik _bevroren niet als permanente vrijstelling van inhoudelijke kwaliteitscontrole.\" Elke ketenrun beoordeelt nu elke kandidaat opnieuw, inclusief de gepubliceerde; valt er een om, dan staat hij als HERBEOORDELING_VEREIST in dit bestand.",
-  "_invoer": "1133",
+  "_invoer": "1132",
   "_invoer_waarom": "het aantal beoordeelde kandidaten, als leesbaar kenmerk. Het is GEEN vingerafdruk meer: of er wordt geschreven, hangt af van de UITKOMST van de poorten en niet van dit getal. Zie het blok bij uitkomstVan() in scripts/seo/kies-kandidaten.mjs.",
-  "_gemeten_op": "2026-12-14",
+  "_gemeten_op": "2026-12-22",
   "gemeten": {
-    "kandidaten": 1133,
+    "kandidaten": 1132,
     "gekozen": 16,
-    "afgewezen": 1117,
+    "afgewezen": 1116,
     "per_familie_gekozen": {
       "netbeheerder": 1,
       "transportvorm": 3,
@@ -25,7 +25,7 @@
     "eerste_weigering_per_poort": {
       "P1_VRAAGBEWIJS": 0,
       "P2_EIGEN_INHOUD": 370,
-      "P3_KANNIBALISATIE": 699,
+      "P3_KANNIBALISATIE": 698,
       "P4_RAPPORTAGEDEKKING": 0,
       "P5_CONVERSIEWEG": 0,
       "P6_UNICITEIT": 50,
@@ -111,7 +111,7 @@
       "route": "netbeheerders/coteq",
       "familie": "netbeheerder",
       "staat": "PENDING",
-      "waarom": "P6_UNICITEIT: jaccard 0.2632 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
+      "waarom": "P6_UNICITEIT: jaccard 0.2625 met /netbeheerders/enexis boven de pilotdrempel 0.16. Die drempel is het midden van de LEGE BAND tussen de bestaande pagina's met een eigen onderwerp (hoogste 0.078) en de enige sjabloonfamilie die deze site heeft (laagste 0.2594); de weerlegde geografische as begint pas bij 0.3523 en die laag bracht 29 klikken op. Nagerekend met node scripts/seo/pseo/kalibratie.mjs",
       "haalt_alle_poorten": false
     },
     {
@@ -7538,13 +7538,6 @@
       "familie": "subsidieregeling",
       "staat": "PENDING",
       "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /subsidies/sde-plus-plus",
-      "haalt_alle_poorten": false
-    },
-    {
-      "route": "subsidies/sprila",
-      "familie": "subsidieregeling",
-      "staat": "PENDING",
-      "waarom": "P3_KANNIBALISATIE: 1 botsing(en): URL_BESTAAT met /subsidies/sprila",
       "haalt_alle_poorten": false
     },
     {
